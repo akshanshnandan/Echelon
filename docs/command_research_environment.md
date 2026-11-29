@@ -1,0 +1,17 @@
+# Command research environment v1
+
+`echelon.command_research.CommandEnv` wraps the unchanged deterministic Command v4 engine. It advances a fixed number of 0.1-second ticks per valid decision, with no rendering, HTTP requests, or real-time clock. The default is 30 ticks (three simulated seconds). A scripted opponent receives one opportunity on the same cadence. This environment starts with 4v4 skirmishes; its 15-slot shape is reserved capacity, **not** evidence that a policy trained in 4v4 supports 8v8 or 15v15.
+
+## Contract
+
+- Gymnasium `reset(seed=...)` returns a float32 observation and versioned metadata. The same seed, config, and action sequence reproduce the same state. `reset(options=...)` can switch side, map, and the two independent rosters for one episode.
+- Observation version 1 is 849 floats: 15 friendly slots, 15 enemy slots, 28 values each, then nine globals. Slots follow stable formation ID order. Zero padded slots have presence 0. Each present slot includes presence, normalized slot ID, type one-hot, local terrain one-hot, army-relative position and heading, health, morale, routing/rally status, current order one-hot, destination, artillery ammunition/setup, and nearby friend/enemy counts. Globals include map one-hot, both objective timers, elapsed battle fraction, side, and three objective occupancy states. Red's x coordinate and heading are mirrored so its own edge is left. Values are clipped to [0, 1]. The visible state does not encode the scripted opponent's lock memory.
+- Action version 1 has 271 discrete indexes: index 0 maintains orders; each of 15 friend slots has HOLD, DEFEND center, RETREAT, and 15 enemy-target ATTACK choices. Masks reject absent/routed friends and ineffective targets. No-op is always legal before termination. The model selects one command per decision. The engine executes movement, targeting, combat, morale, and objective rules. DEFEND's center destination is deterministic helper logic. The action format currently omits free movement and multi-unit orders.
+- An invalid action returns the same observation, reward 0, and `info.invalid_action=True`, without advancing ticks. Repeated invalid actions can stall a caller. A valid action advances at most `decision_ticks` ticks and returns sparse terminal reward +1 win, -1 loss, 0 draw. The engine's 180-second outcome is a terminal result, not truncation. Calling `step` before reset or after termination raises.
+- The default scripted opponent is the existing balanced v4 `CommandGeneral`, with aggressive and defensive options. A research controller may also supply `decide(battle)` and optional `reset(battle)`; it must obey the same deterministic tick contract. This is for local research only, not loading untrusted artifacts.
+
+## Compatibility and limits
+
+The Classic 63-value observation, 396-action encoding, sparse baseline, checkpoints, and all v3/v4 replay formats remain unchanged. The draft fallback now starts from a legal pair under custom resources. It raises a clear error when no legal pair exists. This affects new custom-budget drafts only; existing v4 recordings contain explicit rosters and remain verifiable.
+
+The fixed slot layout is a baseline. A future controlled experiment could share a formation encoder across slots and aggregate entities with attention or pooling. That architecture would need independent training and evaluation, including different compositions and battle sizes. No Command PPO model has been trained or evaluated yet.

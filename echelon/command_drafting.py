@@ -52,7 +52,7 @@ def validate(roster, size, budget=None, manpower=None):
 
 
 def ai_draft(size, preference, seed, budget=None, manpower=None):
-    """Deterministic independent draft with all arms available to each personality."""
+    """Deterministic independent draft from formations the resources can fund."""
     if preference not in ("balanced", "aggressive", "defensive"):
         raise ValueError("Unknown tactical preference")
     cap, gold, people, _, _ = limits(size, budget, manpower)
@@ -64,7 +64,15 @@ def ai_draft(size, preference, seed, budget=None, manpower=None):
         rng.shuffle(roster)
         return validate(roster, size, budget, manpower)
     kinds = ("infantry", "cavalry", "artillery")
-    roster = list(kinds)
+    # Seed with a legal pair. A mandatory three-arm mix can already exceed a
+    # custom budget, before the fill loop has any chance to enforce limits.
+    pairs = [(a, b) for a in kinds for b in kinds
+             if resources((a, b))[0] <= gold and resources((a, b))[1] <= people]
+    if not pairs:
+        raise ValueError("Command resources cannot fund two formations")
+    pair = rng.choices(pairs, weights=[weights[kinds.index(a)] * weights[kinds.index(b)]
+                                       * (2 if a != b else 1) for a, b in pairs])[0]
+    roster = list(pair)
     while len(roster) < cap:
         choices = [kind for kind in kinds if resources((*roster, kind))[0] <= gold and resources((*roster, kind))[1] <= people]
         if not choices:

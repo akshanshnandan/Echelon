@@ -46,6 +46,16 @@ def test_independent_rosters_and_budget():
     assert ai_draft("grand", "balanced", 5) == ai_draft("grand", "balanced", 5)
 
 
+@pytest.mark.parametrize("preference", ["balanced", "aggressive", "defensive"])
+def test_ai_draft_tight_custom_resources(preference):
+    for gold, people in [(4000, 30), (7000, 33), (8000, 16), (9000, 38)]:
+        first = ai_draft("skirmish", preference, 19, gold, people)
+        assert first == ai_draft("skirmish", preference, 19, gold, people)
+        assert validate(first, "skirmish", gold, people) == first
+    with pytest.raises(ValueError, match="cannot fund two"):
+        ai_draft("skirmish", preference, 19, 4000, 15)
+
+
 @pytest.mark.parametrize("personality", ["balanced", "aggressive", "defensive"])
 def test_large_army_ai_orders_are_bounded(personality):
     battle = CommandBattle(7, size="grand", opponent=personality)

@@ -1,0 +1,38 @@
+# Echelon research platform plan
+
+## Baseline and boundaries
+
+Phase 14 is merged into `origin/main` at `587d468`. Command v4 is the research ruleset; the Classic environment and 396-action checkpoints, Expanded mode, and Command v3/v4 recordings remain separate and compatible. Research advances `CommandBattle.step()` directly. No browser, HTTP, wall clock, or renderer belongs in training. The viewer consumes authoritative recordings.
+
+## Milestone gates
+
+1. **Phase 15 foundation:** repair AI drafting for custom resources; add a versioned, deterministic 4v4 Command environment with bounded legal candidates, relative observations, tests, and documented contracts. Run the full Python suite and web checks before a commit.
+2. **Phase 15 baseline and PPO:** matched, mirrored training/development scenarios, six baseline agents, throughput measurement, then bounded MaskablePPO smoke and seeded runs. Record hardware, versions, losses, rewards, timing, and checkpoints. Only claim scales actually trained and evaluated.
+3. **Phase 16 algorithms:** shared agent contract; outcome-trained evolutionary weights and resumable checkpoints; frozen-policy self-play; controlled entity-encoder comparison if compute supports it. Keep the reserved final pool unopened until model and metric selection is frozen.
+4. **Phase 17 Arena:** deterministic two-agent runner and independent replay format; tournament exports and model registry; verify any lightweight inference against PyTorch before live enablement. Public endpoints must have bounded work and validated inputs.
+5. **Phase 18 product:** artifact-driven Arena, leaderboard, experiments, and registry; tactical HUD and landing refinements; validated share links; authentic screenshots and captures. Preserve privacy and API limits.
+
+Each gate requires relevant regression tests, a reviewed diff/status, a meaningful commit, and a push. Final integration requires backend, frontend, browser, and Docker CI, plus a PR. Research claims require actual artifacts; incomplete experiments stay labeled incomplete.
+
+## Scientific design
+
+- Scenarios have versioned, disjoint training, development, and reserved final-test seeds. Match both side assignments and both maps. Group uncertainty by deployment seed and expose independent training-run variation.
+- The first model gets sparse terminal rewards. Reward shaping is a controlled later experiment only if baseline evidence warrants it.
+- Candidate actions represent one high-level command per decision. Formation movement, combat, and objective control remain deterministic engine behavior. Scripted opponents receive the same decision cadence in comparisons unless a distinct budget is explicitly labeled.
+- Training limits are explicit for steps, wall time, memory, and artifact size. Runs under `runs/` are local and excluded from Git. Model distribution requires a separate artifact plan and hashes.
+
+## Current status
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Repository audit | Complete | Phase 14 merged; v4 simulation and v3/v4 replay paths inspected. |
+| Draft fallback | Complete | Legal pair initialization with tight-resource regression tests. |
+| Command research environment | Complete foundation | Versioned v1 contract, fixed ticks, masks, both sides/maps, deterministic tests. No trained model yet. |
+| Training and evaluation | Pending | No Command learned policy exists yet. |
+| Arena and UI | Pending | Depends on verified agents and artifacts. |
+
+## Decisions and blockers
+
+- Keep `command_engine_v4.py` unchanged for historical v4 replay verification. A drafting-only correction changes newly generated AI rosters under tight custom limits; it cannot retroactively reconstruct a previously recorded fallback roster if one was successfully created under those limits. Existing recordings store both rosters explicitly and therefore remain verifiable.
+- No reserved final-test pool has been opened for this release.
+- Foundation validation: 82 unittest cases, 24 focused pytest cases, 10 frontend tests, and production frontend build passed locally. Browser E2E and Docker build remain release gates.
