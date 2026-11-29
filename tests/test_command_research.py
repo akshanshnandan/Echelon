@@ -55,3 +55,21 @@ def test_independent_custom_rosters_and_resource_fallback():
     tight = CommandEnv(budget=4000, manpower=30)
     tight.reset(seed=5)
     assert len(tight._units("Blue")) == len(tight._units("Red")) == 2
+
+
+def test_seeded_opponent_mixture_and_finite_rewards():
+    a = CommandEnv(opponent=("balanced", "aggressive", "defensive"))
+    b = CommandEnv(opponent=("balanced", "aggressive", "defensive"))
+    for seed in range(6):
+        a.reset(seed=seed)
+        b.reset(seed=seed)
+        assert a.current_opponent == b.current_opponent
+        for _ in range(60):
+            result_a = a.step(0)
+            result_b = b.step(0)
+            np.testing.assert_array_equal(result_a[0], result_b[0])
+            assert np.isfinite(result_a[1])
+            assert result_a[2:] == result_b[2:]
+            if result_a[2]:
+                break
+        assert a.battle.finished

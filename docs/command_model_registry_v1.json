@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "command-ppo-a-seed0-8k",
+      "display_name": "Command PPO-A seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "63a97da13b318b1d19714f8d4d5f61d4830497b24f8ea8c9d37db0b0189c2150",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    },
+    {
+      "id": "command-ppo-a-seed1-8k",
+      "display_name": "Command PPO-A seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "feb2207cc38a1e26da3a91ecf54c2a69f8a32a7dfe3c71e490dd7de68bf90871",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2375,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    },
+    {
+      "id": "command-ppo-a-seed2-8k",
+      "display_name": "Command PPO-A seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "5096968dc3cdac21aba67f182557a4cfdaa87a94715ad339b34361654b09e22e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.00625,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    },
+    {
+      "id": "command-ppo-b-seed0-8k",
+      "display_name": "Command PPO-B seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "e5c7a8cae7c65f7cc35ffc11e349af2b4693f3dcf5dc7381c7f0a7b3df397f68",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.29375,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    },
+    {
+      "id": "command-ppo-b-seed1-8k",
+      "display_name": "Command PPO-B seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "1f457beccacce5178514e0dec948756f826ea980f92071ef3c7d8b4f778c7894",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.3875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    },
+    {
+      "id": "command-ppo-b-seed2-8k",
+      "display_name": "Command PPO-B seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "69203137c098c2f41ae15e1f1305b148d5f51220a5add7014968479fdf67f04a",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.20625,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ]
+    }
+  ],
+  "note": "These are six runs of one algorithm, not six independent AI algorithms."
+}
