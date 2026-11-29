@@ -10,7 +10,8 @@ from pathlib import Path
 def build_registry(research_artifact: Path, evolution_checkpoint: Path | None = None,
                    evolution_evaluation: Path | None = None,
                    selfplay_metadata: Path | None = None,
-                   selfplay_evaluation: Path | None = None):
+                   selfplay_evaluation: Path | None = None,
+                   architecture_artifact: Path | None = None):
     data = json.loads(research_artifact.read_text(encoding="utf-8"))
     models = []
     for run in data["runs"]:
@@ -58,6 +59,34 @@ def build_registry(research_artifact: Path, evolution_checkpoint: Path | None = 
             "known_limitations": ["One self-play training seed", "Score against balanced regressed",
                                   "No reserved final-test evaluation", "Trusted local checkpoint required"],
         })
+    if architecture_artifact:
+        study = json.loads(architecture_artifact.read_text(encoding="utf-8"))
+        for run in study["runs"]:
+            if run["architecture"] != "entity":
+                continue
+            seed = run["seed"]
+            completed = run["continuation"] or run["training"]
+            models.append({
+                "id": f"command-ppo-entity-seed{seed}-8k",
+                "display_name": f"Command PPO entity seed {seed}",
+                "algorithm": "MaskablePPO", "architecture": "shared formation encoder with masked army pooling",
+                "training_method": "mixed scripted opponents; matched MLP comparison",
+                "training_decisions": 8192, "training_seed": seed,
+                "parameter_count": completed["parameter_count"],
+                "checkpoint_sha256": completed["checkpoint_sha256"],
+                "observation_version": 1, "action_version": 1,
+                "ruleset": "Command v4", "supported_battle_sizes": ["skirmish"],
+                "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+                "development_score": run["evaluation_8192"]["summary"]["score"],
+                "inference_requirements": ["Python", "PyTorch", "sb3-contrib", "Gymnasium"],
+                "artifact_location": completed["checkpoint"].replace("\\", "/"),
+                "status": ["trained", "evaluated", "experimental"],
+                "available_for_live_play": False, "artifact_distributed": False,
+                "known_limitations": ["Trained only on 4v4 Open Field as Blue",
+                                      "Fixed-slot action head is not permutation invariant",
+                                      "Short 8,192-decision budget", "No reserved final-test evaluation",
+                                      *( ["Resumed after local timer anomaly"] if run["continuation"] else [] )],
+            })
     if evolution_checkpoint and evolution_evaluation:
         checkpoint = json.loads(evolution_checkpoint.read_text(encoding="utf-8"))
         evaluation = json.loads(evolution_evaluation.read_text(encoding="utf-8"))
@@ -84,7 +113,7 @@ def build_registry(research_artifact: Path, evolution_checkpoint: Path | None = 
                                   "Not final-test evaluated"],
         })
     return {"schema_version": 1, "models": models,
-            "note": "PPO-A, PPO-B, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."}
+            "note": "PPO-A, PPO-B, entity, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."}
 
 
 def main():
@@ -95,9 +124,11 @@ def main():
     parser.add_argument("--evolution-evaluation", type=Path, default=Path("docs/command_cem_development_v1.json"))
     parser.add_argument("--selfplay-metadata", type=Path, default=Path("docs/command_selfplay_metadata_v1.json"))
     parser.add_argument("--selfplay-evaluation", type=Path, default=Path("docs/command_selfplay_balanced_dev_v1.json"))
+    parser.add_argument("--architecture-artifact", type=Path, default=Path("docs/command_architecture_dev_v1.json"))
     args = parser.parse_args()
     result = build_registry(args.research_artifact, args.evolution_checkpoint, args.evolution_evaluation,
-                            args.selfplay_metadata, args.selfplay_evaluation)
+                            args.selfplay_metadata, args.selfplay_evaluation,
+                            args.architecture_artifact)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(f"Wrote {len(result['models'])} experimental local-only model entries to {args.output}")
 

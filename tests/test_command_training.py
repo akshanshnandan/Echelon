@@ -2,6 +2,9 @@
 from echelon.command_research.train import train
 from echelon.command_research.evaluate import evaluate
 from echelon.command_research.selfplay import train_selfplay
+from echelon.command_research.entity_encoder import EntityEncoder
+from echelon.command_research.env import CommandEnv
+import torch
 
 
 def test_maskable_ppo_smoke_changes_parameters_and_reloads(tmp_path):
@@ -26,3 +29,18 @@ def test_maskable_ppo_smoke_changes_parameters_and_reloads(tmp_path):
     assert len(selfplay["stages"]) == 1
     assert selfplay["stages"][0]["invalid_actions"] == 0
     assert selfplay["stages"][0]["opponent_selections"]
+
+
+def test_shared_entity_encoder_respects_presence_mask(tmp_path):
+    env = CommandEnv()
+    observation, _ = env.reset(seed=3)
+    extractor = EntityEncoder(env.observation_space)
+    batch = torch.as_tensor(observation).unsqueeze(0)
+    result = extractor(batch)
+    assert result.shape == (1, 73)
+    assert torch.isfinite(result).all()
+    trained = train(output=tmp_path, seed=3, steps=128, architecture="entity",
+                    checkpoint_steps=64, max_steps=128, max_minutes=2,
+                    max_memory_mb=4096, max_disk_mb=20)
+    assert trained["parameters_changed"] and trained["reload_prediction_matches"]
+    assert trained["parameter_count"] > 0

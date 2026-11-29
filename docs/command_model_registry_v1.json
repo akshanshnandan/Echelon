@@ -276,6 +276,123 @@
       ]
     },
     {
+      "id": "command-ppo-entity-seed0-8k",
+      "display_name": "Command PPO entity seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "495221a5d590e01f46fc3d485b37a4e7cfd0c0f60227df6c1863001d7ac4b44d",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_clean_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-seed1-8k",
+      "display_name": "Command PPO entity seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "349fe0a459825e784f8a433601d12ce8e3ba6d98cde7d32f512a551ea7c11e7e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_b8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-seed2-8k",
+      "display_name": "Command PPO entity seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "279c67af129422b58aa8cbcfa260acfc9368551556524b18c5ed534432f68c65",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.3,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_clean_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ]
+    },
+    {
       "id": "command-cem-seed0-gen5",
       "display_name": "Command CEM candidate general",
       "algorithm": "Cross-Entropy Method",
@@ -315,5 +432,5 @@
       ]
     }
   ],
-  "note": "PPO-A, PPO-B, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."
+  "note": "PPO-A, PPO-B, entity, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."
 }

@@ -14,6 +14,7 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await page.getByRole("button", { name: "Experiments" }).click();
   await expect(page.getByRole("img", { name: /Development score/ })).toBeVisible();
   await expect(page.getByText("command-ppo-a-seed0-8k")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "State encoder comparison" })).toBeVisible();
   await page.screenshot({ path: "../docs/phase18_experiments.png", fullPage: true });
   await page.getByRole("button", { name: "Model registry" }).click();
   await expect(page.getByText("Command CEM candidate general")).toBeVisible();

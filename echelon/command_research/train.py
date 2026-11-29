@@ -19,6 +19,7 @@ from sb3_contrib import MaskablePPO
 from stable_baselines3.common.callbacks import BaseCallback
 
 from .env import ACTION_VERSION, OBSERVATION_VERSION, CommandEnv
+from .entity_encoder import EntityEncoder
 
 
 def process_memory_mb():
@@ -108,7 +109,7 @@ class BudgetCallback(BaseCallback):
 
 
 def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
-          resume: Path | None = None, max_steps=100_000, max_minutes=30.0,
+          architecture: str = "mlp", resume: Path | None = None, max_steps=100_000, max_minutes=30.0,
           max_memory_mb=4096.0, max_disk_mb=512.0, checkpoint_steps=2048):
     if not 1 <= steps <= max_steps or not 1 <= checkpoint_steps <= max_steps:
         raise ValueError("Training step limits are invalid")
@@ -116,6 +117,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise ValueError("Resource limits must be positive")
     if opponent not in ("balanced", "mixture"):
         raise ValueError("Unknown training opponent configuration")
+    if architecture not in ("mlp", "entity"):
+        raise ValueError("Unknown training architecture")
     output.mkdir(parents=True, exist_ok=True)
     if directory_mb(output) >= max_disk_mb:
         raise ValueError("Output directory already exceeds disk limit")
@@ -125,13 +128,17 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     if resume:
         model = MaskablePPO.load(resume, env=env, device="cpu")
     else:
+        policy_kwargs = ({"features_extractor_class": EntityEncoder} if architecture == "entity" else None)
         model = MaskablePPO("MlpPolicy", env, seed=seed, n_steps=64, batch_size=64,
-                            learning_rate=3e-4, gamma=0.99, verbose=0, device="cpu")
+                            learning_rate=3e-4, gamma=0.99, verbose=0, device="cpu",
+                            policy_kwargs=policy_kwargs)
     before = parameter_hash(model)
     started = perf_counter()
     callback = BudgetCallback(output=output, started=started, max_minutes=max_minutes,
                               max_memory_mb=max_memory_mb, max_disk_mb=max_disk_mb,
                               checkpoint_steps=checkpoint_steps)
+    if resume:
+        callback.next_checkpoint = model.num_timesteps + checkpoint_steps
     model.learn(total_timesteps=steps, callback=callback, reset_num_timesteps=resume is None)
     final_path = output / "train_final.zip"
     model.save(final_path)
@@ -148,7 +155,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     metadata = {
         "schema_version": 1, "ruleset_version": 4,
         "observation_version": OBSERVATION_VERSION, "action_version": ACTION_VERSION,
-        "algorithm": "MaskablePPO", "architecture": "MlpPolicy",
+        "algorithm": "MaskablePPO", "architecture": architecture,
+        "parameter_count": sum(parameter.numel() for parameter in model.policy.parameters()),
         "opponent": opponent, "seed": seed, "requested_steps": steps,
         "completed_steps": model.num_timesteps, "resume_from": str(resume) if resume else None,
         "before_parameter_hash": before, "after_parameter_hash": after,
@@ -178,6 +186,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=256)
     parser.add_argument("--opponent", choices=("balanced", "mixture"), default="balanced")
+    parser.add_argument("--architecture", choices=("mlp", "entity"), default="mlp")
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--max-steps", type=int, default=100_000)
     parser.add_argument("--max-minutes", type=float, default=30)

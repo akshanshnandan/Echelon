@@ -35,6 +35,8 @@
 .experiment-summary strong {font-size:25px;color:#e7c888;}
 .experiment-summary p {color:#bbc9c0;font-size:12px;line-height:1.45;margin:6px 0;}
 .experiment-table td {white-space:nowrap;}
+.architecture-study {margin-top:24px;border-top:1px solid #4c625e;padding-top:20px;}
+.architecture-study h2 {margin:0;font:600 29px "Cormorant Garamond",serif;}
 .registry-layout {display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:15px;}
 .registry-list {display:grid;align-content:start;gap:4px;}
 .registry-list button {display:grid;gap:4px;text-align:left;padding:12px;background:#1d3033;color:#e9e7d9;border:1px solid #405953;}
