@@ -28,6 +28,7 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Repository audit | Complete | Phase 14 merged; v4 simulation and v3/v4 replay paths inspected. |
 | Draft fallback | Complete | Legal pair initialization with tight-resource regression tests. |
 | Command research environment | Complete foundation | Versioned v1 contract, fixed ticks, masks, both sides/maps, deterministic tests. No trained model yet. |
+| Baseline benchmark | Complete development diagnostic | 960 4v4 battles, six policies, 20 matched seeds, two maps/rosters/sides; see `command_baselines.md`. |
 | Training and evaluation | Pending | No Command learned policy exists yet. |
 | Arena and UI | Pending | Depends on verified agents and artifacts. |
 
@@ -35,4 +36,5 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 
 - Keep `command_engine_v4.py` unchanged for historical v4 replay verification. A drafting-only correction changes newly generated AI rosters under tight custom limits; it cannot retroactively reconstruct a previously recorded fallback roster if one was successfully created under those limits. Existing recordings store both rosters explicitly and therefore remain verifiable.
 - No reserved final-test pool has been opened for this release.
+- Development scenario seeds 0–19 are fixed in `command_baselines_dev_v1.json`. Future training should use disjoint seeds starting at 1,000. A reserved final pool will be generated only after checkpoint, metric, and configuration selection is frozen.
 - Foundation validation: 82 unittest cases, 24 focused pytest cases, 10 frontend tests, and production frontend build passed locally. Browser E2E and Docker build remain release gates.

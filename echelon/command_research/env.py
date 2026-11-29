@@ -37,10 +37,14 @@ class CommandEnv(gym.Env):
             raise ValueError("Invalid Command scenario")
         if not isinstance(decision_ticks, int) or not 1 <= decision_ticks <= 100:
             raise ValueError("decision_ticks must be from 1 to 100")
-        if not isinstance(opponent, str) and not callable(getattr(opponent, "decide", None)):
-            raise ValueError("Opponent must be a personality or a controller with decide(battle)")
-        if isinstance(opponent, str) and opponent not in ("balanced", "aggressive", "defensive"):
+        personalities = ("balanced", "aggressive", "defensive")
+        if isinstance(opponent, (tuple, list)):
+            if not opponent or any(name not in personalities for name in opponent):
+                raise ValueError("Unknown opponent personality")
+        elif isinstance(opponent, str) and opponent not in personalities:
             raise ValueError("Unknown opponent personality")
+        elif not isinstance(opponent, str) and not callable(getattr(opponent, "decide", None)):
+            raise ValueError("Opponent must be a personality or a controller with decide(battle)")
         self.size, self.map_name = size, map_name
         self.roster, self.enemy_roster = roster, enemy_roster
         self.agent_army, self.opponent = agent_army, opponent
@@ -63,7 +67,9 @@ class CommandEnv(gym.Env):
         if army not in ("Blue", "Red") or map_name not in MAPS:
             raise ValueError("Invalid reset scenario")
         battle_seed = int(self.np_random.integers(0, 2**32))
-        preference = self.opponent if isinstance(self.opponent, str) else "balanced"
+        selected_opponent = (self.opponent[int(self.np_random.integers(len(self.opponent)))]
+                             if isinstance(self.opponent, (tuple, list)) else self.opponent)
+        preference = selected_opponent if isinstance(selected_opponent, str) else "balanced"
         if roster is None and (self.budget is not None or self.manpower is not None):
             roster = ai_draft(self.size, "balanced", battle_seed, self.budget, self.manpower)
         self.battle = CommandBattle(battle_seed, map_name, roster, size=self.size,
@@ -71,11 +77,12 @@ class CommandEnv(gym.Env):
                                     manpower=self.manpower, opponent=preference,
                                     human_army=army, morale_rules=self.morale_rules)
         self.current_army = army
-        self.general = (CommandGeneral("Red" if army == "Blue" else "Blue", self.opponent,
+        self.general = (CommandGeneral("Red" if army == "Blue" else "Blue", selected_opponent,
                                        interval=self.decision_ticks)
-                        if isinstance(self.opponent, str) else self.opponent)
-        if not isinstance(self.opponent, str) and callable(getattr(self.general, "reset", None)):
+                        if isinstance(selected_opponent, str) else selected_opponent)
+        if not isinstance(selected_opponent, str) and callable(getattr(self.general, "reset", None)):
             self.general.reset(self.battle)
+        self.current_opponent = preference
         self.decisions = self.invalid_actions = 0
         return self._observation(), self._info()
 
@@ -174,6 +181,7 @@ class CommandEnv(gym.Env):
     def _info(self):
         return {"ruleset_version": 4, "observation_version": OBSERVATION_VERSION,
                 "action_version": ACTION_VERSION, "army": getattr(self, "current_army", self.agent_army),
+                "opponent": getattr(self, "current_opponent", None),
                 "tick": self.battle.tick, "winner": self.battle.winner,
                 "reason": self.battle.reason, "decisions": self.decisions,
                 "invalid_actions": self.invalid_actions}
