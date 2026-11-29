@@ -30,7 +30,8 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Command research environment | Complete foundation | Versioned v1 contract, fixed ticks, masks, both sides/maps, deterministic tests. No trained model yet. |
 | Baseline benchmark | Complete development diagnostic | 960 4v4 battles, six policies, 20 matched seeds, two maps/rosters/sides; see `command_baselines.md`. |
 | PPO smoke and development experiment | Complete small study | Six 8,192-decision runs, A/B with three seeds each, checkpoint comparisons, 1,920 development evaluations; see `command_ppo_report.md`. Longer training and final testing remain pending. |
-| Evolution, self-play, neural architecture | Pending | Requires stronger baseline and a shared controller interface. |
+| Evolution | Complete first development run | Five-generation CEM search, outcome fitness, resumable JSON, 160 matched development battles; see `command_evolution_report.md`. More seeds and final testing remain pending. |
+| Self-play and neural architecture | Pending | Requires a stronger baseline and a shared controller interface. |
 | Arena and UI | Pending | Depends on verified agents and artifacts. |
 
 ## Decisions and blockers

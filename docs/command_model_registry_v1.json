@@ -234,7 +234,46 @@
         "Not final-test evaluated",
         "Requires trusted local checkpoint and training stack"
       ]
+    },
+    {
+      "id": "command-cem-seed0-gen5",
+      "display_name": "Command CEM candidate general",
+      "algorithm": "Cross-Entropy Method",
+      "architecture": "linear candidate scorer",
+      "training_method": "outcome fitness on seeded simulated battles",
+      "training_battles": 960,
+      "training_decisions": 28501,
+      "objective_evaluations": 60,
+      "training_seed": 0,
+      "parameter_count": 9,
+      "checkpoint_sha256": "d1c2845d4bee8c00ab5aa6216ef0bab0623a895e1d9d1a7c7c665a2e4977973e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2625,
+      "inference_requirements": [
+        "Python standard library",
+        "NumPy",
+        "Gymnasium"
+      ],
+      "artifact_location": "docs/command_cem_checkpoint_v1.json",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": true,
+      "known_limitations": [
+        "One evolutionary seed and five generations",
+        "Only balanced development opponent evaluated",
+        "Not final-test evaluated"
+      ]
     }
   ],
-  "note": "These are six runs of one algorithm, not six independent AI algorithms."
+  "note": "The six PPO entries are runs of one algorithm; CEM is a distinct optimization algorithm."
 }
