@@ -1,0 +1,2921 @@
+{
+  "schema_version": 1,
+  "scenario_pool": "development-v1",
+  "checkpoint": "runs\\command_selfplay_seed0\\train_final.zip",
+  "opponent": "balanced",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "summary": {
+    "battles": 160,
+    "wins": 45,
+    "draws": 0,
+    "losses": 115,
+    "score": 0.28125,
+    "mean_reward": -0.4375,
+    "mean_decisions": 31.69375,
+    "invalid_actions": 0,
+    "mean_inference_ms": 1.0163478412185203
+  },
+  "battles": [
+    {
+      "seed": 0,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 29,
+      "ticks": 863,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.3805724137737656
+    },
+    {
+      "seed": 0,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9112783332360171
+    },
+    {
+      "seed": 0,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 615,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 18.643257143031363
+    },
+    {
+      "seed": 0,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 799,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.6451333332817606
+    },
+    {
+      "seed": 0,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.0190750000523014
+    },
+    {
+      "seed": 0,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8618799996232459
+    },
+    {
+      "seed": 0,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8132500001270923
+    },
+    {
+      "seed": 0,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8393466669076588
+    },
+    {
+      "seed": 1,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4293700000659253
+    },
+    {
+      "seed": 1,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.3421549999596512
+    },
+    {
+      "seed": 1,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 615,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7894761904372856
+    },
+    {
+      "seed": 1,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 614,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7754904763714876
+    },
+    {
+      "seed": 1,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.051763333452982
+    },
+    {
+      "seed": 1,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 2.04054666707331
+    },
+    {
+      "seed": 1,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 22,
+      "ticks": 645,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.9291045456074327
+    },
+    {
+      "seed": 1,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.6818466666639627
+    },
+    {
+      "seed": 2,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4848800001345808
+    },
+    {
+      "seed": 2,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9981383331857311
+    },
+    {
+      "seed": 2,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8075333334134138
+    },
+    {
+      "seed": 2,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 795,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8031481480025427
+    },
+    {
+      "seed": 2,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 424,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.823359999776585
+    },
+    {
+      "seed": 2,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8307133328344207
+    },
+    {
+      "seed": 2,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8343642855054766
+    },
+    {
+      "seed": 2,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.813666666605665
+    },
+    {
+      "seed": 3,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 29,
+      "ticks": 861,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7876965521126263
+    },
+    {
+      "seed": 3,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9141966664780435
+    },
+    {
+      "seed": 3,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.049533333397925
+    },
+    {
+      "seed": 3,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 615,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.2460190474008588
+    },
+    {
+      "seed": 3,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.0364850003194686
+    },
+    {
+      "seed": 3,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8970066669765705
+    },
+    {
+      "seed": 3,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5986266666392718
+    },
+    {
+      "seed": 3,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.637493333730769
+    },
+    {
+      "seed": 4,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6281516666300982
+    },
+    {
+      "seed": 4,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6214949999654588
+    },
+    {
+      "seed": 4,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 624,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6678428573996782
+    },
+    {
+      "seed": 4,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 624,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7271428564438663
+    },
+    {
+      "seed": 4,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 423,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7467600005232574
+    },
+    {
+      "seed": 4,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6986866663889183
+    },
+    {
+      "seed": 4,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7051000006218341
+    },
+    {
+      "seed": 4,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5910466667652751
+    },
+    {
+      "seed": 5,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7633283335356585
+    },
+    {
+      "seed": 5,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6028600000111813
+    },
+    {
+      "seed": 5,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 409,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5487357146713683
+    },
+    {
+      "seed": 5,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 784,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6209629629867979
+    },
+    {
+      "seed": 5,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9284683337682509
+    },
+    {
+      "seed": 5,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 440,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9618199997930788
+    },
+    {
+      "seed": 5,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 47,
+      "ticks": 1394,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6229276596252717
+    },
+    {
+      "seed": 5,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 28,
+      "ticks": 815,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5883500002060568
+    },
+    {
+      "seed": 6,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.584776666861823
+    },
+    {
+      "seed": 6,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.548766666482455
+    },
+    {
+      "seed": 6,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5505037037504802
+    },
+    {
+      "seed": 6,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 625,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5499952376773026
+    },
+    {
+      "seed": 6,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.700699999712621
+    },
+    {
+      "seed": 6,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.467673333051304
+    },
+    {
+      "seed": 6,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4927999990114975
+    },
+    {
+      "seed": 6,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.502579999457036
+    },
+    {
+      "seed": 7,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.5137383332936831
+    },
+    {
+      "seed": 7,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.1416166667307455
+    },
+    {
+      "seed": 7,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 25,
+      "ticks": 721,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7701399999496061
+    },
+    {
+      "seed": 7,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 792,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6418481484784193
+    },
+    {
+      "seed": 7,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5546799996712556
+    },
+    {
+      "seed": 7,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5733399996339964
+    },
+    {
+      "seed": 7,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 30,
+      "ticks": 872,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.2301200002790817
+    },
+    {
+      "seed": 7,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.5192999996846386
+    },
+    {
+      "seed": 8,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 926,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8888677418121181
+    },
+    {
+      "seed": 8,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 926,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7279741932448345
+    },
+    {
+      "seed": 8,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 43,
+      "ticks": 1289,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7094953488863106
+    },
+    {
+      "seed": 8,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6294616665400099
+    },
+    {
+      "seed": 8,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 423,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6009600001561921
+    },
+    {
+      "seed": 8,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5669666660348108
+    },
+    {
+      "seed": 8,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 808,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6358444441974387
+    },
+    {
+      "seed": 8,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5633933341111211
+    },
+    {
+      "seed": 9,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6088899997242455
+    },
+    {
+      "seed": 9,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5663133334868083
+    },
+    {
+      "seed": 9,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 794,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5623666662291659
+    },
+    {
+      "seed": 9,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 785,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6740000001930943
+    },
+    {
+      "seed": 9,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 423,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6399199997152513
+    },
+    {
+      "seed": 9,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8817066673752075
+    },
+    {
+      "seed": 9,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6530066664709011
+    },
+    {
+      "seed": 9,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5802733333742557
+    },
+    {
+      "seed": 10,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 928,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5584290322017735
+    },
+    {
+      "seed": 10,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 29,
+      "ticks": 863,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.679186206604033
+    },
+    {
+      "seed": 10,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5610857146426237
+    },
+    {
+      "seed": 10,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5549481482173886
+    },
+    {
+      "seed": 10,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 32,
+      "ticks": 931,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6026906251008768
+    },
+    {
+      "seed": 10,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7552799999151224
+    },
+    {
+      "seed": 10,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 23,
+      "ticks": 685,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.554369564507278
+    },
+    {
+      "seed": 10,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5808733335773771
+    },
+    {
+      "seed": 11,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 29,
+      "ticks": 864,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5533793105157735
+    },
+    {
+      "seed": 11,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 928,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7053387092920246
+    },
+    {
+      "seed": 11,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 25,
+      "ticks": 723,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8051319992227945
+    },
+    {
+      "seed": 11,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6675857148366049
+    },
+    {
+      "seed": 11,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6381599998348975
+    },
+    {
+      "seed": 11,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6937133330211509
+    },
+    {
+      "seed": 11,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 426,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.5969133334389578
+    },
+    {
+      "seed": 11,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4789666662788175
+    },
+    {
+      "seed": 12,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4145666667900514
+    },
+    {
+      "seed": 12,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 29,
+      "ticks": 861,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.2197241380033967
+    },
+    {
+      "seed": 12,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 624,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8658714279937114
+    },
+    {
+      "seed": 12,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 614,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.805504761436688
+    },
+    {
+      "seed": 12,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7612133334987448
+    },
+    {
+      "seed": 12,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6067533334620142
+    },
+    {
+      "seed": 12,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 22,
+      "ticks": 639,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5812090909206414
+    },
+    {
+      "seed": 12,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 441,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.729519999489033
+    },
+    {
+      "seed": 13,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6477600000531917
+    },
+    {
+      "seed": 13,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6336350000007466
+    },
+    {
+      "seed": 13,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 614,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.500985714214732
+    },
+    {
+      "seed": 13,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.3761300000017702
+    },
+    {
+      "seed": 13,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 424,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.238093332843467
+    },
+    {
+      "seed": 13,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 444,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4657600004284177
+    },
+    {
+      "seed": 13,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.529557142930571
+    },
+    {
+      "seed": 13,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 28,
+      "ticks": 821,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4893321432672175
+    },
+    {
+      "seed": 14,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9295033332212673
+    },
+    {
+      "seed": 14,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 928,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7873419356568071
+    },
+    {
+      "seed": 14,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 22,
+      "ticks": 656,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7694363642010351
+    },
+    {
+      "seed": 14,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.597919047625813
+    },
+    {
+      "seed": 14,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 33,
+      "ticks": 983,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.8099606059135332
+    },
+    {
+      "seed": 14,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6840999994892627
+    },
+    {
+      "seed": 14,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 23,
+      "ticks": 685,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6070478260010966
+    },
+    {
+      "seed": 14,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5937266665569041
+    },
+    {
+      "seed": 15,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6046500003018688
+    },
+    {
+      "seed": 15,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5600300003910282
+    },
+    {
+      "seed": 15,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 799,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.288351851717043
+    },
+    {
+      "seed": 15,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 22,
+      "ticks": 659,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4641409093614626
+    },
+    {
+      "seed": 15,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": -1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4598966665289481
+    },
+    {
+      "seed": 15,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.3808866666901547
+    },
+    {
+      "seed": 15,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 33,
+      "ticks": 964,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.697972727208363
+    },
+    {
+      "seed": 15,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4995000005001202
+    },
+    {
+      "seed": 16,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.232591666606216
+    },
+    {
+      "seed": 16,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Red",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7774099999248089
+    },
+    {
+      "seed": 16,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 796,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7867888892144913
+    },
+    {
+      "seed": 16,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9143666663606252
+    },
+    {
+      "seed": 16,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.249183333311521
+    },
+    {
+      "seed": 16,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 440,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7879933330211012
+    },
+    {
+      "seed": 16,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 21,
+      "ticks": 624,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.2051714284531219
+    },
+    {
+      "seed": 16,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 613,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.288185714483483
+    },
+    {
+      "seed": 17,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.290060000186107
+    },
+    {
+      "seed": 17,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 49,
+      "ticks": 1462,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.1531755103069186
+    },
+    {
+      "seed": 17,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 786,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7866629630034031
+    },
+    {
+      "seed": 17,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 28,
+      "ticks": 831,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6343428571459039
+    },
+    {
+      "seed": 17,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 422,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5611133334847788
+    },
+    {
+      "seed": 17,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.0320000001229346
+    },
+    {
+      "seed": 17,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 797,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.5228518522808034
+    },
+    {
+      "seed": 17,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.0965800000121817
+    },
+    {
+      "seed": 18,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6467816667282023
+    },
+    {
+      "seed": 18,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 31,
+      "ticks": 927,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.629919354973789
+    },
+    {
+      "seed": 18,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 31,
+      "ticks": 915,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.372970968077425
+    },
+    {
+      "seed": 18,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 788,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.4701370365165294
+    },
+    {
+      "seed": 18,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6575366665856563
+    },
+    {
+      "seed": 18,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5543533336701026
+    },
+    {
+      "seed": 18,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 14,
+      "ticks": 413,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.561285714346533
+    },
+    {
+      "seed": 18,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 442,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5541933336644433
+    },
+    {
+      "seed": 19,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "time_limit",
+      "reward": 1.0,
+      "decisions": 60,
+      "ticks": 1800,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.890741666626127
+    },
+    {
+      "seed": 19,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 30,
+      "ticks": 899,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6912533335707849
+    },
+    {
+      "seed": 19,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 21,
+      "ticks": 614,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.686238094896821
+    },
+    {
+      "seed": 19,
+      "map": "open_field",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 27,
+      "ticks": 801,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.7491481481809859
+    },
+    {
+      "seed": 19,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Blue",
+      "winner": "Red",
+      "reason": "elimination",
+      "reward": -1.0,
+      "decisions": 40,
+      "ticks": 1194,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.6400724997547513
+    },
+    {
+      "seed": 19,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.5519599998175787
+    },
+    {
+      "seed": 19,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Blue",
+      "winner": "Blue",
+      "reason": "elimination",
+      "reward": 1.0,
+      "decisions": 22,
+      "ticks": 644,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 0.9684681815336014
+    },
+    {
+      "seed": 19,
+      "map": "ridge_forest",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "army": "Red",
+      "winner": "Blue",
+      "reason": "objective",
+      "reward": -1.0,
+      "decisions": 15,
+      "ticks": 443,
+      "invalid_actions": 0,
+      "inference_ms_per_decision": 1.5138799994019791
+    }
+  ]
+}

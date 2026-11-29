@@ -1,6 +1,7 @@
 """Small end-to-end learning check, requiring the full research install."""
 from echelon.command_research.train import train
 from echelon.command_research.evaluate import evaluate
+from echelon.command_research.selfplay import train_selfplay
 
 
 def test_maskable_ppo_smoke_changes_parameters_and_reloads(tmp_path):
@@ -17,3 +18,11 @@ def test_maskable_ppo_smoke_changes_parameters_and_reloads(tmp_path):
     report = evaluate(tmp_path / "train_final.zip", seeds=range(1))
     assert report["summary"]["battles"] == 8
     assert report["summary"]["invalid_actions"] == 0
+    selfplay = train_selfplay(start_checkpoint=tmp_path / "train_final.zip",
+                              independent_checkpoint=tmp_path / "train_final.zip",
+                              output=tmp_path / "selfplay", stages=1, steps_per_stage=64,
+                              max_minutes=2, max_memory_mb=4096, max_disk_mb=20)
+    assert selfplay["parameters_changed"]
+    assert len(selfplay["stages"]) == 1
+    assert selfplay["stages"][0]["invalid_actions"] == 0
+    assert selfplay["stages"][0]["opponent_selections"]

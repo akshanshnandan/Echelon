@@ -31,7 +31,8 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Baseline benchmark | Complete development diagnostic | 960 4v4 battles, six policies, 20 matched seeds, two maps/rosters/sides; see `command_baselines.md`. |
 | PPO smoke and development experiment | Complete small study | Six 8,192-decision runs, A/B with three seeds each, checkpoint comparisons, 1,920 development evaluations; see `command_ppo_report.md`. Longer training and final testing remain pending. |
 | Evolution | Complete first development run | Five-generation CEM search, outcome fitness, resumable JSON, 160 matched development battles; see `command_evolution_report.md`. More seeds and final testing remain pending. |
-| Self-play and neural architecture | Pending | Requires a stronger baseline and a shared controller interface. |
+| Self-play | Complete first bounded development run | Two-stage PPO continuation with scripted, frozen, and independent opponents. Balanced score regressed; see `command_selfplay_report.md`. More seeds and automatic stage resume remain pending. |
+| Neural architecture | Pending | Requires stronger MLP baseline and a controlled compute budget. |
 | Two-agent runner and tournament | Complete development foundation | v5 independent replay verification, 192 scripted/CEM and 320 mixed tournament battles, JSON/CSV exports; see `command_arena_tournament.md`. |
 | Browser Arena and Lab | Partial | Two archived AI duels and four artifact-driven Lab views. Public live inference, free model pairing, and product-wide redesign remain pending. |
 

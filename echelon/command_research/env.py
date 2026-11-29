@@ -82,7 +82,7 @@ class CommandEnv(gym.Env):
                         if isinstance(selected_opponent, str) else selected_opponent)
         if not isinstance(selected_opponent, str) and callable(getattr(self.general, "reset", None)):
             self.general.reset(self.battle)
-        self.current_opponent = preference
+        self.current_opponent = getattr(self.general, "identifier", preference)
         self.decisions = self.invalid_actions = 0
         return self._observation(), self._info()
 

@@ -236,6 +236,46 @@
       ]
     },
     {
+      "id": "command-ppo-selfplay-seed0-12k",
+      "display_name": "Command PPO self-play seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "continued PPO-B against scripted, frozen history, and independent PPO mixture",
+      "training_decisions": 12288,
+      "additional_selfplay_decisions": 4096,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "81ba32ef7cd0e1e601e273c8cc8761d71f788449a0d9c8c0fa77da4a0770f761",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19 vs balanced; separate 2-seed head-to-head pool",
+      "development_score": 0.28125,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "One self-play training seed",
+        "Score against balanced regressed",
+        "No reserved final-test evaluation",
+        "Trusted local checkpoint required"
+      ]
+    },
+    {
       "id": "command-cem-seed0-gen5",
       "display_name": "Command CEM candidate general",
       "algorithm": "Cross-Entropy Method",
@@ -275,5 +315,5 @@
       ]
     }
   ],
-  "note": "The six PPO entries are runs of one algorithm; CEM is a distinct optimization algorithm."
+  "note": "PPO-A, PPO-B, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."
 }
