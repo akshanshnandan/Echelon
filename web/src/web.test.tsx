@@ -10,6 +10,7 @@ import { Battlefield } from "./Battlefield";
 import { Setup } from "./Setup";
 import { replaySnapshot, validateReplay } from "./replay";
 import { commandStateAt, validateCommandReplay } from "./commandReplay";
+import archivedDuel from "../public/research/balanced_vs_cem.json";
 import type { Config, Order, Snapshot } from "./types";
 
 const config: Config = {
@@ -84,6 +85,18 @@ const state: Snapshot = {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe("recorded AI duel", () => {
+  it("loads an authentic v5 recording and rejects a reordered command", () => {
+    const record = validateCommandReplay(archivedDuel);
+    expect(record.version).toBe(5);
+    expect(record.agents?.Blue.identifier).toBe("command-general-balanced");
+    expect(commandStateAt(record, record.final.tick).winner).toBe(record.final.winner);
+    const altered = structuredClone(archivedDuel);
+    altered.commands[0].sequence = 9;
+    expect(() => validateCommandReplay(altered)).toThrow("order sequence");
+  });
 });
 
 describe("army setup", () => {

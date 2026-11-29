@@ -32,7 +32,8 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | PPO smoke and development experiment | Complete small study | Six 8,192-decision runs, A/B with three seeds each, checkpoint comparisons, 1,920 development evaluations; see `command_ppo_report.md`. Longer training and final testing remain pending. |
 | Evolution | Complete first development run | Five-generation CEM search, outcome fitness, resumable JSON, 160 matched development battles; see `command_evolution_report.md`. More seeds and final testing remain pending. |
 | Self-play and neural architecture | Pending | Requires a stronger baseline and a shared controller interface. |
-| Arena and UI | Pending | Depends on verified agents and artifacts. |
+| Two-agent runner and tournament | Complete development foundation | v5 independent replay verification, 192 scripted/CEM and 320 mixed tournament battles, JSON/CSV exports; see `command_arena_tournament.md`. |
+| Browser Arena and Lab | Partial | Two archived AI duels and four artifact-driven Lab views. Public live inference, free model pairing, and product-wide redesign remain pending. |
 
 ## Decisions and blockers
 
@@ -40,4 +41,6 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 - No reserved final-test pool has been opened for this release.
 - Development scenario seeds 0–19 are fixed in `command_baselines_dev_v1.json`. Future training should use disjoint seeds starting at 1,000. A reserved final pool will be generated only after checkpoint, metric, and configuration selection is frozen.
 - PPO development data is archived in `command_ppo_development_v1.json`; its six checkpoints remain local under ignored `runs/`. Registry entries are experimental and unavailable for public inference.
+- Version 5 recordings add independent agent control while preserving v3/v4 replay handling. The browser observes archived v5 battles only; no unbounded public simulation endpoint was added.
+- Arena/Lab validation: 82 legacy unittest cases, 37 focused pytest cases, 11 frontend tests, 16 browser E2E scenarios, and a production frontend build passed locally. Docker Desktop's Linux daemon was unavailable locally; the GitHub Actions container job is the pending Docker gate. Two original WebM captures and four Lab screenshots were produced from the running browser.
 - Foundation validation: 82 unittest cases, 24 focused pytest cases, 10 frontend tests, and production frontend build passed locally. Browser E2E and Docker build remain release gates.

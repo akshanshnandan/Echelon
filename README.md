@@ -17,6 +17,7 @@ Echelon is a Python research project and browser-playable tactical strategy game
 - **Command Mode:** The recommended browser mode now offers 4v4, 8v8, or 15v15 battles, resource-limited independent army drafts, programmed real-time opponents, morale withdrawal and limited rallying, and deterministic version 4 replays. Existing version 3 recordings still play and verify. See the [Phase 14 guide](docs/phase14_command_expansion.md).
 - **Command AI research (in development):** A separate deterministic Gymnasium environment offers versioned army-relative observations and masked high-level commands for 4v4. Six baseline generals were compared in 960 matched development battles. Six short MaskablePPO runs across two training configurations and three seeds each were evaluated on both maps and sides; results vary substantially by seed. See the [benchmark](docs/command_baselines.md), [PPO report](docs/command_ppo_report.md), and [research plan](docs/research_platform_plan.md). These local checkpoints are not public live-play models.
 - **Evolutionary general:** A nine-weight candidate policy was optimized by CEM using 960 real simulated training battles, then scored 26.3% against balanced CommandGeneral in 160 development battles. The numeric checkpoint and [experiment report](docs/command_evolution_report.md) are published; this is one short run, not a final algorithm ranking.
+- **AI Arena and Laboratory (development branch):** Independently controlled agents can play matched Command v4 battles with model-free verified v5 recordings. A reproducible [round robin](docs/command_arena_tournament.md) exports battle-level JSON/CSV. The browser Lab shows archived AI duels, a matchup matrix, actual checkpoint curves, and model cards from versioned data. [Arena screenshot](docs/phase18_arena.png) · [experiment screenshot](docs/phase18_experiments.png). Live trained-model inference is not enabled.
 - **Field command interface:** Original vector formations and terrain, drag selection, camera pan and zoom, a live Command battle on the landing page, and browser playback of version 3 recordings. See the [Phase 12 visual guide](docs/phase12_visual.md).
 - **Public beta preparation:** Optional consent-based PostHog events, account-free rating feedback, request limits, and session-expiration recovery. See the [Phase 13 guide](docs/phase13_public_beta.md).
 
@@ -150,6 +151,23 @@ Score is `(wins + 0.5 × draws) / battles`. Rows use different scenario pools an
 The selected policy improved its final-test score against RandomGeneral by **6.4 percentage points**. Against HeuristicGeneral the observed gain was **4.8 points**, but the paired 95% deployment-group interval was **−2.0 to +11.4 points**. **Improvement against HeuristicGeneral is not yet statistically conclusive**, and the policy still scores below 50% against it. The [frozen selection](docs/phase7_selection.json) and [archived final-test report](docs/phase7_final_test.json) preserve the choice and per-deployment results. The final-test pool is not used for further checkpoint selection.
 
 ## Project layout and roadmap
+
+```mermaid
+flowchart LR
+  A[Command v4 engine] --> B[Command research environment]
+  A --> C[Two-agent Arena runner]
+  B --> D[Masked PPO training]
+  B --> E[CEM outcome search]
+  D --> C
+  E --> C
+  C --> F[Version 5 authoritative recording]
+  F --> G[Lightweight replay verifier]
+  F --> H[Browser spectator]
+  I[Versioned research artifacts] --> J[AI Laboratory]
+  C --> I
+```
+
+Classic and Expanded keep their separate engines, checkpoint contracts, and replay paths. The public browser reads archived research artifacts and verified recordings; training dependencies remain outside `requirements-web.txt`.
 
 | Path | Responsibility |
 | --- | --- |

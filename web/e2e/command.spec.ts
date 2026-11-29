@@ -35,3 +35,14 @@ test("Command tap controls fit a mobile viewport", async ({ page }) => {
   await expect(page.getByText(/MOVE · HP/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("archived AI duel plays from version 5 recording", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Replays" }).click();
+  await page.getByRole("button", { name: "Open recorded AI duel" }).click();
+  await expect(page.getByText(/command-general-balanced \(Blue\) vs command-cem-seed0-gen5/)).toBeVisible();
+  await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
+  await page.getByRole("button", { name: "Play Command replay" }).click();
+  await expect(page.getByText("Recorded events")).toBeVisible();
+  await page.screenshot({ path: "../docs/phase17_ai_duel_replay.png", fullPage: true });
+});

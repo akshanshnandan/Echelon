@@ -8,7 +8,7 @@ from echelon.command_general_v4 import CommandGeneral
 from echelon.command_game import CommandGame
 from echelon.command_recording import verify
 from fastapi.testclient import TestClient
-from echelon.web_api import app
+from echelon.web_api import app, rate_limiter
 
 
 @pytest.mark.parametrize("size,count", [("skirmish", 4), ("field", 8), ("grand", 15)])
@@ -135,6 +135,10 @@ def test_public_api_grand_and_independent_rosters():
 
 
 def test_concurrent_grand_sessions():
+    # This test deliberately creates eight sessions; prior API tests may have
+    # consumed the same process-local per-address create quota.
+    with rate_limiter.lock:
+        rate_limiter.buckets.clear()
     client = TestClient(app)
     keys = [client.post("/api/command", json={"size": "grand", "seed": seed}).json()["id"] for seed in range(8)]
     with ThreadPoolExecutor(max_workers=6) as pool:

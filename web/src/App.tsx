@@ -3,6 +3,7 @@ import { Battlefield } from "./Battlefield";
 import { CommandView, createCommand } from "./CommandView";
 import type { CommandGame } from "./CommandView";
 import { CommandReplayView } from "./CommandReplayView";
+import { ResearchLab } from "./ResearchLab";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import { LandingBattle } from "./LandingBattle";
@@ -56,6 +57,7 @@ export default function App() {
   const [mode, setMode] = useState<OrderKind>("ADVANCE");
   const [replay, setReplay] = useState<Replay | null>(null);
   const [commandReplay, setCommandReplay] = useState<CommandReplay | null>(null);
+  const [commandReplayVerified, setCommandReplayVerified] = useState(false);
   const [replayIndex, setReplayIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -220,8 +222,9 @@ export default function App() {
     try {
       if (upload.size > 6_000_000) throw new Error("Replay exceeds 6 MB");
       const value = JSON.parse(await upload.text());
-      if (value?.version === 3 && value?.ruleset === "Command") {
+      if ([3,4,5].includes(value?.version) && value?.ruleset === "Command") {
         setCommandReplay(validateCommandReplay(value));
+        setCommandReplayVerified(false);
         setReplay(null);
       } else {
         setReplay(validateReplay(value));
@@ -416,7 +419,7 @@ export default function App() {
               </div>
             )
           ) : commandGame ? (
-            <CommandView initial={commandGame} onNew={newBattle} onReplay={(record) => {setCommandReplay(validateCommandReplay(record));setReplay(null);setView("replay");}} />
+            <CommandView initial={commandGame} onNew={newBattle} onReplay={(record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);setView("replay");}} />
           ) : game ? (
             <div className="game-view page-enter">
               <div className="battle-header">
@@ -596,7 +599,8 @@ export default function App() {
             <div className="section-number">03 / REPLAY</div>
           </div>
           <div className="replay-toolbar">
-            <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
+            <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
+            <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>
               Open Classic sample
             </button>
@@ -619,7 +623,7 @@ export default function App() {
               {error}
             </p>
           )}
-          {commandReplay ? <CommandReplayView record={commandReplay} /> : replay ? (
+          {commandReplay ? <CommandReplayView record={commandReplay} verified={commandReplayVerified} /> : replay ? (
             <div className="replay-layout">
               <section className="panel board-panel">
                 <div className="board-topline">
@@ -720,98 +724,8 @@ export default function App() {
         </main>
       )}
 
-      {view === "lab" && (
-        <main className="content-wrap lab-page page-enter">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">RESEARCH NOTES / VERIFIED RESULTS</span>
-              <h1>Inside the AI laboratory.</h1>
-              <p>
-                What the generals learned, what they did not, and what the
-                evidence actually supports.
-              </p>
-            </div>
-            <div className="section-number">04 / RESEARCH</div>
-          </div>
-          <div className="lab-grid">
-            <section className="panel lab-intro">
-              <span className="eyebrow">THE EXPERIMENT</span>
-              <h2>From random orders to tactical play.</h2>
-              <p>
-                Classic Echelon trained a MaskablePPO policy using a 63-value
-                observation and 396 stable action slots. Legal-action masking
-                prevented impossible moves. The model learned from sparse win,
-                loss, and draw rewards.
-              </p>
-              <p>
-                The four Expanded drafting doctrines are{" "}
-                <strong>programmed strategies</strong>. They are not neural
-                networks, and the Classic policy cannot command custom rosters.
-              </p>
-            </section>
-            <section className="panel lab-stat">
-              <span>PHASE 7 FINAL TEST</span>
-              <strong>97.4%</strong>
-              <p>
-                Selected trained policy score against RandomGeneral over 400
-                matched battles.
-              </p>
-            </section>
-            <section className="panel lab-stat amber">
-              <span>PHASE 7 FINAL TEST</span>
-              <strong>40.9%</strong>
-              <p>
-                Selected policy score against HeuristicGeneral over the same
-                400-scenario design.
-              </p>
-            </section>
-          </div>
-          <section className="panel research-table">
-            <div className="panel-title">
-              <span className="panel-index">01</span>
-              <h2>Frozen checkpoint comparison</h2>
-            </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Policy</th>
-                  <th>vs Random</th>
-                  <th>vs Heuristic</th>
-                  <th>Scenario pool</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Phase 5 trained</td>
-                  <td>91.0%</td>
-                  <td>36.1%</td>
-                  <td>Phase 7 final</td>
-                </tr>
-                <tr>
-                  <td>Selected Phase 6 continuation</td>
-                  <td>97.4%</td>
-                  <td>40.9%</td>
-                  <td>Phase 7 final</td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              The observed 4.8-point gain against HeuristicGeneral had a paired
-              95% deployment-group interval of −2.0 to +11.4 points. It is{" "}
-              <strong>not statistically conclusive</strong>. This page reports
-              frozen results; it does not run training or use the reserved
-              final-test pool for selection.
-            </p>
-            <a
-              href={github + "/blob/main/docs/phase7_final_test.json"}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Read the archived final-test report ↗
-            </a>
-          </section>
-        </main>
-      )}
+      {view === "lab" && <ResearchLab />}
+
 
       {consent === null && !!config?.analytics?.token && <section className="beta-notice" aria-label="Analytics choice">
         <p>Optional usage analytics help improve the beta. Analytics stay off until you choose. No accounts, session recordings, or automatic click tracking.</p>

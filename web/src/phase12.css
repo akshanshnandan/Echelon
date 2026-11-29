@@ -172,6 +172,7 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .war-victory button {margin:5px 8px 0 0;}
 .command-replay {display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;}
 .replay-theater-head {display:flex;justify-content:space-between;gap:10px;background:#273737;color:#e9d6ab;padding:12px;font-size:11px;letter-spacing:.12em;}
+.replay-agent-label {margin:0;padding:10px 12px;background:#263638;color:#f2e5c8;font-size:12px;line-height:1.4;}
 .command-replay-panel {background:#263638;border:1px solid #73806a;padding:18px;min-width:0;}
 .command-replay-panel h2 {font-size:38px;}
 .command-replay-panel p {color:#bac7b9;}
