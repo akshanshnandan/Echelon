@@ -44,7 +44,8 @@ def _score(row, agent):
 
 
 def round_robin(factories, *, seeds=range(4), maps=("open_field", "ridge_forest"),
-                rosters=ROSTERS, decision_ticks=30, record_dir=None):
+                rosters=ROSTERS, decision_ticks=30, record_dir=None,
+                simultaneous_candidates=False):
     seeds = tuple(seeds)
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("Tournament needs distinct scenario seeds")
@@ -58,7 +59,8 @@ def round_robin(factories, *, seeds=range(4), maps=("open_field", "ridge_forest"
                         record = run_battle(factories[blue_name](), factories[red_name](),
                                             seed=seed, map_name=map_name,
                                             blue_roster=roster, red_roster=roster,
-                                            decision_ticks=decision_ticks)
+                                            decision_ticks=decision_ticks,
+                                            simultaneous_candidates=simultaneous_candidates)
                         row = {"first": first, "second": second, "seed": seed,
                                "map": map_name, "size": "skirmish", "roster": list(roster),
                                "assignments": {blue_name: "Blue", red_name: "Red"},
@@ -103,6 +105,7 @@ def round_robin(factories, *, seeds=range(4), maps=("open_field", "ridge_forest"
             "agents": names, "seeds": list(seeds), "maps": list(maps),
             "rosters": [list(roster) for roster in rosters],
             "decision_ticks": decision_ticks, "matrix": matrix, "battles": rows,
+            "decision_order": "simultaneous_choice_blue_then_red_apply" if simultaneous_candidates else "blue_then_red",
             "rating_method": None,
             "rating_note": "No single rating is reported for this small development pool; compare paired matrix cells."}
 

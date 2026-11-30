@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scenario_pool": "training-v2",
+  "targets": [25024, 50048, 100032, 250048],
+  "runs": [
+    {"id": "command-ppo-fixed-seed0-v2", "network_seed": 0, "scenario_seed": 73, "opponent": "balanced", "architecture": "mlp"},
+    {"id": "command-ppo-fixed-seed1-v2", "network_seed": 1, "scenario_seed": 73, "opponent": "balanced", "architecture": "mlp"},
+    {"id": "command-ppo-fixed-seed2-v2", "network_seed": 2, "scenario_seed": 73, "opponent": "balanced", "architecture": "mlp"},
+    {"id": "command-ppo-mixed-seed0-v2", "network_seed": 0, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp"},
+    {"id": "command-ppo-mixed-seed1-v2", "network_seed": 1, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp"},
+    {"id": "command-ppo-mixed-seed2-v2", "network_seed": 2, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp"}
+  ]
+}
