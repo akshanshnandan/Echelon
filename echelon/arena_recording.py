@@ -17,7 +17,7 @@ def verify(record):
         battle = CommandBattle(record["seed"], record["map"], record["roster"],
                                size=record["size"], enemy_roster=record["enemy_roster"],
                                budget=record["budget"], manpower=record["manpower"],
-                               morale_rules=record["morale_rules"], human_army="Blue")
+                               morale_rules=record["morale_rules"], human_army=record.get("human_army", "Blue"))
         if not _same(battle.snapshot(), record["initial"]):
             raise ValueError("Initial state mismatch")
         commands, checkpoints = record["commands"], record["checkpoints"]

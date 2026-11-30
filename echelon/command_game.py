@@ -7,6 +7,7 @@ from .command_engine import CommandBattle, DT
 from .command_general import CommandGeneral
 from .command_engine_v4 import CommandBattle as CommandBattleV4
 from .command_general_v4 import CommandGeneral as CommandGeneralV4
+from .command_drafting import ai_draft
 
 
 class CommandGame:
@@ -14,20 +15,40 @@ class CommandGame:
                  *, ruleset_version=3, size="skirmish", enemy_roster=None, budget=None, manpower=None, morale_rules=None):
         if ruleset_version not in (3, 4):
             raise ValueError("Unsupported Command ruleset version")
+        self.trained_opponent = opponent == "ppo_b_seed1"
+        if self.trained_opponent:
+            from .command_research.onnx_general import OnnxGeneral, available
+            if ruleset_version != 4 or size != "skirmish" or budget is not None or manpower is not None or morale_rules is not None:
+                raise ValueError("Trained Command opponent supports standard v4 skirmishes only")
+            if not available():
+                raise ValueError("Trained Command model is unavailable on this server")
+            if roster is not None and len(roster) != 4:
+                raise ValueError("Trained Command opponent requires four friendly formations")
+            enemy_roster = ai_draft("skirmish", "balanced", seed)
         self.ruleset_version = ruleset_version
         self.battle = (CommandBattle(seed, map_name, roster) if ruleset_version == 3 else
                        CommandBattleV4(seed, map_name, roster, size=size, enemy_roster=enemy_roster,
-                                       budget=budget, manpower=manpower, opponent=opponent, human_army=human_army,
+                                       budget=budget, manpower=manpower, opponent="balanced" if self.trained_opponent else opponent, human_army=human_army,
                                        morale_rules=morale_rules))
         self.human_army, self.opponent = human_army, opponent
         general_type = CommandGeneral if ruleset_version == 3 else CommandGeneralV4
-        self.general = general_type("Red" if human_army == "Blue" else "Blue", opponent)
+        self.general = (OnnxGeneral("Red" if human_army == "Blue" else "Blue") if self.trained_opponent else
+                        general_type("Red" if human_army == "Blue" else "Blue", opponent))
         self.clock = clock or time.monotonic
         self.last_clock = self.clock()
         self.accumulator = 0.0
         self.paused = False
         self.speed = 1.0
         self.commands = []
+        self.all_commands = []
+        if self.trained_opponent:
+            original_command = self.battle.command
+            def record_command(army, ids, kind, target=None, waypoints=None):
+                original_command(army, ids, kind, target, waypoints)
+                self.all_commands.append({"tick": self.battle.tick, "sequence": len(self.all_commands),
+                                          "army": army, "ids": list(ids), "kind": kind,
+                                          "target": target, "waypoints": list(waypoints or [])})
+            self.battle.command = record_command
         self.checkpoints = []
         self.initial = self.battle.snapshot()
         self._verified_result = None
@@ -76,6 +97,19 @@ class CommandGame:
 
     def recording(self):
         self.advance()
+        if self.trained_opponent:
+            return {"version": 5, "ruleset": "Command", "seed": self.battle.seed,
+                    "map": self.battle.map_name, "size": self.battle.size,
+                    "roster": self.battle.roster, "enemy_roster": self.battle.enemy_roster,
+                    "human_army": self.human_army, "opponent": self.opponent,
+                    "budget": self.battle.budget, "manpower": self.battle.manpower,
+                    "morale_rules": self.battle.morale_rules,
+                    "agents": {self.human_army: {"identifier": "human-local", "algorithm": "human"},
+                               self.general.army: {"identifier": self.general.identifier, "algorithm": "PPO"}},
+                    "decision_ticks": 30,
+                    "initial": self.initial, "commands": self.all_commands,
+                    "events": self.battle.events, "checkpoints": self.checkpoints,
+                    "final": self.battle.snapshot()}
         record = {"version": self.ruleset_version, "ruleset": "Command", "seed": self.battle.seed,
                 "map": self.battle.map_name, "roster": self.battle.roster,
                 "human_army": self.human_army, "opponent": self.opponent,
@@ -107,7 +141,8 @@ class CommandGame:
             "challenge": {"version": 1, "ruleset_version": 4, "map": record["map"],
                           "seed": record["seed"], "size": record["size"],
                           "human_army": record["human_army"], "roster": list(record["roster"]),
-                          "opponent_model_id": f"command-general-{record['opponent']}"},
+                          "opponent_model_id": ("command-ppo-b-seed1-8k" if self.trained_opponent else
+                                                f"command-general-{record['opponent']}")},
             "outcome": {"winner": final["winner"], "reason": final["reason"],
                         "tick": final["tick"], "time": final["time"],
                         "objective": final["objective"], "surviving": survivors,

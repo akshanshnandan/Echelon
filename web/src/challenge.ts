@@ -5,7 +5,7 @@ export type CommandChallenge = {
   version: 1; ruleset_version: 4; map: "open_field" | "ridge_forest";
   seed: number; size: "skirmish" | "field" | "grand";
   human_army: "Blue" | "Red"; roster: Kind[];
-  opponent_model_id: "command-general-balanced" | "command-general-aggressive" | "command-general-defensive";
+  opponent_model_id: "command-general-balanced" | "command-general-aggressive" | "command-general-defensive" | "command-ppo-b-seed1-8k";
 };
 export type CommandResult = {version:1;challenge:CommandChallenge;outcome:{
   winner:"Blue"|"Red"|null;reason:"elimination"|"objective"|"time_limit";
@@ -18,7 +18,7 @@ const limits = {
   grand:{count:15,gold:50000,people:180},
 } as const;
 const costs = {infantry:{gold:2000,people:15},cavalry:{gold:3500,people:10},artillery:{gold:4000,people:8}} as const;
-const models = ["command-general-balanced","command-general-aggressive","command-general-defensive"] as const;
+const models = ["command-general-balanced","command-general-aggressive","command-general-defensive","command-ppo-b-seed1-8k"] as const;
 
 export function validateChallenge(input: unknown): CommandChallenge {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Challenge must be an object");
@@ -31,6 +31,8 @@ export function validateChallenge(input: unknown): CommandChallenge {
       !Object.keys(limits).includes(String(value.size))) throw new Error("Unsupported Command challenge configuration");
   if (!models.includes(value.opponent_model_id as typeof models[number])) throw new Error("Opponent model is unavailable for live play");
   const size = value.size as keyof typeof limits;
+  if (value.opponent_model_id === "command-ppo-b-seed1-8k" && (size !== "skirmish" || !Array.isArray(value.roster) || value.roster.length !== 4))
+    throw new Error("Trained opponent supports four-formation skirmishes only");
   if (!Array.isArray(value.roster) || value.roster.length < 2 || value.roster.length > limits[size].count ||
       value.roster.some((kind)=>!Object.keys(costs).includes(String(kind)))) throw new Error("Illegal challenge roster");
   const roster = value.roster as Kind[];
@@ -43,7 +45,7 @@ export function challengeFromSetup(setup:SetupState, roster:Kind[]):CommandChall
   if (setup.ruleset !== "Command") throw new Error("Only Command challenges can be shared");
   return validateChallenge({version:1,ruleset_version:4,map:setup.map,seed:setup.seed,
     size:setup.size,human_army:setup.human_army,roster,
-    opponent_model_id:`command-general-${setup.opponent}`});
+    opponent_model_id:setup.opponent === "ppo_b_seed1" ? "command-ppo-b-seed1-8k" : `command-general-${setup.opponent}`});
 }
 
 export function challengeLink(challenge:CommandChallenge, origin:string, pathname:string):string {
@@ -60,7 +62,7 @@ export function parseChallenge(search:string):{setup?:SetupState;error?:string} 
   try {
     const challenge = validateChallenge(JSON.parse(raw));
     return {setup:{ruleset:"Command",map:challenge.map,size:challenge.size,
-      human_army:challenge.human_army,opponent:challenge.opponent_model_id.replace("command-general-",""),
+      human_army:challenge.human_army,opponent:challenge.opponent_model_id === "command-ppo-b-seed1-8k" ? "ppo_b_seed1" : challenge.opponent_model_id.replace("command-general-",""),
       first_army:"Blue",deployment:"fixed",seed:challenge.seed,roster:challenge.roster}};
   } catch (error) {return {error:(error as Error).message};}
 }

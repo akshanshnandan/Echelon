@@ -8,7 +8,9 @@ This training run scored 38.8% against balanced on the 160-battle development po
 
 **Parity:** ONNX Runtime and the original MaskablePPO checkpoint chose identical masked actions for **935 decisions across 24 complete deterministic trajectories**: seeds 100–102, both maps, both rosters, and both sides. There were zero invalid actions. The export metadata records source and ONNX SHA-256 hashes, versions, shape contract, and 0.054 ms mean ONNX `session.run` time per decision on this local Windows CPU. This timing excludes observation building and mask computation. A standalone process measured 51.94 MB RSS after importing ONNX Runtime and 58.14 MB after loading the model, an incremental 6.20 MB; this is not a production service memory measurement.
 
-The file is a trusted, fixed local artifact. The service does not accept arbitrary model uploads, arbitrary pickle files, or ONNX paths from users. Public live play requires a separate bounded service integration and full resource/concurrency verification. Archived trained-policy replays remain available in the browser meanwhile.
+The file is a trusted, fixed local artifact. The service does not accept arbitrary model uploads, arbitrary pickle files, or ONNX paths from users. An opt-in local Command v4 adapter can run this model against a human in standard 4v4 skirmishes. It checks the committed SHA-256 before loading, shares one CPU session across games, and records accepted commands from both armies in a model-free verifiable v5 replay. The public deployment remains disabled until its concurrent resource use has been measured. Archived trained-policy replays remain available in the browser.
+
+To run locally, install `requirements-onnx-runtime.txt`, set `ECHELON_ENABLE_COMMAND_ONNX=1`, then launch `python -m uvicorn echelon.web_api:app --host 127.0.0.1 --port 8000`. The setup screen labels PPO-B as experimental. The model makes one masked decision every 30 ticks (three simulated seconds), choosing one high-level formation command at a time. The runtime does not load Gymnasium or PyTorch. A live session returns a v5 recording that remains verifiable with only the web dependencies after the model is removed. This limited local integration has no new public tournament endpoint or user-supplied model loading.
 
 ## Reproduce export
 
@@ -18,4 +20,4 @@ Install `requirements-inference.txt`, reproduce the source checkpoint using the 
 .\.venv\Scripts\python.exe -m echelon.command_research.export_onnx --checkpoint runs/command_ppo_b8k_seed1/train_final.zip --output runs/command-ppo-b-seed1-8k.onnx --report runs/command_onnx_export_v1.json
 ```
 
-The optional `requirements-onnx-runtime.txt` contains only the web dependencies, NumPy, and ONNX Runtime for future lightweight service integration. `requirements-web.txt` remains the currently deployed heuristic-only stack.
+The optional `requirements-onnx-runtime.txt` contains only the web dependencies, NumPy, and ONNX Runtime. `requirements-web.txt` remains the currently deployed heuristic-only stack.

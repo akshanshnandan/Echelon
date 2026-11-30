@@ -12,6 +12,14 @@ describe("Command challenge links", () => {
     expect(parseChallenge(new URL(link).search)).toEqual({setup:{...setup,first_army:"Blue",deployment:"fixed",roster:[...roster]}});
   });
 
+  it("round trips the fixed trained opponent and rejects unsupported battle sizes", () => {
+    const setup={...initialSetup,opponent:"ppo_b_seed1",human_army:"Red" as const};
+    const challenge=challengeFromSetup(setup,[...roster]);
+    expect(challenge.opponent_model_id).toBe("command-ppo-b-seed1-8k");
+    expect(parseChallenge(new URL(challengeLink(challenge,"https://example.org","/play")).search).setup?.opponent).toBe("ppo_b_seed1");
+    expect(()=>validateChallenge({...challenge,size:"field"})).toThrow("four-formation");
+  });
+
   it("rejects invalid, overspent, and unavailable-model scenarios", () => {
     const base = challengeFromSetup(initialSetup,[...roster]);
     expect(() => validateChallenge({...base,roster:["artillery","artillery","artillery","artillery"]})).toThrow("resources");

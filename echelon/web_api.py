@@ -37,6 +37,12 @@ POSTHOG_HOST = os.environ.get("ECHELON_POSTHOG_HOST", "https://us.i.posthog.com"
 MAX_REQUEST_BYTES = 16_384
 
 
+def _command_onnx_available():
+    # Importing this module never loads the training stack or the model when disabled.
+    from .command_research.onnx_general import available
+    return available()
+
+
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -82,7 +88,7 @@ class CommandMoraleRequest(StrictModel):
 
 class CommandRequest(StrictModel):
     human_army: Literal["Blue", "Red"] = "Blue"
-    opponent: Literal["balanced", "aggressive", "defensive"] = "balanced"
+    opponent: Literal["balanced", "aggressive", "defensive", "ppo_b_seed1"] = "balanced"
     map: Literal["open_field", "ridge_forest"] = "open_field"
     seed: int = Field(default=42, ge=0, le=2_147_483_647)
     size: Literal["skirmish", "field", "grand"] = "skirmish"
@@ -292,6 +298,8 @@ def config():
     return {"board_size": 8, "max_rounds": 30,
             "analytics": {"token": POSTHOG_TOKEN, "host": POSTHOG_HOST},
             "command_maps": list(MAPS),
+            "command_opponents": ["balanced", "aggressive", "defensive"] +
+                                 (["ppo_b_seed1"] if _command_onnx_available() else []),
             "command_sizes": {name: {"maximum": cap, "gold": gold, "manpower": people,
                                       "width": width, "height": height, "preset": PRESETS[name]}
                               for name, (cap, gold, people, width, height) in SIZES.items()},
