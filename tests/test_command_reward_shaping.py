@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -55,3 +56,15 @@ def test_shaping_plan_is_versioned_and_three_seed():
     plan = _plan(Path("docs/command_reward_shaping_experiments_v1.json"))
     assert {run["reward_version"] for run in plan["runs"]} == {2}
     assert {run["network_seed"] for run in plan["runs"]} == {0, 1, 2}
+
+
+def test_published_shaping_artifact_matches_browser_copy():
+    source = json.loads(Path("docs/command_reward_shaping_curves_v1.json").read_text(encoding="utf-8"))
+    browser = json.loads(Path("web/public/research/reward_shaping_curves_v1.json").read_text(encoding="utf-8"))
+    assert source == browser
+    assert len(source["runs"]) == 3 and len(source["comparisons"]) == 6
+    assert all(run["reward_version"] == 2 and run["completed_steps"] == 50048
+               for run in source["runs"])
+    assert all(row["network_seeds"] == 3 and row["deployment_seeds"] == 20
+               for row in source["comparisons"])
+    assert not source["reserved_final_test_opened"]

@@ -18,7 +18,8 @@ def build_advanced_registry(root: Path = ROOT):
     docs = root / "docs"
     historical = _read(docs / "command_model_registry_v1.json")
     curves = (_read(docs / "command_advanced_curves_v1.json"),
-              _read(docs / "command_action_v2_curves_v1.json"))
+              _read(docs / "command_action_v2_curves_v1.json"),
+              _read(docs / "command_reward_shaping_curves_v1.json"))
     exports = {}
     for name in ("fixed", "mixed"):
         report = _read(docs / f"command_ppo_{name}_seed1_50k_onnx_v1.json")
@@ -33,19 +34,22 @@ def build_advanced_registry(root: Path = ROOT):
     for study in curves:
         for run in study["runs"]:
             version = run["action_version"]
+            reward_version = run.get("reward_version", 1)
             distribution = run["opponent_distribution"]
             if distribution not in ("balanced", "mixture"):
                 raise ValueError("Unknown advanced opponent distribution")
-            label = "fixed" if distribution == "balanced" else "mixed"
+            label = ("shaped" if reward_version == 2 else
+                     "fixed" if distribution == "balanced" else "mixed")
             seed = run["network_seed"]
             # Preserve the published 50K actor when longer runs add checkpoints.
             milestones = ([point for point in run["milestones"] if point["steps"] >= 50048]
-                          if version == 1 else run["milestones"][-1:])
+                          if version == 1 and reward_version == 1 else
+                          run["milestones"] if reward_version == 2 else run["milestones"][-1:])
             for latest in milestones:
                 thousands = f"{latest['steps'] // 1000}k"
                 model_id = (f"command-ppo-{label}-seed{seed}-{thousands}" if version == 1 else
                             f"command-ppo-action2-{label}-seed{seed}-{thousands}")
-                export = (exports.get(label) if version == 1 and seed == 1 and
+                export = (exports.get(label) if version == 1 and reward_version == 1 and seed == 1 and
                           latest["steps"] == 50048 else None)
                 if export and export["source_sha256"] != latest["checkpoint_sha256"]:
                     raise ValueError("ONNX source checkpoint differs from research milestone")
@@ -53,26 +57,28 @@ def build_advanced_registry(root: Path = ROOT):
                 "id": model_id,
                 "display_name": f"Command PPO {'action v2 ' if version == 2 else ''}{label} seed {seed} · {thousands.upper()}",
                 "algorithm": "MaskablePPO", "architecture": "MlpPolicy (64x64)",
-                "training_method": f"explicit-scenario {distribution} scripted opponent distribution",
+                "training_method": f"explicit-scenario {distribution} scripted opponent distribution; reward v{reward_version}",
                 "training_decisions": latest["steps"], "training_seed": seed,
                 "training_episodes": latest.get("completed_episodes") or run["completed_episodes"],
                 "training_wall_seconds": latest.get("training_wall_seconds") or run["training_wall_seconds"],
                 "parameter_count": run["parameter_count"],
                 "checkpoint_sha256": latest["checkpoint_sha256"],
                 "observation_version": 1, "action_version": version,
+                "reward_version": reward_version,
                 "ruleset": "Command v4", "supported_battle_sizes": ["skirmish"],
                 "evaluation_provenance": "development-v1 seeds 0–19; both maps, sides, two rosters; three scripted opponents",
                 "development_score": latest["development_scores"]["balanced"],
                 "development_scores": latest["development_scores"],
                 "inference_requirements": (["Python", "NumPy", "ONNX Runtime"] if export else
                                            ["Python", "PyTorch", "sb3-contrib", "Gymnasium"]),
-                "artifact_location": f"runs/{'command_advanced_v1' if version == 1 else 'command_action_v2_v1'}/{run['experiment_id']}/milestone_{latest['steps']}.zip",
+                "artifact_location": f"runs/{'command_reward_shaping_v2' if reward_version == 2 else 'command_advanced_v1' if version == 1 else 'command_action_v2_v1'}/{run['experiment_id']}/milestone_{latest['steps']}.zip",
                 "status": ["trained", "evaluated", "experimental"],
                 "artifact_distributed": bool(export),
                 "available_for_live_play": False,
                 "local_live_opt_in": bool(export), "public_live_enabled": False,
                 "known_limitations": ["4v4 training and development evaluation only",
                                       "No reserved final-test evaluation",
+                                      *( ["Potential reward shaping is experimental"] if reward_version == 2 else [] ),
                                       *( ["Group actions affect multiple formations per decision"] if version == 2 else [] ),
                                       *( [] if export else ["Trusted local training checkpoint only"] )],
             }
@@ -112,7 +118,7 @@ def build_advanced_registry(root: Path = ROOT):
     if len({model["id"] for model in models}) != len(models):
         raise ValueError("Advanced model IDs are not unique")
     return {"schema_version": 2, "ruleset": "Command v4", "models": models,
-            "note": "PPO checkpoints share the MaskablePPO algorithm; action v2 is an encoding experiment. Development scores are not final-test rankings. Live inference requires an operator flag."}
+            "note": "PPO checkpoints share the MaskablePPO algorithm; action v2 and reward v2 are separate experiments. Development scores are not final-test rankings. Live inference requires an operator flag."}
 
 
 def main():

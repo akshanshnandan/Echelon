@@ -17,6 +17,6 @@ The experiment is bounded and resumable with the standard orchestrator:
 .venv\Scripts\python.exe -m echelon.command_research.export_curves --run-root runs/command_reward_shaping_v2 --output docs/command_reward_shaping_curves_v1.json
 ```
 
-The second command should run only after all three training and development evaluations complete. Results and any regressions will be reported alongside the sparse runs, not substituted for them. This study is not enabled for live play.
+All three training and development evaluations completed. The [results report](command_reward_shaping_report_v1.md) and [versioned curves](command_reward_shaping_curves_v1.json) preserve the negative development result alongside the sparse runs. This study is not enabled for live play.
 
 An initial local `runs/command_reward_shaping_v1` attempt reached one 25,024-decision checkpoint, but its trainer recorded terminal reward rather than the sum of rewards across each episode. That attempt was stopped and its ignored local artifacts retained. The `v2` output root starts fresh with full episode-return accounting; only this rerun is eligible for the controlled comparison.

@@ -4,7 +4,7 @@ type Metric = "mean_terminal_reward_100" | "policy_loss" | "value_loss" | "entro
 type Rollout = { steps:number;mean_terminal_reward_100:number|null;policy_loss:number|null;
   value_loss:number|null;entropy_loss:number|null;invalid_actions:number;decisions_per_second:number };
 export type AdvancedCurvesData = { schema_version:number;scenario_pool:string;reserved_final_test_opened:boolean;
-  runs:{experiment_id:string;network_seed:number;opponent_distribution:string;completed_steps:number;
+  runs:{experiment_id:string;network_seed:number;opponent_distribution:string;reward_version?:number;completed_steps:number;
     completed_episodes:number;invalid_actions:number;rollouts:Rollout[];
     milestones:{steps:number;checkpoint_sha256:string;development_scores:Record<string,number>}[]}[];
   comparisons:{training_distribution:string;steps:number;opponent:string;network_seeds:number;
