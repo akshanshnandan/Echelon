@@ -7,24 +7,15 @@ for each friendly slot: HOLD, DEFEND objective, RETREAT, and ATTACK each of
 """
 from __future__ import annotations
 
-from math import pi, sin, cos
-
 import gymnasium as gym
 import numpy as np
 
 from echelon.command_drafting import SIZES, ai_draft
-from echelon.command_engine_v4 import CommandBattle, MAPS, STATS, distance
+from echelon.command_engine_v4 import CommandBattle, MAPS
 from echelon.command_general_v4 import CommandGeneral
-
-OBSERVATION_VERSION = 1
-ACTION_VERSION = 1
-MAX_UNITS = 15
-ENTITY_FEATURES = 28
-GLOBAL_FEATURES = 9
-ACTION_BLOCK = 3 + MAX_UNITS
-ACTION_COUNT = 1 + MAX_UNITS * ACTION_BLOCK
-ORDERS = ("HOLD", "MOVE", "ATTACK", "DEFEND", "RETREAT", "STOP")
-KINDS = ("infantry", "cavalry", "artillery")
+from .encoding import (OBSERVATION_VERSION, ACTION_VERSION, MAX_UNITS, ENTITY_FEATURES,
+                       GLOBAL_FEATURES, ACTION_BLOCK, ACTION_COUNT, ORDERS, KINDS,
+                       units, observe, legal_mask, apply_action)
 
 
 class CommandEnv(gym.Env):
@@ -87,65 +78,13 @@ class CommandEnv(gym.Env):
         return self._observation(), self._info()
 
     def _units(self, army):
-        return [u for u in self.battle.units.values() if u.army == army]
+        return units(self.battle, army)
 
     def _observation(self):
-        battle = self.battle
-        own = self._units(self.current_army)
-        other = self._units("Red" if self.current_army == "Blue" else "Blue")
-        flip = self.current_army == "Red"
-        values = []
-        for side in (own, other):
-            for slot, unit in enumerate(side[:MAX_UNITS]):
-                x = 1 - unit.x / battle.width if flip else unit.x / battle.width
-                heading = pi - unit.heading if flip else unit.heading
-                destination = unit.destination
-                friends = self._units(unit.army)
-                enemies = other if side is own else own
-                values.extend([
-                    1.0, slot / (MAX_UNITS - 1),
-                    *(float(unit.kind == kind) for kind in KINDS),
-                    *(float(battle.terrain(unit.x, unit.y) == terrain) for terrain in ("open", "ridge", "forest")),
-                    x, unit.y / battle.height,
-                    (sin(heading) + 1) / 2, (cos(heading) + 1) / 2,
-                    unit.health / STATS[unit.kind][0], unit.morale / 100,
-                    float(unit.routing), float(unit.rallies > 0),
-                    *(float(unit.order == order) for order in ORDERS),
-                    (1 - destination[0] / battle.width if flip else destination[0] / battle.width) if destination else 0,
-                    destination[1] / battle.height if destination else 0,
-                    unit.ammo / 12 if unit.kind == "artillery" else 0,
-                    min(1, unit.setup / 1.5) if unit.kind == "artillery" else 0,
-                    min(1, sum(v.effective and v.id != unit.id and distance((v.x, v.y), (unit.x, unit.y)) <= 180 for v in friends) / MAX_UNITS),
-                    min(1, sum(v.effective and distance((v.x, v.y), (unit.x, unit.y)) <= 180 for v in enemies) / MAX_UNITS),
-                ])
-            values.extend([0.0] * (MAX_UNITS - len(side)) * ENTITY_FEATURES)
-        center = (battle.width / 2, battle.height / 2)
-        own_center = any(u.effective and distance((u.x, u.y), center) <= 105 for u in own)
-        enemy_center = any(u.effective and distance((u.x, u.y), center) <= 105 for u in other)
-        values.extend([float(battle.map_name == name) for name in MAPS])
-        values.extend([battle.hold[self.current_army] / 35,
-                       battle.hold["Red" if self.current_army == "Blue" else "Blue"] / 35,
-                       battle.tick / 1800, float(flip),
-                       float(own_center and not enemy_center),
-                       float(enemy_center and not own_center),
-                       float(own_center and enemy_center)])
-        return np.clip(np.asarray(values, dtype=np.float32), 0, 1)
+        return observe(self.battle, self.current_army)
 
     def action_masks(self):
-        mask = np.zeros(ACTION_COUNT, dtype=bool)
-        if self.battle is None or self.battle.finished:
-            return mask
-        mask[0] = True
-        own = self._units(self.current_army)
-        enemies = self._units("Red" if self.current_army == "Blue" else "Blue")
-        for i, unit in enumerate(own):
-            if not unit.effective:
-                continue
-            base = 1 + i * ACTION_BLOCK
-            mask[base:base + 3] = True
-            for j, enemy in enumerate(enemies):
-                mask[base + 3 + j] = enemy.effective
-        return mask
+        return legal_mask(self.battle, self.current_army)
 
     def step(self, action):
         if self.battle is None:
@@ -156,18 +95,7 @@ class CommandEnv(gym.Env):
             self.invalid_actions += 1
             return self._observation(), 0.0, False, False, {**self._info(), "invalid_action": True}
         if action:
-            index, choice = divmod(int(action) - 1, ACTION_BLOCK)
-            unit = self._units(self.current_army)[index]
-            if choice == 0:
-                kind, target = "HOLD", None
-            elif choice == 1:
-                kind, target = "DEFEND", (self.battle.width / 2, self.battle.height / 2)
-            elif choice == 2:
-                kind, target = "RETREAT", None
-            else:
-                kind = "ATTACK"
-                target = self._units("Red" if self.current_army == "Blue" else "Blue")[choice - 3].id
-            self.battle.command(self.current_army, [unit.id], kind, target)
+            apply_action(self.battle, self.current_army, action)
         for _ in range(self.decision_ticks):
             self.general.decide(self.battle)
             self.battle.step()

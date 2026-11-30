@@ -1,6 +1,6 @@
 # Command research environment v1
 
-`echelon.command_research.CommandEnv` wraps the unchanged deterministic Command v4 engine. It advances a fixed number of 0.1-second ticks per valid decision, with no rendering, HTTP requests, or real-time clock. The default is 30 ticks (three simulated seconds). A scripted opponent receives one opportunity on the same cadence. This environment starts with 4v4 skirmishes; its 15-slot shape is reserved capacity, **not** evidence that a policy trained in 4v4 supports 8v8 or 15v15.
+`echelon.command_research.CommandEnv` wraps the unchanged deterministic Command v4 engine. It advances a fixed number of 0.1-second ticks per valid decision, with no rendering, HTTP requests, or real-time clock. The default is 30 ticks (three simulated seconds). A scripted opponent receives one opportunity on the same cadence. This environment starts with 4v4 skirmishes; its 15-slot shape is reserved capacity, **not** evidence that a policy trained in 4v4 supports 8v8 or 15v15. The exact observation, mask, and command decoding now live in `echelon.command_research.encoding`, which requires NumPy and the simulator but does not import Gymnasium or PyTorch. Frozen byte hashes protect checkpoint compatibility across this extraction.
 
 ## Contract
 
@@ -14,4 +14,4 @@
 
 The Classic 63-value observation, 396-action encoding, sparse baseline, checkpoints, and all v3/v4 replay formats remain unchanged. The draft fallback now starts from a legal pair under custom resources. It raises a clear error when no legal pair exists. This affects new custom-budget drafts only; existing v4 recordings contain explicit rosters and remain verifiable.
 
-The fixed slot layout is a baseline. A future controlled experiment could share a formation encoder across slots and aggregate entities with attention or pooling. That architecture would need independent training and evaluation, including different compositions and battle sizes. No Command PPO model has been trained or evaluated yet.
+The fixed slot layout is a baseline. A controlled shared-formation-encoder comparison was run after the first MLP PPO study; it reduced parameter count but did not improve development score at this short budget. See the [architecture report](command_architecture_report.md). Neither architecture has been trained for 8v8 or 15v15. A standalone install of `requirements-onnx-runtime.txt` successfully built a v1 observation and mask and ran the published ONNX actor with neither Gymnasium nor PyTorch loaded; public service integration remains separate work.
