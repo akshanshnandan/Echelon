@@ -62,7 +62,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<9'
       - run: python -m pip install onnxruntime==1.32.0
       - run: python -m unittest discover -s tests -q
-      - run: python -m pytest -q tests/test_command_research.py tests/test_command_encoding.py tests/test_command_baselines.py tests/test_command_training.py tests/test_command_evolution.py tests/test_command_arena.py tests/test_command_tournament.py tests/test_command_generalization.py tests/test_command_onnx.py tests/test_command_seed_audit.py tests/test_command_scenario_plan.py tests/test_command_orchestrate.py tests/test_command_equal_budget.py tests/test_command_export_curves.py tests/test_command_candidate_v2.py
+      - run: python -m pytest -q tests/test_command_research.py tests/test_command_encoding.py tests/test_command_baselines.py tests/test_command_training.py tests/test_command_evolution.py tests/test_command_evolution_v2.py tests/test_command_cem_v2_summary.py tests/test_command_arena.py tests/test_command_tournament.py tests/test_command_generalization.py tests/test_command_onnx.py tests/test_command_seed_audit.py tests/test_command_scenario_plan.py tests/test_command_orchestrate.py tests/test_command_equal_budget.py tests/test_command_export_curves.py tests/test_command_candidate_v2.py tests/test_command_registry_advanced.py
       - run: python -m pytest -q tests/test_command_onnx_live.py
 
   inference:
@@ -134,4 +134,4 @@ jobs:
           done
           docker logs echelon-onnx-ci
           exit 1
-      - run: docker exec echelon-onnx-ci python -c "import sys; from echelon.command_game import CommandGame; game=CommandGame(opponent='ppo_b_seed1',ruleset_version=4); game.general.decide(game.battle); assert 'torch' not in sys.modules and 'gymnasium' not in sys.modules"
+      - run: docker exec echelon-onnx-ci python -c "import sys; from echelon.command_game import CommandGame; from echelon.command_research.onnx_general import TRUSTED_MODELS; games=[CommandGame(opponent=code,ruleset_version=4) for code in TRUSTED_MODELS]; [game.general.decide(game.battle) for game in games]; assert 'torch' not in sys.modules and 'gymnasium' not in sys.modules"

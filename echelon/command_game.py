@@ -15,12 +15,13 @@ class CommandGame:
                  *, ruleset_version=3, size="skirmish", enemy_roster=None, budget=None, manpower=None, morale_rules=None):
         if ruleset_version not in (3, 4):
             raise ValueError("Unsupported Command ruleset version")
-        self.trained_opponent = opponent == "ppo_b_seed1"
+        from .command_research.onnx_general import TRUSTED_MODELS
+        self.trained_opponent = opponent in TRUSTED_MODELS
         if self.trained_opponent:
             from .command_research.onnx_general import OnnxGeneral, available
             if ruleset_version != 4 or size != "skirmish" or budget is not None or manpower is not None or morale_rules is not None:
                 raise ValueError("Trained Command opponent supports standard v4 skirmishes only")
-            if not available():
+            if not available(opponent):
                 raise ValueError("Trained Command model is unavailable on this server")
             if roster is not None and len(roster) != 4:
                 raise ValueError("Trained Command opponent requires four friendly formations")
@@ -32,7 +33,7 @@ class CommandGame:
                                        morale_rules=morale_rules))
         self.human_army, self.opponent = human_army, opponent
         general_type = CommandGeneral if ruleset_version == 3 else CommandGeneralV4
-        self.general = (OnnxGeneral("Red" if human_army == "Blue" else "Blue") if self.trained_opponent else
+        self.general = (OnnxGeneral("Red" if human_army == "Blue" else "Blue", opponent) if self.trained_opponent else
                         general_type("Red" if human_army == "Blue" else "Blue", opponent))
         self.clock = clock or time.monotonic
         self.last_clock = self.clock()
@@ -141,7 +142,7 @@ class CommandGame:
             "challenge": {"version": 1, "ruleset_version": 4, "map": record["map"],
                           "seed": record["seed"], "size": record["size"],
                           "human_army": record["human_army"], "roster": list(record["roster"]),
-                          "opponent_model_id": ("command-ppo-b-seed1-8k" if self.trained_opponent else
+                          "opponent_model_id": (self.general.identifier if self.trained_opponent else
                                                 f"command-general-{record['opponent']}")},
             "outcome": {"winner": final["winner"], "reason": final["reason"],
                         "tick": final["tick"], "time": final["time"],

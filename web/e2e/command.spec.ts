@@ -1,15 +1,18 @@
 import { test, expect } from "@playwright/test";
 
-test("opt-in trained PPO opponent is labeled and plays a Command skirmish", async ({ page, request }) => {
+test("opt-in trusted PPO opponents are labeled and play Command skirmishes", async ({ page, request }) => {
   const config=await (await request.get("/api/config")).json() as {command_opponents?:string[]};
   test.skip(!config.command_opponents?.includes("ppo_b_seed1"),"Optional ONNX runtime is disabled");
-  await page.goto("/");
-  await page.getByRole("button",{name:"Play Echelon"}).click();
-  await page.getByLabel("Opponent").selectOption("ppo_b_seed1");
-  await expect(page.getByText(/Experimental trained PPO-B policy/)).toBeVisible();
-  await page.getByRole("button",{name:/Begin battle/}).click();
-  await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
-  await expect(page.getByText("COMMAND MODE",{exact:false})).toBeVisible();
+  for (const code of ["ppo_b_seed1","ppo_fixed_seed1_50k","ppo_mixed_seed1_50k"]) {
+    expect(config.command_opponents).toContain(code);
+    await page.goto("/");
+    await page.getByRole("button",{name:"Play Echelon"}).click();
+    await page.getByLabel("Opponent").selectOption(code);
+    await expect(page.getByText(/Trained neural policy/)).toBeVisible();
+    await page.getByRole("button",{name:/Begin battle/}).click();
+    await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
+    await expect(page.getByText("COMMAND MODE",{exact:false})).toBeVisible();
+  }
 });
 
 test("Command setup, orders, clock, and pause", async ({ page }) => {

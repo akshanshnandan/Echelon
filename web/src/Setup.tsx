@@ -4,6 +4,13 @@ import type { Army, Config, Kind } from "./types";
 import { UnitArtwork } from "./CommandBattlefield";
 import { challengeFromSetup, challengeLink } from "./challenge";
 
+export const trainedCommandLabels:Record<string,string> = {
+  ppo_b_seed1:"PPO-B · 8K (historical, 4v4)",
+  ppo_fixed_seed1_50k:"PPO fixed · 50K (experimental, 4v4)",
+  ppo_mixed_seed1_50k:"PPO mixed · 50K (experimental, 4v4)",
+};
+export const isTrainedCommand=(code:string)=>Object.hasOwn(trainedCommandLabels,code);
+
 export type SetupState = {
   ruleset: "Classic" | "Expanded" | "Command";
   map: "open_field" | "ridge_forest";
@@ -151,7 +158,7 @@ export function Setup({
                 <option value="ridge_forest">Ridge and Forest</option>
               </select>
             </label>}
-            {setup.ruleset === "Command" && <label>Battle size<select aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size,opponent:setup.opponent === "ppo_b_seed1" && size !== "skirmish" ? "balanced" : setup.opponent});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
+            {setup.ruleset === "Command" && <label>Battle size<select aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size,opponent:isTrainedCommand(setup.opponent) && size !== "skirmish" ? "balanced" : setup.opponent});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
             <label>
               Your army
               <select
@@ -184,17 +191,17 @@ export function Setup({
                 aria-label="Opponent"
                 value={setup.opponent}
                 onChange={(e) =>
-                  setSetup({ ...setup, opponent: e.target.value, size:e.target.value === "ppo_b_seed1" ? "skirmish" : setup.size })
+                  setSetup({ ...setup, opponent: e.target.value, size:isTrainedCommand(e.target.value) ? "skirmish" : setup.size })
                 }
               >
                 {(setup.ruleset === "Classic"
                   ? config.classic_opponents
-                  : setup.ruleset === "Command" ? (config.command_opponents ?? ["balanced", "aggressive", "defensive"]).filter((name)=>name !== "ppo_b_seed1" || setup.size === "skirmish") : config.expanded_opponents
+                  : setup.ruleset === "Command" ? (config.command_opponents ?? ["balanced", "aggressive", "defensive"]).filter((name)=>!isTrainedCommand(name) || setup.size === "skirmish") : config.expanded_opponents
                 ).map((name) => (
                   <option key={name} value={name}>
-                    {name === "ppo_b_seed1" ? "Trained PPO-B (experimental, 4v4)" : name === "ppo"
+                    {trainedCommandLabels[name] ?? (name === "ppo"
                       ? "Trained PPO"
-                      : `${name[0].toUpperCase()}${name.slice(1)}${setup.ruleset === "Expanded" ? " doctrine" : " general"}`}
+                      : `${name[0].toUpperCase()}${name.slice(1)}${setup.ruleset === "Expanded" ? " doctrine" : " general"}`)}
                   </option>
                 ))}
               </select>
@@ -309,7 +316,7 @@ export function Setup({
                         .join(" / ")
                     : "Preparing draft…"}
                 </p>
-                <small>{setup.opponent === "ppo_b_seed1" ? "Experimental trained PPO-B policy. It chooses one masked high-level command every three simulation seconds; the battle engine executes it. Trained and evaluated on 4v4 only." : `${({balanced:"A flexible mix of all three arms.",cavalry:"Fast riders seek exposed lines and batteries.",artillery:"Long-range fire controls the approach.",infantry:"A strong line favors steady defense."} as Record<string,string>)[setup.opponent] ?? "Programmed drafting doctrine."} Programmed strategy, not a trained neural network.`}</small>
+                <small>{isTrainedCommand(setup.opponent) ? "Trained neural policy. It chooses one masked high-level command every three simulation seconds; the battle engine executes it. Development-tested on 4v4 only. Live play requires the server operator to enable trusted inference." : `${({balanced:"A flexible mix of all three arms.",cavalry:"Fast riders seek exposed lines and batteries.",artillery:"Long-range fire controls the approach.",infantry:"A strong line favors steady defense."} as Record<string,string>)[setup.opponent] ?? "Programmed drafting doctrine."} Programmed strategy, not a trained neural network.`}</small>
               </div>
             </>
           ) : (
@@ -331,7 +338,7 @@ export function Setup({
           {(setup.ruleset === "Expanded" || setup.ruleset === "Command") && <div className="deploy-label">DEPLOY ARMY / CONFIRM ROSTER</div>}
           <button
             className="primary-button start-button"
-            disabled={busy || (setup.opponent === "ppo_b_seed1" && (setup.size !== "skirmish" || roster.length !== 4 || !config.command_opponents?.includes("ppo_b_seed1"))) || ((setup.ruleset === "Expanded" || setup.ruleset === "Command") && roster.length < (setup.ruleset === "Command" ? 2 : 1))}
+            disabled={busy || (isTrainedCommand(setup.opponent) && (setup.size !== "skirmish" || roster.length !== 4 || !config.command_opponents?.includes(setup.opponent))) || ((setup.ruleset === "Expanded" || setup.ruleset === "Command") && roster.length < (setup.ruleset === "Command" ? 2 : 1))}
             onClick={() =>
               onStart({
                 ...setup,

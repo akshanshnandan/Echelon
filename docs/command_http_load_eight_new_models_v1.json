@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10009",
+  "modes": [
+    "trained_fixed",
+    "trained_mixed"
+  ],
+  "sessions_per_mode": 4,
+  "polls": 60,
+  "poll_interval_seconds": 0.05,
+  "concurrency": 8,
+  "wall_seconds": 5.946852900000522,
+  "requests_per_second": 83.4054597180227,
+  "sessions": [
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 192,
+      "ticks_advanced": 192,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 191,
+      "ticks_advanced": 191,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 195,
+      "ticks_advanced": 195,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 195,
+      "ticks_advanced": 195,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 195,
+      "ticks_advanced": 195,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 192,
+      "ticks_advanced": 192,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 191,
+      "ticks_advanced": 191,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 191,
+      "ticks_advanced": 191,
+      "turns_advanced": 0
+    }
+  ],
+  "by_mode": {
+    "trained_fixed": {
+      "requests": 248,
+      "status_codes": {
+        "201": 4,
+        "200": 244
+      },
+      "errors": 0,
+      "latency_ms_p50": 19.79879999998957,
+      "latency_ms_p95": 52.02949998783879,
+      "latency_ms_max": 90.22670000558719,
+      "ticks_advanced": 773,
+      "turns_advanced": 0
+    },
+    "trained_mixed": {
+      "requests": 248,
+      "status_codes": {
+        "201": 4,
+        "200": 244
+      },
+      "errors": 0,
+      "latency_ms_p50": 20.80180001212284,
+      "latency_ms_p95": 57.55890000727959,
+      "latency_ms_max": 83.37169999140315,
+      "ticks_advanced": 769,
+      "turns_advanced": 0
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 46.5,
+      "memory_usage": "62.18MiB / 512MiB",
+      "memory_percent": 12.14
+    },
+    {
+      "cpu_percent": 19.65,
+      "memory_usage": "62.32MiB / 512MiB",
+      "memory_percent": 12.17
+    },
+    {
+      "cpu_percent": 18.32,
+      "memory_usage": "62.6MiB / 512MiB",
+      "memory_percent": 12.23
+    }
+  ]
+}

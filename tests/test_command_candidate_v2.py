@@ -55,3 +55,29 @@ def test_v2_training_checkpoint_and_development_evaluation(tmp_path):
     assert report["summary"]["invalid_actions"] == 0
     with pytest.raises(ValueError, match="incompatible"):
         evaluate(tmp_path / "v2" / "train_final.zip", seeds=range(1), action_version=1)
+
+
+def test_v2_seeded_transition_repeats_exactly():
+    left = CommandEnv(agent_army="Red", map_name="ridge_forest", action_version=2)
+    right = CommandEnv(agent_army="Red", map_name="ridge_forest", action_version=2)
+    for env in (left, right):
+        env.reset(seed=101)
+    for action in (0, 1 + 4, 1 + 15 * UNIT_CHOICES + 1):
+        l_obs, l_reward, l_done, _, l_info = left.step(action)
+        r_obs, r_reward, r_done, _, r_info = right.step(action)
+        np.testing.assert_array_equal(l_obs, r_obs)
+        assert (l_reward, l_done, l_info["tick"], l_info["winner"]) == (
+            r_reward, r_done, r_info["tick"], r_info["winner"])
+        if l_done:
+            break
+    left.close()
+    right.close()
+
+
+def test_explicit_simulator_seed_for_non_ppo_optimizer():
+    env = CommandEnv()
+    _, info = env.reset(options={"simulator_seed": 100_123})
+    assert info["simulator_seed"] == 100_123
+    with pytest.raises(ValueError, match="simulator seed"):
+        env.reset(options={"simulator_seed": -1})
+    env.close()

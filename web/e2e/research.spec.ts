@@ -15,11 +15,13 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   await expect(page.getByRole("img",{name:/Development score/})).toBeVisible();
   expect(requested).toContain("/research/ppo_development_v1.json");
   expect(requested).toContain("/research/architecture_dev_v1.json");
-  expect(requested).toContain("/research/advanced_25k_v1.json");
-  await expect(page.getByRole("heading",{name:"Explicit-scenario PPO, 25,024 decisions"})).toBeVisible();
+  expect(requested).toContain("/research/advanced_curves_v1.json");
+  await expect(page.getByRole("heading",{name:"Longer PPO training"})).toBeVisible();
+  await page.getByLabel("Training metric").selectOption("value_loss");
+  await expect(page.getByRole("img",{name:/Value loss across all recorded training rollouts/})).toBeVisible();
   await page.getByRole("button",{name:"Model registry"}).click();
   await expect(page.getByText("Command CEM candidate general")).toBeVisible();
-  expect(requested).toContain("/research/model_registry_v1.json");
+  expect(requested).toContain("/research/model_registry_v2.json");
   await page.getByRole("button",{name:"Leaderboard"}).click();
   expect(requested.filter((path)=>path==="/research/tournament_mixed_v1.json")).toHaveLength(1);
 });
@@ -44,7 +46,7 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await expect(page.getByText("Command CEM candidate general")).toBeVisible();
   await page.getByRole("button", { name: /Command PPO-B seed 1/ }).click();
   await expect(page.getByRole("link", { name: "Verified ONNX policy in source" })).toBeVisible();
-  await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
+  await expect(page.getByText("Local opt-in", { exact: true })).toBeVisible();
   await page.mouse.move(1390, 400);
   await page.screenshot({ path: "../docs/phase18_registry.png", fullPage: true });
 });

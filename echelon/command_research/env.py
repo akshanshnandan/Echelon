@@ -70,7 +70,11 @@ class CommandEnv(gym.Env):
         enemy_roster = options.get("enemy_roster", self.enemy_roster)
         if army not in ("Blue", "Red") or map_name not in MAPS:
             raise ValueError("Invalid reset scenario")
+        explicit_seed = options.get("simulator_seed")
+        if explicit_seed is not None and (not isinstance(explicit_seed, int) or not 0 <= explicit_seed < 2**32):
+            raise ValueError("Invalid explicit simulator seed")
         battle_seed = (scenario["simulator_seed"] if scenario is not None else
+                       explicit_seed if explicit_seed is not None else
                        int(self.np_random.integers(0, 2**32)))
         selected_opponent = (scenario["opponent"] if scenario is not None else
                              self.opponent[int(self.np_random.integers(len(self.opponent)))]

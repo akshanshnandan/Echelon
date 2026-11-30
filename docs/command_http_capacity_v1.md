@@ -15,6 +15,12 @@ The first mixed probe (`command_http_load_local_v1.json`) polled Classic/Expande
 
 The mixed active probe lasted 4.45 seconds; the trained-only burst lasted 6.17 seconds. Resource sampling captured a few points, not the peak. The trained burst sampled 14.9–56.3% of one CPU. Neither probe models sustained traffic, multiple workers/instances, production proxy behavior, slow clients, large replays, or model loading from cold storage. No production capacity recommendation can be derived from these bursts alone. Keep the public inference flag off pending a longer sustained test on the intended hosting tier.
 
+## Three trusted models (later local probe)
+
+After adding the two 50K ONNX exports, the optional image advertised all three hash-checked models; the default image advertised none and still omitted ONNX Runtime. A fresh 512 MiB / one-CPU container ran two sessions each of Classic, Expanded, scripted Command, historical 8K PPO, fixed 50K PPO, and mixed 50K PPO. `command_http_load_three_models_v1.json` records 340 requests with zero errors, 40 Classic turns, 40 Expanded turns, and 865 Command ticks. Per-mode p95 latency ranged from 55.1 to 68.0 ms. Sampled memory was 62.2–65.0 MiB; sampled CPU was 8.4–80.3% of one CPU.
+
+Another fresh container ran four sessions of each new 50K model. `command_http_load_eight_new_models_v1.json` records 496 requests, zero errors, and 1,542 ticks in 5.95 seconds. The fixed and mixed models had p95 request latency of 52.0 and 57.6 ms respectively. Sampled memory was 62.2–62.6 MiB of 512 MiB; CPU samples were 18.3–46.5% of one CPU. A ninth trained session returned the documented HTTP 503 capacity response. These short bursts show bounded local behavior, not sustained production capacity. The operator flag remains off in production configuration.
+
 ## Reproduce
 
 ```powershell

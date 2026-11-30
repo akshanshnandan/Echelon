@@ -16,13 +16,17 @@ from time import perf_counter
 import httpx
 
 
-MODES = ("classic", "expanded", "command", "trained")
+MODES = ("classic", "expanded", "command", "trained", "trained_fixed", "trained_mixed")
+TRAINED_CODES = {"trained": "ppo_b_seed1", "trained_fixed": "ppo_fixed_seed1_50k",
+                 "trained_mixed": "ppo_mixed_seed1_50k"}
 BODIES = {
     "classic": ("/api/games", {"ruleset": "Classic", "opponent": "heuristic"}),
     "expanded": ("/api/games", {"ruleset": "Expanded", "opponent": "balanced",
                                "deployment": "random", "roster": ["infantry", "infantry", "cavalry", "artillery"]}),
     "command": ("/api/command", {"opponent": "balanced"}),
     "trained": ("/api/command", {"opponent": "ppo_b_seed1"}),
+    "trained_fixed": ("/api/command", {"opponent": "ppo_fixed_seed1_50k"}),
+    "trained_mixed": ("/api/command", {"opponent": "ppo_mixed_seed1_50k"}),
 }
 
 
@@ -72,7 +76,8 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
     limiter = asyncio.Semaphore(concurrency)
     async with httpx.AsyncClient(base_url=base_url, timeout=10) as client:
         configuration = (await client.get("/api/config")).json()
-        if "trained" in modes and "ppo_b_seed1" not in configuration.get("command_opponents", []):
+        if any(TRAINED_CODES[mode] not in configuration.get("command_opponents", [])
+               for mode in modes if mode in TRAINED_CODES):
             stop.set()
             await monitor
             raise ValueError("Trained Command model is unavailable; no scripted substitution will be made")
@@ -99,7 +104,7 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
                         "detail": created.get("detail") if isinstance(created, dict) else None}
             key = created["id"]
             endpoint = f"{path}/{key}"
-            if mode in ("command", "trained"):
+            if mode in ("command", *TRAINED_CODES):
                 await request(mode, client.post, f"{endpoint}/control", json={"speed": 4.0})
             first_tick = created.get("battle", {}).get("tick", 0)
             last_tick = first_tick
