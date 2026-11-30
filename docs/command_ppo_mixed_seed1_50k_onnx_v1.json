@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "source_checkpoint": "runs/command_advanced_v1/command-ppo-mixed-seed1-v2/milestone_50048.zip",
+  "source_sha256": "67f6dfe933a630b4b70e7a8f11a8bd708218c3d755506c17fcd2d269c61cd0f1",
+  "onnx_path": "models/command-ppo-mixed-seed1-50k.onnx",
+  "onnx_sha256": "24d8a9afb92a5ed85e0db66f5a278d7975a7baa0a0208b8fd0db4bb0a8b6f176",
+  "onnx_bytes": 305482,
+  "onnx_version": "1.23.2",
+  "onnxruntime_version": "1.32.0",
+  "torch_version": "2.15.0+cpu",
+  "ruleset": "Command v4",
+  "observation_version": 1,
+  "action_version": 1,
+  "input": [
+    "observation_v1",
+    "float32",
+    [
+      "batch",
+      849
+    ]
+  ],
+  "output": [
+    "candidate_logits_v1",
+    "float32",
+    [
+      "batch",
+      271
+    ]
+  ],
+  "mask_contract": "argmax(where(legal_action_mask, logits, -infinity)); no-op index 0 is legal",
+  "parity_seeds": [
+    100,
+    101,
+    102
+  ],
+  "parity_battles": 24,
+  "parity_decisions": 645,
+  "mismatched_actions": 0,
+  "mean_onnx_inference_ms": 0.19827379850497426,
+  "public_live_play_enabled": false
+}

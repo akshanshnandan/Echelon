@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "plan_sha256": "d3af9a832e4145c9b33495f460a74a37ab417cb74b029ae8b16c8fd764527c3a",
+  "requested_through": 25024,
+  "runs": [
+    {
+      "experiment_id": "command-ppo-fixed-seed0-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "453773ebb02ef2f0f3c47aaa2c9df8211da6e80c04b47046467b02b902b186a0",
+          "development_scores": {
+            "balanced": 0.1375,
+            "aggressive": 0.171875,
+            "defensive": 0.05
+          },
+          "completed_episodes": 985,
+          "training_wall_seconds": 284.2073032000044
+        }
+      ],
+      "status": "completed_requested_milestones"
+    },
+    {
+      "experiment_id": "command-ppo-fixed-seed1-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "0ff2f8b7774675eda74645eec8fa70f61446dc406302286f5f08a1d6f8e3f58f",
+          "development_scores": {
+            "balanced": 0.03125,
+            "aggressive": 0.475,
+            "defensive": 0.11875
+          },
+          "completed_episodes": 1192,
+          "training_wall_seconds": 143.94100170000456
+        }
+      ],
+      "status": "completed_requested_milestones"
+    },
+    {
+      "experiment_id": "command-ppo-fixed-seed2-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "5cba17cdc91340c819a3ea7f5de3459997dcf63d864a1b8ddb291186d2956b7b",
+          "development_scores": {
+            "balanced": 0.275,
+            "aggressive": 0.475,
+            "defensive": 0.1125
+          },
+          "completed_episodes": 1112,
+          "training_wall_seconds": 156.81387779998477
+        }
+      ],
+      "status": "completed_requested_milestones"
+    },
+    {
+      "experiment_id": "command-ppo-mixed-seed0-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "275a11433e4f887205c82c7330f2d231fd479e22429442e832c9c663e3c683c7",
+          "development_scores": {
+            "balanced": 0.06875,
+            "aggressive": 0.409375,
+            "defensive": 0.1
+          },
+          "completed_episodes": 1098,
+          "training_wall_seconds": 163.90910509999958
+        }
+      ],
+      "status": "completed_requested_milestones"
+    },
+    {
+      "experiment_id": "command-ppo-mixed-seed1-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "621d96f30b96ab9400e1f1e10700482157733029b4b31f5685e427b0732dedba",
+          "development_scores": {
+            "balanced": 0.29375,
+            "aggressive": 0.83125,
+            "defensive": 0.1375
+          },
+          "completed_episodes": 934,
+          "training_wall_seconds": 140.32515580000472
+        }
+      ],
+      "status": "completed_requested_milestones"
+    },
+    {
+      "experiment_id": "command-ppo-mixed-seed2-v2",
+      "milestones": [
+        {
+          "steps": 25024,
+          "checkpoint_sha256": "fa11d82d2e9b502412de8abc01431bb03e014f1edece67512d8725fd5134424d",
+          "development_scores": {
+            "balanced": 0.3375,
+            "aggressive": 0.81875,
+            "defensive": 0.1
+          },
+          "completed_episodes": 949,
+          "training_wall_seconds": 164.6696625999757
+        }
+      ],
+      "status": "completed_requested_milestones"
+    }
+  ]
+}

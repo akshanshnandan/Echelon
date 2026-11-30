@@ -13,11 +13,15 @@ describe("Command challenge links", () => {
   });
 
   it("round trips the fixed trained opponent and rejects unsupported battle sizes", () => {
-    const setup={...initialSetup,opponent:"ppo_b_seed1",human_army:"Red" as const};
-    const challenge=challengeFromSetup(setup,[...roster]);
-    expect(challenge.opponent_model_id).toBe("command-ppo-b-seed1-8k");
-    expect(parseChallenge(new URL(challengeLink(challenge,"https://example.org","/play")).search).setup?.opponent).toBe("ppo_b_seed1");
-    expect(()=>validateChallenge({...challenge,size:"field"})).toThrow("four-formation");
+    for (const [code,id] of [["ppo_b_seed1","command-ppo-b-seed1-8k"],
+      ["ppo_fixed_seed1_50k","command-ppo-fixed-seed1-50k"],
+      ["ppo_mixed_seed1_50k","command-ppo-mixed-seed1-50k"]]) {
+      const setup={...initialSetup,opponent:code,human_army:"Red" as const};
+      const challenge=challengeFromSetup(setup,[...roster]);
+      expect(challenge.opponent_model_id).toBe(id);
+      expect(parseChallenge(new URL(challengeLink(challenge,"https://example.org","/play")).search).setup?.opponent).toBe(code);
+      expect(()=>validateChallenge({...challenge,size:"field"})).toThrow("four-formation");
+    }
   });
 
   it("rejects invalid, overspent, and unavailable-model scenarios", () => {

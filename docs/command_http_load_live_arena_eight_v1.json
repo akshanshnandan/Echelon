@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10010",
+  "modes": [
+    "command",
+    "arena",
+    "arena_learned",
+    "trained_fixed"
+  ],
+  "sessions_per_mode": 2,
+  "polls": 12,
+  "poll_interval_seconds": 0.1,
+  "concurrency": 8,
+  "wall_seconds": 3.541489900002489,
+  "requests_per_second": 30.49563970235355,
+  "sessions": [
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 61,
+      "ticks_advanced": 61,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 65,
+      "ticks_advanced": 65,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 462,
+      "ticks_advanced": 462,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 453,
+      "ticks_advanced": 453,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 488,
+      "ticks_advanced": 488,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 482,
+      "ticks_advanced": 482,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 64,
+      "ticks_advanced": 64,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 66,
+      "ticks_advanced": 66,
+      "turns_advanced": 0
+    }
+  ],
+  "by_mode": {
+    "command": {
+      "requests": 28,
+      "status_codes": {
+        "201": 2,
+        "200": 26
+      },
+      "errors": 0,
+      "latency_ms_p50": 20.716700004413724,
+      "latency_ms_p95": 40.97490001004189,
+      "latency_ms_max": 42.08509999443777,
+      "ticks_advanced": 126,
+      "turns_advanced": 0
+    },
+    "arena": {
+      "requests": 26,
+      "status_codes": {
+        "201": 2,
+        "200": 24
+      },
+      "errors": 0,
+      "latency_ms_p50": 28.10029999818653,
+      "latency_ms_p95": 44.6010000014212,
+      "latency_ms_max": 51.6252999950666,
+      "ticks_advanced": 915,
+      "turns_advanced": 0
+    },
+    "arena_learned": {
+      "requests": 26,
+      "status_codes": {
+        "201": 2,
+        "200": 24
+      },
+      "errors": 0,
+      "latency_ms_p50": 26.463599991984665,
+      "latency_ms_p95": 44.4707999995444,
+      "latency_ms_max": 53.08889999287203,
+      "ticks_advanced": 970,
+      "turns_advanced": 0
+    },
+    "trained_fixed": {
+      "requests": 28,
+      "status_codes": {
+        "201": 2,
+        "200": 26
+      },
+      "errors": 0,
+      "latency_ms_p50": 23.8258000172209,
+      "latency_ms_p95": 46.82649997994304,
+      "latency_ms_max": 52.372400008607656,
+      "ticks_advanced": 130,
+      "turns_advanced": 0
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 35.6,
+      "memory_usage": "60.97MiB / 512MiB",
+      "memory_percent": 11.91
+    },
+    {
+      "cpu_percent": 0.23,
+      "memory_usage": "61.52MiB / 512MiB",
+      "memory_percent": 12.02
+    }
+  ]
+}

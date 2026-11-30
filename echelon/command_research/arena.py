@@ -10,6 +10,7 @@ from echelon.command_engine_v4 import CommandBattle, MAPS
 from echelon.command_general_v4 import CommandGeneral
 from .env import CommandEnv
 from .evolution import select_action as evolved_action
+from .encoding import apply_action
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,7 @@ class CandidateAgent:
         self.view.battle = battle
         self.view.current_army = army
 
-    def act(self, battle, army):
+    def choose(self, battle, army):
         self.view.battle = battle
         self.view.current_army = army
         observation = self.view._observation()
@@ -43,21 +44,13 @@ class CandidateAgent:
         action = int(self.policy(observation, mask, self.view))
         if not 0 <= action < len(mask) or not mask[action]:
             raise ValueError(f"{self.info.identifier} chose an illegal action")
-        if action:
-            # Decode and apply without advancing the simulation clock.
-            from .env import ACTION_BLOCK
-            slot, choice = divmod(action - 1, ACTION_BLOCK)
-            unit = self.view._units(army)[slot]
-            if choice == 0:
-                kind, target = "HOLD", None
-            elif choice == 1:
-                kind, target = "DEFEND", (battle.width / 2, battle.height / 2)
-            elif choice == 2:
-                kind, target = "RETREAT", None
-            else:
-                kind = "ATTACK"
-                target = self.view._units("Red" if army == "Blue" else "Blue")[choice - 3].id
-            battle.command(army, [unit.id], kind, target)
+        return action
+
+    def apply(self, battle, army, action):
+        apply_action(battle, army, action)
+
+    def act(self, battle, army):
+        self.apply(battle, army, self.choose(battle, army))
 
 
 class ScriptedAgent:
@@ -90,12 +83,15 @@ def ppo_agent(checkpoint: Path, identifier: str):
 
 
 def run_battle(blue, red, *, seed=42, map_name="open_field", size="skirmish",
-               blue_roster=None, red_roster=None, decision_ticks=30):
+               blue_roster=None, red_roster=None, decision_ticks=30,
+               simultaneous_candidates=False):
     if map_name not in MAPS or size not in PRESETS or not 1 <= decision_ticks <= 100:
         raise ValueError("Invalid Arena scenario")
     for agent in (blue, red):
         if agent.info.ruleset_version != 4 or agent.info.observation_version != 1 or agent.info.action_version != 1 or size not in agent.info.supported_sizes:
             raise ValueError(f"Incompatible Arena agent: {agent.info.identifier}")
+    if simultaneous_candidates and not all(isinstance(agent, CandidateAgent) for agent in (blue, red)):
+        raise ValueError("Simultaneous candidate decisions require candidate agents on both sides")
     blue_roster = tuple(blue_roster or PRESETS[size])
     red_roster = tuple(red_roster or PRESETS[size])
     battle = CommandBattle(seed, map_name, blue_roster, size=size,
@@ -119,11 +115,21 @@ def run_battle(blue, red, *, seed=42, map_name="open_field", size="skirmish",
     battle.command = capture
     while not battle.finished:
         if battle.tick % decision_ticks == 0:
-            for army, agent in (("Blue", blue), ("Red", red)):
-                started = perf_counter()
-                agent.act(battle, army)
-                latencies[army].append((perf_counter() - started) * 1000)
-                counts[army] += 1
+            if simultaneous_candidates:
+                choices = {}
+                for army, agent in (("Blue", blue), ("Red", red)):
+                    started = perf_counter()
+                    choices[army] = agent.choose(battle, army)
+                    latencies[army].append((perf_counter() - started) * 1000)
+                    counts[army] += 1
+                blue.apply(battle, "Blue", choices["Blue"])
+                red.apply(battle, "Red", choices["Red"])
+            else:
+                for army, agent in (("Blue", blue), ("Red", red)):
+                    started = perf_counter()
+                    agent.act(battle, army)
+                    latencies[army].append((perf_counter() - started) * 1000)
+                    counts[army] += 1
         battle.step()
         if battle.tick % 20 == 0:
             state = battle.snapshot()
@@ -135,6 +141,7 @@ def run_battle(blue, red, *, seed=42, map_name="open_field", size="skirmish",
               "manpower": battle.manpower, "morale_rules": battle.morale_rules,
               "agents": {army: agent.info.__dict__ for army, agent in (("Blue", blue), ("Red", red))},
               "decision_ticks": decision_ticks, "decision_counts": counts,
+              "decision_order": "simultaneous_choice_blue_then_red_apply" if simultaneous_candidates else "blue_then_red",
               "inference_ms_mean": {army: sum(values) / len(values) for army, values in latencies.items()},
               "initial": initial, "commands": commands, "events": battle.events,
               "checkpoints": checkpoints, "final": battle.snapshot()}

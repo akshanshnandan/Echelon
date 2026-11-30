@@ -1,0 +1,35 @@
+"""Advanced registry must only publish hash-matched trusted inference artifacts."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from echelon.command_research.registry_advanced import ROOT, build_advanced_registry
+
+
+def test_advanced_registry_matches_published_artifact_and_blocks_tampering(tmp_path):
+    actual = build_advanced_registry()
+    published = json.loads((ROOT / "docs/command_model_registry_v2.json").read_text(encoding="utf-8"))
+    assert actual == published
+    assert len(actual["models"]) == 23
+    by_id = {item["id"]: item for item in actual["models"]}
+    for name in ("fixed", "mixed"):
+        item = by_id[f"command-ppo-{name}-seed1-50k"]
+        assert item["local_live_opt_in"] and item["artifact_distributed"]
+        assert not item["public_live_enabled"]
+    assert not by_id["command-ppo-action2-mixed-seed0-25k"]["local_live_opt_in"]
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "models").mkdir()
+    for name in ("command_model_registry_v1.json", "command_advanced_curves_v1.json",
+                 "command_action_v2_curves_v1.json", "command_cem_v2_development_v1.json",
+                 "command_ppo_fixed_seed1_50k_onnx_v1.json",
+                 "command_ppo_mixed_seed1_50k_onnx_v1.json"):
+        shutil.copy2(ROOT / "docs" / name, tmp_path / "docs" / name)
+    for name in ("command-ppo-fixed-seed1-50k.onnx", "command-ppo-mixed-seed1-50k.onnx"):
+        shutil.copy2(ROOT / "models" / name, tmp_path / "models" / name)
+    with (tmp_path / "models/command-ppo-fixed-seed1-50k.onnx").open("ab") as handle:
+        handle.write(b"tamper")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        build_advanced_registry(tmp_path)

@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { CommandBattlefield } from "./CommandBattlefield";
+import type { CommandState } from "./CommandBattlefield";
+import { validateCommandReplay } from "./commandReplay";
+import type { CommandReplay } from "./commandReplay";
+import { CommandReplayView } from "./CommandReplayView";
+
+type ArenaState = { id:string; agents:{Blue:string;Red:string}; decision_counts:{Blue:number;Red:number}; battle:CommandState };
+type Config = {arena_agents:string[]};
+const names:Record<string,string> = {
+  balanced:"Balanced · programmed", aggressive:"Aggressive · programmed", defensive:"Defensive · programmed",
+  ppo_b_seed1:"PPO-B 8K · learned", ppo_fixed_seed1_50k:"PPO fixed 50K · learned",
+  ppo_mixed_seed1_50k:"PPO mixed 50K · learned",
+};
+const rosters:Record<string,string[]> = {
+  balanced:["infantry","infantry","cavalry","artillery"],
+  cavalry:["infantry","cavalry","cavalry","artillery"],
+  infantry:["infantry","infantry","infantry","infantry"],
+};
+async function api<T>(path:string, body?:unknown):Promise<T> {
+  const response = await fetch(path, body === undefined ? undefined : {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.detail ?? `Arena request failed (${response.status})`);
+  return result as T;
+}
+
+export function LiveArena() {
+  const [available,setAvailable] = useState<string[]>([]);
+  const [blue,setBlue] = useState("balanced");
+  const [red,setRed] = useState("aggressive");
+  const [map,setMap] = useState("open_field");
+  const [size,setSize] = useState("skirmish");
+  const [blueRoster,setBlueRoster] = useState("balanced");
+  const [redRoster,setRedRoster] = useState("balanced");
+  const [seed,setSeed] = useState(42);
+  const [session,setSession] = useState<ArenaState|null>(null);
+  const [replay,setReplay] = useState<CommandReplay|null>(null);
+  const [running,setRunning] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [speed,setSpeed] = useState(1);
+  const [error,setError] = useState("");
+  useEffect(()=>{void api<Config>("/api/config").then((data)=>setAvailable(data.arena_agents ?? []))
+    .catch((reason)=>setError((reason as Error).message));},[]);
+  const learned = blue.startsWith("ppo_") || red.startsWith("ppo_");
+  async function start() {
+    setError("");setReplay(null);setRunning(false);setBusy(true);
+    try {
+      const result = await api<ArenaState>("/api/arena", {blue,red,map,size,seed,
+        blue_roster:size==="skirmish"?rosters[blueRoster]:undefined,
+        red_roster:size==="skirmish"?rosters[redRoster]:undefined});
+      setSession(result);setRunning(true);
+    } catch (reason) {setError((reason as Error).message);} finally {setBusy(false);}
+  }
+  useEffect(()=>{
+    if (!running || !session || session.battle.finished) return;
+    let cancelled=false;
+    const timer=setTimeout(()=>{
+      void api<ArenaState>(`/api/arena/${session.id}/advance`,{ticks:30}).then((next)=>{
+        if (cancelled) return;
+        setSession(next);
+        if (next.battle.finished) {
+          setRunning(false);
+          void api<unknown>(`/api/arena/${next.id}/replay`).then((record)=>{
+            setReplay(validateCommandReplay(record));
+          }).catch((reason)=>setError((reason as Error).message));
+        }
+      }).catch((reason)=>{if (!cancelled){setRunning(false);setError((reason as Error).message);}});
+    },Math.max(80,300/speed));
+    return ()=>{cancelled=true;clearTimeout(timer);};
+  },[running,session,speed]);
+  function download() {
+    if (!replay) return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(replay,null,2)],{type:"application/json"}));
+    const link=document.createElement("a");link.href=url;link.download=`echelon-arena-${replay.seed}.json`;
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return <section className="research-view live-arena">
+    <div className="research-context"><div><h2>Live AI Arena</h2><p>Both armies act in the authoritative Command v4 simulator. Programmed generals work in the standard web build; learned agents appear only when the operator enables verified local inference.</p></div></div>
+    <div className="arena-config">
+      <label>Blue general<select aria-label="Blue Arena general" value={blue} onChange={(e)=>setBlue(e.target.value)}>{available.map((code)=><option key={code} value={code}>{names[code] ?? code}</option>)}</select></label>
+      <label>Red general<select aria-label="Red Arena general" value={red} onChange={(e)=>setRed(e.target.value)}>{available.map((code)=><option key={code} value={code}>{names[code] ?? code}</option>)}</select></label>
+      <label>Map<select aria-label="Arena map" value={map} onChange={(e)=>setMap(e.target.value)}><option value="open_field">Open Field</option><option value="ridge_forest">Ridge and Forest</option></select></label>
+      <label>Battle size<select aria-label="Arena battle size" value={size} onChange={(e)=>setSize(e.target.value)}><option value="skirmish">4 vs 4</option><option value="field" disabled={learned}>8 vs 8</option><option value="grand" disabled={learned}>15 vs 15</option></select></label>
+      {size==="skirmish" && <><label>Blue roster<select aria-label="Blue Arena roster" value={blueRoster} onChange={(e)=>setBlueRoster(e.target.value)}>{Object.keys(rosters).map((name)=><option key={name} value={name}>{name}</option>)}</select></label><label>Red roster<select aria-label="Red Arena roster" value={redRoster} onChange={(e)=>setRedRoster(e.target.value)}>{Object.keys(rosters).map((name)=><option key={name} value={name}>{name}</option>)}</select></label></>}
+      <label>Seed<input aria-label="Arena seed" type="number" min="0" max="2147483647" value={seed} onChange={(e)=>setSeed(Number(e.target.value))}/></label>
+      <button onClick={()=>void start()} disabled={busy || !available.length || (learned && size!=="skirmish")}>Start live battle</button>
+    </div>
+    {error && <p role="alert" className="form-error">{error}</p>}
+    {session && <><div className="arena-status"><strong>{names[session.agents.Blue] ?? session.agents.Blue} vs {names[session.agents.Red] ?? session.agents.Red}</strong><span>Tick {session.battle.tick} · decisions {session.decision_counts.Blue}/{session.decision_counts.Red}</span><button onClick={()=>setRunning(!running)} disabled={session.battle.finished}>{running?"Pause":"Resume"}</button><label>Speed<select aria-label="Live Arena speed" value={speed} onChange={(e)=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map((n)=><option key={n} value={n}>{n}×</option>)}</select></label></div><CommandBattlefield state={session.battle} activeEvents={session.battle.events.slice(-6)}/><p className="research-note">Blue and Red each receive one decision opportunity every 30 ticks. Scripted generals may issue several formation orders per opportunity. Blue acts before Red at each decision tick.</p>{session.battle.finished && <p role="status">{session.battle.winner ?? "Draw"} · {session.battle.reason}. {replay?"The completed recording passed server verification.":"Verifying recording…"}</p>}{replay && <><button onClick={download}>Download verified recording</button><CommandReplayView record={replay} verified/></>}</>}
+  </section>;
+}

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { CommandReplayView } from "./CommandReplayView";
+import { AdvancedResearch } from "./AdvancedResearch";
+import { LiveArena } from "./LiveArena";
+import type { AdvancedCurvesData } from "./AdvancedResearch";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import "./researchLab.css";
@@ -19,8 +22,9 @@ type ArchitectureStudy = { scores_by_architecture: Record<"mlp"|"entity", number
   entity_minus_mlp_ci95_paired_hierarchical:[number,number] };
 type Registry = { schema_version: number; models: { id:string;display_name:string;algorithm:string;architecture:string;
   training_method:string;training_decisions?:number;training_battles?:number;parameter_count:number;
-  development_score:number;supported_battle_sizes:string[];status:string[];artifact_distributed:boolean;
+  development_score:number;supported_battle_sizes:string[];action_version:number;status:string[];artifact_distributed:boolean;
   available_for_live_play:boolean;checkpoint_sha256:string;known_limitations:string[];artifact_location:string;
+  local_live_opt_in?:boolean;public_live_enabled?:boolean;
   inference_artifact?:string;inference_artifact_sha256?:string }[] };
 const archives = [
   { label: "Balanced vs evolved", path: "/research/balanced_vs_cem.json" },
@@ -48,10 +52,12 @@ function ScorePlot({runs}:{runs:Run[]}) {
 export function ResearchLab({initialView="arena"}: {initialView?:View}) {
   const [view,setView]=useState<View>(initialView);
   const [archive,setArchive]=useState(archives[0].path);
+  const [arenaMode,setArenaMode]=useState<"live"|"archive">("live");
   const [record,setRecord]=useState<CommandReplay|null>(null);
   const [tournament,setTournament]=useState<Tournament|null>(null);
   const [experiments,setExperiments]=useState<Experiments|null>(null);
   const [architecture,setArchitecture]=useState<ArchitectureStudy|null>(null);
+  const [curves,setCurves]=useState<AdvancedCurvesData|null>(null);
   const [registry,setRegistry]=useState<Registry|null>(null);
   const [map,setMap]=useState("all");
   const [model,setModel]=useState<string|null>(null);
@@ -59,29 +65,43 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
   useEffect(()=>{
     let current=true;
     setError("");
-    void Promise.all([
-      readJson<unknown>(archive),
-      readJson<Tournament>("/research/tournament_mixed_v1.json"),
-      readJson<Experiments>("/research/ppo_development_v1.json"),
-      readJson<ArchitectureStudy>("/research/architecture_dev_v1.json"),
-      readJson<Registry>("/research/model_registry_v1.json"),
-    ]).then(([battle,matches,runs,study,models])=>{
-      if (!current) return;
-      setRecord(validateCommandReplay(battle));
-      setTournament(matches);setExperiments(runs);setArchitecture(study);setRegistry(models);
-    }).catch((reason)=>{if(current)setError((reason as Error).message);});
+    if (view==="arena" && arenaMode==="archive") {
+      setRecord(null);
+      void readJson<unknown>(archive).then((battle)=>{
+        if(current)setRecord(validateCommandReplay(battle));
+      }).catch((reason)=>{if(current)setError((reason as Error).message);});
+    } else if (view==="leaderboard" && !tournament) {
+      void readJson<Tournament>("/research/tournament_mixed_v1.json").then((data)=>{
+        if(current)setTournament(data);
+      }).catch((reason)=>{if(current)setError((reason as Error).message);});
+    } else if (view==="experiments" && (!experiments || !architecture || !curves)) {
+      void Promise.all([readJson<Experiments>("/research/ppo_development_v1.json"),
+                        readJson<ArchitectureStudy>("/research/architecture_dev_v1.json"),
+                        readJson<AdvancedCurvesData>("/research/advanced_curves_v1.json")]).then(([runs,study,advanced])=>{
+        if(current){setExperiments(runs);setArchitecture(study);setCurves(advanced);}
+      }).catch((reason)=>{if(current)setError((reason as Error).message);});
+    } else if (view==="registry" && !registry) {
+      void readJson<Registry>("/research/model_registry_v2.json").then((data)=>{
+        if(current)setRegistry(data);
+      }).catch((reason)=>{if(current)setError((reason as Error).message);});
+    }
     return ()=>{current=false;};
-  },[archive]);
+  },[view,arenaMode,archive,tournament,experiments,architecture,curves,registry]);
+  const loading = view==="arena" ? arenaMode==="archive" && !record : view==="leaderboard" ? !tournament :
+    view==="experiments" ? !experiments || !architecture || !curves : !registry;
   const selected=useMemo(()=>registry?.models.find((item)=>item.id===model) ?? registry?.models[0], [registry,model]);
   return <main className="content-wrap research-lab page-enter">
-    <header className="research-heading"><div><p className="eyebrow">Command v4 · development data</p><h1>AI Laboratory</h1><p>Watch recorded generals compete and inspect the experiments behind them.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/feat/ai-research-platform/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
+    <header className="research-heading"><div><p className="eyebrow">Command v4 · development data</p><h1>AI Laboratory</h1><p>Watch generals compete live or in verified recordings, then inspect the experiments behind them.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
     <nav className="research-tabs" aria-label="AI Laboratory views">{(["arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={view===tab?"selected":""} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
+    {view==="arena" && <div className="arena-mode-tabs"><button className={arenaMode==="live"?"selected":""} onClick={()=>setArenaMode("live")}>Live competition</button><button className={arenaMode==="archive"?"selected":""} onClick={()=>setArenaMode("archive")}>Recorded battles</button></div>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    {!error && !record && <p role="status">Loading verified research artifacts…</p>}
-    {view==="arena" && record && <section className="research-view"><div className="research-context"><div><h2>Recorded AI battles</h2><p>These battles were simulated by independent Python agents and verified from their command logs. Playback interpolates saved states; live model inference is unavailable on the public web service.</p></div><label>Battle<select aria-label="Archived AI battle" value={archive} onChange={(event)=>setArchive(event.target.value)}>{archives.map((item)=><option value={item.path} key={item.path}>{item.label}</option>)}</select></label></div><CommandReplayView record={record} verified/><p className="research-note">Both armies act every 30 simulation ticks. Scripted generals may issue multiple orders per opportunity; candidate generals issue at most one.</p></section>}
+    {!error && loading && <p role="status">Loading verified research artifacts…</p>}
+    {view==="arena" && arenaMode==="live" && <LiveArena/>}
+    {view==="experiments" && curves && <AdvancedResearch data={curves}/>}
+    {view==="arena" && arenaMode==="archive" && record && <section className="research-view"><div className="research-context"><div><h2>Recorded AI battles</h2><p>These battles were simulated by independent Python agents and verified from their command logs. Playback interpolates saved states; live model inference is unavailable on the public web service.</p></div><label>Battle<select aria-label="Archived AI battle" value={archive} onChange={(event)=>setArchive(event.target.value)}>{archives.map((item)=><option value={item.path} key={item.path}>{item.label}</option>)}</select></label></div><CommandReplayView record={record} verified/><p className="research-note">Both armies act every 30 simulation ticks. Scripted generals may issue multiple orders per opportunity; candidate generals issue at most one.</p></section>}
     {view==="leaderboard" && tournament && <section className="research-view"><div className="research-context"><div><h2>Head to head</h2><p>Matched development pool · {tournament.seeds.length} deployment seeds · mirrored sides · two rosters. This matrix does not use the reserved final-test pool.</p></div><label>Map<select aria-label="Leaderboard map" value={map} onChange={(event)=>setMap(event.target.value)}><option value="all">Both maps</option><option value="open_field">Open Field</option><option value="ridge_forest">Ridge and Forest</option></select></label></div><div className="research-table-scroll"><table className="matchup-matrix"><thead><tr><th>Blue or Red agent</th>{tournament.agents.map((name)=><th key={name}>vs {name}</th>)}</tr></thead><tbody>{tournament.agents.map((name)=><tr key={name}><th scope="row">{name}</th>{tournament.agents.map((opponent)=>{const cell=tournament.matrix[name][opponent];return <td key={opponent}>{cell?<div className="matrix-cell" style={{backgroundColor:`rgba(114,183,150,${.12+(map==="all"?cell.score:cell.by_map[map])*.48})`}}><strong>{percent(map==="all"?cell.score:cell.by_map[map])}</strong><small>{map==="all"?cell.battles:cell.battles/2} battles</small></div>:<span className="matrix-empty">—</span>}</td>})}</tr>)}</tbody></table></div><p className="research-note">Cells show score: wins plus half draws. In the full data, each matchup includes a 95% bootstrap interval grouped by deployment seed, map results, duration, and objective outcomes. These selected PPO checkpoints are development examples, not a frozen ranking.</p><a className="research-data-link" href="/research/tournament_mixed_v1.json" download>Download battle-level JSON</a></section>}
     {view==="experiments" && experiments && <section className="research-view"><div className="research-context"><div><h2>Learning under sparse rewards</h2><p>Two MaskablePPO configurations, three independent training seeds each. Training used Blue on Open Field; evaluation includes both sides and maps.</p></div></div><div className="experiment-layout"><div><ScorePlot runs={experiments.runs}/><p className="research-chart-legend"><span className="legend-a">PPO-A · fixed balanced</span><span className="legend-b">PPO-B · opponent mixture</span></p></div><div className="experiment-summary">{(["A","B"] as const).map((group)=><div key={group}><h3>PPO-{group}</h3><strong>{percent(experiments.summary[group].mean_score)}</strong><p>Mean development score at 8,192 decisions across three runs. 95% hierarchical interval {percent(experiments.summary[group].score_ci95_hierarchical_bootstrap[0])}–{percent(experiments.summary[group].score_ci95_hierarchical_bootstrap[1])}.</p></div>)}</div></div><div className="research-table-scroll"><table className="experiment-table"><thead><tr><th>Run</th><th>2,048 decisions</th><th>8,192 decisions</th><th>Training time</th><th>Inference</th></tr></thead><tbody>{experiments.runs.map((run)=><tr key={run.id}><td>{run.id}</td><td>{percent(run.evaluation_2048.summary.score)}</td><td>{percent(run.evaluation.summary.score)}</td><td>{run.training.wall_seconds.toFixed(1)} s</td><td>{run.evaluation.summary.mean_inference_ms.toFixed(2)} ms</td></tr>)}</tbody></table></div><p className="research-note">Individual runs regress or fail; the chart shows every seed. The artifact also includes per-rollout policy, value, and entropy losses. No causal explanation is inferred from action probabilities or losses alone.</p><a className="research-data-link" href="/research/ppo_development_v1.json" download>Download runs and battle-level JSON</a></section>}
     {view==="experiments" && architecture && <section className="research-view architecture-study"><h2>State encoder comparison</h2><p className="research-note">Same 8,192-decision mixed-opponent budget and matched development scenarios. The shared encoder has 37,456 parameters versus 134,800 for the MLP. Its fixed action head does not support a variable army count.</p><div className="research-table-scroll"><table className="experiment-table"><thead><tr><th>Encoder</th><th>Seed 0</th><th>Seed 1</th><th>Seed 2</th><th>Mean score</th></tr></thead><tbody>{(["mlp","entity"] as const).map((kind)=><tr key={kind}><th scope="row">{kind==="mlp"?"MLP":"Shared entities"}</th>{architecture.scores_by_architecture[kind].map((score,index)=><td key={index}>{percent(score)}</td>)}<td>{percent(architecture.mean_scores[kind])}</td></tr>)}</tbody></table></div><p className="research-note">Entity minus MLP: 95% paired interval {percent(architecture.entity_minus_mlp_ci95_paired_hierarchical[0])} to {percent(architecture.entity_minus_mlp_ci95_paired_hierarchical[1])}. No score improvement is established.</p><a className="research-data-link" href="/research/architecture_dev_v1.json" download>Download architecture data</a></section>}
-    {view==="registry" && registry && <section className="research-view"><div className="research-context"><div><h2>Model registry</h2><p>{registry.models.length} experimental 4v4 agents. PPO entries share one algorithm; self-play is a training method, and CEM is a separate optimization algorithm.</p></div></div><div className="registry-layout"><div className="registry-list">{registry.models.map((item)=><button key={item.id} className={selected?.id===item.id?"selected":""} onClick={()=>setModel(item.id)}><strong>{item.display_name}</strong><span>{item.algorithm} · {percent(item.development_score)} vs balanced</span></button>)}</div>{selected && <article className="registry-detail"><h3>{selected.display_name}</h3><p>{selected.training_method}</p><dl><div><dt>Architecture</dt><dd>{selected.architecture}</dd></div><div><dt>Parameters</dt><dd>{selected.parameter_count.toLocaleString()}</dd></div><div><dt>Training</dt><dd>{selected.training_decisions?.toLocaleString() ?? "—"} decisions{selected.training_battles?` · ${selected.training_battles} battles`:""}</dd></div><div><dt>Supported</dt><dd>Command v4 · {selected.supported_battle_sizes.join(", ")} · observation/action v1</dd></div><div><dt>Artifact</dt><dd>{selected.inference_artifact?<a href={`https://github.com/akshanshnandan/Echelon/blob/feat/ai-research-platform/${selected.inference_artifact}`}>Verified ONNX policy in source</a>:selected.artifact_distributed?"Source repository numeric checkpoint":"Local checkpoint only"}</dd></div><div><dt>Live play</dt><dd>{selected.available_for_live_play?"Available":"Unavailable"}</dd></div><div><dt>SHA-256</dt><dd className="registry-hash">{selected.inference_artifact_sha256 ?? selected.checkpoint_sha256}</dd></div></dl><h4>Known limits</h4><ul>{selected.known_limitations.map((item)=><li key={item}>{item}</li>)}</ul></article>}</div><a className="research-data-link" href="/research/model_registry_v1.json" download>Download registry JSON</a></section>}
+    {view==="registry" && registry && <section className="research-view"><div className="research-context"><div><h2>Model registry</h2><p>{registry.models.length} documented 4v4 agents. PPO entries share one algorithm; self-play is a training method, and CEM is a separate optimization algorithm.</p></div></div><div className="registry-layout"><div className="registry-list">{registry.models.map((item)=><button key={item.id} className={selected?.id===item.id?"selected":""} onClick={()=>setModel(item.id)}><strong>{item.display_name}</strong><span>{item.algorithm} · {percent(item.development_score)} vs balanced</span></button>)}</div>{selected && <article className="registry-detail"><h3>{selected.display_name}</h3><p>{selected.training_method}</p><dl><div><dt>Architecture</dt><dd>{selected.architecture}</dd></div><div><dt>Parameters</dt><dd>{selected.parameter_count.toLocaleString()}</dd></div><div><dt>Training</dt><dd>{selected.training_decisions?.toLocaleString() ?? "—"} decisions{selected.training_battles?` · ${selected.training_battles} battles`:""}</dd></div><div><dt>Supported</dt><dd>Command v4 · {selected.supported_battle_sizes.join(", ")} · observation v1 / action v{selected.action_version}</dd></div><div><dt>Artifact</dt><dd>{selected.inference_artifact?<a href={`https://github.com/akshanshnandan/Echelon/blob/main/${selected.inference_artifact}`}>Verified ONNX policy in source</a>:selected.artifact_distributed?"Source repository numeric checkpoint":"Local checkpoint only"}</dd></div><div><dt>Live play</dt><dd>{selected.public_live_enabled?"Public":selected.local_live_opt_in?"Local opt-in":"Unavailable"}</dd></div><div><dt>SHA-256</dt><dd className="registry-hash">{selected.inference_artifact_sha256 ?? selected.checkpoint_sha256}</dd></div></dl><h4>Known limits</h4><ul>{selected.known_limitations.map((item)=><li key={item}>{item}</li>)}</ul></article>}</div><a className="research-data-link" href="/research/model_registry_v2.json" download>Download registry JSON</a></section>}
   </main>;
 }

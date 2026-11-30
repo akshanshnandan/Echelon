@@ -1,5 +1,7 @@
 # Shared formation encoder comparison
 
+**Phase 19 integrity correction:** The trainer's intended `1000 + seed` reset was overridden by SB3's network-seeded vector reset. The three entity runs each share their first simulator deployment seed with development reset seed 0, 1, or 2, as the [reconstructed audit](command_historical_seed_audit_v1.json) shows. Their drafted enemy rosters differ from the mirrored development rosters. The scores remain historical observations; this scenario pool was not strictly deployment-seed disjoint.
+
 This controlled development experiment compares the original MaskablePPO MLP with a shared formation encoder under the same 4v4, Open Field, Blue-side training distribution, mixed scripted opponent configuration, three training seeds, 8,192 decisions per run, candidate action space, and 160 matched development battles per checkpoint. The [versioned data](command_architecture_dev_v1.json) includes all six final evaluations, 2,048-decision checkpoint comparisons, rollout losses, training metadata, and battle rows. Checkpoints remain local.
 
 The alternative encoder applies one shared 28-to-32-to-32 network to each formation slot, masks padded entities, pools friendly and enemy embeddings separately, and appends nine global features. Its downstream MaskablePPO head still maps to fixed candidate slots. Thus the state encoder is less sensitive to entity order, but the complete policy is **not permutation invariant** and has not been trained for 8v8 or 15v15.

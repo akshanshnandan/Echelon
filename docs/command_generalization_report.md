@@ -1,10 +1,12 @@
 # Command PPO held-out generalization check
 
+**Phase 19 seed audit:** The original `1000 + seed` training-reset claim was incorrect. Reconstructed PPO-B training simulator seeds did not collide with this check's reset seeds 100–109 through the reported completed episodes (plus one possible unfinished allocation), but those allocations were not logged at the time. Development reset seeds 0–19 did have first-episode deployment-seed overlap. See the [audit artifact](command_historical_seed_audit_v1.json); these findings do not change recorded battle outcomes.
+
 This is a **development research check**, not reserved final testing or a model ranking. The [versioned battle data](command_generalization_v1.json) contains all 720 outcomes and the grouped intervals. The three PPO-B checkpoints were chosen by their existing training configuration and final 8,192-decision step, before opening these deployment seeds. No model was selected based on this report.
 
 ## Method
 
-The fixed pool uses deployment seeds 100–109, disjoint from development seeds 0–19 and training seeds starting at 1,000. Each of the three independently trained PPO-B runs faces balanced, aggressive, and defensive scripted CommandGeneral on both maps, both sides, and two legal 4v4 rosters. Each run has 240 battles. The unchanged Command v4 engine advances 30 ticks between learned decisions; the scripted general receives the same decision cadence but can issue multiple commands at one opportunity. PPO action selection is deterministic and masked. Scores award 1 for a win, 0.5 for a draw, and 0 for a loss.
+The fixed pool uses reset seeds 100 through 109, distinct from development reset seeds 0 through 19. Each of the three independently trained PPO-B runs faces balanced, aggressive, and defensive scripted CommandGeneral on both maps, both sides, and two legal 4v4 rosters. Each run has 240 battles. The unchanged Command v4 engine advances 30 ticks between learned decisions; the scripted general receives the same decision cadence but can issue multiple commands at one opportunity. PPO action selection is deterministic and masked. Scores award 1 for a win, 0.5 for a draw, and 0 for a loss.
 
 The 95% interval resamples training runs and deployment seeds, keeping all map, roster, side, and opponent assignments for a sampled run and seed. With only three trained runs, the interval is a rough measure. The pool is held out from training, but this report is visible during development, so it is **not** the reserved final pool.
 

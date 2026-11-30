@@ -16,6 +16,7 @@ from echelon.command_general_v4 import CommandGeneral
 from .encoding import (OBSERVATION_VERSION, ACTION_VERSION, MAX_UNITS, ENTITY_FEATURES,
                        GLOBAL_FEATURES, ACTION_BLOCK, ACTION_COUNT, ORDERS, KINDS,
                        units, observe, legal_mask, apply_action)
+from . import candidate_v2
 
 
 class CommandEnv(gym.Env):
@@ -23,11 +24,14 @@ class CommandEnv(gym.Env):
 
     def __init__(self, *, size="skirmish", map_name="open_field", roster=None,
                  enemy_roster=None, agent_army="Blue", opponent="balanced",
-                 decision_ticks=30, budget=None, manpower=None, morale_rules=None):
+                 decision_ticks=30, budget=None, manpower=None, morale_rules=None,
+                 scenario_source=None, action_version=ACTION_VERSION):
         if size not in SIZES or map_name not in MAPS or agent_army not in ("Blue", "Red"):
             raise ValueError("Invalid Command scenario")
         if not isinstance(decision_ticks, int) or not 1 <= decision_ticks <= 100:
             raise ValueError("decision_ticks must be from 1 to 100")
+        if action_version not in (ACTION_VERSION, candidate_v2.ACTION_VERSION):
+            raise ValueError("Unsupported Command action version")
         personalities = ("balanced", "aggressive", "defensive")
         if isinstance(opponent, (tuple, list)):
             if not opponent or any(name not in personalities for name in opponent):
@@ -41,7 +45,10 @@ class CommandEnv(gym.Env):
         self.agent_army, self.opponent = agent_army, opponent
         self.decision_ticks = decision_ticks
         self.budget, self.manpower, self.morale_rules = budget, manpower, morale_rules
-        self.action_space = gym.spaces.Discrete(ACTION_COUNT)
+        self.scenario_source = scenario_source
+        self.action_version = action_version
+        self.action_count = ACTION_COUNT if action_version == ACTION_VERSION else candidate_v2.ACTION_COUNT
+        self.action_space = gym.spaces.Discrete(self.action_count)
         self.observation_space = gym.spaces.Box(0, 1, shape=(MAX_UNITS * ENTITY_FEATURES * 2 + GLOBAL_FEATURES,), dtype=np.float32)
         self.battle: CommandBattle | None = None
         self.general = None
@@ -51,14 +58,26 @@ class CommandEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         options = options or {}
+        scenario = (self.scenario_source.next(environment_reset_seed=seed)
+                    if self.scenario_source is not None else None)
+        if scenario is not None:
+            if options:
+                raise ValueError("Explicit scenario source cannot be combined with reset options")
+            options = scenario
         army = options.get("agent_army", self.agent_army)
         map_name = options.get("map_name", self.map_name)
         roster = options.get("roster", self.roster)
         enemy_roster = options.get("enemy_roster", self.enemy_roster)
         if army not in ("Blue", "Red") or map_name not in MAPS:
             raise ValueError("Invalid reset scenario")
-        battle_seed = int(self.np_random.integers(0, 2**32))
-        selected_opponent = (self.opponent[int(self.np_random.integers(len(self.opponent)))]
+        explicit_seed = options.get("simulator_seed")
+        if explicit_seed is not None and (not isinstance(explicit_seed, int) or not 0 <= explicit_seed < 2**32):
+            raise ValueError("Invalid explicit simulator seed")
+        battle_seed = (scenario["simulator_seed"] if scenario is not None else
+                       explicit_seed if explicit_seed is not None else
+                       int(self.np_random.integers(0, 2**32)))
+        selected_opponent = (scenario["opponent"] if scenario is not None else
+                             self.opponent[int(self.np_random.integers(len(self.opponent)))]
                              if isinstance(self.opponent, (tuple, list)) else self.opponent)
         preference = selected_opponent if isinstance(selected_opponent, str) else "balanced"
         if roster is None and (self.budget is not None or self.manpower is not None):
@@ -74,6 +93,7 @@ class CommandEnv(gym.Env):
         if not isinstance(selected_opponent, str) and callable(getattr(self.general, "reset", None)):
             self.general.reset(self.battle)
         self.current_opponent = getattr(self.general, "identifier", preference)
+        self.current_scenario = scenario
         self.decisions = self.invalid_actions = 0
         return self._observation(), self._info()
 
@@ -84,32 +104,43 @@ class CommandEnv(gym.Env):
         return observe(self.battle, self.current_army)
 
     def action_masks(self):
-        return legal_mask(self.battle, self.current_army)
+        return (legal_mask(self.battle, self.current_army) if self.action_version == ACTION_VERSION else
+                candidate_v2.legal_mask(self.battle, self.current_army))
 
     def step(self, action):
         if self.battle is None:
             raise RuntimeError("Call reset before step")
         if self.battle.finished:
             raise RuntimeError("Episode has terminated")
-        if not isinstance(action, (int, np.integer)) or not 0 <= action < ACTION_COUNT or not self.action_masks()[action]:
+        if not isinstance(action, (int, np.integer)) or not 0 <= action < self.action_count or not self.action_masks()[action]:
             self.invalid_actions += 1
             return self._observation(), 0.0, False, False, {**self._info(), "invalid_action": True}
         if action:
-            apply_action(self.battle, self.current_army, action)
+            (apply_action if self.action_version == ACTION_VERSION else candidate_v2.apply_action)(
+                self.battle, self.current_army, action)
         for _ in range(self.decision_ticks):
             self.general.decide(self.battle)
             self.battle.step()
             if self.battle.finished:
                 break
         self.decisions += 1
+        if self.battle.finished and self.scenario_source is not None:
+            self.scenario_source.complete(winner=self.battle.winner, reason=self.battle.reason,
+                                          decisions=self.decisions, invalid_actions=self.invalid_actions)
         winner = self.battle.winner
         reward = 0.0 if not self.battle.finished or winner is None else (1.0 if winner == self.current_army else -1.0)
         return self._observation(), reward, self.battle.finished, False, self._info()
 
     def _info(self):
         return {"ruleset_version": 4, "observation_version": OBSERVATION_VERSION,
-                "action_version": ACTION_VERSION, "army": getattr(self, "current_army", self.agent_army),
+                "action_version": self.action_version, "army": getattr(self, "current_army", self.agent_army),
                 "opponent": getattr(self, "current_opponent", None),
+                "simulator_seed": self.battle.seed,
+                "map": self.battle.map_name,
+                "roster": list(self.battle.roster),
+                "enemy_roster": list(self.battle.enemy_roster),
+                "scenario_id": self.current_scenario["scenario_id"] if getattr(self, "current_scenario", None) else None,
+                "experiment_id": self.scenario_source.config["experiment_id"] if self.scenario_source is not None else None,
                 "tick": self.battle.tick, "winner": self.battle.winner,
                 "reason": self.battle.reason, "decisions": self.decisions,
                 "invalid_actions": self.invalid_actions}

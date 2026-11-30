@@ -13,6 +13,9 @@
 .research-context p,.research-note {margin:0;color:#b9cac1;font-size:13px;line-height:1.5;max-width:790px;}
 .research-context label {display:grid;gap:6px;font-size:12px;color:#d4e0d5;white-space:nowrap;}
 .research-context select {background:#263638;border:1px solid #748679;color:#f1e5c9;padding:9px;min-width:180px;}
+.research-filters {display:flex;gap:14px;flex-wrap:wrap;}
+.research-filters label {display:grid;gap:6px;font-size:12px;color:#d4e0d5;}
+.research-filters select {background:#263638;border:1px solid #748679;color:#f1e5c9;padding:9px;max-width:100%;}
 .research-table-scroll {overflow-x:auto;border:1px solid #4c625e;background:#1d2e31;}
 .matchup-matrix,.experiment-table {border-collapse:collapse;width:100%;font-size:13px;}
 .matchup-matrix th,.matchup-matrix td,.experiment-table th,.experiment-table td {border-bottom:1px solid #4c625e;padding:10px;text-align:left;}
@@ -50,4 +53,15 @@
 .registry-detail dd {margin:0;font-size:13px;overflow-wrap:anywhere;}
 .registry-detail h4 {margin:16px 0 6px;}
 .registry-hash {font-family:monospace;font-size:11px!important;}
+.arena-mode-tabs {display:flex;gap:8px;margin:-10px 0 22px;}
+.arena-mode-tabs button {padding:8px 15px;background:#243b3b;border:1px solid #617a72;color:#dce4d8;}
+.arena-mode-tabs button.selected {border-color:#e3c486;background:#354943;color:#fff1cb;}
+.arena-config {display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:14px;background:#1e3234;border:1px solid #526c64;}
+.arena-config label,.arena-status label {display:grid;gap:5px;font-size:12px;color:#d7e1d5;}
+.arena-config select,.arena-config input,.arena-status select {max-width:230px;min-height:35px;padding:6px;background:#263b3d;border:1px solid #70867c;color:#f6edd6;}
+.arena-config button,.arena-status button,.live-arena>button {min-height:36px;padding:7px 13px;background:#d5b875;border:1px solid #e7cb8d;color:#17292b;font-weight:700;}
+.arena-config button:disabled {opacity:.5;}
+.arena-status {display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#e7e7d6;font-size:13px;}
+.arena-status span {color:#b8c9be;}
+.live-arena .war-map {width:100%;height:min(72vh,780px);max-height:none;aspect-ratio:auto;}
 @media(max-width:760px) {.research-heading,.research-context {align-items:start;flex-direction:column;}.research-tabs button {padding:11px 13px;}.experiment-layout,.registry-layout {grid-template-columns:1fr;}.research-lab {padding-top:20px;}}

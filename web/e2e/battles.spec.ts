@@ -35,7 +35,7 @@ async function completeBattle(
   });
 
   let turns = 0;
-  while (turns < 31) {
+  while (turns < 100) {
     const response = await page.request.get(`/api/games/${game.id}`);
     const current = (await response.json()) as Game;
     if (current.state.finished) break;
@@ -60,6 +60,8 @@ async function completeBattle(
     }
     turns++;
   }
+  const finalState = (await (await page.request.get(`/api/games/${game.id}`)).json()) as Game;
+  expect(finalState.state.finished).toBe(true);
   await expect(page.getByTestId("battle-result")).toBeVisible();
   const downloaded = page.waitForEvent("download");
   await page.getByRole("button", { name: /Download replay/ }).click();
