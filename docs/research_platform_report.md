@@ -1,0 +1,57 @@
+# Echelon Command AI research platform: development report
+
+**Scope and status.** This report covers the current Phase 15–18 development branch. Results are measured in the deterministic Command v4 simulator. They are development evidence, **not a reserved final-test comparison**. The existing Classic 63-value observation, 396-action checkpoint format, Expanded mode, and Command v3/v4 replay verification remain separate. Command research adds observation/action v1, version 5 two-agent recordings, and an artifact-driven browser Laboratory.
+
+## System and methods
+
+The Command research environment advances simulation ticks directly. It uses no renderer, HTTP request, browser, or wall-clock delay. A policy receives an 849-value army-relative observation: padded friendly and enemy formation features, presence, terrain, nearby forces, orders, morale, ammunition, objective control, and remaining time. The 271-action space contains a legal no-op and bounded high-level command candidates. A legal mask excludes unavailable commands. The simulator handles movement, combat, and morale after each decision. This architecture keeps neural control at the command level while preserving the game engine.
+
+The main comparisons are **4v4 only**. Candidate agents receive one high-level command opportunity every 30 simulation ticks. Existing scripted CommandGeneral agents receive an opportunity at the same cadence but can issue several orders at once. Scores therefore compare complete agent systems, not isolated learning algorithms under an identical order count. We report decision counts and that limitation with each benchmark.
+
+Training uses seeds starting at 1,000 (self-play starts at 2,000); the original development grid uses seeds 0–19, crossed with two maps, two rosters, and both side assignments. A later held-out deployment check uses seeds 100–109 and three opponent personalities. It is now visible development evidence. The reserved final-test pool remains unopened. Model and metric selection must be frozen before creating it. Uncertainty intervals resample deployment seeds; multi-run PPO estimates also resample independent training runs.
+
+```mermaid
+flowchart LR
+  A[Command v4 deterministic engine] --> B[Gymnasium research environment]
+  A --> C[Two-agent Arena runner]
+  B --> D[PPO and CEM experiments]
+  D --> C
+  C --> E[Version 5 authoritative recordings]
+  E --> F[Model-free replay verifier]
+  E --> G[Browser Arena and Laboratory]
+  H[Versioned research JSON and CSV] --> G
+```
+
+## Results
+
+| Study | Measured result | Interpretation |
+| --- | --- | --- |
+| Six baselines, 960 development battles | Masked random 5.6%, weighted random 10.9%, candidate heuristic 13.8%, balanced 50.0%, aggressive 21.9%, defensive 78.8% versus balanced | Strong scripted baseline; candidate and scripted order budgets differ. |
+| MaskablePPO A and B | Three 8,192-decision runs each; PPO-A mean 17.7%, PPO-B mean 29.6% versus balanced | Large between-seed variation; budgets are small and no final model is selected. |
+| CEM evolutionary policy | Nine learned weights, five generations, 960 training battles, 28,501 decisions, 60 objective evaluations, 127.7 s; development score 26.3% | Genuine outcome-trained optimization; one seed and short search. |
+| PPO self-play continuation | 4,096 extra decisions; score versus balanced fell from 38.8% to 28.1% | Negative result despite improvement against its frozen source. |
+| Shared entity encoder | 37,456 parameters versus MLP 134,800; mean score 29.2% versus 29.6% across three matched runs | Smaller model did not improve development score at this budget. |
+| Held-out deployment check | PPO-B three-run score 35.2% over 720 battles, grouped 95% interval 24.0–44.2%; 60.6% versus aggressive, 13.3% versus defensive | Unseen seeds do not remove major opponent sensitivity. |
+| Development tournament | 192 scripted/CEM and 320 mixed battles; PPO-A0 beat PPO-B1 in all 32 direct matches despite PPO-B1's higher separate balanced score | Matchup dependence prevents a universal ranking from this pool. |
+| ONNX policy export | 305 KB actor, 935/935 masked decisions matched PyTorch across 24 complete battles; mean local `session.run` 0.054 ms | Offline parity verified; public live inference is not enabled. |
+
+The [baseline artifact](command_baselines_dev_v1.json), [PPO rollout and evaluation data](command_ppo_development_v1.json), [CEM checkpoint](command_cem_checkpoint_v1.json), [self-play metadata](command_selfplay_metadata_v1.json), [architecture comparison](command_architecture_dev_v1.json), [held-out battle data](command_generalization_v1.json), [tournament JSON/CSV](command_tournament_mixed_dev_v1.json), and [model registry](command_model_registry_v1.json) are the sources for these figures. The linked study reports explain exact scenarios, intervals, and commands: [baselines](command_baselines.md), [PPO](command_ppo_report.md), [evolution](command_evolution_report.md), [self-play](command_selfplay_report.md), [architecture](command_architecture_report.md), [generalization](command_generalization_report.md), and [tournaments](command_arena_tournament.md).
+
+## Reproduction entry points
+
+Install `requirements.txt` for training and evaluation. The following commands write local runs outside Git:
+
+```powershell
+.\.venv\Scripts\python.exe -m echelon.command_research.baselines --seeds 20 --output runs/baselines_dev.json
+.\.venv\Scripts\python.exe -m echelon.command_research.train --output runs/command_ppo_b8k_seed0 --seed 0 --steps 8192 --opponent mixture --checkpoint-steps 2048 --max-minutes 5 --max-memory-mb 4096 --max-disk-mb 40
+.\.venv\Scripts\python.exe -m echelon.command_research.evolution --output runs/command_cem_seed0 --seed 0 --generations 5 --population 12 --elite-count 3 --scenario-seeds 2 --max-minutes 5
+.\.venv\Scripts\python.exe -m echelon.command_research.tournament --agents balanced aggressive defensive cem --seeds 4 --output runs/tournament_dev.json
+```
+
+Repeat PPO training with seeds 1 and 2 and use the report commands for self-play, generalization, and ONNX export. Saved PyTorch checkpoints remain local; the one published [ONNX actor](../models/command-ppo-b-seed1-8k.onnx) has a [model card](command_onnx_model_card.md) and exact source hash. The public web stack in `requirements-web.txt` does not load training packages. There is no public endpoint for training or tournaments.
+
+## Product and limitations
+
+The [AI Arena](phase18_arena.png) plays archived, verified two-agent recordings. The [Leaderboard](phase18_leaderboard.png) displays matchup scores with sample sizes and dataset provenance. [Experiments](phase18_experiments.png) shows real checkpoint curves and architecture results. The [Model Registry](phase18_registry.png) exposes status, limits, and artifact metadata. The [homepage](phase18_landing.png) uses an original Command recording. Shareable Command setup links validate ruleset, map, seed, size, side, budget, roster, and scripted opponent. Finished battles can share a server-verified summary and recording hash; the link is labeled as a local claim, and independent verification requires the recording file.
+
+Several requested release goals remain open: longer independent PPO training, a controlled shaping study if warranted, morale-parameter variation, 8v8/15v15 model support, a frozen reserved final test, live ONNX service integration and concurrency checks, arbitrary compatible model pairing in the browser, and expanded gameplay HUD work. Five [original gameplay captures and a silent trailer](gameplay_captures.md) document the current product. No Elo or universal leaderboard is claimed. No deployment or main-branch merge has been performed.

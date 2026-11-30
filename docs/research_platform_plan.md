@@ -39,6 +39,8 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Shareable Command challenges and results | Complete first version | Version 1 links validate Command v4, map, seed, side, size, legal roster, and scripted opponent. Finished sessions can share a server-verified outcome and recording hash; links are labeled local claims, not global leaderboard entries. |
 | Lightweight inference | Validated offline artifact | PPO-B seed 1 actor exported to a 305 KB ONNX model; 935/935 masked decisions matched PyTorch across 24 complete 4v4 battles. Public service integration and concurrent resource checks remain pending; see `command_onnx_model_card.md`. |
 | Landing page | Refined | The original Command replay is the main visual. Play, AI Arena, and experiment routes are direct; inaccurate counters and a decorative fake grid were removed. See `phase18_landing.png`. |
+| Consolidated technical report | Complete development edition | `research_platform_report.md` gathers verified measurements, methods, reproducibility entry points, and incomplete work; no reserved final-test result is claimed. |
+| Gameplay captures | Five original browser clips and trailer | Live 15v15 Command, trained PPO replay, two AI agents, routing, and research views; a 20-second silent original-footage montage was assembled with a local video binary. See `gameplay_captures.md`. |
 
 ## Decisions and blockers
 

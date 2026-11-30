@@ -27,6 +27,12 @@ Echelon is a Python research project and browser-playable tactical strategy game
 - **Homepage:** An authentic Command recording introduces the battle, with direct paths to Play, archived AI Arena battles, and experiment data. [Current landing screenshot](docs/phase18_landing.png).
 - **Public beta preparation:** Optional consent-based PostHog events, account-free rating feedback, request limits, and session-expiration recovery. See the [Phase 13 guide](docs/phase13_public_beta.md).
 
+The [research platform report](docs/research_platform_report.md) gathers the Command AI methods, measured comparisons, reproduction commands, and remaining limits in one place.
+
+[Original gameplay clips](docs/gameplay_captures.md) show a live 15v15 Command battle, a trained PPO policy, two competing generals, routing, and the Laboratory. The research clips are replays of verified recordings; they are not live model inference.
+
+The [20-second silent trailer](docs/phase18_original_trailer.webm) uses only those captured clips.
+
 **Stack:** Python 3.14 (tested on Windows), Gymnasium, NumPy, Stable-Baselines3, sb3-contrib, PyTorch, and pygame-ce. Versions are pinned in [requirements.txt](requirements.txt). The battle engine and text simulator use only the Python standard library.
 
 ## Windows setup

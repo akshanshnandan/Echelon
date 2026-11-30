@@ -1,0 +1,2 @@
+# Optional local trailer assembly from authentic Playwright WebM captures.
+imageio-ffmpeg==0.6.0
