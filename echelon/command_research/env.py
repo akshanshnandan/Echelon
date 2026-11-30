@@ -16,6 +16,7 @@ from echelon.command_general_v4 import CommandGeneral
 from .encoding import (OBSERVATION_VERSION, ACTION_VERSION, MAX_UNITS, ENTITY_FEATURES,
                        GLOBAL_FEATURES, ACTION_BLOCK, ACTION_COUNT, ORDERS, KINDS,
                        units, observe, legal_mask, apply_action)
+from . import candidate_v2
 
 
 class CommandEnv(gym.Env):
@@ -24,11 +25,13 @@ class CommandEnv(gym.Env):
     def __init__(self, *, size="skirmish", map_name="open_field", roster=None,
                  enemy_roster=None, agent_army="Blue", opponent="balanced",
                  decision_ticks=30, budget=None, manpower=None, morale_rules=None,
-                 scenario_source=None):
+                 scenario_source=None, action_version=ACTION_VERSION):
         if size not in SIZES or map_name not in MAPS or agent_army not in ("Blue", "Red"):
             raise ValueError("Invalid Command scenario")
         if not isinstance(decision_ticks, int) or not 1 <= decision_ticks <= 100:
             raise ValueError("decision_ticks must be from 1 to 100")
+        if action_version not in (ACTION_VERSION, candidate_v2.ACTION_VERSION):
+            raise ValueError("Unsupported Command action version")
         personalities = ("balanced", "aggressive", "defensive")
         if isinstance(opponent, (tuple, list)):
             if not opponent or any(name not in personalities for name in opponent):
@@ -43,7 +46,9 @@ class CommandEnv(gym.Env):
         self.decision_ticks = decision_ticks
         self.budget, self.manpower, self.morale_rules = budget, manpower, morale_rules
         self.scenario_source = scenario_source
-        self.action_space = gym.spaces.Discrete(ACTION_COUNT)
+        self.action_version = action_version
+        self.action_count = ACTION_COUNT if action_version == ACTION_VERSION else candidate_v2.ACTION_COUNT
+        self.action_space = gym.spaces.Discrete(self.action_count)
         self.observation_space = gym.spaces.Box(0, 1, shape=(MAX_UNITS * ENTITY_FEATURES * 2 + GLOBAL_FEATURES,), dtype=np.float32)
         self.battle: CommandBattle | None = None
         self.general = None
@@ -95,18 +100,20 @@ class CommandEnv(gym.Env):
         return observe(self.battle, self.current_army)
 
     def action_masks(self):
-        return legal_mask(self.battle, self.current_army)
+        return (legal_mask(self.battle, self.current_army) if self.action_version == ACTION_VERSION else
+                candidate_v2.legal_mask(self.battle, self.current_army))
 
     def step(self, action):
         if self.battle is None:
             raise RuntimeError("Call reset before step")
         if self.battle.finished:
             raise RuntimeError("Episode has terminated")
-        if not isinstance(action, (int, np.integer)) or not 0 <= action < ACTION_COUNT or not self.action_masks()[action]:
+        if not isinstance(action, (int, np.integer)) or not 0 <= action < self.action_count or not self.action_masks()[action]:
             self.invalid_actions += 1
             return self._observation(), 0.0, False, False, {**self._info(), "invalid_action": True}
         if action:
-            apply_action(self.battle, self.current_army, action)
+            (apply_action if self.action_version == ACTION_VERSION else candidate_v2.apply_action)(
+                self.battle, self.current_army, action)
         for _ in range(self.decision_ticks):
             self.general.decide(self.battle)
             self.battle.step()
@@ -122,7 +129,7 @@ class CommandEnv(gym.Env):
 
     def _info(self):
         return {"ruleset_version": 4, "observation_version": OBSERVATION_VERSION,
-                "action_version": ACTION_VERSION, "army": getattr(self, "current_army", self.agent_army),
+                "action_version": self.action_version, "army": getattr(self, "current_army", self.agent_army),
                 "opponent": getattr(self, "current_opponent", None),
                 "simulator_seed": self.battle.seed,
                 "map": self.battle.map_name,

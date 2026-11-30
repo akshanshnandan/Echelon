@@ -14,12 +14,17 @@ from .env import CommandEnv
 
 
 def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced",
-             scenario_pool="development-v1"):
+             scenario_pool="development-v1", action_version=1):
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
     if opponent not in ("balanced", "aggressive", "defensive"):
         raise ValueError("Unknown evaluation opponent")
     model = MaskablePPO.load(checkpoint, device="cpu")
+    if action_version not in (1, 2):
+        raise ValueError("Unsupported Command action version")
+    expected_actions = CommandEnv(action_version=action_version).action_space.n
+    if model.action_space.n != expected_actions:
+        raise ValueError("Checkpoint action encoding is incompatible with requested version")
     seeds = tuple(seeds)
     if not seeds or any(not isinstance(seed, int) or seed < 0 for seed in seeds):
         raise ValueError("Evaluation seeds must be nonempty, nonnegative integers")
@@ -29,7 +34,8 @@ def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced",
             for roster in ROSTERS:
                 for army in ("Blue", "Red"):
                     env = CommandEnv(map_name=map_name, roster=roster,
-                                     enemy_roster=roster, agent_army=army, opponent=opponent)
+                                     enemy_roster=roster, agent_army=army, opponent=opponent,
+                                     action_version=action_version)
                     observation, _ = env.reset(seed=seed)
                     inference_seconds = 0.0
                     decisions = 0
@@ -63,6 +69,7 @@ def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced",
                "mean_inference_ms": sum(row["inference_ms_per_decision"] for row in rows) / len(rows)}
     return {"schema_version": 1, "scenario_pool": scenario_pool,
             "checkpoint": str(checkpoint), "opponent": opponent,
+            "action_version": action_version,
             "seeds": list(seeds), "summary": summary, "battles": rows}
 
 
@@ -72,10 +79,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seeds", type=int, default=20)
     parser.add_argument("--opponent", choices=("balanced", "aggressive", "defensive"), default="balanced")
+    parser.add_argument("--action-version", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     if not 1 <= args.seeds <= 20:
         parser.error("Use 1–20 development seeds")
-    result = evaluate(args.checkpoint, seeds=range(args.seeds), opponent=args.opponent)
+    result = evaluate(args.checkpoint, seeds=range(args.seeds), opponent=args.opponent,
+                      action_version=args.action_version)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result["summary"], indent=2))

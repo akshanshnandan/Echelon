@@ -24,6 +24,9 @@ def test_orchestrator_continues_and_skips_completed_milestones(tmp_path):
                       max_total_minutes=5, max_stage_minutes=2,
                       max_memory_mb=4096, max_disk_mb=30, eval_seeds=1)
     assert [m["steps"] for m in second["runs"][0]["milestones"]] == [64, 128]
+    metadata = json.loads((output / "orchestrator-smoke" / "metadata.json").read_text(encoding="utf-8"))
+    assert second["runs"][0]["milestones"][1]["training_wall_seconds"] == sum(
+        segment["wall_seconds"] for segment in metadata["segments"])
     assert earlier.read_bytes() == original
     third = run_plan(plan_path=plan, output_root=output, through=128,
                      max_total_minutes=5, max_stage_minutes=2,

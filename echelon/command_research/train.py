@@ -114,7 +114,7 @@ class BudgetCallback(BaseCallback):
 def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
           architecture: str = "mlp", resume: Path | None = None, max_steps=100_000, max_minutes=30.0,
           max_memory_mb=4096.0, max_disk_mb=512.0, checkpoint_steps=2048,
-          scenario_seed=73, experiment_id=None, torch_threads=1):
+          scenario_seed=73, experiment_id=None, torch_threads=1, action_version=ACTION_VERSION):
     if not 1 <= steps <= max_steps or not 1 <= checkpoint_steps <= max_steps:
         raise ValueError("Training step limits are invalid")
     if min(max_minutes, max_memory_mb, max_disk_mb) <= 0:
@@ -123,6 +123,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise ValueError("Unknown training opponent configuration")
     if architecture not in ("mlp", "entity"):
         raise ValueError("Unknown training architecture")
+    if action_version not in (1, 2):
+        raise ValueError("Unsupported Command action version")
     if not isinstance(torch_threads, int) or not 1 <= torch_threads <= (os.cpu_count() or 1):
         raise ValueError("Torch thread count is invalid")
     torch.set_num_threads(torch_threads)
@@ -139,14 +141,14 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     prior = json.loads(prior_path.read_text(encoding="utf-8")) if resume and prior_path.is_file() else None
     if prior is not None:
         if (prior["seed"] != seed or prior["architecture"] != architecture or
-                prior["opponent"] != opponent or
+                prior["opponent"] != opponent or prior["action_version"] != action_version or
                 hashlib.sha256(Path(resume).read_bytes()).hexdigest() != prior["checkpoint_sha256"]):
             raise ValueError("Resume seed, architecture, opponent, or checkpoint differs from prior run")
     ledger = EpisodeLedger(output=output, experiment_id=experiment_id or output.name,
                            scenario_seed=scenario_seed,
                            opponents=(opponents,) if isinstance(opponents, str) else opponents,
                            resume=resume is not None and (output / "scenario_config.json").exists())
-    env = CommandEnv(opponent=opponents, scenario_source=ledger)
+    env = CommandEnv(opponent=opponents, scenario_source=ledger, action_version=action_version)
     if resume:
         model = MaskablePPO.load(resume, env=env, device="cpu")
         actual_architecture = ("entity" if isinstance(model.policy.features_extractor, EntityEncoder)
@@ -193,7 +195,7 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
                "checkpoint_sha256": checkpoint_sha256}
     metadata = {
         "schema_version": 1, "ruleset_version": 4,
-        "observation_version": OBSERVATION_VERSION, "action_version": ACTION_VERSION,
+        "observation_version": OBSERVATION_VERSION, "action_version": action_version,
         "algorithm": "MaskablePPO", "architecture": architecture,
         "parameter_count": sum(parameter.numel() for parameter in model.policy.parameters()),
         "opponent": opponent, "seed": seed, "requested_steps": steps,
@@ -239,6 +241,7 @@ def main():
     parser.add_argument("--steps", type=int, default=256)
     parser.add_argument("--opponent", choices=("balanced", "mixture"), default="balanced")
     parser.add_argument("--architecture", choices=("mlp", "entity"), default="mlp")
+    parser.add_argument("--action-version", type=int, choices=(1, 2), default=1)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--max-steps", type=int, default=100_000)
     parser.add_argument("--max-minutes", type=float, default=30)

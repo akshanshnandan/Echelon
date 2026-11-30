@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scenario_pool": "training-v2",
+  "targets": [25024],
+  "runs": [
+    {"id": "command-ppo-action2-mixed-seed0", "network_seed": 0, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp", "action_version": 2},
+    {"id": "command-ppo-action2-mixed-seed1", "network_seed": 1, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp", "action_version": 2},
+    {"id": "command-ppo-action2-mixed-seed2", "network_seed": 2, "scenario_seed": 73, "opponent": "mixture", "architecture": "mlp", "action_version": 2}
+  ]
+}
