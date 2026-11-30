@@ -32,27 +32,31 @@ def build_advanced_registry(root: Path = ROOT):
         model["public_live_enabled"] = False
     for study in curves:
         for run in study["runs"]:
-            latest = run["milestones"][-1]
             version = run["action_version"]
             distribution = run["opponent_distribution"]
             if distribution not in ("balanced", "mixture"):
                 raise ValueError("Unknown advanced opponent distribution")
             label = "fixed" if distribution == "balanced" else "mixed"
             seed = run["network_seed"]
-            thousands = "50k" if latest["steps"] == 50048 else "25k"
-            model_id = (f"command-ppo-{label}-seed{seed}-{thousands}" if version == 1 else
-                        f"command-ppo-action2-{label}-seed{seed}-{thousands}")
-            export = exports.get(label) if version == 1 and seed == 1 else None
-            if export and export["source_sha256"] != latest["checkpoint_sha256"]:
-                raise ValueError("ONNX source checkpoint differs from research milestone")
-            entry = {
+            # Preserve the published 50K actor when longer runs add checkpoints.
+            milestones = ([point for point in run["milestones"] if point["steps"] >= 50048]
+                          if version == 1 else run["milestones"][-1:])
+            for latest in milestones:
+                thousands = f"{latest['steps'] // 1000}k"
+                model_id = (f"command-ppo-{label}-seed{seed}-{thousands}" if version == 1 else
+                            f"command-ppo-action2-{label}-seed{seed}-{thousands}")
+                export = (exports.get(label) if version == 1 and seed == 1 and
+                          latest["steps"] == 50048 else None)
+                if export and export["source_sha256"] != latest["checkpoint_sha256"]:
+                    raise ValueError("ONNX source checkpoint differs from research milestone")
+                entry = {
                 "id": model_id,
                 "display_name": f"Command PPO {'action v2 ' if version == 2 else ''}{label} seed {seed} · {thousands.upper()}",
                 "algorithm": "MaskablePPO", "architecture": "MlpPolicy (64x64)",
                 "training_method": f"explicit-scenario {distribution} scripted opponent distribution",
                 "training_decisions": latest["steps"], "training_seed": seed,
-                "training_episodes": run["completed_episodes"],
-                "training_wall_seconds": run["training_wall_seconds"],
+                "training_episodes": latest.get("completed_episodes") or run["completed_episodes"],
+                "training_wall_seconds": latest.get("training_wall_seconds") or run["training_wall_seconds"],
                 "parameter_count": run["parameter_count"],
                 "checkpoint_sha256": latest["checkpoint_sha256"],
                 "observation_version": 1, "action_version": version,
@@ -72,12 +76,12 @@ def build_advanced_registry(root: Path = ROOT):
                                       *( ["Group actions affect multiple formations per decision"] if version == 2 else [] ),
                                       *( [] if export else ["Trusted local training checkpoint only"] )],
             }
-            if export:
-                entry.update({"inference_artifact": export["onnx_path"],
-                              "inference_artifact_sha256": export["onnx_sha256"],
-                              "onnx_parity_battles": export["parity_battles"],
-                              "onnx_parity_decisions": export["parity_decisions"]})
-            models.append(entry)
+                if export:
+                    entry.update({"inference_artifact": export["onnx_path"],
+                                  "inference_artifact_sha256": export["onnx_sha256"],
+                                  "onnx_parity_battles": export["parity_battles"],
+                                  "onnx_parity_decisions": export["parity_decisions"]})
+                models.append(entry)
     cem = _read(docs / "command_cem_v2_development_v1.json")
     for run in cem["runs"]:
         models.append({

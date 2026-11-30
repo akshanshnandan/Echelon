@@ -2,9 +2,9 @@
 
 **Command an army, watch autonomous generals compete, and inspect their actual training data.** The public browser build offers Command, Classic, and Expanded play, archived AI Arena battles, and an artifact-driven Laboratory. Live trained-agent inference is currently a **local opt-in** feature; it is disabled on the public site.
 
-![Measured Command PPO training curves in the Laboratory](docs/phase20_experiments_50k.png)
+![Measured 100K-decision Command PPO training curves in the Laboratory](docs/phase20_experiments_100k.png)
 
-The ongoing [advanced AI research report](docs/research_platform_report.md) covers six corrected 50K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and measured short Docker HTTP probes. The reserved final-test pool is sealed; these are development results.
+The ongoing [advanced AI research report](docs/research_platform_report.md) covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and measured short Docker HTTP probes. The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. The reserved final-test pool is sealed; these are development results.
 
 The development branch also has a [live AI Arena](docs/phase21_live_arena.md): two programmed generals can compete through the browser, with a verified recording at the end. Three experimental learned agents are available for local opt-in 4v4 matches when ONNX Runtime is enabled. This new live experience has not been deployed.
 

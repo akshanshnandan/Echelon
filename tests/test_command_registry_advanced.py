@@ -13,12 +13,16 @@ def test_advanced_registry_matches_published_artifact_and_blocks_tampering(tmp_p
     actual = build_advanced_registry()
     published = json.loads((ROOT / "docs/command_model_registry_v2.json").read_text(encoding="utf-8"))
     assert actual == published
-    assert len(actual["models"]) == 23
+    assert len(actual["models"]) == 29
     by_id = {item["id"]: item for item in actual["models"]}
     for name in ("fixed", "mixed"):
         item = by_id[f"command-ppo-{name}-seed1-50k"]
         assert item["local_live_opt_in"] and item["artifact_distributed"]
         assert not item["public_live_enabled"]
+        newer = by_id[f"command-ppo-{name}-seed1-100k"]
+        assert newer["training_decisions"] == 100032
+        assert not newer["local_live_opt_in"] and not newer["artifact_distributed"]
+        assert item["checkpoint_sha256"] != newer["checkpoint_sha256"]
     assert not by_id["command-ppo-action2-mixed-seed0-25k"]["local_live_opt_in"]
     (tmp_path / "docs").mkdir()
     (tmp_path / "models").mkdir()

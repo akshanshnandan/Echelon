@@ -44,18 +44,26 @@ class BudgetCallback(BaseCallback):
         self.episodes = 0
         self.invalid_actions = 0
         self.episode_rewards = []
+        self.episode_returns = []
+        self.current_returns = []
         self.stop_reason = None
         self.next_checkpoint = checkpoint_steps
 
     def _on_step(self):
-        for done, reward, info in zip(self.locals.get("dones", []),
-                                      self.locals.get("rewards", []), self.locals.get("infos", [])):
+        rewards = self.locals.get("rewards", [])
+        if len(self.current_returns) != len(rewards):
+            self.current_returns = [0.0] * len(rewards)
+        for index, (done, reward, info) in enumerate(zip(self.locals.get("dones", []),
+                                                          rewards, self.locals.get("infos", []))):
+            if not numpy.isfinite(reward):
+                raise RuntimeError("Non-finite training reward")
+            self.current_returns[index] += float(reward)
             self.episodes += bool(done)
             self.invalid_actions += info.get("invalid_actions", 0) if done else 0
             if done:
-                if not numpy.isfinite(reward):
-                    raise RuntimeError("Non-finite training reward")
                 self.episode_rewards.append(float(reward))
+                self.episode_returns.append(self.current_returns[index])
+                self.current_returns[index] = 0.0
         if self.num_timesteps % 64 == 0:
             if (perf_counter() - self.started) / 60 >= self.max_minutes:
                 self.stop_reason = "runtime_limit"
@@ -74,6 +82,9 @@ class BudgetCallback(BaseCallback):
                              "mean_terminal_reward_100": (sum(self.episode_rewards[-100:]) /
                                                           len(self.episode_rewards[-100:])
                                                           if self.episode_rewards else None),
+                             "mean_episode_return_100": (sum(self.episode_returns[-100:]) /
+                                                         len(self.episode_returns[-100:])
+                                                         if self.episode_returns else None),
                              "policy_loss": values.get("train/policy_gradient_loss"),
                              "value_loss": values.get("train/value_loss"),
                              "entropy_loss": values.get("train/entropy_loss")})
@@ -85,7 +96,8 @@ class BudgetCallback(BaseCallback):
 def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
           architecture: str = "mlp", resume: Path | None = None, max_steps=100_000, max_minutes=30.0,
           max_memory_mb=4096.0, max_disk_mb=512.0, checkpoint_steps=2048,
-          scenario_seed=73, experiment_id=None, torch_threads=1, action_version=ACTION_VERSION):
+          scenario_seed=73, experiment_id=None, torch_threads=1, action_version=ACTION_VERSION,
+          reward_version=1):
     if not 1 <= steps <= max_steps or not 1 <= checkpoint_steps <= max_steps:
         raise ValueError("Training step limits are invalid")
     if min(max_minutes, max_memory_mb, max_disk_mb) <= 0:
@@ -96,6 +108,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise ValueError("Unknown training architecture")
     if action_version not in (1, 2):
         raise ValueError("Unsupported Command action version")
+    if reward_version not in (1, 2):
+        raise ValueError("Unsupported Command reward version")
     if not isinstance(torch_threads, int) or not 1 <= torch_threads <= (os.cpu_count() or 1):
         raise ValueError("Torch thread count is invalid")
     torch.set_num_threads(torch_threads)
@@ -113,13 +127,15 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     if prior is not None:
         if (prior["seed"] != seed or prior["architecture"] != architecture or
                 prior["opponent"] != opponent or prior["action_version"] != action_version or
+                prior.get("reward_version", 1) != reward_version or
                 hashlib.sha256(Path(resume).read_bytes()).hexdigest() != prior["checkpoint_sha256"]):
             raise ValueError("Resume seed, architecture, opponent, or checkpoint differs from prior run")
     ledger = EpisodeLedger(output=output, experiment_id=experiment_id or output.name,
                            scenario_seed=scenario_seed,
                            opponents=(opponents,) if isinstance(opponents, str) else opponents,
                            resume=resume is not None and (output / "scenario_config.json").exists())
-    env = CommandEnv(opponent=opponents, scenario_source=ledger, action_version=action_version)
+    env = CommandEnv(opponent=opponents, scenario_source=ledger, action_version=action_version,
+                     reward_version=reward_version)
     if resume:
         model = MaskablePPO.load(resume, env=env, device="cpu")
         actual_architecture = ("entity" if isinstance(model.policy.features_extractor, EntityEncoder)
@@ -156,6 +172,7 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise RuntimeError("Checkpoint inference parity failed")
     segment_seconds = perf_counter() - started
     terminal_reward_sum = (prior.get("terminal_reward_sum", 0) if prior else 0) + sum(callback.episode_rewards)
+    episode_return_sum = (prior.get("episode_return_sum", prior.get("terminal_reward_sum", 0)) if prior else 0) + sum(callback.episode_returns)
     total_episodes = len(ledger.completed)
     checkpoint_sha256 = hashlib.sha256(final_path.read_bytes()).hexdigest()
     segment = {"start_steps": initial_steps,
@@ -167,6 +184,7 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     metadata = {
         "schema_version": 1, "ruleset_version": 4,
         "observation_version": OBSERVATION_VERSION, "action_version": action_version,
+        "reward_version": reward_version,
         "algorithm": "MaskablePPO", "architecture": architecture,
         "parameter_count": sum(parameter.numel() for parameter in model.policy.parameters()),
         "opponent": opponent, "seed": seed, "requested_steps": steps,
@@ -184,6 +202,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         "invalid_actions": (prior["invalid_actions"] if prior else 0) + callback.invalid_actions,
         "terminal_reward_sum": terminal_reward_sum,
         "mean_terminal_reward": terminal_reward_sum / total_episodes if total_episodes else None,
+        "episode_return_sum": episode_return_sum,
+        "mean_episode_return": episode_return_sum / total_episodes if total_episodes else None,
         "stop_reason": callback.stop_reason,
         "termination_reason": callback.stop_reason or "target_steps",
         "wall_seconds": (prior["wall_seconds"] if prior else 0) + segment_seconds,
@@ -213,6 +233,7 @@ def main():
     parser.add_argument("--opponent", choices=("balanced", "mixture"), default="balanced")
     parser.add_argument("--architecture", choices=("mlp", "entity"), default="mlp")
     parser.add_argument("--action-version", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--reward-version", type=int, choices=(1, 2), default=1)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--max-steps", type=int, default=100_000)
     parser.add_argument("--max-minutes", type=float, default=30)

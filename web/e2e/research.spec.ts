@@ -21,6 +21,8 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   expect(requested).toContain("/research/advanced_curves_v1.json");
   expect(requested).toContain("/research/size_transfer_v1.json");
   await expect(page.getByRole("heading",{name:"Longer PPO training"})).toBeVisible();
+  await expect(page.getByText("100,032",{exact:true}).first()).toBeVisible();
+  await page.screenshot({path:"../docs/phase20_experiments_100k.png",fullPage:true});
   await expect(page.getByRole("heading",{name:"Field-size transfer"})).toBeVisible();
   await expect(page.getByText("0.0%",{exact:true}).first()).toBeVisible();
   await page.screenshot({path:"../docs/phase20_size_transfer.png",fullPage:true});

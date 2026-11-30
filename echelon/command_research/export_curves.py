@@ -8,7 +8,7 @@ from pathlib import Path
 from random import Random
 
 
-METRICS = ("steps", "mean_terminal_reward_100", "policy_loss", "value_loss",
+METRICS = ("steps", "mean_terminal_reward_100", "mean_episode_return_100", "policy_loss", "value_loss",
            "entropy_loss", "invalid_actions", "decisions_per_second")
 
 
@@ -50,6 +50,8 @@ def export_curves(root: Path) -> dict:
                 key = (metadata["opponent"], item["steps"], opponent)
                 comparisons.setdefault(key, []).append(seed_scores)
             milestones.append({"steps": item["steps"], "checkpoint_sha256": digest,
+                               "completed_episodes": item.get("completed_episodes"),
+                               "training_wall_seconds": item.get("training_wall_seconds"),
                                "development_scores": item["development_scores"]})
         curves = [{key: entry.get(key) for key in METRICS} for entry in metadata["rollouts"]]
         steps = [entry["steps"] for entry in curves]
@@ -60,6 +62,7 @@ def export_curves(root: Path) -> dict:
                      "architecture": metadata.get("architecture", "mlp"),
                      "parameter_count": metadata.get("parameter_count"),
                      "action_version": metadata["action_version"],
+                     "reward_version": metadata.get("reward_version", 1),
                      "completed_steps": metadata["completed_steps"],
                      "completed_episodes": metadata["episodes"],
                      "invalid_actions": metadata["invalid_actions"],
