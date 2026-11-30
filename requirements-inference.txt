@@ -1,0 +1,4 @@
+# Optional local Command PPO export and parity checks. Public web install remains heuristic-only.
+-r requirements.txt
+onnx==1.23.2
+onnxruntime==1.32.0

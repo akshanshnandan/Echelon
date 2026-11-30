@@ -18,5 +18,9 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await page.screenshot({ path: "../docs/phase18_experiments.png", fullPage: true });
   await page.getByRole("button", { name: "Model registry" }).click();
   await expect(page.getByText("Command CEM candidate general")).toBeVisible();
+  await page.getByRole("button", { name: /Command PPO-B seed 1/ }).click();
+  await expect(page.getByRole("link", { name: "Verified ONNX policy in source" })).toBeVisible();
+  await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
+  await page.mouse.move(1390, 400);
   await page.screenshot({ path: "../docs/phase18_registry.png", fullPage: true });
 });

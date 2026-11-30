@@ -1,0 +1,4 @@
+# Optional lightweight ONNX runtime; no PyTorch, Gymnasium, or training stack.
+-r requirements-web.txt
+numpy==2.3.5
+onnxruntime==1.32.0

@@ -177,9 +177,8 @@
       "development_score": 0.3875,
       "inference_requirements": [
         "Python",
-        "PyTorch",
-        "sb3-contrib",
-        "Gymnasium"
+        "NumPy",
+        "ONNX Runtime"
       ],
       "artifact_location": "runs/command_ppo_b8k_seed1/train_final.zip",
       "status": [
@@ -188,13 +187,17 @@
         "experimental"
       ],
       "available_for_live_play": false,
-      "artifact_distributed": false,
+      "artifact_distributed": true,
       "known_limitations": [
         "Trained only on 4v4 Open Field as Blue",
         "8,192-decision budget",
         "Not final-test evaluated",
-        "Requires trusted local checkpoint and training stack"
-      ]
+        "Requires trusted local checkpoint and training stack",
+        "ONNX action parity verified on 24 development battles",
+        "Public service integration is not enabled"
+      ],
+      "inference_artifact": "models/command-ppo-b-seed1-8k.onnx",
+      "inference_artifact_sha256": "3d6e80cddc8030a5a441d5828715865181d6deee2e7102243652abc60f4f72e8"
     },
     {
       "id": "command-ppo-b-seed2-8k",

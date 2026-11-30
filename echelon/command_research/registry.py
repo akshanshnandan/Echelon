@@ -11,7 +11,8 @@ def build_registry(research_artifact: Path, evolution_checkpoint: Path | None = 
                    evolution_evaluation: Path | None = None,
                    selfplay_metadata: Path | None = None,
                    selfplay_evaluation: Path | None = None,
-                   architecture_artifact: Path | None = None):
+                   architecture_artifact: Path | None = None,
+                   onnx_export: Path | None = None):
     data = json.loads(research_artifact.read_text(encoding="utf-8"))
     models = []
     for run in data["runs"]:
@@ -112,6 +113,22 @@ def build_registry(research_artifact: Path, evolution_checkpoint: Path | None = 
                                   "Only balanced development opponent evaluated",
                                   "Not final-test evaluated"],
         })
+    if onnx_export:
+        export = json.loads(onnx_export.read_text(encoding="utf-8"))
+        target = next(model for model in models if model["id"] == "command-ppo-b-seed1-8k")
+        artifact = Path(export["onnx_path"])
+        if not artifact.is_absolute():
+            artifact = onnx_export.resolve().parent.parent / artifact
+        if (target["checkpoint_sha256"] != export["source_sha256"] or
+                hashlib.sha256(artifact.read_bytes()).hexdigest() != export["onnx_sha256"]):
+            raise ValueError("ONNX export hashes do not match the registered policy")
+        target.update({"artifact_distributed": True,
+                       "inference_artifact": Path(export["onnx_path"]).as_posix(),
+                       "inference_artifact_sha256": export["onnx_sha256"],
+                       "inference_requirements": ["Python", "NumPy", "ONNX Runtime"],
+                       "known_limitations": target["known_limitations"] +
+                           ["ONNX action parity verified on 24 development battles",
+                            "Public service integration is not enabled"]})
     return {"schema_version": 1, "models": models,
             "note": "PPO-A, PPO-B, entity, and self-play are MaskablePPO runs; self-play is a training method. CEM is a distinct optimization algorithm."}
 
@@ -125,12 +142,13 @@ def main():
     parser.add_argument("--selfplay-metadata", type=Path, default=Path("docs/command_selfplay_metadata_v1.json"))
     parser.add_argument("--selfplay-evaluation", type=Path, default=Path("docs/command_selfplay_balanced_dev_v1.json"))
     parser.add_argument("--architecture-artifact", type=Path, default=Path("docs/command_architecture_dev_v1.json"))
+    parser.add_argument("--onnx-export", type=Path, default=Path("docs/command_onnx_export_v1.json"))
     args = parser.parse_args()
     result = build_registry(args.research_artifact, args.evolution_checkpoint, args.evolution_evaluation,
                             args.selfplay_metadata, args.selfplay_evaluation,
-                            args.architecture_artifact)
+                            args.architecture_artifact, args.onnx_export)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(f"Wrote {len(result['models'])} experimental local-only model entries to {args.output}")
+    print(f"Wrote {len(result['models'])} experimental model entries to {args.output}")
 
 
 if __name__ == "__main__":

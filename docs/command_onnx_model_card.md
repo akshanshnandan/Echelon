@@ -1,0 +1,21 @@
+# Command PPO-B seed 1, 8K decisions: ONNX policy card
+
+**Status:** experimental, trained and development-evaluated; **not available for public live play**. This is a single checkpoint of the MaskablePPO algorithm, not a separate algorithm. The [305 KB ONNX policy](../models/command-ppo-b-seed1-8k.onnx) and [export/parity metadata](command_onnx_export_v1.json) are versioned in the repository. The original PyTorch training checkpoint remains local and excluded from Git.
+
+The policy was trained as Blue on Open Field 4v4 against a seeded mixture of balanced, aggressive, and defensive scripted generals for 8,192 decisions with sparse terminal reward. It uses a 64×64 MLP with 134,800 parameters in the full actor-critic checkpoint. The ONNX artifact exports **only the actor logits**, with float32 input `[batch, 849]` and float32 output `[batch, 271]`, for Command v4 observation/action version 1. The caller must apply the current legal-action mask, then take `argmax` of legal logits; action 0 is the always-valid no-op. The artifact is not a complete controller by itself.
+
+This training run scored 38.8% against balanced on the 160-battle development pool. On the newer held-out deployment pool it scored 37.9% across 240 battles with three opponent personalities. Scores varied strongly by opponent; see the [generalization report](command_generalization_report.md). These are small studies with no reserved final-test result, no 8v8 or 15v15 support, and no claim of general strategic superiority.
+
+**Parity:** ONNX Runtime and the original MaskablePPO checkpoint chose identical masked actions for **935 decisions across 24 complete deterministic trajectories**: seeds 100–102, both maps, both rosters, and both sides. There were zero invalid actions. The export metadata records source and ONNX SHA-256 hashes, versions, shape contract, and 0.060 ms mean ONNX `session.run` time per decision on this local Windows CPU. This timing excludes observation building and mask computation. A standalone process measured 51.94 MB RSS after importing ONNX Runtime and 58.14 MB after loading the model, an incremental 6.20 MB; this is not a production service memory measurement.
+
+The file is a trusted, fixed local artifact. The service does not accept arbitrary model uploads, arbitrary pickle files, or ONNX paths from users. Public live play requires a separate bounded service integration and full resource/concurrency verification. Archived trained-policy replays remain available in the browser meanwhile.
+
+## Reproduce export
+
+Install `requirements-inference.txt`, reproduce the source checkpoint using the [PPO report](command_ppo_report.md), and verify its hash against [export metadata](command_onnx_export_v1.json). Then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m echelon.command_research.export_onnx --checkpoint runs/command_ppo_b8k_seed1/train_final.zip --output runs/command-ppo-b-seed1-8k.onnx --report runs/command_onnx_export_v1.json
+```
+
+The optional `requirements-onnx-runtime.txt` contains only the web dependencies, NumPy, and ONNX Runtime for future lightweight service integration. `requirements-web.txt` remains the currently deployed heuristic-only stack.

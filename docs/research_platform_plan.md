@@ -37,6 +37,7 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Two-agent runner and tournament | Complete development foundation | v5 independent replay verification, 192 scripted/CEM and 320 mixed tournament battles, JSON/CSV exports; see `command_arena_tournament.md`. |
 | Browser Arena and Lab | Partial | Two archived AI duels and four artifact-driven Lab views. Public live inference, free model pairing, and product-wide redesign remain pending. |
 | Shareable Command challenges | Complete configuration links | Version 1 links validate Command v4, map, seed, side, size, legal roster, and supported scripted opponent. Recipients can start the same initial scenario; trained agents remain unavailable for live play. Result summaries are pending. |
+| Lightweight inference | Validated offline artifact | PPO-B seed 1 actor exported to a 305 KB ONNX model; 935/935 masked decisions matched PyTorch across 24 complete 4v4 battles. Public service integration and concurrent resource checks remain pending; see `command_onnx_model_card.md`. |
 
 ## Decisions and blockers
 
@@ -50,4 +51,5 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 - Two initial entity-encoder training attempts hit anomalous local runtime-limit readings. Clean reruns for those seeds completed uninterrupted and are the only ones used in the archived comparison; the interrupted attempts remain local and are disclosed in `command_architecture_report.md`.
 - Challenge-link validation passed 120 pytest cases, 82 unittest cases, 13 frontend tests, 18 browser E2E cases, and the production frontend build. The full pytest run initially exposed legacy test imports that pytest misidentified as tests; those imports were aliased and all 120 cases then passed.
 - Held-out seeds 100–109 were evaluated only after fixing the three PPO-B final checkpoints, matchup grid, and scoring rule. This pool is now development evidence, not a reserved final-test set. The latter remains unopened.
+- The ONNX policy exports logits only and requires the version 1 legal mask at inference. A standalone ONNX Runtime process used about 58 MB RSS after loading, with about 6 MB attributable to the model session after import; no web service resource claim follows from this measurement.
 - Foundation validation: 82 unittest cases, 24 focused pytest cases, 10 frontend tests, and production frontend build passed locally. Browser E2E and Docker build remain release gates.
