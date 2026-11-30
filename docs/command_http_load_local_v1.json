@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10001",
+  "modes": [
+    "classic",
+    "expanded",
+    "command",
+    "trained"
+  ],
+  "sessions_per_mode": 2,
+  "polls": 12,
+  "poll_interval_seconds": 0.25,
+  "concurrency": 8,
+  "wall_seconds": 3.782172500010347,
+  "requests_per_second": 28.555016990817986,
+  "sessions": [
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0
+    },
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 132,
+      "ticks_advanced": 132
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 135,
+      "ticks_advanced": 135
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 135,
+      "ticks_advanced": 135
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 134,
+      "ticks_advanced": 134
+    }
+  ],
+  "by_mode": {
+    "classic": {
+      "requests": 26,
+      "status_codes": {
+        "201": 2,
+        "200": 24
+      },
+      "errors": 0,
+      "latency_ms_p50": 22.386700002243742,
+      "latency_ms_p95": 42.94869999284856,
+      "latency_ms_max": 48.18869999144226,
+      "ticks_advanced": 0
+    },
+    "expanded": {
+      "requests": 26,
+      "status_codes": {
+        "201": 2,
+        "200": 24
+      },
+      "errors": 0,
+      "latency_ms_p50": 22.760799998650327,
+      "latency_ms_p95": 52.29609998059459,
+      "latency_ms_max": 70.3096000070218,
+      "ticks_advanced": 0
+    },
+    "command": {
+      "requests": 28,
+      "status_codes": {
+        "201": 2,
+        "200": 26
+      },
+      "errors": 0,
+      "latency_ms_p50": 21.69789999607019,
+      "latency_ms_p95": 45.788399991579354,
+      "latency_ms_max": 53.64280001958832,
+      "ticks_advanced": 267
+    },
+    "trained": {
+      "requests": 28,
+      "status_codes": {
+        "201": 2,
+        "200": 26
+      },
+      "errors": 0,
+      "latency_ms_p50": 21.430599997984245,
+      "latency_ms_p95": 55.22079998627305,
+      "latency_ms_max": 67.68360000569373,
+      "ticks_advanced": 269
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 4.15,
+      "memory_usage": "60.24MiB / 512MiB",
+      "memory_percent": 11.77
+    },
+    {
+      "cpu_percent": 7.66,
+      "memory_usage": "60.83MiB / 512MiB",
+      "memory_percent": 11.88
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10001",
+  "modes": [
+    "trained"
+  ],
+  "sessions_per_mode": 8,
+  "polls": 60,
+  "poll_interval_seconds": 0.05,
+  "concurrency": 8,
+  "wall_seconds": 5.612122899998212,
+  "requests_per_second": 44.902794270610194,
+  "sessions": [
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 188,
+      "ticks_advanced": 188
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 187,
+      "ticks_advanced": 187
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 184,
+      "ticks_advanced": 184
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 184,
+      "ticks_advanced": 184
+    },
+    {
+      "mode": "trained",
+      "created": false,
+      "status": 429,
+      "detail": "Too many requests; try again shortly"
+    },
+    {
+      "mode": "trained",
+      "created": false,
+      "status": 429,
+      "detail": "Too many requests; try again shortly"
+    },
+    {
+      "mode": "trained",
+      "created": false,
+      "status": 429,
+      "detail": "Too many requests; try again shortly"
+    },
+    {
+      "mode": "trained",
+      "created": false,
+      "status": 429,
+      "detail": "Too many requests; try again shortly"
+    }
+  ],
+  "by_mode": {
+    "trained": {
+      "requests": 252,
+      "status_codes": {
+        "201": 4,
+        "429": 4,
+        "200": 244
+      },
+      "errors": 4,
+      "latency_ms_p50": 17.805200011935085,
+      "latency_ms_p95": 34.090799978002906,
+      "latency_ms_max": 70.92530000954866,
+      "ticks_advanced": 743
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 9.55,
+      "memory_usage": "60.07MiB / 512MiB",
+      "memory_percent": 11.73
+    },
+    {
+      "cpu_percent": 8.56,
+      "memory_usage": "60.13MiB / 512MiB",
+      "memory_percent": 11.74
+    },
+    {
+      "cpu_percent": 4.67,
+      "memory_usage": "60.39MiB / 512MiB",
+      "memory_percent": 11.8
+    }
+  ]
+}

@@ -10,7 +10,7 @@ from pathlib import Path
 from time import perf_counter
 
 from .evaluate import evaluate
-from .train import train
+from .train import directory_mb, train
 
 
 DEFAULT_PLAN = Path(__file__).resolve().parents[2] / "docs/command_advanced_experiments_v1.json"
@@ -141,6 +141,8 @@ def run_plan(*, plan_path: Path = DEFAULT_PLAN, output_root: Path,
                     result.update({"experiment_id": run["id"], "milestone_steps": target,
                                    "checkpoint_sha256": checkpoint_sha})
                     _write_json(path, result)
+                if directory_mb(output) > max_disk_mb:
+                    raise RuntimeError("Advanced experiment artifacts exceeded disk limit")
                 evaluations[personality] = result["summary"]["score"]
             row["milestones"].append({"steps": target, "checkpoint_sha256": checkpoint_sha,
                                       "development_scores": evaluations,

@@ -36,6 +36,7 @@ def historical_stream(model_seed: int, opponent: str, completed_episodes: int):
 def audit():
     ppo = json.loads((ROOT / "docs/command_ppo_development_v1.json").read_text(encoding="utf-8"))
     architecture = json.loads((ROOT / "docs/command_architecture_dev_v1.json").read_text(encoding="utf-8"))
+    cem = json.loads((ROOT / "docs/command_cem_checkpoint_v1.json").read_text(encoding="utf-8"))
     evaluation = {name: {reset_to_simulator_seed(seed): seed for seed in seeds}
                   for name, seeds in POOLS.items()}
     source_runs = [
@@ -78,6 +79,19 @@ def audit():
                             "A deployment-seed collision is not necessarily an identical full scenario."],
             "evaluation_simulator_seeds": {name: {str(seed): reset for seed, reset in mapping.items()}
                                            for name, mapping in evaluation.items()},
+            "selfplay_first_reset_probe": {"saved_checkpoint_network_seed": 1,
+                                           "intended_preload_environment_reset_seed": 2000,
+                                           "actual_first_training_environment_reset_seed": 1,
+                                           "actual_first_training_simulator_seed": reset_to_simulator_seed(1),
+                                           "matches_development_reset_seed": 1,
+                                           "provenance": "Local 64-decision reproduction with installed SB3 2.9.2 and the historical source checkpoint; full historical self-play stream not logged or reconstructed."},
+            "cem_reset_seed_audit": {"reset_seeds": list(range(1000, 1000 + cem["completed_generations"] * cem["scenario_seeds"])),
+                                     "actual_simulator_seeds": [reset_to_simulator_seed(seed) for seed in range(
+                                         1000, 1000 + cem["completed_generations"] * cem["scenario_seeds"])],
+                                     "collisions_with_environment_development": sorted(
+                                         set(reset_to_simulator_seed(seed) for seed in range(
+                                             1000, 1000 + cem["completed_generations"] * cem["scenario_seeds"])) &
+                                         set().union(*(set(mapping) for mapping in evaluation.values())))},
             "runs": rows}
 
 

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10004",
+  "modes": [
+    "classic",
+    "expanded",
+    "command",
+    "trained"
+  ],
+  "sessions_per_mode": 2,
+  "polls": 20,
+  "poll_interval_seconds": 0.1,
+  "concurrency": 8,
+  "wall_seconds": 4.452540500002215,
+  "requests_per_second": 56.596902375143955,
+  "sessions": [
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 20
+    },
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 20
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 20
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 20
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 100,
+      "ticks_advanced": 100,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 108,
+      "ticks_advanced": 108,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 101,
+      "ticks_advanced": 101,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 105,
+      "ticks_advanced": 105,
+      "turns_advanced": 0
+    }
+  ],
+  "by_mode": {
+    "classic": {
+      "requests": 82,
+      "status_codes": {
+        "201": 2,
+        "200": 80
+      },
+      "errors": 0,
+      "latency_ms_p50": 27.584800001932308,
+      "latency_ms_p95": 81.28159999614581,
+      "latency_ms_max": 97.17949997866526,
+      "ticks_advanced": 0,
+      "turns_advanced": 40
+    },
+    "expanded": {
+      "requests": 82,
+      "status_codes": {
+        "201": 2,
+        "200": 80
+      },
+      "errors": 0,
+      "latency_ms_p50": 31.87789997900836,
+      "latency_ms_p95": 80.17410000320524,
+      "latency_ms_max": 128.8983999984339,
+      "ticks_advanced": 0,
+      "turns_advanced": 40
+    },
+    "command": {
+      "requests": 44,
+      "status_codes": {
+        "201": 2,
+        "200": 42
+      },
+      "errors": 0,
+      "latency_ms_p50": 17.11559999966994,
+      "latency_ms_p95": 49.69290000735782,
+      "latency_ms_max": 100.66210001241416,
+      "ticks_advanced": 208,
+      "turns_advanced": 0
+    },
+    "trained": {
+      "requests": 44,
+      "status_codes": {
+        "201": 2,
+        "200": 42
+      },
+      "errors": 0,
+      "latency_ms_p50": 17.034299991792068,
+      "latency_ms_p95": 59.40100000589155,
+      "latency_ms_max": 104.50809999019839,
+      "ticks_advanced": 206,
+      "turns_advanced": 0
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 41.91,
+      "memory_usage": "60.47MiB / 512MiB",
+      "memory_percent": 11.81
+    },
+    {
+      "cpu_percent": 58.03,
+      "memory_usage": "61.72MiB / 512MiB",
+      "memory_percent": 12.05
+    }
+  ]
+}

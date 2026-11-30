@@ -42,6 +42,41 @@
       "2385223903": 109
     }
   },
+  "selfplay_first_reset_probe": {
+    "saved_checkpoint_network_seed": 1,
+    "intended_preload_environment_reset_seed": 2000,
+    "actual_first_training_environment_reset_seed": 1,
+    "actual_first_training_simulator_seed": 2032329983,
+    "matches_development_reset_seed": 1,
+    "provenance": "Local 64-decision reproduction with installed SB3 2.9.2 and the historical source checkpoint; full historical self-play stream not logged or reconstructed."
+  },
+  "cem_reset_seed_audit": {
+    "reset_seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "actual_simulator_seeds": [
+      874970543,
+      3880053304,
+      2597524697,
+      1274784193,
+      3122634422,
+      1850132798,
+      2219286165,
+      232572336,
+      1527645523,
+      3128500875
+    ],
+    "collisions_with_environment_development": []
+  },
   "runs": [
     {
       "experiment_id": "command-ppo-a-seed0-8k",

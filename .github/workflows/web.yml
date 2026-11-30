@@ -27,6 +27,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_battle.py -q
       - run: python -m unittest discover -s tests -p test_command.py -q
       - run: python -m pip install 'pytest>=8,<9'
+      - run: python -m pytest -q tests/test_web_load_probe.py
       - run: python -m pytest -q tests/test_command_v4.py
       - run: python -m pytest -q tests/test_command_result.py
       - run: python -m pytest -q tests/test_command_recording_v5_web.py
@@ -109,6 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t echelon-web:ci .
+      - run: docker build --build-arg ECHELON_WITH_ONNX=1 -t echelon-onnx:ci .
       - run: docker run -d --name echelon-ci -p 10000:10000 echelon-web:ci
       - run: |
           for i in $(seq 1 30); do
@@ -120,3 +122,16 @@ jobs:
           done
           docker logs echelon-ci
           exit 1
+      - run: docker exec echelon-ci python -c "import importlib.util; assert importlib.util.find_spec('onnxruntime') is None"
+      - run: docker run -d --name echelon-onnx-ci -e ECHELON_ENABLE_COMMAND_ONNX=1 -p 10001:10000 echelon-onnx:ci
+      - run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:10001/api/health; then
+              curl -fsS http://127.0.0.1:10001/api/config | python -c "import json,sys; assert 'ppo_b_seed1' in json.load(sys.stdin)['command_opponents']"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs echelon-onnx-ci
+          exit 1
+      - run: docker exec echelon-onnx-ci python -c "import sys; from echelon.command_game import CommandGame; game=CommandGame(opponent='ppo_b_seed1',ruleset_version=4); game.general.decide(game.battle); assert 'torch' not in sys.modules and 'gymnasium' not in sys.modules"

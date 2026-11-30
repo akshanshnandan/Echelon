@@ -1,5 +1,29 @@
 import { test, expect } from "@playwright/test";
 
+test("Laboratory fetches each research dataset only when its view opens", async ({ page }) => {
+  const requested:string[]=[];
+  page.on("request",(request)=>{if(request.url().includes("/research/")) requested.push(new URL(request.url()).pathname);});
+  await page.goto("/");
+  await page.getByRole("button",{name:"AI Laboratory"}).click();
+  await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
+  expect(requested).toEqual(["/research/balanced_vs_cem.json"]);
+  await page.getByRole("button",{name:"Leaderboard"}).click();
+  await expect(page.getByText("ppo_a0",{exact:true}).first()).toBeVisible();
+  expect(requested).toContain("/research/tournament_mixed_v1.json");
+  expect(requested).not.toContain("/research/ppo_development_v1.json");
+  await page.getByRole("button",{name:"Experiments"}).click();
+  await expect(page.getByRole("img",{name:/Development score/})).toBeVisible();
+  expect(requested).toContain("/research/ppo_development_v1.json");
+  expect(requested).toContain("/research/architecture_dev_v1.json");
+  expect(requested).toContain("/research/advanced_25k_v1.json");
+  await expect(page.getByRole("heading",{name:"Explicit-scenario PPO, 25,024 decisions"})).toBeVisible();
+  await page.getByRole("button",{name:"Model registry"}).click();
+  await expect(page.getByText("Command CEM candidate general")).toBeVisible();
+  expect(requested).toContain("/research/model_registry_v1.json");
+  await page.getByRole("button",{name:"Leaderboard"}).click();
+  expect(requested.filter((path)=>path==="/research/tournament_mixed_v1.json")).toHaveLength(1);
+});
+
 test("research laboratory loads real artifacts and archived Arena battle", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "AI Laboratory" }).click();

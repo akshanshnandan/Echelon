@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10002",
+  "modes": [
+    "trained"
+  ],
+  "sessions_per_mode": 8,
+  "polls": 60,
+  "poll_interval_seconds": 0.05,
+  "concurrency": 8,
+  "wall_seconds": 6.165450799977407,
+  "requests_per_second": 80.44829422721492,
+  "sessions": [
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 199,
+      "ticks_advanced": 199
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 204,
+      "ticks_advanced": 204
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 197,
+      "ticks_advanced": 197
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 197,
+      "ticks_advanced": 197
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 199,
+      "ticks_advanced": 199
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 199,
+      "ticks_advanced": 199
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 196,
+      "ticks_advanced": 196
+    },
+    {
+      "mode": "trained",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 198,
+      "ticks_advanced": 198
+    }
+  ],
+  "by_mode": {
+    "trained": {
+      "requests": 496,
+      "status_codes": {
+        "201": 8,
+        "200": 488
+      },
+      "errors": 0,
+      "latency_ms_p50": 19.86699999542907,
+      "latency_ms_p95": 57.10400000680238,
+      "latency_ms_max": 230.53259999142028,
+      "ticks_advanced": 1589
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 56.28,
+      "memory_usage": "61.06MiB / 512MiB",
+      "memory_percent": 11.93
+    },
+    {
+      "cpu_percent": 16.58,
+      "memory_usage": "61.89MiB / 512MiB",
+      "memory_percent": 12.09
+    },
+    {
+      "cpu_percent": 14.93,
+      "memory_usage": "60.4MiB / 512MiB",
+      "memory_percent": 11.8
+    }
+  ]
+}
