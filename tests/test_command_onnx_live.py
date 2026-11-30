@@ -3,12 +3,13 @@ import os
 from unittest.mock import patch
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from echelon.command_game import CommandGame
 from echelon.command_recording import verify
 from echelon.command_research.onnx_general import MODEL_ID, _session, available
-from echelon.web_api import app
+from echelon.web_api import SessionStore, app
 
 
 class Clock:
@@ -66,3 +67,16 @@ def test_live_api_restricts_model_to_training_contract():
         assert response.status_code == 201
         assert response.json()["opponent"] == "ppo_b_seed1"
         assert _session.cache_info().currsize == 1
+
+
+def test_trained_session_cap_releases_after_completion():
+    with patch.dict(os.environ, {"ECHELON_ENABLE_COMMAND_ONNX": "1"}):
+        store = SessionStore(limit=10, command_onnx_limit=1)
+        first = CommandGame(opponent="ppo_b_seed1", ruleset_version=4)
+        second = CommandGame(opponent="ppo_b_seed1", ruleset_version=4)
+        store.create(first)
+        with pytest.raises(HTTPException, match="at capacity") as error:
+            store.create(second)
+        assert error.value.status_code == 503
+        first.battle.finished = True
+        store.create(second)

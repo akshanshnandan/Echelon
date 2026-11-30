@@ -30,6 +30,7 @@ from .command_drafting import SIZES, PRESETS
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
 SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_SESSIONS", "256")))
+COMMAND_ONNX_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_COMMAND_ONNX_SESSIONS", "8")))
 SESSION_TTL = max(60, int(os.environ.get("ECHELON_SESSION_TTL", "3600")))
 PPO_CHECKPOINT = os.environ.get("ECHELON_PPO_CHECKPOINT")
 POSTHOG_TOKEN = os.environ.get("ECHELON_POSTHOG_PROJECT_TOKEN", "")
@@ -215,8 +216,8 @@ class PublicGuard:
 class SessionStore:
     """Bounded in-process sessions. One worker only; restarts lose all games."""
 
-    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL):
-        self.limit, self.ttl = limit, ttl
+    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL, command_onnx_limit=COMMAND_ONNX_SESSION_LIMIT):
+        self.limit, self.ttl, self.command_onnx_limit = limit, ttl, command_onnx_limit
         self.sessions = OrderedDict()
         self.lock = threading.RLock()
 
@@ -231,6 +232,11 @@ class SessionStore:
     def create(self, game):
         with self.lock:
             self._prune()
+            if getattr(game, "trained_opponent", False) and sum(
+                getattr(existing, "trained_opponent", False) and not existing.battle.finished
+                for existing, _ in self.sessions.values()
+            ) >= self.command_onnx_limit:
+                raise HTTPException(503, "Trained Command sessions are at capacity; try again shortly")
             key = secrets.token_urlsafe(24)
             while key in self.sessions:
                 key = secrets.token_urlsafe(24)
