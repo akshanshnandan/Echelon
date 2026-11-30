@@ -9,7 +9,7 @@ import torch
 from sb3_contrib import MaskablePPO
 
 from echelon.env import EchelonEnv
-from echelon.evaluate import evaluate_model, test_situations
+from echelon.evaluate import evaluate_model, test_situations as generate_situations
 from echelon.recording import record_battle, replay_battle, summarize
 from echelon.scenarios import FINAL_TEST_BASE_SEED, SIDE_FIRST, scenario_seed
 from echelon.train import TrainingEnv, continue_training
@@ -43,7 +43,7 @@ class Phase6Tests(unittest.TestCase):
         for i in range(4):
             for j in range(i + 1, 4):
                 self.assertTrue(pools[i].isdisjoint(pools[j]))
-        situations = list(test_situations(400, 2027, "dev"))
+        situations = list(generate_situations(400, 2027, "dev"))
         self.assertEqual(len({x[0] for x in situations}), 100)
         self.assertEqual(Counter((side, first) for _, side, first in situations),
                          {assignment: 100 for assignment in SIDE_FIRST})
@@ -67,7 +67,7 @@ class Phase6Tests(unittest.TestCase):
         env = EchelonEnv()
         model = MaskablePPO("MlpPolicy", env, seed=2, device="cpu", verbose=0,
                            n_steps=16, batch_size=8, n_epochs=1)
-        result = evaluate_model(model, "heuristic", list(test_situations(4, 3, "dev")))
+        result = evaluate_model(model, "heuristic", list(generate_situations(4, 3, "dev")))
         self.assertEqual(result.episodes, 4)
         self.assertEqual(result.invalid_actions, 0)
         self.assertEqual(sum(result.actions.values()), result.decisions)

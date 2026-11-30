@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { previewDraft } from "./api";
 import type { Army, Config, Kind } from "./types";
 import { UnitArtwork } from "./CommandBattlefield";
+import { challengeFromSetup, challengeLink } from "./challenge";
 
 export type SetupState = {
   ruleset: "Classic" | "Expanded" | "Command";
@@ -47,12 +48,18 @@ export function Setup({
     initial.roster ?? ["infantry", "infantry", "cavalry", "artillery"],
   );
   const [warning, setWarning] = useState("");
+  const [shareStatus, setShareStatus] = useState("");
   const [preview, setPreview] = useState<Kind[]>([]);
   const costs = config.draft.units;
   const commandRules = config.command_sizes[setup.size];
   const draftRules = setup.ruleset === "Command" ? commandRules : config.draft;
   const gold = roster.reduce((sum, kind) => sum + costs[kind].gold, 0);
   const people = roster.reduce((sum, kind) => sum + costs[kind].manpower, 0);
+  let shareLink: string | null = null;
+  if (setup.ruleset === "Command") {
+    try {shareLink = challengeLink(challengeFromSetup(setup, roster), window.location.origin, window.location.pathname);}
+    catch { /* An incomplete draft has no share link. */ }
+  }
 
   useEffect(() => {
     if (setup.ruleset !== "Expanded") return;
@@ -334,6 +341,11 @@ export function Setup({
           >
             {busy ? "Preparing battlefield…" : "Begin battle"} <span>↗</span>
           </button>
+          {shareLink && <div className="challenge-share">
+            <button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;} void navigator.clipboard.writeText(shareLink).then(() => setShareStatus("Challenge link copied")).catch(() => setShareStatus("Copy unavailable; open the link instead"));}}>Copy challenge link</button>
+            <a href={shareLink}>Open challenge link</a>
+            {shareStatus && <span role="status">{shareStatus}</span>}
+          </div>}
         </section>
       </div>
     </div>

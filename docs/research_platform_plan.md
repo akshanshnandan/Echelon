@@ -35,6 +35,7 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Neural architecture | Complete small controlled comparison | Shared entity encoder versus MLP, three matched seeds at 8,192 decisions each. No score gain; see `command_architecture_report.md`. Larger-army claims remain untested. |
 | Two-agent runner and tournament | Complete development foundation | v5 independent replay verification, 192 scripted/CEM and 320 mixed tournament battles, JSON/CSV exports; see `command_arena_tournament.md`. |
 | Browser Arena and Lab | Partial | Two archived AI duels and four artifact-driven Lab views. Public live inference, free model pairing, and product-wide redesign remain pending. |
+| Shareable Command challenges | Complete configuration links | Version 1 links validate Command v4, map, seed, side, size, legal roster, and supported scripted opponent. Recipients can start the same initial scenario; trained agents remain unavailable for live play. Result summaries are pending. |
 
 ## Decisions and blockers
 
@@ -46,4 +47,5 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 - Arena/Lab validation: 82 legacy unittest cases, 37 focused pytest cases, 11 frontend tests, 16 browser E2E scenarios, and a production frontend build passed locally. Docker Desktop's Linux daemon was unavailable locally; the GitHub Actions container job is the pending Docker gate. Two original WebM captures and four Lab screenshots were produced from the running browser.
 - The Arena/Lab GitHub Actions run completed successfully, including its container job. The architecture comparison then passed 82 legacy unittest cases, 38 focused pytest cases, 11 frontend tests, the production build, and the updated Lab browser scenario locally.
 - Two initial entity-encoder training attempts hit anomalous local runtime-limit readings. Clean reruns for those seeds completed uninterrupted and are the only ones used in the archived comparison; the interrupted attempts remain local and are disclosed in `command_architecture_report.md`.
+- Challenge-link validation passed 120 pytest cases, 82 unittest cases, 13 frontend tests, 18 browser E2E cases, and the production frontend build. The full pytest run initially exposed legacy test imports that pytest misidentified as tests; those imports were aliased and all 120 cases then passed.
 - Foundation validation: 82 unittest cases, 24 focused pytest cases, 10 frontend tests, and production frontend build passed locally. Browser E2E and Docker build remain release gates.

@@ -9,7 +9,7 @@ import torch
 from sb3_contrib import MaskablePPO
 
 from echelon.env import EchelonEnv
-from echelon.evaluate import Results, evaluate_model, test_situations
+from echelon.evaluate import Results, evaluate_model, test_situations as generate_situations
 from echelon.scenarios import SIDE_FIRST, scenario_seed
 from echelon.train import TrainingEnv
 
@@ -34,7 +34,7 @@ class TrainingTests(unittest.TestCase):
 
     def test_held_out_seeds_and_assignments(self):
         train_seeds = {scenario_seed("train", 42, i) for i in range(1000)}
-        situations = list(test_situations(8, 2026))
+        situations = list(generate_situations(8, 2026))
         eval_seeds = {seed for seed, _, _ in situations}
         self.assertTrue(all(seed % 2 == 1 for seed in eval_seeds))
         self.assertTrue(train_seeds.isdisjoint(eval_seeds))
@@ -55,7 +55,7 @@ class TrainingTests(unittest.TestCase):
             loaded = MaskablePPO.load(path, device="cpu")
             replay, _ = loaded.predict(observation, action_masks=mask, deterministic=True)
             self.assertEqual(int(np.asarray(action).item()), int(np.asarray(replay).item()))
-            situations = list(test_situations(4, 2026))
+            situations = list(generate_situations(4, 2026))
             results = evaluate_model(loaded, "random", situations)
             self.assertEqual(results, evaluate_model(loaded, "random", situations))
             self.assertEqual(results.wins + results.losses + results.draws, 4)

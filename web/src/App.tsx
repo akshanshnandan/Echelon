@@ -5,6 +5,7 @@ import type { CommandGame } from "./CommandView";
 import { CommandReplayView } from "./CommandReplayView";
 import { ResearchLab } from "./ResearchLab";
 import { validateCommandReplay } from "./commandReplay";
+import { parseChallenge } from "./challenge";
 import type { CommandReplay } from "./commandReplay";
 import { LandingBattle } from "./LandingBattle";
 import { analyticsBlocked, analyticsConsent, configureAnalytics, setAnalyticsConsent, track, trackCompletion, trackError } from "./analytics";
@@ -36,12 +37,13 @@ function brand() {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>("home");
+  const [incomingChallenge] = useState(() => parseChallenge(window.location.search));
+  const [view, setView] = useState<View>(new URLSearchParams(window.location.search).has("challenge") ? "play" : "home");
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [commandGame, setCommandGame] = useState<CommandGame | null>(null);
-  const [setup, setSetup] = useState<SetupState>(initialSetup);
-  const [error, setError] = useState("");
+  const [setup, setSetup] = useState<SetupState>(incomingChallenge.setup ?? initialSetup);
+  const [error, setError] = useState(incomingChallenge.error ?? "");
   const [busy, setBusy] = useState(false);
   const [expiredGame, setExpiredGame] = useState(false);
   const [consent, setConsent] = useState<"on" | "off" | null>(analyticsConsent);
