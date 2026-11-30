@@ -7,7 +7,7 @@ test("homepage uses a recorded battle and routes to Arena and research", async (
   await expect(page.getByRole("link", {name:/GitHub/})).toBeVisible();
   await page.screenshot({path:"../docs/phase18_landing.png",fullPage:true});
   await page.getByRole("button", {name:/Watch AI Arena/}).click();
-  await expect(page.getByRole("heading", {name:"Recorded AI battles"})).toBeVisible();
+  await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
   await page.getByRole("button", {name:"Home"}).click();
   await page.getByRole("button", {name:/Explore research/}).click();
   await expect(page.getByRole("img", {name:/Development score/})).toBeVisible();

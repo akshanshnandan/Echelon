@@ -16,7 +16,8 @@ from time import perf_counter
 import httpx
 
 
-MODES = ("classic", "expanded", "command", "trained", "trained_fixed", "trained_mixed")
+MODES = ("classic", "expanded", "command", "trained", "trained_fixed", "trained_mixed",
+         "arena", "arena_learned")
 TRAINED_CODES = {"trained": "ppo_b_seed1", "trained_fixed": "ppo_fixed_seed1_50k",
                  "trained_mixed": "ppo_mixed_seed1_50k"}
 BODIES = {
@@ -27,6 +28,9 @@ BODIES = {
     "trained": ("/api/command", {"opponent": "ppo_b_seed1"}),
     "trained_fixed": ("/api/command", {"opponent": "ppo_fixed_seed1_50k"}),
     "trained_mixed": ("/api/command", {"opponent": "ppo_mixed_seed1_50k"}),
+    "arena": ("/api/arena", {"blue": "balanced", "red": "aggressive"}),
+    "arena_learned": ("/api/arena", {"blue": "ppo_fixed_seed1_50k",
+                                     "red": "ppo_mixed_seed1_50k"}),
 }
 
 
@@ -81,6 +85,13 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
             stop.set()
             await monitor
             raise ValueError("Trained Command model is unavailable; no scripted substitution will be made")
+        if "arena_learned" in modes and not all(
+            code in configuration.get("arena_agents", [])
+            for code in ("ppo_fixed_seed1_50k", "ppo_mixed_seed1_50k")
+        ):
+            stop.set()
+            await monitor
+            raise ValueError("Trained Arena agents are unavailable; no scripted substitution will be made")
 
         async def request(mode, client_method, path, **kwargs):
             async with limiter:
@@ -112,6 +123,12 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
             state = created
             for _ in range(polls):
                 await asyncio.sleep(poll_interval)
+                if mode in ("arena", "arena_learned"):
+                    code, state = await request(mode, client.post, f"{endpoint}/advance", json={"ticks": 60})
+                    if code != 200:
+                        break
+                    last_tick = state.get("battle", {}).get("tick", last_tick)
+                    continue
                 if mode in ("classic", "expanded"):
                     legal = state.get("legal_orders", [])
                     if legal and not state.get("state", {}).get("finished", False):

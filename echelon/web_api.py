@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
 SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_SESSIONS", "256")))
 COMMAND_ONNX_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_COMMAND_ONNX_SESSIONS", "8")))
+ARENA_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_ARENA_SESSIONS", "12")))
 SESSION_TTL = max(60, int(os.environ.get("ECHELON_SESSION_TTL", "3600")))
 PPO_CHECKPOINT = os.environ.get("ECHELON_PPO_CHECKPOINT")
 POSTHOG_TOKEN = os.environ.get("ECHELON_POSTHOG_PROJECT_TOKEN", "")
@@ -112,6 +113,22 @@ class CommandControlRequest(StrictModel):
     speed: Literal[0.5, 1.0, 2.0, 4.0] | None = None
 
 
+class ArenaRequest(StrictModel):
+    blue: Literal["balanced", "aggressive", "defensive", "ppo_b_seed1",
+                  "ppo_fixed_seed1_50k", "ppo_mixed_seed1_50k"] = "balanced"
+    red: Literal["balanced", "aggressive", "defensive", "ppo_b_seed1",
+                 "ppo_fixed_seed1_50k", "ppo_mixed_seed1_50k"] = "aggressive"
+    map: Literal["open_field", "ridge_forest"] = "open_field"
+    size: Literal["skirmish", "field", "grand"] = "skirmish"
+    seed: int = Field(default=42, ge=0, le=2_147_483_647)
+    blue_roster: list[Literal["infantry", "cavalry", "artillery"]] | None = Field(default=None, min_length=2, max_length=15)
+    red_roster: list[Literal["infantry", "cavalry", "artillery"]] | None = Field(default=None, min_length=2, max_length=15)
+
+
+class ArenaAdvanceRequest(StrictModel):
+    ticks: int = Field(default=30, ge=1, le=60)
+
+
 class FeedbackRequest(StrictModel):
     rating: int = Field(ge=1, le=5)
     category: Literal["gameplay", "controls", "performance", "bug", "other"]
@@ -164,9 +181,9 @@ class PublicGuard:
             group, limit, window = "feedback", 5, 3600
         elif method == "GET" and (path.endswith("/replay") or path == "/api/replays/sample/expanded"):
             group, limit, window = "replay", 30, 60
-        elif method == "GET" and path.startswith("/api/command/"):
+        elif method == "GET" and (path.startswith("/api/command/") or path.startswith("/api/arena/")):
             group, limit, window = "command_poll", 3000, 60
-        elif method == "POST" and path in ("/api/games", "/api/command"):
+        elif method == "POST" and path in ("/api/games", "/api/command", "/api/arena"):
             group, limit, window = "create", 12, 60
         elif method == "POST":
             group, limit, window = "write", 120, 60
@@ -217,8 +234,10 @@ class PublicGuard:
 class SessionStore:
     """Bounded in-process sessions. One worker only; restarts lose all games."""
 
-    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL, command_onnx_limit=COMMAND_ONNX_SESSION_LIMIT):
-        self.limit, self.ttl, self.command_onnx_limit = limit, ttl, command_onnx_limit
+    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL, command_onnx_limit=COMMAND_ONNX_SESSION_LIMIT,
+                 arena_limit=ARENA_SESSION_LIMIT):
+        self.limit, self.ttl = limit, ttl
+        self.command_onnx_limit, self.arena_limit = command_onnx_limit, arena_limit
         self.sessions = OrderedDict()
         self.lock = threading.RLock()
 
@@ -238,6 +257,11 @@ class SessionStore:
                 for existing, _ in self.sessions.values()
             ) >= self.command_onnx_limit:
                 raise HTTPException(503, "Trained Command sessions are at capacity; try again shortly")
+            if getattr(game, "arena_session", False) and sum(
+                getattr(existing, "arena_session", False) and not existing.battle.finished
+                for existing, _ in self.sessions.values()
+            ) >= self.arena_limit:
+                raise HTTPException(503, "Live Arena sessions are at capacity; try again shortly")
             key = secrets.token_urlsafe(24)
             while key in self.sessions:
                 key = secrets.token_urlsafe(24)
@@ -308,6 +332,9 @@ def config():
             "command_opponents": ["balanced", "aggressive", "defensive"] +
                                  [code for code in ("ppo_b_seed1", "ppo_fixed_seed1_50k",
                                                    "ppo_mixed_seed1_50k") if _command_onnx_available(code)],
+            "arena_agents": ["balanced", "aggressive", "defensive"] +
+                            [code for code in ("ppo_b_seed1", "ppo_fixed_seed1_50k",
+                                              "ppo_mixed_seed1_50k") if _command_onnx_available(code)],
             "command_sizes": {name: {"maximum": cap, "gold": gold, "manpower": people,
                                       "width": width, "height": height, "preset": PRESETS[name]}
                               for name, (cap, gold, people, width, height) in SIZES.items()},
@@ -494,6 +521,51 @@ def command_summary(key: str):
             return game.verified_result()
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
+
+
+def arena_session(key):
+    from .command_live_arena import LiveArena
+    game = sessions.get(key)
+    if not isinstance(game, LiveArena):
+        raise HTTPException(404, "Arena session not found")
+    return game
+
+
+@app.post("/api/arena", status_code=201)
+def create_arena(request: ArenaRequest):
+    from .command_live_arena import LiveArena
+    try:
+        game = LiveArena(request.blue, request.red, seed=request.seed, map_name=request.map,
+                         size=request.size, blue_roster=request.blue_roster,
+                         red_roster=request.red_roster)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    key = sessions.create(game)
+    return {"id": key, **game.state()}
+
+
+@app.get("/api/arena/{key}")
+def get_arena(key: str):
+    game = arena_session(key)
+    return {"id": key, **game.state()}
+
+
+@app.post("/api/arena/{key}/advance")
+def advance_arena(key: str, request: ArenaAdvanceRequest):
+    game = arena_session(key)
+    try:
+        return {"id": key, **game.advance(request.ticks)}
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@app.get("/api/arena/{key}/replay")
+def arena_replay(key: str):
+    game = arena_session(key)
+    try:
+        return game.recording()
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 if DIST.is_dir():
