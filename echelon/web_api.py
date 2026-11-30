@@ -30,11 +30,18 @@ from .command_drafting import SIZES, PRESETS
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
 SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_SESSIONS", "256")))
+COMMAND_ONNX_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_COMMAND_ONNX_SESSIONS", "8")))
 SESSION_TTL = max(60, int(os.environ.get("ECHELON_SESSION_TTL", "3600")))
 PPO_CHECKPOINT = os.environ.get("ECHELON_PPO_CHECKPOINT")
 POSTHOG_TOKEN = os.environ.get("ECHELON_POSTHOG_PROJECT_TOKEN", "")
 POSTHOG_HOST = os.environ.get("ECHELON_POSTHOG_HOST", "https://us.i.posthog.com")
 MAX_REQUEST_BYTES = 16_384
+
+
+def _command_onnx_available():
+    # Importing this module never loads the training stack or the model when disabled.
+    from .command_research.onnx_general import available
+    return available()
 
 
 class StrictModel(BaseModel):
@@ -82,7 +89,7 @@ class CommandMoraleRequest(StrictModel):
 
 class CommandRequest(StrictModel):
     human_army: Literal["Blue", "Red"] = "Blue"
-    opponent: Literal["balanced", "aggressive", "defensive"] = "balanced"
+    opponent: Literal["balanced", "aggressive", "defensive", "ppo_b_seed1"] = "balanced"
     map: Literal["open_field", "ridge_forest"] = "open_field"
     seed: int = Field(default=42, ge=0, le=2_147_483_647)
     size: Literal["skirmish", "field", "grand"] = "skirmish"
@@ -209,8 +216,8 @@ class PublicGuard:
 class SessionStore:
     """Bounded in-process sessions. One worker only; restarts lose all games."""
 
-    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL):
-        self.limit, self.ttl = limit, ttl
+    def __init__(self, limit=SESSION_LIMIT, ttl=SESSION_TTL, command_onnx_limit=COMMAND_ONNX_SESSION_LIMIT):
+        self.limit, self.ttl, self.command_onnx_limit = limit, ttl, command_onnx_limit
         self.sessions = OrderedDict()
         self.lock = threading.RLock()
 
@@ -225,6 +232,11 @@ class SessionStore:
     def create(self, game):
         with self.lock:
             self._prune()
+            if getattr(game, "trained_opponent", False) and sum(
+                getattr(existing, "trained_opponent", False) and not existing.battle.finished
+                for existing, _ in self.sessions.values()
+            ) >= self.command_onnx_limit:
+                raise HTTPException(503, "Trained Command sessions are at capacity; try again shortly")
             key = secrets.token_urlsafe(24)
             while key in self.sessions:
                 key = secrets.token_urlsafe(24)
@@ -292,6 +304,8 @@ def config():
     return {"board_size": 8, "max_rounds": 30,
             "analytics": {"token": POSTHOG_TOKEN, "host": POSTHOG_HOST},
             "command_maps": list(MAPS),
+            "command_opponents": ["balanced", "aggressive", "defensive"] +
+                                 (["ppo_b_seed1"] if _command_onnx_available() else []),
             "command_sizes": {name: {"maximum": cap, "gold": gold, "manpower": people,
                                       "width": width, "height": height, "preset": PRESETS[name]}
                               for name, (cap, gold, people, width, height) in SIZES.items()},
@@ -468,6 +482,16 @@ def command_replay(key: str):
         if not game.battle.finished:
             raise HTTPException(409, "Finish the battle before exporting its replay")
         return game.recording()
+
+
+@app.get("/api/command/{key}/summary")
+def command_summary(key: str):
+    with sessions.lock:
+        game = command_session(key)
+        try:
+            return game.verified_result()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
 
 if DIST.is_dir():

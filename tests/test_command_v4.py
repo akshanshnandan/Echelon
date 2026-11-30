@@ -8,7 +8,7 @@ from echelon.command_general_v4 import CommandGeneral
 from echelon.command_game import CommandGame
 from echelon.command_recording import verify
 from fastapi.testclient import TestClient
-from echelon.web_api import app
+from echelon.web_api import app, rate_limiter
 
 
 @pytest.mark.parametrize("size,count", [("skirmish", 4), ("field", 8), ("grand", 15)])
@@ -44,6 +44,16 @@ def test_independent_rosters_and_budget():
     with pytest.raises(ValueError):
         CommandBattle(roster=("artillery",) * 4)
     assert ai_draft("grand", "balanced", 5) == ai_draft("grand", "balanced", 5)
+
+
+@pytest.mark.parametrize("preference", ["balanced", "aggressive", "defensive"])
+def test_ai_draft_tight_custom_resources(preference):
+    for gold, people in [(4000, 30), (7000, 33), (8000, 16), (9000, 38)]:
+        first = ai_draft("skirmish", preference, 19, gold, people)
+        assert first == ai_draft("skirmish", preference, 19, gold, people)
+        assert validate(first, "skirmish", gold, people) == first
+    with pytest.raises(ValueError, match="cannot fund two"):
+        ai_draft("skirmish", preference, 19, 4000, 15)
 
 
 @pytest.mark.parametrize("personality", ["balanced", "aggressive", "defensive"])
@@ -125,6 +135,10 @@ def test_public_api_grand_and_independent_rosters():
 
 
 def test_concurrent_grand_sessions():
+    # This test deliberately creates eight sessions; prior API tests may have
+    # consumed the same process-local per-address create quota.
+    with rate_limiter.lock:
+        rate_limiter.buckets.clear()
     client = TestClient(app)
     keys = [client.post("/api/command", json={"size": "grand", "seed": seed}).json()["id"] for seed in range(8)]
     with ThreadPoolExecutor(max_workers=6) as pool:

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { previewDraft } from "./api";
 import type { Army, Config, Kind } from "./types";
 import { UnitArtwork } from "./CommandBattlefield";
+import { challengeFromSetup, challengeLink } from "./challenge";
 
 export type SetupState = {
   ruleset: "Classic" | "Expanded" | "Command";
@@ -47,12 +48,18 @@ export function Setup({
     initial.roster ?? ["infantry", "infantry", "cavalry", "artillery"],
   );
   const [warning, setWarning] = useState("");
+  const [shareStatus, setShareStatus] = useState("");
   const [preview, setPreview] = useState<Kind[]>([]);
   const costs = config.draft.units;
   const commandRules = config.command_sizes[setup.size];
   const draftRules = setup.ruleset === "Command" ? commandRules : config.draft;
   const gold = roster.reduce((sum, kind) => sum + costs[kind].gold, 0);
   const people = roster.reduce((sum, kind) => sum + costs[kind].manpower, 0);
+  let shareLink: string | null = null;
+  if (setup.ruleset === "Command") {
+    try {shareLink = challengeLink(challengeFromSetup(setup, roster), window.location.origin, window.location.pathname);}
+    catch { /* An incomplete draft has no share link. */ }
+  }
 
   useEffect(() => {
     if (setup.ruleset !== "Expanded") return;
@@ -144,7 +151,7 @@ export function Setup({
                 <option value="ridge_forest">Ridge and Forest</option>
               </select>
             </label>}
-            {setup.ruleset === "Command" && <label>Battle size<select aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
+            {setup.ruleset === "Command" && <label>Battle size<select aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size,opponent:setup.opponent === "ppo_b_seed1" && size !== "skirmish" ? "balanced" : setup.opponent});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
             <label>
               Your army
               <select
@@ -177,15 +184,15 @@ export function Setup({
                 aria-label="Opponent"
                 value={setup.opponent}
                 onChange={(e) =>
-                  setSetup({ ...setup, opponent: e.target.value })
+                  setSetup({ ...setup, opponent: e.target.value, size:e.target.value === "ppo_b_seed1" ? "skirmish" : setup.size })
                 }
               >
                 {(setup.ruleset === "Classic"
                   ? config.classic_opponents
-                  : setup.ruleset === "Command" ? ["balanced", "aggressive", "defensive"] : config.expanded_opponents
+                  : setup.ruleset === "Command" ? (config.command_opponents ?? ["balanced", "aggressive", "defensive"]).filter((name)=>name !== "ppo_b_seed1" || setup.size === "skirmish") : config.expanded_opponents
                 ).map((name) => (
                   <option key={name} value={name}>
-                    {name === "ppo"
+                    {name === "ppo_b_seed1" ? "Trained PPO-B (experimental, 4v4)" : name === "ppo"
                       ? "Trained PPO"
                       : `${name[0].toUpperCase()}${name.slice(1)}${setup.ruleset === "Expanded" ? " doctrine" : " general"}`}
                   </option>
@@ -302,7 +309,7 @@ export function Setup({
                         .join(" / ")
                     : "Preparing draft…"}
                 </p>
-                <small>{({balanced:"A flexible mix of all three arms.",cavalry:"Fast riders seek exposed lines and batteries.",artillery:"Long-range fire controls the approach.",infantry:"A strong line favors steady defense."} as Record<string,string>)[setup.opponent] ?? "Programmed drafting doctrine."} Programmed strategy, not a trained neural network.</small>
+                <small>{setup.opponent === "ppo_b_seed1" ? "Experimental trained PPO-B policy. It chooses one masked high-level command every three simulation seconds; the battle engine executes it. Trained and evaluated on 4v4 only." : `${({balanced:"A flexible mix of all three arms.",cavalry:"Fast riders seek exposed lines and batteries.",artillery:"Long-range fire controls the approach.",infantry:"A strong line favors steady defense."} as Record<string,string>)[setup.opponent] ?? "Programmed drafting doctrine."} Programmed strategy, not a trained neural network.`}</small>
               </div>
             </>
           ) : (
@@ -324,7 +331,7 @@ export function Setup({
           {(setup.ruleset === "Expanded" || setup.ruleset === "Command") && <div className="deploy-label">DEPLOY ARMY / CONFIRM ROSTER</div>}
           <button
             className="primary-button start-button"
-            disabled={busy || ((setup.ruleset === "Expanded" || setup.ruleset === "Command") && roster.length < (setup.ruleset === "Command" ? 2 : 1))}
+            disabled={busy || (setup.opponent === "ppo_b_seed1" && (setup.size !== "skirmish" || roster.length !== 4 || !config.command_opponents?.includes("ppo_b_seed1"))) || ((setup.ruleset === "Expanded" || setup.ruleset === "Command") && roster.length < (setup.ruleset === "Command" ? 2 : 1))}
             onClick={() =>
               onStart({
                 ...setup,
@@ -334,6 +341,11 @@ export function Setup({
           >
             {busy ? "Preparing battlefield…" : "Begin battle"} <span>↗</span>
           </button>
+          {shareLink && <div className="challenge-share">
+            <button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;} void navigator.clipboard.writeText(shareLink).then(() => setShareStatus("Challenge link copied")).catch(() => setShareStatus("Copy unavailable; open the link instead"));}}>Copy challenge link</button>
+            <a href={shareLink}>Open challenge link</a>
+            {shareStatus && <span role="status">{shareStatus}</span>}
+          </div>}
         </section>
       </div>
     </div>

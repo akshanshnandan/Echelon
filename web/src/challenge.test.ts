@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { challengeFromSetup, challengeLink, parseChallenge, parseResult, resultLink, validateChallenge, validateResult } from "./challenge";
+import { initialSetup } from "./Setup";
+
+const roster = ["infantry", "infantry", "cavalry", "artillery"] as const;
+
+describe("Command challenge links", () => {
+  it("round trips a legal scenario", () => {
+    const setup = {...initialSetup, map:"ridge_forest" as const, seed:341, human_army:"Red" as const, opponent:"defensive"};
+    const link = challengeLink(challengeFromSetup(setup,[...roster]), "https://example.org", "/play");
+    expect(new URL(link).pathname).toBe("/play");
+    expect(parseChallenge(new URL(link).search)).toEqual({setup:{...setup,first_army:"Blue",deployment:"fixed",roster:[...roster]}});
+  });
+
+  it("round trips the fixed trained opponent and rejects unsupported battle sizes", () => {
+    const setup={...initialSetup,opponent:"ppo_b_seed1",human_army:"Red" as const};
+    const challenge=challengeFromSetup(setup,[...roster]);
+    expect(challenge.opponent_model_id).toBe("command-ppo-b-seed1-8k");
+    expect(parseChallenge(new URL(challengeLink(challenge,"https://example.org","/play")).search).setup?.opponent).toBe("ppo_b_seed1");
+    expect(()=>validateChallenge({...challenge,size:"field"})).toThrow("four-formation");
+  });
+
+  it("rejects invalid, overspent, and unavailable-model scenarios", () => {
+    const base = challengeFromSetup(initialSetup,[...roster]);
+    expect(() => validateChallenge({...base,roster:["artillery","artillery","artillery","artillery"]})).toThrow("resources");
+    expect(() => validateChallenge({...base,opponent_model_id:"ppo-a0"})).toThrow("unavailable");
+    expect(() => validateChallenge({...base,seed:-1})).toThrow("Unsupported");
+    expect(() => validateChallenge({...base,extra:1})).toThrow("fields");
+    expect(parseChallenge(`?challenge=${encodeURIComponent(JSON.stringify({...base,opponent_model_id:"ppo-a0"}))}`).error).toMatch(/unavailable/);
+    expect(parseChallenge(`?challenge=${"x".repeat(4097)}`).error).toMatch(/too large/);
+  });
+
+  it("round trips a locally shared result and rejects forged field shapes", () => {
+    const challenge=challengeFromSetup(initialSetup,[...roster]);
+    const result=validateResult({version:1,challenge,outcome:{winner:"Blue",reason:"objective",
+      tick:1800,time:180,objective:{Blue:35,Red:0},surviving:{Blue:3,Red:1},recording_sha256:"a".repeat(64)}});
+    const link=resultLink(result,"https://example.org","/");
+    expect(parseResult(new URL(link).search).result).toEqual(result);
+    expect(()=>validateResult({...result,outcome:{...result.outcome,recording_sha256:"bad"}})).toThrow("outcome");
+    expect(()=>validateResult({...result,outcome:{...result.outcome,surviving:{Blue:-1,Red:1}}})).toThrow("statistics");
+  });
+});

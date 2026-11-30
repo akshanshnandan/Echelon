@@ -8,6 +8,11 @@ from .command_general_v4 import CommandGeneral as CommandGeneralV4
 
 
 def verify(record):
+    if not isinstance(record, dict):
+        raise ValueError("Command replay must be an object")
+    if record.get("version") == 5:
+        from .arena_recording import verify as verify_arena
+        return verify_arena(record)
     def same(a, b):
         return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
     version = record.get("version")

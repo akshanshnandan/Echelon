@@ -15,8 +15,23 @@ Echelon is a Python research project and browser-playable tactical strategy game
 - **Expanded army builder:** Draft one to four formations under gold and manpower limits, face a seeded AI doctrine, and save versioned battles that open in the replay viewer. Classic remains available unchanged.
 - **Browser edition:** React and TypeScript render a responsive battlefield and army builder. FastAPI calls the existing Python battle controllers, serves the built site and API from one origin, and holds bounded, expiring game sessions.
 - **Command Mode:** The recommended browser mode now offers 4v4, 8v8, or 15v15 battles, resource-limited independent army drafts, programmed real-time opponents, morale withdrawal and limited rallying, and deterministic version 4 replays. Existing version 3 recordings still play and verify. See the [Phase 14 guide](docs/phase14_command_expansion.md).
-- **Field command interface:** Original vector formations and terrain, drag selection, camera pan and zoom, a live Command battle on the landing page, and browser playback of version 3 recordings. See the [Phase 12 visual guide](docs/phase12_visual.md).
+- **Command AI research (in development):** A separate deterministic Gymnasium environment offers versioned army-relative observations and masked high-level commands for 4v4. Six baseline generals were compared in 960 matched development battles. Six short MaskablePPO runs across two training configurations and three seeds each were evaluated on both maps and sides; results vary substantially by seed. See the [benchmark](docs/command_baselines.md), [PPO report](docs/command_ppo_report.md), and [research plan](docs/research_platform_plan.md). These local checkpoints are not public live-play models.
+- **Evolutionary general:** A nine-weight candidate policy was optimized by CEM using 960 real simulated training battles, then scored 26.3% against balanced CommandGeneral in 160 development battles. The numeric checkpoint and [experiment report](docs/command_evolution_report.md) are published; this is one short run, not a final algorithm ranking.
+- **Self-play experiment:** A bounded PPO continuation sampled scripted, frozen, and independently trained opponents. It scored 28.1% against balanced on the development pool, down from its 38.8% starting checkpoint. The [report](docs/command_selfplay_report.md) documents the regression and the matched head-to-head results.
+- **Architecture comparison:** A shared formation encoder reduced parameter count from 134,800 to 37,456, but its 29.2% mean development score did not improve on the MLP's 29.6% across three matched short runs. See the [controlled comparison](docs/command_architecture_report.md).
+- **Held-out generalization:** Three PPO-B runs scored 35.2% across 720 battles on unseen deployment seeds, both maps and rosters, and three scripted personalities. Performance ranged from 60.6% against aggressive to 13.3% against defensive. See the [full report and battle data](docs/command_generalization_report.md); this is development evidence, not reserved final testing.
+- **Lightweight policy artifact:** A 305 KB [ONNX actor](models/command-ppo-b-seed1-8k.onnx) for one experimental PPO-B run reproduced 935/935 masked decisions across 24 complete battles. The [model card](docs/command_onnx_model_card.md) documents the input contract, hashes, latency, memory measurement, and limits. Local human versus PPO-B play is opt-in with `ECHELON_ENABLE_COMMAND_ONNX=1` and `requirements-onnx-runtime.txt`, limited to standard Command 4v4; the public site still serves archived trained-policy replays only.
+- **AI Arena and Laboratory (development branch):** Independently controlled agents can play matched Command v4 battles with model-free verified v5 recordings. A reproducible [round robin](docs/command_arena_tournament.md) exports battle-level JSON/CSV. The browser Lab shows archived AI duels, a matchup matrix, actual checkpoint curves, and model cards from versioned data. [Arena screenshot](docs/phase18_arena.png) · [experiment screenshot](docs/phase18_experiments.png). Live trained-model inference is not enabled.
+- **Shareable Command challenges and results (development branch):** A legal setup link recreates the initial scenario. Finished sessions can share a locally labeled outcome, verified on the server against its recording, with a recording SHA-256 for independent checking when the file is shared separately. Imported fields and budgets are validated; these links are not global leaderboard submissions.
+- **Field command interface:** Original vector formations and terrain, drag selection, camera pan and zoom, a recorded Command battle on the landing page, and browser playback of version 3 recordings. See the [Phase 12 visual guide](docs/phase12_visual.md).
+- **Homepage:** An authentic Command recording introduces the battle, with direct paths to Play, archived AI Arena battles, and experiment data. [Current landing screenshot](docs/phase18_landing.png).
 - **Public beta preparation:** Optional consent-based PostHog events, account-free rating feedback, request limits, and session-expiration recovery. See the [Phase 13 guide](docs/phase13_public_beta.md).
+
+The [research platform report](docs/research_platform_report.md) gathers the Command AI methods, measured comparisons, reproduction commands, and remaining limits in one place.
+
+[Original gameplay clips](docs/gameplay_captures.md) show a live 15v15 Command battle, a trained PPO policy, two competing generals, routing, and the Laboratory. The research clips are replays of verified recordings; they are not live model inference.
+
+The [20-second silent trailer](docs/phase18_original_trailer.webm) uses only those captured clips.
 
 **Stack:** Python 3.14 (tested on Windows), Gymnasium, NumPy, Stable-Baselines3, sb3-contrib, PyTorch, and pygame-ce. Versions are pinned in [requirements.txt](requirements.txt). The battle engine and text simulator use only the Python standard library.
 
@@ -47,6 +62,10 @@ cd ..
 ```
 
 Open **http://127.0.0.1:8000** and choose a Command battle size, map, and army. Click or tap formations or use the bottom selection bar to issue orders. Classic and Expanded remain available. The public web build does not include a PPO checkpoint. See the [Phase 14 Command guide](docs/phase14_command_expansion.md) and [browser edition guide](docs/phase10_web.md). **This phase has not been deployed.**
+
+Command also has [keyboard shortcuts and five local control groups](docs/command_keyboard_controls.md): Shift+1–5 saves selected formations, 1–5 recalls them, Space pauses, and M/A/D chooses an order mode.
+
+![Command tactical HUD and saved control group](docs/phase18_command_hud.png)
 
 The Replays page opens Classic, Expanded, and Command recordings. Command playback reads recorded checkpoints and events; it does not run combat. The landing page previews an original recorded Command battle. The Phase 12 redesign and Phase 13 beta preparation have not been deployed.
 
@@ -148,6 +167,23 @@ Score is `(wins + 0.5 × draws) / battles`. Rows use different scenario pools an
 The selected policy improved its final-test score against RandomGeneral by **6.4 percentage points**. Against HeuristicGeneral the observed gain was **4.8 points**, but the paired 95% deployment-group interval was **−2.0 to +11.4 points**. **Improvement against HeuristicGeneral is not yet statistically conclusive**, and the policy still scores below 50% against it. The [frozen selection](docs/phase7_selection.json) and [archived final-test report](docs/phase7_final_test.json) preserve the choice and per-deployment results. The final-test pool is not used for further checkpoint selection.
 
 ## Project layout and roadmap
+
+```mermaid
+flowchart LR
+  A[Command v4 engine] --> B[Command research environment]
+  A --> C[Two-agent Arena runner]
+  B --> D[Masked PPO training]
+  B --> E[CEM outcome search]
+  D --> C
+  E --> C
+  C --> F[Version 5 authoritative recording]
+  F --> G[Lightweight replay verifier]
+  F --> H[Browser spectator]
+  I[Versioned research artifacts] --> J[AI Laboratory]
+  C --> I
+```
+
+Classic and Expanded keep their separate engines, checkpoint contracts, and replay paths. The public browser reads archived research artifacts and verified recordings; training dependencies remain outside `requirements-web.txt`.
 
 | Path | Responsibility |
 | --- | --- |

@@ -16,7 +16,7 @@ button, a, select { transition: border-color .2s, background-color .2s, color .2
 .home {padding:60px 0 90px;}
 .hero {grid-template-columns:minmax(320px,.72fr) minmax(560px,1.28fr);gap:clamp(25px,4vw,70px);min-height:unset;align-items:center;}
 .hero h1,.section-heading h1,.battle-header h1,.war-header h1 {font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.025em;}
-.hero h1 {font-size:clamp(64px,6vw,104px);line-height:.91;margin:28px 0;}
+.hero h1 {font-size:clamp(52px,5vw,78px);line-height:.98;margin:24px 0;}
 .hero h1 em {font-style:italic;color:#d9bb7b;}
 .hero-copy > p {font-size:19px;line-height:1.5;color:#c5c6b5;max-width:480px;}
 .eyebrow,.section-number,.mini-heading {color:#d5b373;letter-spacing:.18em;}
@@ -79,6 +79,15 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .ai-preview {padding:15px;}
 .ai-preview p {color:#25444e;}
 .start-button {width:100%;}
+.challenge-share {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px;}
+.challenge-share a {color:#275965;text-decoration:underline;text-underline-offset:3px;}
+.challenge-share [role="status"] {color:#445d48;}
+.shared-result {margin:20px auto;padding:18px;max-width:1040px;border:1px solid #85724d;background:#233536;color:#e9e7da;}
+.shared-result h2 {margin:6px 0;font:600 30px "Cormorant Garamond",serif;}
+.shared-result p {font-size:14px;line-height:1.5;}
+.shared-result a,.result-share a {color:#e1c17b;text-decoration:underline;text-underline-offset:3px;}
+.result-hash {overflow-wrap:anywhere;font-size:11px!important;}
+.result-share {display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap;}
 .deploy-label {font-size:10px;letter-spacing:.17em;color:#6e755e;margin:14px 0 5px;font-weight:700;}
 .battle-header h1 {font-size:48px;}
 .battlefield {border-color:#b6aa81;}
@@ -118,6 +127,11 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .war-formation {cursor:pointer;}
 .war-formation:focus-visible {outline:none;filter:drop-shadow(0 0 7px #ffdd86);}
 .war-formation.routed {opacity:.42;filter:grayscale(.9);}
+.control-groups {display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#263638;border-top:1px solid #657668;padding:5px 7px;color:#d5b373;font-size:11px;}
+.control-groups button {display:flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid #748071;background:#344849;color:#f2e4c3;min-width:35px;justify-content:center;}
+.control-groups button:hover {border-color:#ffe6a0;}
+.control-groups small {font-size:9px;color:#c4ccb9;}
+.shortcut-hint {margin-left:auto;color:#b8c6b8;font-size:10px;}
 .formation-bar {display:flex;gap:5px;overflow-x:auto;background:#263638;padding:6px;max-width:100%;scrollbar-width:thin;}
 .formation-bar button {flex:0 0 auto;min-width:92px;max-width:132px;padding:5px 7px;background:#344849;color:#f2e4c3;border:1px solid #748071;text-align:left;cursor:pointer;}
 .formation-bar button.active {border-color:#ffe6a0;background:#576c67;}
@@ -172,6 +186,7 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .war-victory button {margin:5px 8px 0 0;}
 .command-replay {display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;}
 .replay-theater-head {display:flex;justify-content:space-between;gap:10px;background:#273737;color:#e9d6ab;padding:12px;font-size:11px;letter-spacing:.12em;}
+.replay-agent-label {margin:0;padding:10px 12px;background:#263638;color:#f2e5c8;font-size:12px;line-height:1.4;}
 .command-replay-panel {background:#263638;border:1px solid #73806a;padding:18px;min-width:0;}
 .command-replay-panel h2 {font-size:38px;}
 .command-replay-panel p {color:#bac7b9;}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CommandBattlefield } from "./CommandBattlefield";
 import type { CommandEvent, CommandState, CommandUnit } from "./CommandBattlefield";
 import { track, trackCompletion, trackError } from "./analytics";
+import { resultLink, validateResult } from "./challenge";
 
 export type CommandGame = {
   id: string; ruleset: "Command"; human_army: "Blue" | "Red"; opponent: string;
@@ -38,11 +39,14 @@ export function CommandView({ initial, onNew, onReplay }: {
   const width = game.battle.width ?? 1200, height = game.battle.height ?? 800;
   const drawnRef = useRef<Record<string,Position>>(Object.fromEntries(Object.values(initial.battle.units).map((u) => [u.id, u])));
   const [selected, setSelected] = useState<string[]>([]);
+  const [groups, setGroups] = useState<Record<number,string[]>>({});
   const [mode, setMode] = useState<"MOVE" | "ATTACK" | "DEFEND">("MOVE");
   const [camera, setCamera] = useState<Camera>({x:(initial.battle.width ?? 1200)/2,y:(initial.battle.height ?? 800)/2,zoom:1});
   const [panMode, setPanMode] = useState(false);
   const [selectionBox, setSelectionBox] = useState<Box | null>(null);
   const [error, setError] = useState("");
+  const [shareLink, setShareLink] = useState("");
+  const [shareStatus, setShareStatus] = useState("");
   const [expired, setExpired] = useState(false);
   const [tutorial, setTutorial] = useState(() => localStorage.getItem("echelon-command-tutorial") !== "done");
   const [effects, setEffects] = useState<CommandEvent[]>([]);
@@ -233,6 +237,54 @@ export function CommandView({ initial, onNew, onReplay }: {
     try {onReplay?.(await call<object>(`/${game.id}/replay`));}
     catch(e) {setError((e as Error).message); const missing=(e as Error).message.startsWith("Command session expired"); if (missing) setExpired(true); trackError("replay",missing?"expired":"network");}
   }
+  async function shareResult() {
+    try {
+      const result=validateResult(await call<unknown>(`/${game.id}/summary`));
+      setShareLink(resultLink(result,window.location.origin,window.location.pathname));
+      setShareStatus("Verified recording summary ready. Share the recording separately for independent verification.");
+    } catch(e) {setError((e as Error).message);trackError("result","network");}
+  }
+  function activeGroup(index:number) {
+    return (groups[index] ?? []).filter((id)=>game.battle.units[id]?.army===game.human_army && game.battle.units[id]?.effective);
+  }
+  function saveGroup(index:number) {
+    const active=selected.filter((id)=>game.battle.units[id]?.army===game.human_army && game.battle.units[id]?.effective);
+    if (active.length) setGroups((old)=>({...old,[index]:active}));
+  }
+  useEffect(()=>{
+    function keydown(event:KeyboardEvent) {
+      if (event.repeat || event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable="true"]')) return;
+      if (event.code.startsWith("Digit")) {
+        const index=Number(event.code.slice(5));
+        if (index>=1 && index<=5) {
+          if (event.shiftKey) {if (selected.length) {event.preventDefault();saveGroup(index);}}
+          else if (!event.ctrlKey && !event.altKey && !event.metaKey && groups[index]) {event.preventDefault();setSelected(activeGroup(index));}
+        }
+        return;
+      }
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.code==="Escape") {setSelected([]);return;}
+      if (event.code==="Space" && !expired && !game.battle.finished) {
+        if (event.target instanceof Element && event.target.closest('button,a,[role="button"]')) return;
+        event.preventDefault();void control(!game.paused);return;
+      }
+      if (event.code==="KeyF" && selected.length) {
+        const units=selected.map((id)=>game.battle.units[id]).filter(Boolean);
+        if (units.length) {event.preventDefault();setCamera((old)=>clampCamera({...old,
+          x:units.reduce((sum,u)=>sum+u.x,0)/units.length,
+          y:units.reduce((sum,u)=>sum+u.y,0)/units.length},width,height));}
+        return;
+      }
+      if (game.battle.finished || expired) return;
+      if (event.code==="KeyM" || event.code==="KeyA" || event.code==="KeyD") {
+        event.preventDefault();setMode(({KeyM:"MOVE",KeyA:"ATTACK",KeyD:"DEFEND"} as const)[event.code]);
+      } else if (selected.length && (event.code==="KeyH" || event.code==="KeyR" || event.code==="KeyS")) {
+        event.preventDefault();void issue(({KeyH:"HOLD",KeyR:"RETREAT",KeyS:"STOP"} as const)[event.code]);
+      }
+    }
+    window.addEventListener("keydown",keydown);
+    return ()=>window.removeEventListener("keydown",keydown);
+  },[selected,groups,game,expired,width,height]);
   const chosen = selected.map((id) => game.battle.units[id]).filter(Boolean);
   const last = game.battle.events.slice(-6).reverse();
   const commander = game.human_army;
@@ -250,8 +302,9 @@ export function CommandView({ initial, onNew, onReplay }: {
       <aside className="war-side"><section className="war-orders"><span className="eyebrow">FIELD ORDERS</span><h2>Direct the line</h2><div className="war-order-grid">{(["MOVE","ATTACK","DEFEND"] as const).map((kind) => <button key={kind} className={mode===kind?"active":""} onClick={() => setMode(kind)}>{kind}</button>)}{["HOLD","RETREAT","STOP"].map((kind) => <button key={kind} disabled={!selected.length} onClick={() => void issue(kind)}>{kind}</button>)}</div><p>{mode === "ATTACK" ? "Select an enemy formation to engage." : mode === "DEFEND" ? "Choose ground to protect." : "Choose ground for selected formations."}</p></section>
       <section className="war-inspector"><span className="eyebrow">FORMATION STATUS</span>{chosen.length ? chosen.map((u) => <div key={u.id} className="war-inspector-unit"><strong>{u.id} · {u.kind}</strong><span>{u.order} · HP {u.health.toFixed(0)} · Morale {u.morale.toFixed(0)}</span><div className="inspector-bars"><i style={{width:`${u.health/(u.kind==="infantry"?100:u.kind==="cavalry"?85:65)*100}%`}}/><b style={{width:`${u.morale}%`}}/></div><small>Facing {Math.round(u.heading*180/Math.PI)}° {u.target ? `· Target ${u.target}` : ""}</small></div>) : <p>Select your troops to inspect their orders, strength, and facing.</p>}</section>
       <section className="war-dispatch"><span className="eyebrow">FIELD DISPATCHES</span><div aria-live="polite">{last.length ? last.map((event,i) => <p key={`${event.tick}-${i}`} className={event.type==="routed"||event.type==="destroyed"?"war-alert":""}><time>{(event.tick/10).toFixed(1)}s</time> {event.unit ?? "Battle"} {event.type}{event.target ? ` ${event.target}` : ""}{event.reason ? ` · ${event.reason}` : ""}</p>) : <p>The armies are deploying.</p>}</div></section></aside></div>
+    <div className="control-groups" role="group" aria-label="Control groups"><span>Groups</span>{[1,2,3,4,5].map((index)=><button key={index} onClick={()=>{if (groups[index]) setSelected(activeGroup(index));else saveGroup(index);}} onContextMenu={(event)=>{event.preventDefault();saveGroup(index);}} aria-label={`Group ${index}: ${groups[index]?`recall ${activeGroup(index).length} formations`:`save selected formations`}`}>{index}<small>{groups[index]?.length ?? "—"}</small></button>)}<span className="shortcut-hint">Shift+1–5 save · 1–5 recall · Space pause · M/A/D order · F center · Esc clear</span></div>
     <nav className="formation-bar" aria-label="Friendly formations"><button onClick={() => setSelected(Object.values(game.battle.units).filter((u) => u.army === commander && u.effective).map((u) => u.id))}>Select all</button>{Object.values(game.battle.units).filter((u) => u.army === commander).map((u) => <button key={u.id} className={selected.includes(u.id) ? "active" : ""} disabled={!u.effective} onClick={(e) => setSelected((old) => e.shiftKey ? old.includes(u.id) ? old.filter((id) => id !== u.id) : [...old,u.id] : [u.id])} aria-pressed={selected.includes(u.id)}><strong>{u.id} {u.kind.slice(0,3).toUpperCase()}</strong><small>HP {u.health.toFixed(0)} · {u.morale_state ?? (u.effective ? "steady" : "routing")} · {u.order}</small></button>)}</nav>
     {error && <p className="form-error" role="alert">{error} {expired && <button onClick={onNew}>New battle</button>}</p>}
-    {game.battle.finished && <section className="war-victory" role="status"><span className="eyebrow">AFTER ACTION REPORT</span><h2>{game.battle.winner ? `${game.battle.winner} victory` : "Drawn battle"}</h2><p>{game.battle.reason?.replace("_"," ")} · {game.battle.time.toFixed(1)} seconds</p><div><button onClick={() => void replay()}>Study replay</button><button onClick={() => void download()}>Download replay</button><button onClick={onNew}>New battle</button></div></section>}
+    {game.battle.finished && <section className="war-victory" role="status"><span className="eyebrow">AFTER ACTION REPORT</span><h2>{game.battle.winner ? `${game.battle.winner} victory` : "Drawn battle"}</h2><p>{game.battle.reason?.replace("_"," ")} · {game.battle.time.toFixed(1)} seconds</p><div><button onClick={() => void replay()}>Study replay</button><button onClick={() => void download()}>Download replay</button><button onClick={() => void shareResult()}>Share result</button><button onClick={onNew}>New battle</button></div>{shareLink && <div className="result-share"><button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;}void navigator.clipboard.writeText(shareLink).then(()=>setShareStatus("Result link copied")).catch(()=>setShareStatus("Copy unavailable; open the link instead"));}}>Copy result link</button><a href={shareLink}>Open result link</a></div>}{shareStatus && <p>{shareStatus}</p>}</section>}
   </div>;
 }

@@ -1,0 +1,115 @@
+"""Gymnasium interface for Command v4; no clock, renderer, or service calls.
+
+Observation v1 has 15 friendly and 15 enemy slots with 28 features each,
+followed by nine global features. Action v1 has a no-op plus 18 candidates
+for each friendly slot: HOLD, DEFEND objective, RETREAT, and ATTACK each of
+15 enemy slots. Invalid actions do not advance the simulation.
+"""
+from __future__ import annotations
+
+import gymnasium as gym
+import numpy as np
+
+from echelon.command_drafting import SIZES, ai_draft
+from echelon.command_engine_v4 import CommandBattle, MAPS
+from echelon.command_general_v4 import CommandGeneral
+from .encoding import (OBSERVATION_VERSION, ACTION_VERSION, MAX_UNITS, ENTITY_FEATURES,
+                       GLOBAL_FEATURES, ACTION_BLOCK, ACTION_COUNT, ORDERS, KINDS,
+                       units, observe, legal_mask, apply_action)
+
+
+class CommandEnv(gym.Env):
+    metadata = {"render_modes": []}
+
+    def __init__(self, *, size="skirmish", map_name="open_field", roster=None,
+                 enemy_roster=None, agent_army="Blue", opponent="balanced",
+                 decision_ticks=30, budget=None, manpower=None, morale_rules=None):
+        if size not in SIZES or map_name not in MAPS or agent_army not in ("Blue", "Red"):
+            raise ValueError("Invalid Command scenario")
+        if not isinstance(decision_ticks, int) or not 1 <= decision_ticks <= 100:
+            raise ValueError("decision_ticks must be from 1 to 100")
+        personalities = ("balanced", "aggressive", "defensive")
+        if isinstance(opponent, (tuple, list)):
+            if not opponent or any(name not in personalities for name in opponent):
+                raise ValueError("Unknown opponent personality")
+        elif isinstance(opponent, str) and opponent not in personalities:
+            raise ValueError("Unknown opponent personality")
+        elif not isinstance(opponent, str) and not callable(getattr(opponent, "decide", None)):
+            raise ValueError("Opponent must be a personality or a controller with decide(battle)")
+        self.size, self.map_name = size, map_name
+        self.roster, self.enemy_roster = roster, enemy_roster
+        self.agent_army, self.opponent = agent_army, opponent
+        self.decision_ticks = decision_ticks
+        self.budget, self.manpower, self.morale_rules = budget, manpower, morale_rules
+        self.action_space = gym.spaces.Discrete(ACTION_COUNT)
+        self.observation_space = gym.spaces.Box(0, 1, shape=(MAX_UNITS * ENTITY_FEATURES * 2 + GLOBAL_FEATURES,), dtype=np.float32)
+        self.battle: CommandBattle | None = None
+        self.general = None
+        self.decisions = 0
+        self.invalid_actions = 0
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        options = options or {}
+        army = options.get("agent_army", self.agent_army)
+        map_name = options.get("map_name", self.map_name)
+        roster = options.get("roster", self.roster)
+        enemy_roster = options.get("enemy_roster", self.enemy_roster)
+        if army not in ("Blue", "Red") or map_name not in MAPS:
+            raise ValueError("Invalid reset scenario")
+        battle_seed = int(self.np_random.integers(0, 2**32))
+        selected_opponent = (self.opponent[int(self.np_random.integers(len(self.opponent)))]
+                             if isinstance(self.opponent, (tuple, list)) else self.opponent)
+        preference = selected_opponent if isinstance(selected_opponent, str) else "balanced"
+        if roster is None and (self.budget is not None or self.manpower is not None):
+            roster = ai_draft(self.size, "balanced", battle_seed, self.budget, self.manpower)
+        self.battle = CommandBattle(battle_seed, map_name, roster, size=self.size,
+                                    enemy_roster=enemy_roster, budget=self.budget,
+                                    manpower=self.manpower, opponent=preference,
+                                    human_army=army, morale_rules=self.morale_rules)
+        self.current_army = army
+        self.general = (CommandGeneral("Red" if army == "Blue" else "Blue", selected_opponent,
+                                       interval=self.decision_ticks)
+                        if isinstance(selected_opponent, str) else selected_opponent)
+        if not isinstance(selected_opponent, str) and callable(getattr(self.general, "reset", None)):
+            self.general.reset(self.battle)
+        self.current_opponent = getattr(self.general, "identifier", preference)
+        self.decisions = self.invalid_actions = 0
+        return self._observation(), self._info()
+
+    def _units(self, army):
+        return units(self.battle, army)
+
+    def _observation(self):
+        return observe(self.battle, self.current_army)
+
+    def action_masks(self):
+        return legal_mask(self.battle, self.current_army)
+
+    def step(self, action):
+        if self.battle is None:
+            raise RuntimeError("Call reset before step")
+        if self.battle.finished:
+            raise RuntimeError("Episode has terminated")
+        if not isinstance(action, (int, np.integer)) or not 0 <= action < ACTION_COUNT or not self.action_masks()[action]:
+            self.invalid_actions += 1
+            return self._observation(), 0.0, False, False, {**self._info(), "invalid_action": True}
+        if action:
+            apply_action(self.battle, self.current_army, action)
+        for _ in range(self.decision_ticks):
+            self.general.decide(self.battle)
+            self.battle.step()
+            if self.battle.finished:
+                break
+        self.decisions += 1
+        winner = self.battle.winner
+        reward = 0.0 if not self.battle.finished or winner is None else (1.0 if winner == self.current_army else -1.0)
+        return self._observation(), reward, self.battle.finished, False, self._info()
+
+    def _info(self):
+        return {"ruleset_version": 4, "observation_version": OBSERVATION_VERSION,
+                "action_version": ACTION_VERSION, "army": getattr(self, "current_army", self.agent_army),
+                "opponent": getattr(self, "current_opponent", None),
+                "tick": self.battle.tick, "winner": self.battle.winner,
+                "reason": self.battle.reason, "decisions": self.decisions,
+                "invalid_actions": self.invalid_actions}

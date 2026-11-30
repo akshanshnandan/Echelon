@@ -1,0 +1,8484 @@
+{
+  "schema_version": 1,
+  "ruleset_version": 4,
+  "scenario_pool": "development-v1",
+  "agents": [
+    "a0",
+    "b1",
+    "balanced",
+    "defensive",
+    "self",
+    "stage1"
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "maps": [
+    "open_field",
+    "ridge_forest"
+  ],
+  "rosters": [
+    [
+      "infantry",
+      "infantry",
+      "cavalry",
+      "artillery"
+    ],
+    [
+      "infantry",
+      "infantry",
+      "cavalry",
+      "cavalry"
+    ]
+  ],
+  "decision_ticks": 30,
+  "matrix": {
+    "a0": {
+      "b1": {
+        "battles": 16,
+        "wins": 16,
+        "draws": 0,
+        "losses": 0,
+        "score": 1.0,
+        "score_ci95_seed_bootstrap": [
+          1.0,
+          1.0
+        ],
+        "by_map": {
+          "open_field": 1.0,
+          "ridge_forest": 1.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "balanced": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.125,
+          0.375
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      },
+      "defensive": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.25,
+          0.25
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 1179.625,
+        "objective_outcomes": 6
+      },
+      "self": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "stage1": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      }
+    },
+    "b1": {
+      "a0": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 0,
+        "losses": 16,
+        "score": 0.0,
+        "score_ci95_seed_bootstrap": [
+          0.0,
+          0.0
+        ],
+        "by_map": {
+          "open_field": 0.0,
+          "ridge_forest": 0.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "balanced": {
+        "battles": 16,
+        "wins": 6,
+        "draws": 0,
+        "losses": 10,
+        "score": 0.375,
+        "score_ci95_seed_bootstrap": [
+          0.375,
+          0.375
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.25
+        },
+        "mean_ticks": 1241.875,
+        "objective_outcomes": 8
+      },
+      "defensive": {
+        "battles": 16,
+        "wins": 3,
+        "draws": 0,
+        "losses": 13,
+        "score": 0.1875,
+        "score_ci95_seed_bootstrap": [
+          0.125,
+          0.25
+        ],
+        "by_map": {
+          "open_field": 0.0,
+          "ridge_forest": 0.375
+        },
+        "mean_ticks": 1254.3125,
+        "objective_outcomes": 7
+      },
+      "self": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 0,
+        "losses": 16,
+        "score": 0.0,
+        "score_ci95_seed_bootstrap": [
+          0.0,
+          0.0
+        ],
+        "by_map": {
+          "open_field": 0.0,
+          "ridge_forest": 0.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "stage1": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 0,
+        "losses": 16,
+        "score": 0.0,
+        "score_ci95_seed_bootstrap": [
+          0.0,
+          0.0
+        ],
+        "by_map": {
+          "open_field": 0.0,
+          "ridge_forest": 0.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      }
+    },
+    "balanced": {
+      "a0": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.625,
+          0.875
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      },
+      "b1": {
+        "battles": 16,
+        "wins": 10,
+        "draws": 0,
+        "losses": 6,
+        "score": 0.625,
+        "score_ci95_seed_bootstrap": [
+          0.625,
+          0.625
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.75
+        },
+        "mean_ticks": 1241.875,
+        "objective_outcomes": 8
+      },
+      "defensive": {
+        "battles": 16,
+        "wins": 3,
+        "draws": 1,
+        "losses": 12,
+        "score": 0.21875,
+        "score_ci95_seed_bootstrap": [
+          0.1875,
+          0.25
+        ],
+        "by_map": {
+          "open_field": 0.0,
+          "ridge_forest": 0.4375
+        },
+        "mean_ticks": 335.625,
+        "objective_outcomes": 0
+      },
+      "self": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.625,
+          0.875
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      },
+      "stage1": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.625,
+          0.875
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      }
+    },
+    "defensive": {
+      "a0": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.75,
+          0.75
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 1179.625,
+        "objective_outcomes": 6
+      },
+      "b1": {
+        "battles": 16,
+        "wins": 13,
+        "draws": 0,
+        "losses": 3,
+        "score": 0.8125,
+        "score_ci95_seed_bootstrap": [
+          0.75,
+          0.875
+        ],
+        "by_map": {
+          "open_field": 1.0,
+          "ridge_forest": 0.625
+        },
+        "mean_ticks": 1254.3125,
+        "objective_outcomes": 7
+      },
+      "balanced": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 1,
+        "losses": 3,
+        "score": 0.78125,
+        "score_ci95_seed_bootstrap": [
+          0.75,
+          0.8125
+        ],
+        "by_map": {
+          "open_field": 1.0,
+          "ridge_forest": 0.5625
+        },
+        "mean_ticks": 335.625,
+        "objective_outcomes": 0
+      },
+      "self": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.75,
+          0.75
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 1204.375,
+        "objective_outcomes": 6
+      },
+      "stage1": {
+        "battles": 16,
+        "wins": 12,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.75,
+        "score_ci95_seed_bootstrap": [
+          0.75,
+          0.75
+        ],
+        "by_map": {
+          "open_field": 0.625,
+          "ridge_forest": 0.875
+        },
+        "mean_ticks": 1204.375,
+        "objective_outcomes": 6
+      }
+    },
+    "self": {
+      "a0": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "b1": {
+        "battles": 16,
+        "wins": 16,
+        "draws": 0,
+        "losses": 0,
+        "score": 1.0,
+        "score_ci95_seed_bootstrap": [
+          1.0,
+          1.0
+        ],
+        "by_map": {
+          "open_field": 1.0,
+          "ridge_forest": 1.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "balanced": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.125,
+          0.375
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      },
+      "defensive": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.25,
+          0.25
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 1204.375,
+        "objective_outcomes": 6
+      },
+      "stage1": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      }
+    },
+    "stage1": {
+      "a0": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "b1": {
+        "battles": 16,
+        "wins": 16,
+        "draws": 0,
+        "losses": 0,
+        "score": 1.0,
+        "score_ci95_seed_bootstrap": [
+          1.0,
+          1.0
+        ],
+        "by_map": {
+          "open_field": 1.0,
+          "ridge_forest": 1.0
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      },
+      "balanced": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.125,
+          0.375
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 871.3125,
+        "objective_outcomes": 9
+      },
+      "defensive": {
+        "battles": 16,
+        "wins": 4,
+        "draws": 0,
+        "losses": 12,
+        "score": 0.25,
+        "score_ci95_seed_bootstrap": [
+          0.25,
+          0.25
+        ],
+        "by_map": {
+          "open_field": 0.375,
+          "ridge_forest": 0.125
+        },
+        "mean_ticks": 1204.375,
+        "objective_outcomes": 6
+      },
+      "self": {
+        "battles": 16,
+        "wins": 0,
+        "draws": 16,
+        "losses": 0,
+        "score": 0.5,
+        "score_ci95_seed_bootstrap": [
+          0.5,
+          0.5
+        ],
+        "by_map": {
+          "open_field": 0.5,
+          "ridge_forest": 0.5
+        },
+        "mean_ticks": 1800.0,
+        "objective_outcomes": 0
+      }
+    }
+  },
+  "battles": [
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.5213716667858534,
+        "Red": 1.3681383334187558
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.7214033333099603,
+        "Red": 1.21506000032241
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.013424999776665,
+        "Red": 0.9845866665879536
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.998529999924358,
+        "Red": 0.9385416665584975
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0664516663382528,
+        "Red": 1.0134583334850806
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.098785000067437,
+        "Red": 1.0390433331849636
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9136216670716143,
+        "Red": 0.8765900000677599
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1864466667248053,
+        "Red": 1.166423333476511
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0041249997811974,
+        "Red": 0.9453099999518599
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7960600001752027,
+        "Red": 0.7551766663406548
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.7364099998303573,
+        "Red": 1.5377150000252489
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.001511666739437,
+        "Red": 0.962956666626269
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8633216665960693,
+        "Red": 0.8306216665005195
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.333735000116576,
+        "Red": 1.3070049999441835
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9330383331568252,
+        "Red": 0.8659733335662168
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "b1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8706300002207475,
+        "Red": 0.8149716668413021
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 861,
+      "decision_counts": {
+        "Blue": 29,
+        "Red": 29
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7489965519825688,
+        "Red": 0.031786206944098956
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.050941666813741904,
+        "Red": 1.8921983331892989
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.9299714289705403,
+        "Red": 0.07179047627557468
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03505333334032912,
+        "Red": 1.2742866665576003
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 981,
+      "decision_counts": {
+        "Blue": 33,
+        "Red": 33
+      },
+      "command_counts": {
+        "Blue": 33,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4170575757981914,
+        "Red": 0.045457575955272965
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.05896666698390618,
+        "Red": 1.1850133329668704
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 1.3399428574172947,
+        "Red": 0.047557142741944905
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 943,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 25,
+        "Red": 32
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03313125046133791,
+        "Red": 1.0653000001639157
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 19
+      },
+      "inference_ms_mean": {
+        "Blue": 1.013911666692972,
+        "Red": 0.03146833320594548
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 926,
+      "decision_counts": {
+        "Blue": 31,
+        "Red": 31
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 31
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030016128983979505,
+        "Red": 0.8917290322114563
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8370857141839917,
+        "Red": 0.030090476294779882
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 793,
+      "decision_counts": {
+        "Blue": 27,
+        "Red": 27
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.024440740499240173,
+        "Red": 0.7942777773240339
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0169066668216449,
+        "Red": 0.04206666684088608
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.034966666862601414,
+        "Red": 0.9029933333901378
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 644,
+      "decision_counts": {
+        "Blue": 22,
+        "Red": 22
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.89053636441928,
+        "Red": 0.031395454326147126
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "a0",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.07753333338769153,
+        "Red": 2.0513600000413135
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8930166665474341,
+        "Red": 0.02869499973409499
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.023083333083680675,
+        "Red": 0.8109749999979007
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 30
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7644733334624713,
+        "Red": 0.020693333196201518
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 675,
+      "decision_counts": {
+        "Blue": 23,
+        "Red": 23
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.025465217692291608,
+        "Red": 0.7324695651060091
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 16
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1211749998134717,
+        "Red": 0.030361666783088975
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.055393333362493045,
+        "Red": 1.4117133333153713
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8605571425245476,
+        "Red": 0.03501428649802359
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 675,
+      "decision_counts": {
+        "Blue": 23,
+        "Red": 23
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.026521739251304254,
+        "Red": 0.7576521741651484
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7765533332227884,
+        "Red": 0.023551666648321163
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.021449999743102428,
+        "Red": 0.7377500000075088
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 959,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 32,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7507687505494687,
+        "Red": 0.027056249905399454
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.019166666849438723,
+        "Red": 0.8174383334335289
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7666333331144415,
+        "Red": 0.032079999800771475
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02949333259797034,
+        "Red": 0.8072733333392534
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7749983336907462,
+        "Red": 0.021080000078654848
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "a0",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "a0": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.029086666472721845,
+        "Red": 0.7356066669065816
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1158033335959772,
+        "Red": 0.8822583331493661
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.8498166667995974,
+        "Red": 0.757780000094499
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8791149998918021,
+        "Red": 0.8404866664326013
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.7767566669135704,
+        "Red": 1.721795000048587
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9419916668775841,
+        "Red": 0.9058316668112335
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.24012166634202,
+        "Red": 1.2008666666588397
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2098433334661725,
+        "Red": 1.1675766668001113
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9864450000047024,
+        "Red": 0.9535916666209232
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8427683333745032,
+        "Red": 0.8087483331716309
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9381349998269192,
+        "Red": 0.919741666984919
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1443300001095242,
+        "Red": 1.0610100001940737
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0766133332557122,
+        "Red": 1.0231116667758517
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4551516665354332,
+        "Red": 1.4351250003528548
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.709715000045738,
+        "Red": 1.6954983335381257
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0266233333216708,
+        "Red": 0.9766166668972195
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9049200001754798,
+        "Red": 0.860248333325823
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7586799996715854,
+        "Red": 0.7278733333199247
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.583401666660696,
+        "Red": 1.5391750001072069
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1841533332699328,
+        "Red": 1.1117766665241409
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.92097500012945,
+        "Red": 0.8769516669417499
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7874499999767673,
+        "Red": 0.7353099997999379
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8689250001528611,
+        "Red": 0.8315800001582829
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.6172583331353962,
+        "Red": 1.5985049999774976
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1448349998924339,
+        "Red": 1.055994999842369
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.8648466664672014,
+        "Red": 1.783725000071475
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2819466664950596,
+        "Red": 1.257163333381565
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1346949999278877,
+        "Red": 1.0922850001710078
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.198435000454386,
+        "Red": 1.1577516665056464
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0607783334004732,
+        "Red": 1.0079399999691911
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8100866664487208,
+        "Red": 0.7786849996288462
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "a0": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8976033332146471,
+        "Red": 0.8547250000143928
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "a0",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "a0": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7640816665419455,
+        "Red": 0.7275616665841275
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 19
+      },
+      "inference_ms_mean": {
+        "Blue": 1.6161983333707515,
+        "Red": 0.042318333119813666
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.024918333292589523,
+        "Red": 1.0208683332772732
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9612647053847254,
+        "Red": 0.0425647059969111
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03404705913614153,
+        "Red": 0.8809882353542728
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 921,
+      "decision_counts": {
+        "Blue": 31,
+        "Red": 31
+      },
+      "command_counts": {
+        "Blue": 31,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8037096774768865,
+        "Red": 0.029129032026826134
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.020278333734798554,
+        "Red": 0.8153683333148365
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 40
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7993983332805025,
+        "Red": 0.0228899999759354
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 512,
+      "decision_counts": {
+        "Blue": 18,
+        "Red": 18
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030250000539429795,
+        "Red": 0.7991444443986337
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7307733329677527,
+        "Red": 0.020709999868510447
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.018153333439840935,
+        "Red": 0.7466083335505876
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7361999994506786,
+        "Red": 0.0317235300077728
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03092941123588175,
+        "Red": 0.807705882085857
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 1555,
+      "decision_counts": {
+        "Blue": 52,
+        "Red": 52
+      },
+      "command_counts": {
+        "Blue": 52,
+        "Red": 25
+      },
+      "inference_ms_mean": {
+        "Blue": 5.430540384692834,
+        "Red": 0.038163461445387487
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.031766666567515735,
+        "Red": 1.8257483333096995
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 486,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 24
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2975411766948288,
+        "Red": 0.03957647127475973
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "b1",
+      "second": "balanced",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 33,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.029678333642853733,
+        "Red": 1.32878666651474
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 1.13125500017001,
+        "Red": 0.03091333352737517
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 18,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.026624999736668542,
+        "Red": 1.0423383332939313
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.733452940467567,
+        "Red": 0.03195882313508157
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030058823861455655,
+        "Red": 0.7864117645059356
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 895,
+      "decision_counts": {
+        "Blue": 30,
+        "Red": 30
+      },
+      "command_counts": {
+        "Blue": 30,
+        "Red": 20
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7632766670819061,
+        "Red": 0.026843333277308073
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02123166662689376,
+        "Red": 0.7997916665772209
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 1780,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 38
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0364116667915368,
+        "Red": 0.0265499998931773
+      },
+      "routing_events": 13
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 512,
+      "decision_counts": {
+        "Blue": 18,
+        "Red": 18
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03523333321532442,
+        "Red": 0.8781111108772974
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9512783335594577,
+        "Red": 0.025564999972023845
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.032765000287326984,
+        "Red": 1.2569016669052264
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8559999996042975,
+        "Red": 0.03624117637039436
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 499,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 23,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03412941206239767,
+        "Red": 0.8571823529885424
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 21
+      },
+      "inference_ms_mean": {
+        "Blue": 0.80314500003927,
+        "Red": 0.023311666821731098
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 28,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02148333339088519,
+        "Red": 0.7695933331585062
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 486,
+      "decision_counts": {
+        "Blue": 17,
+        "Red": 17
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 24
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7559823530113242,
+        "Red": 0.031794117710566804
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "b1",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 40,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.019283333373702288,
+        "Red": 0.7499500000752354
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8215450002656629,
+        "Red": 0.8110983333608601
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9006183331924452,
+        "Red": 0.8333749999413461
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7695866668048742,
+        "Red": 0.7183483334301854
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7977383330095714,
+        "Red": 0.7614999999835467
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7982199998878059,
+        "Red": 0.7594966668572548
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.225183333311482,
+        "Red": 1.1905550001150307
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8271316670288797,
+        "Red": 0.7944333330063577
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8671566669363528,
+        "Red": 0.8480799999233568
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8872933331682967,
+        "Red": 0.8383850001943453
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4629300000403116,
+        "Red": 1.3949000003170415
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2321399998351505,
+        "Red": 1.14627833324145
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.269456666826348,
+        "Red": 1.190869999967011
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4331600000029237,
+        "Red": 1.3701783331877475
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.3790699998935452,
+        "Red": 1.369758333385107
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.060433333623223,
+        "Red": 1.0279733331723644
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9187416670101811,
+        "Red": 0.8678700000624909
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2372300000909793,
+        "Red": 1.0200733332870489
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8945216663050815,
+        "Red": 0.8460616666222146
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8451650000400454,
+        "Red": 0.8329733331265743
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2407649997840053,
+        "Red": 1.1676150000009027
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.196956666353799,
+        "Red": 1.1228933335587499
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.150460000341506,
+        "Red": 1.0924966668123186
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.5835183332455927,
+        "Red": 1.5249583331145307
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4739183336738886,
+        "Red": 1.4029199997215376
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.037423333521777,
+        "Red": 0.9758366667180477
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4631749999049741,
+        "Red": 1.4157399997202447
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9379216666881499,
+        "Red": 0.8565316667348574
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4129516663160757,
+        "Red": 1.2930083329896054
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0200200000326731,
+        "Red": 0.9336816666594435
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9748916667983091,
+        "Red": 0.9004983334307326
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "b1": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.8833783333927083,
+        "Red": 1.8225033332176583
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "b1",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "b1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.7648533334674237,
+        "Red": 1.5299633335719893
+      },
+      "routing_events": 2
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 267,
+      "decision_counts": {
+        "Blue": 9,
+        "Red": 9
+      },
+      "command_counts": {
+        "Blue": 11,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03838888975830438,
+        "Red": 0.029055555690623198
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 264,
+      "decision_counts": {
+        "Blue": 9,
+        "Red": 9
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 10
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03611111120941738,
+        "Red": 0.024944445613073185
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 351,
+      "decision_counts": {
+        "Blue": 12,
+        "Red": 12
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 20
+      },
+      "inference_ms_mean": {
+        "Blue": 0.024325000291961867,
+        "Red": 0.030291666310707416
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 373,
+      "decision_counts": {
+        "Blue": 13,
+        "Red": 13
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 13
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030830769201901812,
+        "Red": 0.019423077621747956
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 448,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 20
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02998000005997407,
+        "Red": 0.022953333003291238
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": null,
+      "reason": "elimination",
+      "ticks": 567,
+      "decision_counts": {
+        "Blue": 19,
+        "Red": 19
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 19
+      },
+      "inference_ms_mean": {
+        "Blue": 0.028510525896164932,
+        "Red": 0.019942105848856858
+      },
+      "routing_events": 13
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 430,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 3.8305200005803877,
+        "Red": 0.02031333327371006
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 310,
+      "decision_counts": {
+        "Blue": 11,
+        "Red": 11
+      },
+      "command_counts": {
+        "Blue": 18,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02730909082773988,
+        "Red": 0.017818181566491894
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 217,
+      "decision_counts": {
+        "Blue": 8,
+        "Red": 8
+      },
+      "command_counts": {
+        "Blue": 9,
+        "Red": 10
+      },
+      "inference_ms_mean": {
+        "Blue": 0.027987499379378278,
+        "Red": 0.024487500468239887
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 224,
+      "decision_counts": {
+        "Blue": 8,
+        "Red": 8
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03758750017368584,
+        "Red": 0.027099999897473026
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 423,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 21
+      },
+      "inference_ms_mean": {
+        "Blue": 0.025499999901512638,
+        "Red": 0.022280000606163714
+      },
+      "routing_events": 13
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 269,
+      "decision_counts": {
+        "Blue": 9,
+        "Red": 9
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 13
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03078888928737595,
+        "Red": 0.023066666876224592
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 277,
+      "decision_counts": {
+        "Blue": 10,
+        "Red": 10
+      },
+      "command_counts": {
+        "Blue": 12,
+        "Red": 14
+      },
+      "inference_ms_mean": {
+        "Blue": 0.028030000248691067,
+        "Red": 0.02376000047661364
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 276,
+      "decision_counts": {
+        "Blue": 10,
+        "Red": 10
+      },
+      "command_counts": {
+        "Blue": 12,
+        "Red": 14
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02700000004551839,
+        "Red": 0.02223999981652014
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 381,
+      "decision_counts": {
+        "Blue": 13,
+        "Red": 13
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 17
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03033076931247846,
+        "Red": 0.02650769322197168
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "defensive",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 293,
+      "decision_counts": {
+        "Blue": 10,
+        "Red": 10
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 13
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03262999962316826,
+        "Red": 0.02306000023963861
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.04196666632196866,
+        "Red": 17.33192500014411
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 861,
+      "decision_counts": {
+        "Blue": 29,
+        "Red": 29
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 2.0792310346662597,
+        "Red": 0.3317758623623
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030388333531542838,
+        "Red": 2.8669866667163055
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.721157143037999,
+        "Red": 0.07287619033983599
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.06729999974292393,
+        "Red": 1.7636933339720902
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 981,
+      "decision_counts": {
+        "Blue": 33,
+        "Red": 33
+      },
+      "command_counts": {
+        "Blue": 33,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.209209091140303,
+        "Red": 0.04460000017195742
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 943,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 25,
+        "Red": 32
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03465625013632234,
+        "Red": 1.6695562496806815
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0222785721063181,
+        "Red": 0.04096428606966843
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 926,
+      "decision_counts": {
+        "Blue": 31,
+        "Red": 31
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 31
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03227741939143368,
+        "Red": 1.0838935482869632
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 19
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9526016664797984,
+        "Red": 0.029118333137982216
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 793,
+      "decision_counts": {
+        "Blue": 27,
+        "Red": 27
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03078148168882493,
+        "Red": 0.9547851854963314
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9445380954795317,
+        "Red": 0.033804762053824516
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.04152000013467235,
+        "Red": 1.0346133332253278
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0598533328447957,
+        "Red": 0.044006665848428383
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03884000010051144,
+        "Red": 1.0414866667512495
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 644,
+      "decision_counts": {
+        "Blue": 22,
+        "Red": 22
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9343818181316071,
+        "Red": 0.03349999993092338
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 19,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.04672833310905844,
+        "Red": 1.0469916668322792
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 861,
+      "decision_counts": {
+        "Blue": 29,
+        "Red": 29
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.8663482758334982,
+        "Red": 0.0716275865450935
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.04066500047580727,
+        "Red": 1.6466216668050038
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0707857138532701,
+        "Red": 0.03953809556107791
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03944666726359477,
+        "Red": 0.9531466666279206
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 981,
+      "decision_counts": {
+        "Blue": 33,
+        "Red": 33
+      },
+      "command_counts": {
+        "Blue": 33,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9382878786048174,
+        "Red": 0.03597878810868486
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 943,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 25,
+        "Red": 32
+      },
+      "inference_ms_mean": {
+        "Blue": 0.025015625283231202,
+        "Red": 0.8353062503374531
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0137357146179835,
+        "Red": 0.042535714393514876
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 926,
+      "decision_counts": {
+        "Blue": 31,
+        "Red": 31
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 31
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02993870974375656,
+        "Red": 0.8767193551560218
+      },
+      "routing_events": 6
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 19
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7273599999583288,
+        "Red": 0.023281666472030338
+      },
+      "routing_events": 7
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 793,
+      "decision_counts": {
+        "Blue": 27,
+        "Red": 27
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.024922221739500486,
+        "Red": 0.8411111114212502
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 614,
+      "decision_counts": {
+        "Blue": 21,
+        "Red": 21
+      },
+      "command_counts": {
+        "Blue": 21,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0065476192158669,
+        "Red": 0.03716666694907915
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.039913332633053265,
+        "Red": 1.014466666917239
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9198933335331579,
+        "Red": 0.03918000002158806
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "balanced": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.029546666822473828,
+        "Red": 0.7598333332377175
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "balanced",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "balanced": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 644,
+      "decision_counts": {
+        "Blue": 22,
+        "Red": 22
+      },
+      "command_counts": {
+        "Blue": 22,
+        "Red": 18
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7784363632791528,
+        "Red": 0.02723181883497587
+      },
+      "routing_events": 11
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.05114166682081608,
+        "Red": 1.770106666238765
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9969233336353985,
+        "Red": 0.0306133335470804
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 675,
+      "decision_counts": {
+        "Blue": 23,
+        "Red": 23
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03046956487156896,
+        "Red": 0.8508304348177499
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 30
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0100949997043547,
+        "Red": 0.02669333340842665
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03167999990788909,
+        "Red": 0.7637799996397613
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 16
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8663550000467998,
+        "Red": 0.025936666558360837
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 1071,
+      "decision_counts": {
+        "Blue": 36,
+        "Red": 36
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 36
+      },
+      "inference_ms_mean": {
+        "Blue": 0.027969444191613648,
+        "Red": 0.8679027777260571
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9922357146154225,
+        "Red": 0.04138571421208326
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.022329999834861763,
+        "Red": 0.7549416666734032
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8223300001191092,
+        "Red": 0.02622499990441914
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.018876666702756967,
+        "Red": 0.7772066664983868
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 959,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 32,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 1.8637937496350787,
+        "Red": 0.06573750010829826
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.04716000063732887,
+        "Red": 1.4492933327953021
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0765266665354527,
+        "Red": 0.044320000354976706
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "self": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.03047333302674815,
+        "Red": 0.7733333336849076
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "self",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.7634966668168394,
+        "Red": 0.021193333486735355
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02405833317122112,
+        "Red": 0.8452099998976337
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8068783334844435,
+        "Red": 0.027628333130754374
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "elimination",
+      "ticks": 675,
+      "decision_counts": {
+        "Blue": 23,
+        "Red": 23
+      },
+      "command_counts": {
+        "Blue": 24,
+        "Red": 23
+      },
+      "inference_ms_mean": {
+        "Blue": 0.031039130946105022,
+        "Red": 0.891130435300748
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 30
+      },
+      "inference_ms_mean": {
+        "Blue": 0.862174999929266,
+        "Red": 0.022769999789791957
+      },
+      "routing_events": 9
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 13,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.030586666737993557,
+        "Red": 0.7411733330324447
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 16
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9613600002921885,
+        "Red": 0.0287500002135251
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "elimination",
+      "ticks": 1071,
+      "decision_counts": {
+        "Blue": 36,
+        "Red": 36
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 36
+      },
+      "inference_ms_mean": {
+        "Blue": 0.06517222249789888,
+        "Red": 1.985308333334817
+      },
+      "routing_events": 12
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 412,
+      "decision_counts": {
+        "Blue": 14,
+        "Red": 14
+      },
+      "command_counts": {
+        "Blue": 14,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 2.1175428568572636,
+        "Red": 0.08105714212953379
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 17,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.05280666706918661,
+        "Red": 1.8342049999167405
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 1.3849050001226715,
+        "Red": 0.041880000086772874
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Red",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 29,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.02650833327303796,
+        "Red": 1.0755799998757236
+      },
+      "routing_events": 10
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 959,
+      "decision_counts": {
+        "Blue": 32,
+        "Red": 32
+      },
+      "command_counts": {
+        "Blue": 32,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9811468751195207,
+        "Red": 0.03498437502003071
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 10,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.039426666141177215,
+        "Red": 1.001426666092205
+      },
+      "routing_events": 3
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Red",
+      "reason": "objective",
+      "ticks": 424,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 15,
+        "Red": 12
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9880400000838563,
+        "Red": 0.04148666679005449
+      },
+      "routing_events": 4
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "defensive": "Blue",
+        "stage1": "Red"
+      },
+      "winner": "Blue",
+      "reason": "objective",
+      "ticks": 443,
+      "decision_counts": {
+        "Blue": 15,
+        "Red": 15
+      },
+      "command_counts": {
+        "Blue": 16,
+        "Red": 15
+      },
+      "inference_ms_mean": {
+        "Blue": 0.0387399993390621,
+        "Red": 0.9890066665927103
+      },
+      "routing_events": 5
+    },
+    {
+      "first": "defensive",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "defensive": "Red"
+      },
+      "winner": "Blue",
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 27
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0567950000525645,
+        "Red": 0.02893666654320744
+      },
+      "routing_events": 8
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.3647883333154216,
+        "Red": 1.311028333111608
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9495016667036301,
+        "Red": 0.899573333420752
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8077600003768263,
+        "Red": 0.766851666776347
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.5266650000436737,
+        "Red": 1.464128333464032
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.5240149999347825,
+        "Red": 1.4070683332950769
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.1447400000785517,
+        "Red": 1.1056583333508267
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0978049997599253,
+        "Red": 1.0535333332275816
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 0,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0290650001479662,
+        "Red": 0.9845166669038008
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.4074900000196067,
+        "Red": 1.3334483331467102
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.5465183333314296,
+        "Red": 1.4814250002018525
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.2752516665083629,
+        "Red": 1.232466666867064
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "open_field",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.0133566665899707,
+        "Red": 0.9628366668039234
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8789450001737956,
+        "Red": 0.8344849999048165
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 1.192073333125639,
+        "Red": 1.178763333518873
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "self": "Blue",
+        "stage1": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.8226333330943211,
+        "Red": 0.7946133336493707
+      },
+      "routing_events": 0
+    },
+    {
+      "first": "self",
+      "second": "stage1",
+      "seed": 1,
+      "map": "ridge_forest",
+      "size": "skirmish",
+      "roster": [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ],
+      "assignments": {
+        "stage1": "Blue",
+        "self": "Red"
+      },
+      "winner": null,
+      "reason": "time_limit",
+      "ticks": 1800,
+      "decision_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "command_counts": {
+        "Blue": 60,
+        "Red": 60
+      },
+      "inference_ms_mean": {
+        "Blue": 0.9439133332610558,
+        "Red": 0.9165649996551414
+      },
+      "routing_events": 0
+    }
+  ],
+  "rating_method": null,
+  "rating_note": "No single rating is reported for this small development pool; compare paired matrix cells."
+}

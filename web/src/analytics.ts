@@ -76,6 +76,6 @@ export function trackCompletion(key: string, properties: Properties) {
   void track("battle_completed", properties);
 }
 
-export function trackError(source: "setup" | "order" | "poll" | "control" | "replay" | "feedback", kind: "network" | "expired" | "rejected") {
+export function trackError(source: "setup" | "order" | "poll" | "control" | "replay" | "feedback" | "result", kind: "network" | "expired" | "rejected") {
   void track("app_error", {source,kind});
 }

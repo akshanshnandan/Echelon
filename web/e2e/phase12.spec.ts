@@ -70,6 +70,14 @@ test("Command battle finishes and opens its recorded replay", async ({page}) => 
   const downloaded=page.waitForEvent("download");
   await page.getByRole("button",{name:"Download replay"}).click();
   expect((await downloaded).suggestedFilename()).toContain("echelon-command-");
+  await page.getByRole("button",{name:"Share result"}).click();
+  const resultLink=await page.getByRole("link",{name:"Open result link"}).getAttribute("href");
+  expect(resultLink).toBeTruthy();
+  const resultPage=await page.context().newPage();
+  await resultPage.goto(resultLink!);
+  await expect(resultPage.getByLabel("Shared battle result")).toContainText("locally shared claim");
+  await expect(resultPage.getByRole("link",{name:"Recreate this challenge"})).toBeVisible();
+  await resultPage.close();
   await page.getByRole("button",{name:"Study replay"}).click();
   await expect(page.getByLabel("Command replay timeline")).toBeVisible();
 });
