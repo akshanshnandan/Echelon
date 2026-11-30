@@ -63,6 +63,10 @@ cd ..
 
 Open **http://127.0.0.1:8000** and choose a Command battle size, map, and army. Click or tap formations or use the bottom selection bar to issue orders. Classic and Expanded remain available. The public web build does not include a PPO checkpoint. See the [Phase 14 Command guide](docs/phase14_command_expansion.md) and [browser edition guide](docs/phase10_web.md). **This phase has not been deployed.**
 
+Command also has [keyboard shortcuts and five local control groups](docs/command_keyboard_controls.md): Shift+1–5 saves selected formations, 1–5 recalls them, Space pauses, and M/A/D chooses an order mode.
+
+![Command tactical HUD and saved control group](docs/phase18_command_hud.png)
+
 The Replays page opens Classic, Expanded, and Command recordings. Command playback reads recorded checkpoints and events; it does not run combat. The landing page previews an original recorded Command battle. The Phase 12 redesign and Phase 13 beta preparation have not been deployed.
 
 ![Echelon browser landing page](docs/phase10_landing.png)

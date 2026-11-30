@@ -41,6 +41,7 @@ Each gate requires relevant regression tests, a reviewed diff/status, a meaningf
 | Landing page | Refined | The original Command replay is the main visual. Play, AI Arena, and experiment routes are direct; inaccurate counters and a decorative fake grid were removed. See `phase18_landing.png`. |
 | Consolidated technical report | Complete development edition | `research_platform_report.md` gathers verified measurements, methods, reproducibility entry points, and incomplete work; no reserved final-test result is claimed. |
 | Gameplay captures | Five original browser clips and trailer | Live 15v15 Command, trained PPO replay, two AI agents, routing, and research views; a 20-second silent original-footage montage was assembled with a local video binary. See `gameplay_captures.md`. |
+| Gameplay HUD | Keyboard and group pass complete | Five per-battle selection groups, pause/order/camera keys, compact group strip, and mobile layout checks; see `command_keyboard_controls.md`. Further full-viewport polish remains open. |
 
 ## Decisions and blockers
 

@@ -46,3 +46,28 @@ test("archived AI duel plays from version 5 recording", async ({ page }) => {
   await expect(page.getByText("Recorded events")).toBeVisible();
   await page.screenshot({ path: "../docs/phase17_ai_duel_replay.png", fullPage: true });
 });
+
+test("Command control groups and keyboard orders", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.getByRole("button",{name:/Begin battle/}).click();
+  await page.getByRole("button",{name:"Got it"}).click();
+  const first=page.getByRole("navigation",{name:"Friendly formations"}).getByRole("button",{name:/B1 INF/});
+  await first.click();
+  await page.keyboard.press("Shift+1");
+  await expect(page.getByRole("button",{name:/Group 1: recall 1 formations/})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(first).toHaveAttribute("aria-pressed","false");
+  await page.keyboard.press("1");
+  await expect(first).toHaveAttribute("aria-pressed","true");
+  await page.keyboard.press("a");
+  await expect(page.getByRole("button",{name:"ATTACK",exact:true})).toHaveClass(/active/);
+  const ordered=page.waitForResponse((response)=>response.url().endsWith("/orders")&&response.request().method()==="POST");
+  await page.keyboard.press("h");
+  expect((await ordered).status()).toBe(200);
+  await expect(page.getByText(/HOLD · HP/)).toBeVisible();
+  await page.locator(".war-header h1").click();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button",{name:"Resume"})).toBeVisible();
+  await page.screenshot({path:"../docs/phase18_command_hud.png",fullPage:true});
+});
