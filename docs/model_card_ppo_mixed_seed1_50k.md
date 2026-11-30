@@ -12,3 +12,5 @@
 The policy chooses one legal high-level Command candidate every 30 simulation ticks. Its high development score against the aggressive general does not transfer to the defensive general. It has no reserved final-test evaluation or demonstrated support for 8v8 or 15v15. Local inference requires the optional ONNX dependency and `ECHELON_ENABLE_COMMAND_ONNX=1`; the server validates the bundled artifact hash and never accepts an uploaded model file.
 
 Reproduce the checkpoint with the `command_advanced_experiments_v1.json` plan and the commands in `command_advanced_50k_report_v1.md`. Export with `python -m echelon.command_research.export_onnx --checkpoint runs/command_advanced_v1/command-ppo-mixed-seed1-v2/milestone_50048.zip --output models/command-ppo-mixed-seed1-50k.onnx --report docs/command_ppo_mixed_seed1_50k_onnx_v1.json`.
+
+An experimental [8v8 transfer study](command_size_transfer_v1.md) found 2.5% score against balanced over 40 unfamiliar field battles, versus 32.5% on matched 4v4 controls. This reinforces the 4v4-only support constraint; it does not explain the cause of the decline.

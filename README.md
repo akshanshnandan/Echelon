@@ -8,6 +8,8 @@ The ongoing [advanced AI research report](docs/research_platform_report.md) cove
 
 The development branch also has a [live AI Arena](docs/phase21_live_arena.md): two programmed generals can compete through the browser, with a verified recording at the end. Three experimental learned agents are available for local opt-in 4v4 matches when ONNX Runtime is enabled. This new live experience has not been deployed.
 
+An [experimental 8v8 transfer check](docs/command_size_transfer_v1.md) evaluated two 4v4-trained PPO checkpoints in 480 matched battles. Their scores fell sharply against balanced and defensive opponents, so the learned actors remain restricted to 4v4. The [battle-level data](docs/command_size_transfer_v1.json) and paired intervals are available; no reserved-final scenarios were used.
+
 Echelon is a Python research project and browser-playable tactical strategy game in which human and AI generals command simplified Napoleonic armies. A deterministic 8×8 battle engine supports rule-based commanders and a Gymnasium environment for masked reinforcement learning. The project includes reproducible evaluations, Classic and Expanded human gameplay, and verified battle replays.
 
 ![Echelon battle replay viewer](docs/phase7_result.png)

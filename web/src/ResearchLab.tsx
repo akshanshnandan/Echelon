@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CommandReplayView } from "./CommandReplayView";
 import { AdvancedResearch } from "./AdvancedResearch";
 import { LiveArena } from "./LiveArena";
+import { SizeTransferStudy } from "./SizeTransferStudy";
+import type { SizeTransferData } from "./SizeTransferStudy";
 import type { AdvancedCurvesData } from "./AdvancedResearch";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
@@ -58,6 +60,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
   const [experiments,setExperiments]=useState<Experiments|null>(null);
   const [architecture,setArchitecture]=useState<ArchitectureStudy|null>(null);
   const [curves,setCurves]=useState<AdvancedCurvesData|null>(null);
+  const [sizeTransfer,setSizeTransfer]=useState<SizeTransferData|null>(null);
   const [registry,setRegistry]=useState<Registry|null>(null);
   const [map,setMap]=useState("all");
   const [model,setModel]=useState<string|null>(null);
@@ -74,11 +77,12 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
       void readJson<Tournament>("/research/tournament_mixed_v1.json").then((data)=>{
         if(current)setTournament(data);
       }).catch((reason)=>{if(current)setError((reason as Error).message);});
-    } else if (view==="experiments" && (!experiments || !architecture || !curves)) {
+    } else if (view==="experiments" && (!experiments || !architecture || !curves || !sizeTransfer)) {
       void Promise.all([readJson<Experiments>("/research/ppo_development_v1.json"),
                         readJson<ArchitectureStudy>("/research/architecture_dev_v1.json"),
-                        readJson<AdvancedCurvesData>("/research/advanced_curves_v1.json")]).then(([runs,study,advanced])=>{
-        if(current){setExperiments(runs);setArchitecture(study);setCurves(advanced);}
+                        readJson<AdvancedCurvesData>("/research/advanced_curves_v1.json"),
+                        readJson<SizeTransferData>("/research/size_transfer_v1.json")]).then(([runs,study,advanced,transfer])=>{
+        if(current){setExperiments(runs);setArchitecture(study);setCurves(advanced);setSizeTransfer(transfer);}
       }).catch((reason)=>{if(current)setError((reason as Error).message);});
     } else if (view==="registry" && !registry) {
       void readJson<Registry>("/research/model_registry_v2.json").then((data)=>{
@@ -86,9 +90,9 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
       }).catch((reason)=>{if(current)setError((reason as Error).message);});
     }
     return ()=>{current=false;};
-  },[view,arenaMode,archive,tournament,experiments,architecture,curves,registry]);
+  },[view,arenaMode,archive,tournament,experiments,architecture,curves,sizeTransfer,registry]);
   const loading = view==="arena" ? arenaMode==="archive" && !record : view==="leaderboard" ? !tournament :
-    view==="experiments" ? !experiments || !architecture || !curves : !registry;
+    view==="experiments" ? !experiments || !architecture || !curves || !sizeTransfer : !registry;
   const selected=useMemo(()=>registry?.models.find((item)=>item.id===model) ?? registry?.models[0], [registry,model]);
   return <main className="content-wrap research-lab page-enter">
     <header className="research-heading"><div><p className="eyebrow">Command v4 · development data</p><h1>AI Laboratory</h1><p>Watch generals compete live or in verified recordings, then inspect the experiments behind them.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
@@ -98,6 +102,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
     {!error && loading && <p role="status">Loading verified research artifacts…</p>}
     {view==="arena" && arenaMode==="live" && <LiveArena/>}
     {view==="experiments" && curves && <AdvancedResearch data={curves}/>}
+    {view==="experiments" && sizeTransfer && <SizeTransferStudy data={sizeTransfer}/>}
     {view==="arena" && arenaMode==="archive" && record && <section className="research-view"><div className="research-context"><div><h2>Recorded AI battles</h2><p>These battles were simulated by independent Python agents and verified from their command logs. Playback interpolates saved states; live model inference is unavailable on the public web service.</p></div><label>Battle<select aria-label="Archived AI battle" value={archive} onChange={(event)=>setArchive(event.target.value)}>{archives.map((item)=><option value={item.path} key={item.path}>{item.label}</option>)}</select></label></div><CommandReplayView record={record} verified/><p className="research-note">Both armies act every 30 simulation ticks. Scripted generals may issue multiple orders per opportunity; candidate generals issue at most one.</p></section>}
     {view==="leaderboard" && tournament && <section className="research-view"><div className="research-context"><div><h2>Head to head</h2><p>Matched development pool · {tournament.seeds.length} deployment seeds · mirrored sides · two rosters. This matrix does not use the reserved final-test pool.</p></div><label>Map<select aria-label="Leaderboard map" value={map} onChange={(event)=>setMap(event.target.value)}><option value="all">Both maps</option><option value="open_field">Open Field</option><option value="ridge_forest">Ridge and Forest</option></select></label></div><div className="research-table-scroll"><table className="matchup-matrix"><thead><tr><th>Blue or Red agent</th>{tournament.agents.map((name)=><th key={name}>vs {name}</th>)}</tr></thead><tbody>{tournament.agents.map((name)=><tr key={name}><th scope="row">{name}</th>{tournament.agents.map((opponent)=>{const cell=tournament.matrix[name][opponent];return <td key={opponent}>{cell?<div className="matrix-cell" style={{backgroundColor:`rgba(114,183,150,${.12+(map==="all"?cell.score:cell.by_map[map])*.48})`}}><strong>{percent(map==="all"?cell.score:cell.by_map[map])}</strong><small>{map==="all"?cell.battles:cell.battles/2} battles</small></div>:<span className="matrix-empty">—</span>}</td>})}</tr>)}</tbody></table></div><p className="research-note">Cells show score: wins plus half draws. In the full data, each matchup includes a 95% bootstrap interval grouped by deployment seed, map results, duration, and objective outcomes. These selected PPO checkpoints are development examples, not a frozen ranking.</p><a className="research-data-link" href="/research/tournament_mixed_v1.json" download>Download battle-level JSON</a></section>}
     {view==="experiments" && experiments && <section className="research-view"><div className="research-context"><div><h2>Learning under sparse rewards</h2><p>Two MaskablePPO configurations, three independent training seeds each. Training used Blue on Open Field; evaluation includes both sides and maps.</p></div></div><div className="experiment-layout"><div><ScorePlot runs={experiments.runs}/><p className="research-chart-legend"><span className="legend-a">PPO-A · fixed balanced</span><span className="legend-b">PPO-B · opponent mixture</span></p></div><div className="experiment-summary">{(["A","B"] as const).map((group)=><div key={group}><h3>PPO-{group}</h3><strong>{percent(experiments.summary[group].mean_score)}</strong><p>Mean development score at 8,192 decisions across three runs. 95% hierarchical interval {percent(experiments.summary[group].score_ci95_hierarchical_bootstrap[0])}–{percent(experiments.summary[group].score_ci95_hierarchical_bootstrap[1])}.</p></div>)}</div></div><div className="research-table-scroll"><table className="experiment-table"><thead><tr><th>Run</th><th>2,048 decisions</th><th>8,192 decisions</th><th>Training time</th><th>Inference</th></tr></thead><tbody>{experiments.runs.map((run)=><tr key={run.id}><td>{run.id}</td><td>{percent(run.evaluation_2048.summary.score)}</td><td>{percent(run.evaluation.summary.score)}</td><td>{run.training.wall_seconds.toFixed(1)} s</td><td>{run.evaluation.summary.mean_inference_ms.toFixed(2)} ms</td></tr>)}</tbody></table></div><p className="research-note">Individual runs regress or fail; the chart shows every seed. The artifact also includes per-rollout policy, value, and entropy losses. No causal explanation is inferred from action probabilities or losses alone.</p><a className="research-data-link" href="/research/ppo_development_v1.json" download>Download runs and battle-level JSON</a></section>}
