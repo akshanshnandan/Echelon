@@ -23,5 +23,6 @@ Installed SB3 2.9.2 calls vectorized `env.reset()` in `learn()`. The model const
 - [x] Read repository rules, trainer, environment, and published PPO methodology.
 - [x] Instrumented actual installed SB3 reset path and reconstructed first historical stream collisions.
 - [x] Publish reconstructed nine-run historical seed audit artifact and report corrections. Nine first-episode deployment-seed collisions; no identical complete configuration found under the documented reconstruction assumption.
-- [ ] Version scenario manifests and enforce them in training/resume.
+- [x] Version training, development, and sealed reserved-final scenario manifests. The new training ledger allocates simulator seeds 100000 onward independently of the network seed, logs actual reset seed and full configuration, and skips interrupted allocations on resume. The trainer now records cumulative segments and rejects mismatched resume checkpoints. Full gate and CI pending.
+- [x] Pilot the corrected training path: 512 decisions with the machine's 16 Torch threads took 32.50 seconds in the full trainer; 1,024 decisions with one Torch thread took 16.10 seconds of training, completed 61 episodes with zero invalid actions, and passed checkpoint reload parity. Different budgets and machine load prevent treating these as a controlled speedup ratio. Both pilot run directories remain ignored local artifacts.
 - [ ] Complete later gates above.

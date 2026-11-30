@@ -15,11 +15,14 @@ from time import perf_counter
 import gymnasium
 import numpy
 import torch
+import stable_baselines3
+import sb3_contrib
 from sb3_contrib import MaskablePPO
 from stable_baselines3.common.callbacks import BaseCallback
 
 from .env import ACTION_VERSION, OBSERVATION_VERSION, CommandEnv
 from .entity_encoder import EntityEncoder
+from .scenario_plan import EpisodeLedger
 
 
 def process_memory_mb():
@@ -110,7 +113,8 @@ class BudgetCallback(BaseCallback):
 
 def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
           architecture: str = "mlp", resume: Path | None = None, max_steps=100_000, max_minutes=30.0,
-          max_memory_mb=4096.0, max_disk_mb=512.0, checkpoint_steps=2048):
+          max_memory_mb=4096.0, max_disk_mb=512.0, checkpoint_steps=2048,
+          scenario_seed=73, experiment_id=None, torch_threads=1):
     if not 1 <= steps <= max_steps or not 1 <= checkpoint_steps <= max_steps:
         raise ValueError("Training step limits are invalid")
     if min(max_minutes, max_memory_mb, max_disk_mb) <= 0:
@@ -119,19 +123,42 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise ValueError("Unknown training opponent configuration")
     if architecture not in ("mlp", "entity"):
         raise ValueError("Unknown training architecture")
+    if not isinstance(torch_threads, int) or not 1 <= torch_threads <= (os.cpu_count() or 1):
+        raise ValueError("Torch thread count is invalid")
+    torch.set_num_threads(torch_threads)
+    output = Path(output)
+    if output.is_dir() and any(output.iterdir()) and (
+        resume is None or not (output / "scenario_config.json").is_file()
+    ):
+        raise ValueError("Training output already exists; use a new experiment ID or matching resume")
     output.mkdir(parents=True, exist_ok=True)
     if directory_mb(output) >= max_disk_mb:
         raise ValueError("Output directory already exceeds disk limit")
     opponents = "balanced" if opponent == "balanced" else ("balanced", "aggressive", "defensive")
-    env = CommandEnv(opponent=opponents)
-    env.reset(seed=1000 + seed)  # Disjoint from development seeds 0–19.
+    prior_path = output / "metadata.json"
+    prior = json.loads(prior_path.read_text(encoding="utf-8")) if resume and prior_path.is_file() else None
+    if prior is not None:
+        if (prior["seed"] != seed or prior["architecture"] != architecture or
+                prior["opponent"] != opponent or
+                hashlib.sha256(Path(resume).read_bytes()).hexdigest() != prior["checkpoint_sha256"]):
+            raise ValueError("Resume seed, architecture, opponent, or checkpoint differs from prior run")
+    ledger = EpisodeLedger(output=output, experiment_id=experiment_id or output.name,
+                           scenario_seed=scenario_seed,
+                           opponents=(opponents,) if isinstance(opponents, str) else opponents,
+                           resume=resume is not None and (output / "scenario_config.json").exists())
+    env = CommandEnv(opponent=opponents, scenario_source=ledger)
     if resume:
         model = MaskablePPO.load(resume, env=env, device="cpu")
+        actual_architecture = ("entity" if isinstance(model.policy.features_extractor, EntityEncoder)
+                               else "mlp")
+        if model.seed != seed or actual_architecture != architecture:
+            raise ValueError("Resume checkpoint seed or architecture is incompatible")
     else:
         policy_kwargs = ({"features_extractor_class": EntityEncoder} if architecture == "entity" else None)
         model = MaskablePPO("MlpPolicy", env, seed=seed, n_steps=64, batch_size=64,
                             learning_rate=3e-4, gamma=0.99, verbose=0, device="cpu",
                             policy_kwargs=policy_kwargs)
+    initial_steps = model.num_timesteps
     before = parameter_hash(model)
     started = perf_counter()
     callback = BudgetCallback(output=output, started=started, max_minutes=max_minutes,
@@ -146,36 +173,61 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
         raise RuntimeError("Training artifacts exceeded disk limit")
     after = parameter_hash(model)
     loaded = MaskablePPO.load(final_path, env=env, device="cpu")
-    obs, _ = env.reset(seed=19)
+    # A save/load parity check must not allocate a development episode or move
+    # the durable training cursor.
+    obs = model._last_obs[0]
     mask = env.action_masks()
     original_action, _ = model.predict(obs, action_masks=mask, deterministic=True)
     loaded_action, _ = loaded.predict(obs, action_masks=mask, deterministic=True)
     if int(original_action) != int(loaded_action) or not mask[int(loaded_action)]:
         raise RuntimeError("Checkpoint inference parity failed")
+    segment_seconds = perf_counter() - started
+    terminal_reward_sum = (prior.get("terminal_reward_sum", 0) if prior else 0) + sum(callback.episode_rewards)
+    total_episodes = len(ledger.completed)
+    checkpoint_sha256 = hashlib.sha256(final_path.read_bytes()).hexdigest()
+    segment = {"start_steps": initial_steps,
+               "end_steps": model.num_timesteps, "requested_additional_steps": steps,
+               "torch_threads": torch_threads,
+               "wall_seconds": segment_seconds,
+               "termination_reason": callback.stop_reason or "target_steps",
+               "checkpoint_sha256": checkpoint_sha256}
     metadata = {
         "schema_version": 1, "ruleset_version": 4,
         "observation_version": OBSERVATION_VERSION, "action_version": ACTION_VERSION,
         "algorithm": "MaskablePPO", "architecture": architecture,
         "parameter_count": sum(parameter.numel() for parameter in model.policy.parameters()),
         "opponent": opponent, "seed": seed, "requested_steps": steps,
+        "experiment_id": ledger.config["experiment_id"],
+        "torch_threads": torch_threads,
+        "scenario_seed": scenario_seed, "scenario_manifest_sha256": ledger.config["manifest_sha256"],
+        "scenario_allocations": len(ledger.allocations),
+        "completed_scenario_episodes": len(ledger.completed),
+        "episode_log": str(ledger.log_path),
         "completed_steps": model.num_timesteps, "resume_from": str(resume) if resume else None,
         "before_parameter_hash": before, "after_parameter_hash": after,
         "parameters_changed": before != after,
-        "checkpoint": str(final_path), "checkpoint_sha256": hashlib.sha256(final_path.read_bytes()).hexdigest(),
-        "reload_prediction_matches": True, "episodes": callback.episodes,
-        "invalid_actions": callback.invalid_actions,
-        "mean_terminal_reward": (sum(callback.episode_rewards) / len(callback.episode_rewards)
-                                 if callback.episode_rewards else None),
+        "checkpoint": str(final_path), "checkpoint_sha256": checkpoint_sha256,
+        "reload_prediction_matches": True, "episodes": total_episodes,
+        "invalid_actions": (prior["invalid_actions"] if prior else 0) + callback.invalid_actions,
+        "terminal_reward_sum": terminal_reward_sum,
+        "mean_terminal_reward": terminal_reward_sum / total_episodes if total_episodes else None,
         "stop_reason": callback.stop_reason,
-        "wall_seconds": perf_counter() - started,
+        "termination_reason": callback.stop_reason or "target_steps",
+        "wall_seconds": (prior["wall_seconds"] if prior else 0) + segment_seconds,
         "peak_observed_memory_mb": process_memory_mb(),
-        "artifact_mb": directory_mb(output), "rollouts": callback.history,
+        "artifact_mb": directory_mb(output),
+        "rollouts": (prior.get("rollouts", []) if prior else []) + callback.history,
+        "segments": (prior.get("segments", []) if prior else []) + [segment],
         "hardware": {"platform": platform.platform(), "processor": platform.processor(),
                      "cpu_count": os.cpu_count()},
         "versions": {"python": platform.python_version(), "gymnasium": gymnasium.__version__,
-                     "numpy": numpy.__version__, "torch": torch.__version__},
+                     "numpy": numpy.__version__, "torch": torch.__version__,
+                     "stable_baselines3": stable_baselines3.__version__,
+                     "sb3_contrib": sb3_contrib.__version__},
     }
-    (output / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    temporary = output / "metadata.json.tmp"
+    temporary.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    os.replace(temporary, output / "metadata.json")
     env.close()
     return metadata
 
@@ -193,6 +245,9 @@ def main():
     parser.add_argument("--max-memory-mb", type=float, default=4096)
     parser.add_argument("--max-disk-mb", type=float, default=512)
     parser.add_argument("--checkpoint-steps", type=int, default=2048)
+    parser.add_argument("--scenario-seed", type=int, default=73)
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--torch-threads", type=int, default=1)
     args = parser.parse_args()
     result = train(**vars(args))
     print(json.dumps({key: result[key] for key in ("completed_steps", "parameters_changed",

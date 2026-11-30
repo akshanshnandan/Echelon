@@ -1,0 +1,161 @@
+{
+  "schema_version": 2,
+  "ruleset_version": 4,
+  "observation_version": 1,
+  "action_version": 1,
+  "training": {
+    "name": "training-v2",
+    "simulator_seed_start": 100000,
+    "simulator_seed_stop": 200000,
+    "maps": [
+      "open_field",
+      "ridge_forest"
+    ],
+    "armies": [
+      "Blue",
+      "Red"
+    ],
+    "rosters": [
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ]
+    ],
+    "personalities": [
+      "balanced",
+      "aggressive",
+      "defensive"
+    ],
+    "decision_ticks": 30
+  },
+  "development": {
+    "name": "development-v1-and-generalization-v1",
+    "reset_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "simulator_seeds": [
+      3653403231,
+      2032329983,
+      3597359297,
+      3485385464,
+      3120047950,
+      2881021352,
+      1911456510,
+      4058335883,
+      3090441204,
+      1810532129,
+      3335203224,
+      574671950,
+      2631520056,
+      3848090812,
+      645418557,
+      3999575809,
+      2313158978,
+      3182414963,
+      3837977555,
+      2529908022,
+      3293744024,
+      1332582258,
+      1903006932,
+      2373470417,
+      3021645853,
+      1195907854,
+      2355883063,
+      452686527,
+      19386110,
+      2385223903
+    ],
+    "maps": [
+      "open_field",
+      "ridge_forest"
+    ],
+    "armies": [
+      "Blue",
+      "Red"
+    ],
+    "rosters": [
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ]
+    ]
+  },
+  "reserved_final": {
+    "name": "reserved-final-v1",
+    "simulator_seed_start": 200000,
+    "simulator_seed_stop": 200100,
+    "maps": [
+      "open_field",
+      "ridge_forest"
+    ],
+    "armies": [
+      "Blue",
+      "Red"
+    ],
+    "rosters": [
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "artillery"
+      ],
+      [
+        "infantry",
+        "infantry",
+        "cavalry",
+        "cavalry"
+      ]
+    ],
+    "personalities": [
+      "balanced",
+      "aggressive",
+      "defensive"
+    ],
+    "status": "sealed: no outcomes or checkpoint selection may use this pool before freeze"
+  }
+}

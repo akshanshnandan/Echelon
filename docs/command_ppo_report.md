@@ -25,6 +25,8 @@ All six runs changed neural parameters, saved and reloaded checkpoints, produced
 
 ## Reproduce and continue
 
+The commands below describe the historical run only when used with source at `4011e3a`. On the advanced AI Arena branch, `train.py` uses a new versioned scenario manifest and produces a different, explicitly logged training distribution; it will not recreate the historical checkpoint. The historical scores and exported ONNX model remain unchanged.
+
 Install `requirements.txt`. Run the smoke test:
 
 ```powershell
