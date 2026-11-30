@@ -13,12 +13,16 @@ from .baselines import ROSTERS
 from .env import CommandEnv
 
 
-def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced"):
+def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced",
+             scenario_pool="development-v1"):
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
     if opponent not in ("balanced", "aggressive", "defensive"):
         raise ValueError("Unknown evaluation opponent")
     model = MaskablePPO.load(checkpoint, device="cpu")
+    seeds = tuple(seeds)
+    if not seeds or any(not isinstance(seed, int) or seed < 0 for seed in seeds):
+        raise ValueError("Evaluation seeds must be nonempty, nonnegative integers")
     rows = []
     for seed in seeds:
         for map_name in ("open_field", "ridge_forest"):
@@ -57,7 +61,7 @@ def evaluate(checkpoint: Path, *, seeds=range(20), opponent="balanced"):
                "mean_decisions": sum(row["decisions"] for row in rows) / len(rows),
                "invalid_actions": sum(row["invalid_actions"] for row in rows),
                "mean_inference_ms": sum(row["inference_ms_per_decision"] for row in rows) / len(rows)}
-    return {"schema_version": 1, "scenario_pool": "development-v1",
+    return {"schema_version": 1, "scenario_pool": scenario_pool,
             "checkpoint": str(checkpoint), "opponent": opponent,
             "seeds": list(seeds), "summary": summary, "battles": rows}
 
