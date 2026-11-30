@@ -1,4 +1,6 @@
 """Authoritative monotonic clock and Command session lifecycle."""
+import hashlib
+import json
 import time
 
 from .command_engine import CommandBattle, DT
@@ -28,6 +30,7 @@ class CommandGame:
         self.commands = []
         self.checkpoints = []
         self.initial = self.battle.snapshot()
+        self._verified_result = None
 
     def advance(self):
         now = self.clock()
@@ -84,3 +87,30 @@ class CommandGame:
                            "budget": self.battle.budget, "manpower": self.battle.manpower,
                            "morale_rules": self.battle.morale_rules})
         return record
+
+    def verified_result(self):
+        """Verify once per finished session; return a bounded shareable summary."""
+        if not self.battle.finished or self.ruleset_version != 4:
+            raise ValueError("Finish a Command v4 battle before sharing its result")
+        if self._verified_result is not None:
+            return self._verified_result
+        from .command_recording import verify
+        record = self.recording()
+        verify(record)
+        digest = hashlib.sha256(json.dumps(record, sort_keys=True, separators=(",", ":"),
+                                           allow_nan=False).encode("utf-8")).hexdigest()
+        final = record["final"]
+        survivors = {army: sum(unit["effective"] for unit in final["units"].values()
+                               if unit["army"] == army) for army in ("Blue", "Red")}
+        self._verified_result = {
+            "version": 1,
+            "challenge": {"version": 1, "ruleset_version": 4, "map": record["map"],
+                          "seed": record["seed"], "size": record["size"],
+                          "human_army": record["human_army"], "roster": list(record["roster"]),
+                          "opponent_model_id": f"command-general-{record['opponent']}"},
+            "outcome": {"winner": final["winner"], "reason": final["reason"],
+                        "tick": final["tick"], "time": final["time"],
+                        "objective": final["objective"], "surviving": survivors,
+                        "recording_sha256": digest},
+        }
+        return self._verified_result

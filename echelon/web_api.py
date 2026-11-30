@@ -470,5 +470,15 @@ def command_replay(key: str):
         return game.recording()
 
 
+@app.get("/api/command/{key}/summary")
+def command_summary(key: str):
+    with sessions.lock:
+        game = command_session(key)
+        try:
+            return game.verified_result()
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+
 if DIST.is_dir():
     app.mount("/", StaticFiles(directory=DIST, html=True), name="website")

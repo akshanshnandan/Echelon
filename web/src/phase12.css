@@ -82,6 +82,12 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .challenge-share {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px;}
 .challenge-share a {color:#275965;text-decoration:underline;text-underline-offset:3px;}
 .challenge-share [role="status"] {color:#445d48;}
+.shared-result {margin:20px auto;padding:18px;max-width:1040px;border:1px solid #85724d;background:#233536;color:#e9e7da;}
+.shared-result h2 {margin:6px 0;font:600 30px "Cormorant Garamond",serif;}
+.shared-result p {font-size:14px;line-height:1.5;}
+.shared-result a,.result-share a {color:#e1c17b;text-decoration:underline;text-underline-offset:3px;}
+.result-hash {overflow-wrap:anywhere;font-size:11px!important;}
+.result-share {display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap;}
 .deploy-label {font-size:10px;letter-spacing:.17em;color:#6e755e;margin:14px 0 5px;font-weight:700;}
 .battle-header h1 {font-size:48px;}
 .battlefield {border-color:#b6aa81;}

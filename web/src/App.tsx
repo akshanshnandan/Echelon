@@ -5,7 +5,7 @@ import type { CommandGame } from "./CommandView";
 import { CommandReplayView } from "./CommandReplayView";
 import { ResearchLab } from "./ResearchLab";
 import { validateCommandReplay } from "./commandReplay";
-import { parseChallenge } from "./challenge";
+import { challengeLink, parseChallenge, parseResult } from "./challenge";
 import type { CommandReplay } from "./commandReplay";
 import { LandingBattle } from "./LandingBattle";
 import { analyticsBlocked, analyticsConsent, configureAnalytics, setAnalyticsConsent, track, trackCompletion, trackError } from "./analytics";
@@ -38,6 +38,7 @@ function brand() {
 
 export default function App() {
   const [incomingChallenge] = useState(() => parseChallenge(window.location.search));
+  const [incomingResult] = useState(() => parseResult(window.location.search));
   const [view, setView] = useState<View>(new URLSearchParams(window.location.search).has("challenge") ? "play" : "home");
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -296,6 +297,15 @@ export default function App() {
 
       {view === "home" && (
         <main className="home page-enter">
+          {incomingResult.result && <section className="shared-result" aria-label="Shared battle result">
+            <span className="eyebrow">SHARED AFTER ACTION REPORT</span>
+            <h2>{incomingResult.result.outcome.winner ? `${incomingResult.result.outcome.winner} victory` : "Drawn battle"}</h2>
+            <p>{incomingResult.result.challenge.map === "open_field" ? "Open Field" : "Ridge and Forest"} · Seed {incomingResult.result.challenge.seed} · {incomingResult.result.outcome.reason.replace("_"," ")} · {incomingResult.result.outcome.time.toFixed(1)} seconds</p>
+            <p>Surviving formations: Blue {incomingResult.result.outcome.surviving.Blue}, Red {incomingResult.result.outcome.surviving.Red}. This is a locally shared claim, not a global leaderboard result. The original recording is needed to verify it independently.</p>
+            <p className="result-hash">Recording SHA-256: {incomingResult.result.outcome.recording_sha256}</p>
+            <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
+          </section>}
+          {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
           <section className="hero">
             <div className="hero-copy">
               <div className="eyebrow">

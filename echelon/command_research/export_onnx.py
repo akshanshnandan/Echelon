@@ -81,9 +81,9 @@ def export(checkpoint: Path, output: Path, *, verify_seeds=(100, 101, 102)):
                             break
                     battles += 1
                     env.close()
-    return {"schema_version": 1, "source_checkpoint": str(checkpoint),
+    return {"schema_version": 1, "source_checkpoint": checkpoint.as_posix(),
             "source_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
-            "onnx_path": str(output), "onnx_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+            "onnx_path": output.as_posix(), "onnx_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
             "onnx_bytes": output.stat().st_size, "onnx_version": onnx.__version__,
             "onnxruntime_version": ort.__version__, "torch_version": torch.__version__,
             "ruleset": "Command v4", "observation_version": 1, "action_version": 1,

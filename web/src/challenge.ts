@@ -7,6 +7,11 @@ export type CommandChallenge = {
   human_army: "Blue" | "Red"; roster: Kind[];
   opponent_model_id: "command-general-balanced" | "command-general-aggressive" | "command-general-defensive";
 };
+export type CommandResult = {version:1;challenge:CommandChallenge;outcome:{
+  winner:"Blue"|"Red"|null;reason:"elimination"|"objective"|"time_limit";
+  tick:number;time:number;objective:{Blue:number;Red:number};
+  surviving:{Blue:number;Red:number};recording_sha256:string;
+}};
 const limits = {
   skirmish:{count:4,gold:13000,people:50},
   field:{count:8,gold:26000,people:100},
@@ -58,4 +63,44 @@ export function parseChallenge(search:string):{setup?:SetupState;error?:string} 
       human_army:challenge.human_army,opponent:challenge.opponent_model_id.replace("command-general-",""),
       first_army:"Blue",deployment:"fixed",seed:challenge.seed,roster:challenge.roster}};
   } catch (error) {return {error:(error as Error).message};}
+}
+
+export function validateResult(input:unknown):CommandResult {
+  if (!input || typeof input!=="object" || Array.isArray(input)) throw new Error("Result must be an object");
+  const value=input as Record<string,unknown>;
+  if (Object.keys(value).length!==3 || value.version!==1 || !("challenge" in value) || !("outcome" in value)) throw new Error("Unsupported result fields");
+  const challenge=validateChallenge(value.challenge);
+  if (!value.outcome || typeof value.outcome!=="object" || Array.isArray(value.outcome)) throw new Error("Invalid result outcome");
+  const outcome=value.outcome as Record<string,unknown>;
+  const keys=["winner","reason","tick","time","objective","surviving","recording_sha256"];
+  if (Object.keys(outcome).length!==keys.length || keys.some((key)=>!(key in outcome)) ||
+      !["Blue","Red",null].includes(outcome.winner as string|null) ||
+      !["elimination","objective","time_limit"].includes(String(outcome.reason)) ||
+      !Number.isInteger(outcome.tick) || (outcome.tick as number)<1 || (outcome.tick as number)>1800 ||
+      typeof outcome.time!=="number" || !Number.isFinite(outcome.time) || outcome.time<0 || outcome.time>180.1 ||
+      !/^[a-f0-9]{64}$/.test(String(outcome.recording_sha256))) throw new Error("Invalid result outcome");
+  for (const field of ["objective","surviving"] as const) {
+    const values=outcome[field];
+    if (!values || typeof values!=="object" || Array.isArray(values) ||
+        Object.keys(values).sort().join()!=="Blue,Red") throw new Error("Invalid result statistics");
+    for (const number of Object.values(values)) {
+      if (typeof number!=="number" || !Number.isFinite(number) || number<0 || number>(field==="surviving"?15:180.1) ||
+          (field==="surviving" && !Number.isInteger(number))) throw new Error("Invalid result statistics");
+    }
+  }
+  return {version:1,challenge,outcome:outcome as CommandResult["outcome"]};
+}
+
+export function resultLink(result:CommandResult,origin:string,pathname:string):string {
+  const url=new URL(pathname,origin);
+  url.searchParams.set("result",JSON.stringify(validateResult(result)));
+  return url.toString();
+}
+
+export function parseResult(search:string):{result?:CommandResult;error?:string} {
+  const raw=new URLSearchParams(search).get("result");
+  if (raw===null) return {};
+  if (raw.length>4096) return {error:"Result link is too large"};
+  try {return {result:validateResult(JSON.parse(raw))};}
+  catch(error) {return {error:(error as Error).message};}
 }

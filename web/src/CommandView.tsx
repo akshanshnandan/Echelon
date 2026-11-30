@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CommandBattlefield } from "./CommandBattlefield";
 import type { CommandEvent, CommandState, CommandUnit } from "./CommandBattlefield";
 import { track, trackCompletion, trackError } from "./analytics";
+import { resultLink, validateResult } from "./challenge";
 
 export type CommandGame = {
   id: string; ruleset: "Command"; human_army: "Blue" | "Red"; opponent: string;
@@ -43,6 +44,8 @@ export function CommandView({ initial, onNew, onReplay }: {
   const [panMode, setPanMode] = useState(false);
   const [selectionBox, setSelectionBox] = useState<Box | null>(null);
   const [error, setError] = useState("");
+  const [shareLink, setShareLink] = useState("");
+  const [shareStatus, setShareStatus] = useState("");
   const [expired, setExpired] = useState(false);
   const [tutorial, setTutorial] = useState(() => localStorage.getItem("echelon-command-tutorial") !== "done");
   const [effects, setEffects] = useState<CommandEvent[]>([]);
@@ -233,6 +236,13 @@ export function CommandView({ initial, onNew, onReplay }: {
     try {onReplay?.(await call<object>(`/${game.id}/replay`));}
     catch(e) {setError((e as Error).message); const missing=(e as Error).message.startsWith("Command session expired"); if (missing) setExpired(true); trackError("replay",missing?"expired":"network");}
   }
+  async function shareResult() {
+    try {
+      const result=validateResult(await call<unknown>(`/${game.id}/summary`));
+      setShareLink(resultLink(result,window.location.origin,window.location.pathname));
+      setShareStatus("Verified recording summary ready. Share the recording separately for independent verification.");
+    } catch(e) {setError((e as Error).message);trackError("result","network");}
+  }
   const chosen = selected.map((id) => game.battle.units[id]).filter(Boolean);
   const last = game.battle.events.slice(-6).reverse();
   const commander = game.human_army;
@@ -252,6 +262,6 @@ export function CommandView({ initial, onNew, onReplay }: {
       <section className="war-dispatch"><span className="eyebrow">FIELD DISPATCHES</span><div aria-live="polite">{last.length ? last.map((event,i) => <p key={`${event.tick}-${i}`} className={event.type==="routed"||event.type==="destroyed"?"war-alert":""}><time>{(event.tick/10).toFixed(1)}s</time> {event.unit ?? "Battle"} {event.type}{event.target ? ` ${event.target}` : ""}{event.reason ? ` · ${event.reason}` : ""}</p>) : <p>The armies are deploying.</p>}</div></section></aside></div>
     <nav className="formation-bar" aria-label="Friendly formations"><button onClick={() => setSelected(Object.values(game.battle.units).filter((u) => u.army === commander && u.effective).map((u) => u.id))}>Select all</button>{Object.values(game.battle.units).filter((u) => u.army === commander).map((u) => <button key={u.id} className={selected.includes(u.id) ? "active" : ""} disabled={!u.effective} onClick={(e) => setSelected((old) => e.shiftKey ? old.includes(u.id) ? old.filter((id) => id !== u.id) : [...old,u.id] : [u.id])} aria-pressed={selected.includes(u.id)}><strong>{u.id} {u.kind.slice(0,3).toUpperCase()}</strong><small>HP {u.health.toFixed(0)} · {u.morale_state ?? (u.effective ? "steady" : "routing")} · {u.order}</small></button>)}</nav>
     {error && <p className="form-error" role="alert">{error} {expired && <button onClick={onNew}>New battle</button>}</p>}
-    {game.battle.finished && <section className="war-victory" role="status"><span className="eyebrow">AFTER ACTION REPORT</span><h2>{game.battle.winner ? `${game.battle.winner} victory` : "Drawn battle"}</h2><p>{game.battle.reason?.replace("_"," ")} · {game.battle.time.toFixed(1)} seconds</p><div><button onClick={() => void replay()}>Study replay</button><button onClick={() => void download()}>Download replay</button><button onClick={onNew}>New battle</button></div></section>}
+    {game.battle.finished && <section className="war-victory" role="status"><span className="eyebrow">AFTER ACTION REPORT</span><h2>{game.battle.winner ? `${game.battle.winner} victory` : "Drawn battle"}</h2><p>{game.battle.reason?.replace("_"," ")} · {game.battle.time.toFixed(1)} seconds</p><div><button onClick={() => void replay()}>Study replay</button><button onClick={() => void download()}>Download replay</button><button onClick={() => void shareResult()}>Share result</button><button onClick={onNew}>New battle</button></div>{shareLink && <div className="result-share"><button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;}void navigator.clipboard.writeText(shareLink).then(()=>setShareStatus("Result link copied")).catch(()=>setShareStatus("Copy unavailable; open the link instead"));}}>Copy result link</button><a href={shareLink}>Open result link</a></div>}{shareStatus && <p>{shareStatus}</p>}</section>}
   </div>;
 }

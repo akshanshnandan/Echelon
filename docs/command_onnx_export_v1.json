@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_checkpoint": "runs\\command_ppo_b8k_seed1\\train_final.zip",
+  "source_checkpoint": "runs/command_ppo_b8k_seed1/train_final.zip",
   "source_sha256": "1f457beccacce5178514e0dec948756f826ea980f92071ef3c7d8b4f778c7894",
-  "onnx_path": "models\\command-ppo-b-seed1-8k.onnx",
+  "onnx_path": "models/command-ppo-b-seed1-8k.onnx",
   "onnx_sha256": "3d6e80cddc8030a5a441d5828715865181d6deee2e7102243652abc60f4f72e8",
   "onnx_bytes": 305482,
   "onnx_version": "1.23.2",
@@ -36,6 +36,6 @@
   "parity_battles": 24,
   "parity_decisions": 935,
   "mismatched_actions": 0,
-  "mean_onnx_inference_ms": 0.06035368959294921,
+  "mean_onnx_inference_ms": 0.053560427675785664,
   "public_live_play_enabled": false
 }
