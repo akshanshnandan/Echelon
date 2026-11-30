@@ -40,6 +40,7 @@ export default function App() {
   const [incomingChallenge] = useState(() => parseChallenge(window.location.search));
   const [incomingResult] = useState(() => parseResult(window.location.search));
   const [view, setView] = useState<View>(new URLSearchParams(window.location.search).has("challenge") ? "play" : "home");
+  const [labStart, setLabStart] = useState<"arena"|"experiments">("arena");
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [commandGame, setCommandGame] = useState<CommandGame | null>(null);
@@ -183,6 +184,10 @@ export default function App() {
     setExpiredGame(false);
     setView("play");
   }
+  function openLab(tab: "arena"|"experiments") {
+    setLabStart(tab);
+    setView("lab");
+  }
   async function download() {
     if (!game) return;
     try {
@@ -309,16 +314,16 @@ export default function App() {
           <section className="hero">
             <div className="hero-copy">
               <div className="eyebrow">
-                <span className="live-indicator" /> A HISTORICAL STRATEGY GAME
+                COMMAND GAME · AI RESEARCH
               </div>
               <h1>
-                Command the line.
+                Lead the battle.
                 <br />
-                <em>Change the outcome.</em>
+                <em>Study the generals.</em>
               </h1>
               <p>
-                Direct formations in real time, build a custom army, or play the
-                deterministic battle that began Echelon's AI research.
+                Command your army, watch recorded AI duels, and inspect the
+                experiments behind Echelon's autonomous generals.
               </p>
               <div className="hero-actions">
                 <button
@@ -329,87 +334,19 @@ export default function App() {
                 </button>
                 <button
                   className="secondary-button"
-                  onClick={() => setView("lab")}
+                  onClick={() => openLab("arena")}
                 >
-                  Explore the AI Lab <span>→</span>
+                  Watch AI Arena <span>→</span>
                 </button>
-              </div>
-              <div className="hero-meta">
-                <div>
-                  <strong>08 × 08</strong>
-                  <span>BATTLEFIELD</span>
-                </div>
-                <div>
-                  <strong>02</strong>
-                  <span>GAME MODES</span>
-                </div>
-                <div>
-                  <strong>04</strong>
-                  <span>AI DOCTRINES</span>
-                </div>
+                <button className="secondary-button" onClick={() => openLab("experiments")}>Explore research <span>→</span></button>
               </div>
             </div>
             <LandingBattle onPlay={() => setView("play")} />
-            <div className="hero-visual" aria-label="Battlefield preview">
-              <div className="visual-top">
-                <span>FIELD REPORT / 001</span>
-                <span>BLUE vs RED</span>
-              </div>
-              <div className="preview-grid">
-                {Array.from({ length: 64 }, (_, i) => (
-                  <div
-                    key={i}
-                    className={`preview-cell ${i % 2 ? "shaded" : ""}`}
-                  >
-                    {i === 10 || i === 19 || i === 25 ? (
-                      <span className="preview-unit blue-chip">
-                        {i === 19 ? "C" : "I"}
-                      </span>
-                    ) : i === 38 || i === 44 || i === 53 ? (
-                      <span className="preview-unit red-chip">
-                        {i === 44 ? "A" : "C"}
-                      </span>
-                    ) : i === 28 ? (
-                      <span className="preview-target" />
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-              <div className="visual-bottom">
-                <span>TURN 08 / 30</span>
-                <span className="gold-text">● ENGAGEMENT IN PROGRESS</span>
-              </div>
-            </div>
           </section>
           <section className="mode-ledger" aria-label="Game modes">
-            <div><span>01 / COMMAND</span><h2>Real-time warfare</h2><p>Move formations together, seize the center, and pause to read the field.</p></div>
-            <div><span>02 / EXPANDED</span><h2>Draft your army</h2><p>Spend gold and manpower on the force you want to lead.</p></div>
-            <div><span>03 / CLASSIC</span><h2>The original campaign</h2><p>Play the exact turn-based rules behind Echelon's AI research.</p></div>
-          </section>
-          <section className="feature-strip">
-            <div>
-              <span>01 / COMMAND</span>
-              <h3>Every order matters</h3>
-              <p>
-                Choose a formation, study its legal moves, and shape each turn.
-              </p>
-            </div>
-            <div>
-              <span>02 / COMPOSE</span>
-              <h3>Build your force</h3>
-              <p>
-                Draft infantry, cavalry, and artillery within real resource
-                limits.
-              </p>
-            </div>
-            <div>
-              <span>03 / INVESTIGATE</span>
-              <h3>Watch AI evolve</h3>
-              <p>
-                Compare programmed doctrine with measured reinforcement learning
-                results.
-              </p>
-            </div>
+            <div><span>Command</span><h2>Real-time battles</h2><p>Move formations together, seize the center, and pause to read the field.</p></div>
+            <div><span>Expanded</span><h2>Draft your army</h2><p>Spend gold and manpower on the force you want to lead.</p></div>
+            <div><span>Classic</span><h2>Original rules</h2><p>Play the deterministic turn-based system behind Echelon's first AI experiments.</p></div>
           </section>
         </main>
       )}
@@ -736,7 +673,7 @@ export default function App() {
         </main>
       )}
 
-      {view === "lab" && <ResearchLab />}
+      {view === "lab" && <ResearchLab initialView={labStart} />}
 
 
       {consent === null && !!config?.analytics?.token && <section className="beta-notice" aria-label="Analytics choice">

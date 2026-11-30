@@ -45,8 +45,8 @@ function ScorePlot({runs}:{runs:Run[]}) {
   </svg>;
 }
 
-export function ResearchLab() {
-  const [view,setView]=useState<View>("arena");
+export function ResearchLab({initialView="arena"}: {initialView?:View}) {
+  const [view,setView]=useState<View>(initialView);
   const [archive,setArchive]=useState(archives[0].path);
   const [record,setRecord]=useState<CommandReplay|null>(null);
   const [tournament,setTournament]=useState<Tournament|null>(null);

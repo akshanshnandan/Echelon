@@ -20,5 +20,5 @@ export function LandingBattle({onPlay}: {onPlay:()=>void}) {
     frame=requestAnimationFrame(animate);
     return () => {cancelAnimationFrame(frame);last.current=0;};
   },[record]);
-  return <div className="landing-battle"><div className="landing-battle-top"><span>FIELD RECORD / RIDGE AND FOREST</span><span className="landing-live">● LIVE REPLAY</span></div><div className="landing-map">{record?<CommandBattlefield state={commandStateAt(record,tick)} />:<div className="landing-map-loading">Loading battlefield record…</div>}</div><div className="landing-battle-bottom"><span>{record ? `${(tick/10).toFixed(1)}s · BLUE VS RED` : "COMMAND MODE"}</span><button onClick={onPlay}>Take command ↗</button></div></div>;
+  return <div className="landing-battle"><div className="landing-battle-top"><span>COMMAND RECORDING / RIDGE AND FOREST</span><span className="landing-live">RECORDED BATTLE</span></div><div className="landing-map">{record?<CommandBattlefield state={commandStateAt(record,tick)} />:<div className="landing-map-loading">Loading battlefield record…</div>}</div><div className="landing-battle-bottom"><span>{record ? `${(tick/10).toFixed(1)}s · BLUE VS RED` : "COMMAND MODE"}</span><button onClick={onPlay}>Take command ↗</button></div></div>;
 }

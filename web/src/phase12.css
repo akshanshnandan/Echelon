@@ -16,7 +16,7 @@ button, a, select { transition: border-color .2s, background-color .2s, color .2
 .home {padding:60px 0 90px;}
 .hero {grid-template-columns:minmax(320px,.72fr) minmax(560px,1.28fr);gap:clamp(25px,4vw,70px);min-height:unset;align-items:center;}
 .hero h1,.section-heading h1,.battle-header h1,.war-header h1 {font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.025em;}
-.hero h1 {font-size:clamp(64px,6vw,104px);line-height:.91;margin:28px 0;}
+.hero h1 {font-size:clamp(52px,5vw,78px);line-height:.98;margin:24px 0;}
 .hero h1 em {font-style:italic;color:#d9bb7b;}
 .hero-copy > p {font-size:19px;line-height:1.5;color:#c5c6b5;max-width:480px;}
 .eyebrow,.section-number,.mini-heading {color:#d5b373;letter-spacing:.18em;}
