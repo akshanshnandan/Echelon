@@ -1,0 +1,39 @@
+import { Field, stepSeconds, version, type Action, type Setup } from "./field";
+import { advance, sample, snapshot, type Recording } from "./recording";
+
+export class Session {
+  field: Field;
+  frames;
+  remainder = 0;
+
+  constructor(setup: Setup) {
+    this.field = new Field(setup);
+    this.frames = [snapshot(this.field.frame)];
+  }
+
+  issue(action: Action) {
+    const accepted = this.field.dispatch(action);
+    if (accepted) this.frames[this.field.frame.tick] = snapshot(this.field.frame);
+    return accepted;
+  }
+
+  update(seconds: number, speed: number) {
+    this.remainder += Math.min(seconds, 0.1) * speed;
+    while (this.remainder >= stepSeconds && this.field.frame.phase === "battle") {
+      this.remainder -= stepSeconds;
+      advance(this.field);
+      this.frames.push(snapshot(this.field.frame));
+    }
+  }
+
+  get tick() {
+    const { tick, phase } = this.field.frame;
+    return phase === "battle" ? Math.max(0, tick - 1 + this.remainder / stepSeconds) : tick;
+  }
+
+  get view() { return sample(this.frames, this.tick); }
+
+  get recording(): Recording {
+    return { version, setup: this.field.setup, frames: this.frames, events: this.field.events, actions: this.field.actions };
+  }
+}
