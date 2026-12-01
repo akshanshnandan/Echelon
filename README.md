@@ -8,6 +8,8 @@ The [frozen Command v4 final test](docs/command_final_test_report_v1.md) compare
 
 The ongoing [advanced AI research report](docs/research_platform_report.md) also covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and [bounded Docker HTTP probes](docs/command_http_proxy_trusted_v1.md). The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. Those earlier studies are development results.
 
+The [Phase 19–21 release report](docs/advanced_ai_arena_release_report.md) collects verified results, exact reproduction commands, local resource measurements, model availability, and remaining public-hosting gates.
+
 The development branch also has a [live AI Arena](docs/phase21_live_arena.md): two programmed generals can compete through the browser, with a verified recording at the end. Three experimental learned agents are available for local opt-in 4v4 matches when ONNX Runtime is enabled. This new live experience has not been deployed.
 
 A controlled [three-seed potential reward study](docs/command_reward_shaping_report_v1.md) completed 150,144 additional training decisions. Its shaped policies scored below the matched sparse-reward means on all six 25K/50K development comparisons; the original reward remains the default.
