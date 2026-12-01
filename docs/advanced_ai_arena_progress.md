@@ -14,6 +14,8 @@ Presentation follow-up: authentic [local live PPO duel](phase21_trained_live_are
 
 Read-only Render inspection found one free-plan `main` instance with a 0.15 CPU and 512 MiB memory limit; the latest observed live commit was `0019aca`. Local inference probes had a full CPU, so they cannot certify public capacity on that tier. The [release report](advanced_ai_arena_release_report.md) records this constraint and exact reproduction commands. No Render setting was changed.
 
+Integration: `git merge-tree --write-tree HEAD origin/main` found no conflicts against `main` at `0019aca`. A draft PR create request failed with GitHub HTTP 403, `Resource not accessible by integration`; no PR or merge occurred. Review via [the exact comparison](https://github.com/akshanshnandan/Echelon/compare/main...feat/advanced-ai-arena?expand=1). The pushed branch remains intact.
+
 - `9acd4a5`: three 50K PPO ONNX actors, CEM v2, Laboratory curves, and local capacity probes.
 - `c5b76aa`: bounded server-authoritative live AI Arena with verified v5 recordings.
 - `bc50525`: matched 4v4/8v8 transfer study; 8v8 results were poor and remain experimental.
