@@ -1,14 +1,36 @@
 import { test, expect } from "@playwright/test";
 
-test("homepage uses a recorded battle and routes to Arena and research", async ({page}) => {
+test("homepage shows gameplay and routes to Arena and research", async ({page}) => {
   await page.goto("/");
-  await expect(page.getByText("RECORDED BATTLE", {exact:true})).toBeVisible();
-  await expect(page.locator(".landing-battle svg[aria-label='Command battlefield']")).toBeVisible();
-  await expect(page.getByRole("link", {name:/GitHub/})).toBeVisible();
-  await page.screenshot({path:"../docs/phase18_landing.png",fullPage:true});
+  await expect(page).toHaveTitle("Echelon | Field Command");
+  const picture = page.getByRole("img", {name:/formations clash/});
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBe(1280);
+  await expect(page.getByRole("navigation", {name:"Explore Echelon"}).getByRole("link", {name:"GitHub"}))
+    .toHaveAttribute("href", "https://github.com/akshanshnandan/Echelon");
+  const preview = (await page.locator('meta[property="og:image"]').getAttribute("content"))!;
+  expect((await page.request.get(new URL(preview).pathname)).ok()).toBe(true);
+  expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
   await page.getByRole("button", {name:/Watch AI Arena/}).click();
   await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
   await page.getByRole("button", {name:"Home"}).click();
   await page.getByRole("button", {name:/Explore research/}).click();
   await expect(page.getByRole("img", {name:/Development score/})).toBeVisible();
+});
+
+test("mobile landing keeps play and the accessible trailer within the viewport", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expect(page.getByRole("link", {name:"Play Field Command"})).toBeVisible();
+  await page.getByRole("button", {name:/Watch trailer/}).click();
+  const trailer = page.getByLabel("Field Command gameplay trailer");
+  await expect(trailer).toBeVisible();
+  await expect.poll(() => trailer.evaluate((node: HTMLVideoElement) => node.readyState)).toBeGreaterThan(1);
+  const metadata = await trailer.evaluate((node: HTMLVideoElement) => ({seconds:node.duration, captions:node.textTracks.length}));
+  expect(metadata.seconds).toBeGreaterThanOrEqual(20);
+  expect(metadata.seconds).toBeLessThanOrEqual(25);
+  expect(metadata.captions).toBe(1);
+  await page.getByRole("link", {name:"Quick Battle",exact:true}).click();
+  await expect(page.getByRole("button", {name:"Begin Battle"})).toBeVisible();
 });

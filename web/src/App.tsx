@@ -7,7 +7,7 @@ import { ResearchLab } from "./ResearchLab";
 import { validateCommandReplay } from "./commandReplay";
 import { challengeLink, parseChallenge, parseResult } from "./challenge";
 import type { CommandReplay } from "./commandReplay";
-import { LandingBattle } from "./LandingBattle";
+import { LaunchHome } from "./LaunchHome";
 import { analyticsBlocked, analyticsConsent, configureAnalytics, setAnalyticsConsent, track, trackCompletion, trackError } from "./analytics";
 import {
   commandSampleReplay,
@@ -30,7 +30,7 @@ const github = "https://github.com/akshanshnandan/Echelon";
 function brand() {
   return (
     <span className="brand">
-      <span className="brand-mark">✦</span> ECHELON
+      <img className="brand-icon" width={28} height={28} src="/favicon.svg" alt="" /> ECHELON
       <span className="brand-dot">.</span>
     </span>
   );
@@ -78,6 +78,8 @@ export default function App() {
   useEffect(() => {
     if (!config || visited.current === view) return;
     visited.current = view;
+    document.title = ({ home: "Echelon | Field Command", play: "Legacy Battles | Echelon",
+      replay: "Battle Replays | Echelon", lab: "Research Laboratory | Echelon" })[view];
     void track("page_view", {page:view});
     if (view === "play") void track("play_opened");
   }, [config, view]);
@@ -262,7 +264,7 @@ export default function App() {
       .reduce((sum, step) => sum + step.damage, 0) ?? 0;
 
   return (
-    <div className="app-shell">
+    <div className={view === "home" ? "app-shell launch-shell" : "app-shell"}>
       <header className="site-header">
         <button className="logo-button" onClick={() => setView("home")}>
           {brand()}
@@ -315,45 +317,8 @@ export default function App() {
             <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
-          <section className="hero">
-            <div className="hero-copy">
-              <div className="eyebrow">
-                COMMAND GAME · AI RESEARCH
-              </div>
-              <h1>
-                Lead the battle.
-                <br />
-                <em>Study the generals.</em>
-              </h1>
-              <p>
-                Command your army, watch recorded AI duels, and inspect the
-                experiments behind Echelon's autonomous generals.
-              </p>
-              <div className="hero-actions">
-                <a className="primary-button" href="./field-command.html">Play Field Command</a>
-                <a className="secondary-button" href="./field-command.html?quick=1">Quick Battle</a>
-                <button
-                  className="secondary-button"
-                  onClick={() => setView("play")}
-                >
-                  Play Echelon <span>↗</span>
-                </button>
-                <button
-                  className="secondary-button"
-                  onClick={() => openLab("arena")}
-                >
-                  Watch AI Arena <span>→</span>
-                </button>
-                <button className="secondary-button" onClick={() => openLab("experiments")}>Explore research <span>→</span></button>
-              </div>
-            </div>
-            <LandingBattle onPlay={() => setView("play")} />
-          </section>
-          <section className="mode-ledger" aria-label="Game modes">
-            <div><span>Command</span><h2>Real-time battles</h2><p>Move formations together, seize the center, and pause to read the field.</p></div>
-            <div><span>Expanded</span><h2>Draft your army</h2><p>Spend gold and manpower on the force you want to lead.</p></div>
-            <div><span>Classic</span><h2>Original rules</h2><p>Play the deterministic turn-based system behind Echelon's first AI experiments.</p></div>
-          </section>
+          <LaunchHome onLegacy={() => setView("play")} onArena={() => openLab("arena")}
+            onResearch={() => openLab("experiments")} github={github} />
         </main>
       )}
 
