@@ -35,3 +35,8 @@ class LoadProbeTests(unittest.TestCase):
             asyncio.run(probe(base_url="http://127.0.0.1:1", modes=["classic"],
                               container="local", simulated_proxy_clients=True,
                               spread_loopback_addresses=True))
+
+    def test_replay_option_requires_arena_mode(self):
+        with self.assertRaisesRegex(ValueError, "requires an Arena mode"):
+            asyncio.run(probe(base_url="http://127.0.0.1:1", modes=["classic"],
+                              fetch_arena_replays=True))
