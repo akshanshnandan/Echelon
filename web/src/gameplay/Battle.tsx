@@ -1,3 +1,4 @@
+import { playMenu } from "../MenuAudio";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
@@ -322,7 +323,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <progress aria-label={`${side} objective control`} max={holdSeconds(size) / stepSeconds} value={current.control[side]} />
         </div>)}</div>
       </div>
-      {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => issue({ type: "begin" })}>Begin Battle</button>
+      {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
       <select aria-label="Battle speed" value={pace.current} onChange={event => {
         pace.current = +event.target.value;
@@ -359,8 +360,17 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           hover.current = event.pointerType === "mouse" && (event.altKey || touchOrder) ?
             { point: pointAt(event), queue: event.shiftKey || queue } : undefined;
           if (previous || hover.current) redraw.current = true;
+          const orderPoint = hover.current?.point ?? (drag.current?.order ? drag.current.end : undefined);
+          const target = orderPoint && session?.view.units.some(unit =>
+            unit.side === "red" && unit.alive && distance(unit, orderPoint) < 2.3);
+          const command = orderPoint ? (target ? "target" : "move") : "";
+          if (event.currentTarget.dataset.command !== command) event.currentTarget.dataset.command = command;
         }} onPointerCancel={() => { drag.current = null; panStart.current = undefined; redraw.current = true; }}
-        onPointerLeave={() => { if (hover.current) redraw.current = true; hover.current = undefined; }}
+        onPointerLeave={event => {
+          if (hover.current) redraw.current = true;
+          hover.current = undefined;
+          delete event.currentTarget.dataset.command;
+        }}
         onContextMenu={event => event.preventDefault()}
         onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}

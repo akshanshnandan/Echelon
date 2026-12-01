@@ -6,22 +6,25 @@ test("homepage shows gameplay and routes to Arena and research", async ({page}) 
   const picture = page.getByRole("img", {name:/formations clash/});
   await expect(picture).toBeVisible();
   await expect.poll(() => picture.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBe(1280);
-  await expect(page.getByRole("navigation", {name:"Explore Echelon"}).getByRole("link", {name:"GitHub"}))
+  await expect(page.getByRole("link", {name:/GitHub/}))
     .toHaveAttribute("href", "https://github.com/akshanshnandan/Echelon");
   const preview = (await page.locator('meta[property="og:image"]').getAttribute("content"))!;
   expect((await page.request.get(new URL(preview).pathname)).ok()).toBe(true);
   expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
-  await page.getByRole("button", {name:/Watch AI Arena/}).click();
+  await page.getByRole("button", {name:"AI Arena"}).click();
   await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
-  await page.getByRole("button", {name:"Home"}).click();
-  await page.getByRole("button", {name:/Explore research/}).click();
-  await expect(page.getByRole("img", {name:/Development score/})).toBeVisible();
+  await page.getByRole("button", {name:"Research"}).click();
+  await expect(page.getByRole("img", {name:/Development score/})).toBeVisible({ timeout: 15_000 });
 });
 
 test("mobile landing keeps play and the accessible trailer within the viewport", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  for (const name of ["AI Arena", "Research"]) {
+    await expect(nav.getByRole("button", { name, exact: true })).toBeInViewport();
+  }
   await expect(page.getByRole("link", {name:"Play Field Command"})).toBeVisible();
   await page.getByRole("button", {name:/Watch trailer/}).click();
   const trailer = page.getByLabel("Field Command gameplay trailer");

@@ -212,6 +212,7 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
 
 test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
   await page.goto("/field-command.html");
+  await page.getByText("Saved armies", { exact: true }).click();
   await page.getByLabel("Preset name").fill("Orchard company");
   await page.getByRole("button", { name: "Save Army" }).click();
   await page.reload();
@@ -251,4 +252,25 @@ test("opens a v1 challenge and verifies its exported recording", async ({ page }
   await page.getByRole("button", { name: "Edit Army" }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();
+});
+
+test("menu audio opts in by keyboard and persists without motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/field-command.html");
+  const summary = page.getByText("Menu audio", { exact: true });
+  await summary.click();
+  const toggle = page.getByLabel("Interface sounds");
+  await expect(toggle).not.toBeChecked();
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeChecked();
+  await page.reload();
+  await summary.click();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await summary.click();
+  const deploy = page.getByRole("button", { name: "Deploy Army" });
+  await expect(deploy).toBeInViewport({ ratio: .95 });
+  expect(await deploy.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
 });

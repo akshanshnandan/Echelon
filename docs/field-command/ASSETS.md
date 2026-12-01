@@ -10,5 +10,7 @@
 | Cinematic launch trailer and X cut | Browser capture of the game, mixed with the original in-game effects and score | `web/scripts/capture-cinematic.mjs`, `web/scripts/render-cinematic.mjs`, `web/scripts/edit-cinematic.mjs` |
 | Deployment and engagement images | Direct captures of the standalone gameplay harness | `web/scripts/capture-field-command.mjs` |
 | Crossroads trailer | Live browser gameplay and the game’s own synthesized audio | `web/scripts/capture-field-command.mjs` |
+| Headquarters cursors and menu audio | Original Echelon artwork and procedural Web Audio synthesis | `web/public/cursors/`, `web/src/MenuAudio.tsx` |
+| Cormorant Garamond | SIL Open Font License 1.1 | `web/public/fonts/OFL-CormorantGaramond.txt` |
 
-The game and trailer use system-provided fonts and bundle no third-party visual or audio assets.
+All audio is original procedural synthesis. The website self-hosts Cormorant Garamond under the SIL Open Font License.

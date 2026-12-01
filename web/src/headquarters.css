@@ -1,0 +1,105 @@
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --hq-charcoal: #191b17;
+  --hq-olive: #262b22;
+  --hq-rule: #686553;
+  --hq-parchment: #f0e8d5;
+  --hq-brass: #dfbd79;
+  --hq-muted: #c4bba4;
+  --hq-display: "Cormorant Garamond", Georgia, serif;
+}
+.app-shell .site-header {
+  min-height: 64px;
+  height: auto;
+  background: var(--hq-charcoal);
+  border-bottom: 1px solid var(--hq-rule);
+  backdrop-filter: none;
+}
+.app-shell .site-header nav { gap: clamp(.2rem, 1.2vw, 1.2rem); }
+.app-shell .site-header nav :is(a,button), .app-shell .header-github {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  color: var(--hq-parchment);
+  font: 600 .875rem/1.25 system-ui, sans-serif;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+  border-radius: 0;
+}
+.app-shell .site-header nav :is(a,button):hover { color: var(--hq-brass); }
+.app-shell .site-header nav .nav-active { border-bottom: 2px solid var(--hq-brass); }
+.app-shell :is(a,button,input,select,summary):focus-visible, .field-paper :focus-visible {
+  outline: 2px solid var(--hq-brass);
+  outline-offset: 3px;
+}
+.app-shell .beta-panel, .app-shell .beta-notice { border-radius: 0; max-width: min(62rem, calc(100% - 2rem)); }
+.app-shell .beta-panel h2, .app-shell .replay-page h1 { font-family: var(--hq-display); }
+.app-shell .beta-panel :focus-visible { outline-color: #665019; }
+.app-shell .replay-toolbar { border-block: 1px solid var(--hq-rule); padding-block: 1rem; }
+.app-shell .replay-toolbar :is(button,a) { min-height: 44px; border-radius: 2px; }
+@media (max-width: 760px) {
+  .app-shell .site-header { gap: .2rem .5rem; }
+  .app-shell .site-header nav { flex-wrap: wrap; justify-content: start; height: auto; overflow: visible; }
+}
+
+.app-shell > footer { background: var(--hq-charcoal); letter-spacing: normal; }
+.app-shell > footer button { min-height: 44px; }
+
+#root > .app-shell { background-color: var(--hq-charcoal); }
+.app-shell .setup-layout :is(h1,h2) { font-family: var(--hq-display); }
+.app-shell .setup-layout .panel { border-radius: 0; background: var(--hq-olive); border-color: var(--hq-rule); }
+.app-shell .setup-layout .market-card { border-radius: 0; border-width: 0 0 1px; }
+.app-shell .setup-layout .segmented > button { min-height: 44px; }
+.hq-audio { text-align: start; }
+.hq-audio summary { cursor: pointer; min-height: 44px; padding-block: .65rem; color: var(--hq-brass); }
+.hq-audio-controls { display: grid; gap: .7rem; padding-block: .45rem .8rem; }
+.hq-audio-controls label { display: flex; align-items: center; gap: .5rem; color: var(--hq-parchment); }
+.hq-audio-controls input { accent-color: var(--hq-brass); }
+:is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled) {
+  transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+:is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):active {
+  transform: translateY(1px) scale(.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.app-shell,.field-paper) :is(a,button:not(:disabled),summary) { cursor: url("/cursors/pointer.png") 2 1, pointer; }
+  :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):hover { transform: scale(1.025); }
+  :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):active { transform: translateY(1px) scale(.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled) { transition: none; }
+  :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):is(:hover,:active) { transform: none; }
+}
+.app-shell .research-lab :is(.research-heading,.research-tabs,.research-table-scroll,.experiment-layout > div,.registry-detail) {
+  border-color: var(--hq-rule);
+}
+.app-shell .research-lab :is(.research-table-scroll,.experiment-layout > div,.registry-detail,.registry-list button) {
+  background-color: var(--hq-olive);
+  border-radius: 0;
+}
+.app-shell .research-lab .research-heading h1 {
+  font-family: var(--hq-display);
+  font-weight: 700;
+}
+.app-shell .research-lab .research-heading .eyebrow { display: none; }
+.app-shell .research-lab .research-heading { border-bottom-style: double; border-bottom-width: 3px; }
+.app-shell .research-lab .research-tabs { flex-wrap: wrap; overflow: visible; }
+.app-shell .research-lab :is(.research-tabs,.arena-mode-tabs) button { min-height: 44px; border-radius: 2px; }
+.app-shell .research-lab .research-tabs .selected { background: var(--hq-olive); }
+.app-shell .research-lab :is(table,.research-chart) { font-variant-numeric: tabular-nums; }
+
+.app-shell .research-lab .arena-config { background: var(--hq-olive); border-color: var(--hq-rule); }
+.app-shell .research-lab .arena-mode-tabs { flex-wrap: wrap; }
+.app-shell .research-lab .arena-mode-tabs button { background: var(--hq-charcoal); }
+.app-shell .research-lab .arena-mode-tabs .selected {
+  background: #3a402f;
+  border-color: var(--hq-brass);
+  box-shadow: inset 0 0 0 2px #262a20;
+}

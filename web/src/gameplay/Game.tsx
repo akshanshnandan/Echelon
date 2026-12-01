@@ -10,6 +10,8 @@ import { rulesV2 as catalog, version2 } from "./rules-v2";
 import { doctrine } from "./commander-v2";
 import { maps } from "./terrain";
 import { fieldMetric } from "./telemetry";
+import "../headquarters.css";
+import { MenuAudio } from "../MenuAudio";
 import "./field.css";
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
@@ -138,53 +140,72 @@ export function Game() {
   const cap = Math.ceil(setup.size / 4);
   const legal = legalArmy(setup.blue, setup.size, setup.budget);
   const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
-  return <main className="field-paper">
+  return <main className="field-paper field-headquarters">
     <header>
       <nav className="field-actions field-links" aria-label="Echelon navigation">
-        <a href="./">Echelon home</a><a href="./?view=lab">Research Laboratory</a><a href="./?view=privacy">Privacy and analytics</a>
+        <a className="field-brand" href="./">Echelon</a>
+        <MenuAudio />
+        <a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
+        <a href="./?view=privacy">Privacy and analytics</a>
       </nav>
       <h1>Field Command</h1>
-      <p>Command a browser-local army against scripted opposition. Server-run Command v4 and its trained opponents live in Echelon’s legacy modes.</p>
+      <p>Choose a battlefield, muster your army, and take command against a scripted opponent.</p>
     </header>
     {entry.invalid && <p role="alert">This Field Command challenge is invalid. Start a new battle below.</p>}
     {entry.challenge?.version === version && setup === entry.challenge.setup && <p>Shared challenge · Field Command v1</p>}
-    <div className="field-actions">
+    <div className="field-actions field-missions">
       <button className="field-primary" onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map }, "quick")}>Quick Battle</button>
       <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
-      {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
+
     </div>
-    <p className="field-hint">First battle? Field Training walks through selection, deployment, and your first attack.</p>
-    <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file) return;
-      try {
-        if (file.size > 24_000_000) throw new Error("Recording is too large.");
-        setImported(readRecording(await file.text()));
-        setUploadError(""); setView("replay");
-      } catch (error) { setUploadError(error instanceof Error ? error.message : "Unable to open recording."); }
-    }} /></label>
-    {uploadError && <p role="alert">{uploadError}</p>}
     <section className="field-draft">
       <h2>Draft your army</h2>
-      <div className="field-actions">
-        <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => {
-          setDraftSlot(undefined);
-          setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map });
-        }}>
-          {sizes.map(size => <option key={size} value={size}>{size}v{size}</option>)}</select></label>
-        <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
-          {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
-        <label>Map <select aria-label="Battle map" value={setup.map ?? "crossroads"} onChange={event => setSetup({ ...setup, map: event.target.value as Setup["map"] })}>
-          {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-        <label>Budget <input type="number" min={setup.size * 80} max={setup.size * 165} value={setup.budget} onChange={event => {
-          const budget = +event.target.value;
-          setSetup({ ...setup, budget, red: draft("Bulwark", setup.size, budget) });
-        }}/></label>
-        {Object.keys(presets).map(preset => <button key={preset} onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: draft(preset, setup.size, setup.budget) }); }}>{preset}</button>)}
-        <button onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: [] }); }}>Clear</button>
+      <div className="field-briefing">
+        <div className="field-orders">
+          <div className="field-actions">
+            <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => {
+              setDraftSlot(undefined);
+              setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map });
+            }}>
+              {sizes.map(size => <option key={size} value={size}>{size}v{size}</option>)}</select></label>
+            <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
+              {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
+            <label>Map <select aria-label="Battle map" value={setup.map ?? "crossroads"} onChange={event => setSetup({ ...setup, map: event.target.value as Setup["map"] })}>
+              {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+            <label>Budget <input type="number" min={setup.size * 80} max={setup.size * 165} value={setup.budget} onChange={event => {
+              const budget = +event.target.value;
+              setSetup({ ...setup, budget, red: draft("Bulwark", setup.size, budget) });
+            }}/></label>
+            {Object.keys(presets).map(preset => <button key={preset} onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: draft(preset, setup.size, setup.budget) }); }}>{preset}</button>)}
+            <button onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: [] }); }}>Clear</button>
+          </div>
+          <p>{doctrine[setup.difficulty]}</p>
+        </div>
+        <div className="field-recruitment">
+          <div className="field-muster" aria-live="polite">
+            <span><b>{setup.blue.length}/{setup.size}</b> formations</span><span><b>{personnel}</b> personnel</span>
+            <span><b>{setup.budget - spend}</b> crowns left</span><span><b>{count}/{cap}</b> artillery</span>
+          </div>
+          <p className="field-hint field-roster-hint">{replacing ? `Choose a replacement for ${catalog[replacing].name}.`
+            : setup.blue.length ? "Select a roster slot to replace its formation." : "Choose formations below to fill your army."}</p>
+          <div className="field-actions">{setup.blue.map((kind, index) => <span key={index} className="field-draft-slot">
+            <button aria-pressed={draftSlot === index} onClick={() => setDraftSlot(draftSlot === index ? undefined : index)}>
+              {index + 1}. {catalog[kind].name}
+            </button>
+            <button aria-label={`Remove formation ${index + 1}: ${catalog[kind].name}`} onClick={() => {
+              setDraftSlot(undefined);
+              setSetup({ ...setup, blue: setup.blue.filter((_, i) => i !== index) });
+            }}>×</button>
+          </span>)}</div>
+          <div className="field-actions field-draft-footer">
+            <span>{legal && validSetup(setup) ? "Army ready for deployment" : "Fill every roster slot within the budget and artillery limit."}</span>
+            <button className="field-primary" data-hq-cue="deploy" disabled={!legal || !validSetup(setup)} onClick={() =>
+              start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
+          </div>
+        </div>
       </div>
-      <p>{doctrine[setup.difficulty]}</p>
+      <details className="field-presets" open={saved.length > 0}>
+        <summary>Saved armies</summary>
       <div className="field-actions">
         <label>Preset name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
         <button disabled={!validSetup(setup) || !presetName.trim()} onClick={() => {
@@ -197,21 +218,8 @@ export function Game() {
           <button aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>×</button>
         </span>)}
       </div>
-      <div className="field-muster" aria-live="polite">
-        <span><b>{setup.blue.length}/{setup.size}</b> formations</span><span><b>{personnel}</b> personnel</span>
-        <span><b>{setup.budget - spend}</b> crowns left</span><span><b>{count}/{cap}</b> artillery</span>
-      </div>
-      <p className="field-hint">{replacing ? `Choose a replacement for ${catalog[replacing].name}.`
-        : setup.blue.length ? "Select a roster slot to replace its formation." : "Choose formations below to fill your army."}</p>
-      <div className="field-actions">{setup.blue.map((kind, index) => <span key={index} className="field-draft-slot">
-        <button aria-pressed={draftSlot === index} onClick={() => setDraftSlot(draftSlot === index ? undefined : index)}>
-          <span aria-hidden="true">{catalog[kind].art} </span>{index + 1}. {catalog[kind].name}
-        </button>
-        <button aria-label={`Remove formation ${index + 1}: ${catalog[kind].name}`} onClick={() => {
-          setDraftSlot(undefined);
-          setSetup({ ...setup, blue: setup.blue.filter((_, i) => i !== index) });
-        }}>×</button>
-      </span>)}</div>
+      </details>
+      <h3>Available formations</h3>
       <div className="field-catalog">{(Object.keys(catalog) as UnitKind[]).map(kind => {
         const spec = catalog[kind];
         const nextCost = spend + spec.cost - (replacing ? catalog[replacing].cost : 0);
@@ -221,17 +229,31 @@ export function Game() {
             setSetup({ ...setup, blue: replacing ? setup.blue.map((existing, index) => index === draftSlot ? kind : existing) : [...setup.blue, kind] });
             setDraftSlot(undefined);
           }}>
-          <b>{spec.art} {spec.name} <span>{spec.cost}</span></b><span>{spec.role}</span>
+          <b>{spec.name} <span>{spec.cost}</span></b><span>{spec.role}</span>
           <small>{spec.people} personnel · {spec.health} toughness · {spec.morale} morale</small>
           <small>{spec.speed} pace · {spec.range} range · {spec.damage} power</small>
           <small>{spec.cooldown}s cooldown · {spec.ammo || "Melee"}{spec.ammo ? " ammo" : ""}</small>
         </button>;
       })}</div>
-      <div className="field-actions field-draft-footer">
-        <span>{legal && validSetup(setup) ? "Army ready for deployment" : "Fill every roster slot within the budget and artillery limit."}</span>
-        <button className="field-primary" disabled={!legal || !validSetup(setup)} onClick={() =>
-          start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
+    </section>
+    <details className="field-challenges">
+      <summary>Battle challenges</summary>
+      <div className="field-actions">
+      {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
       </div>
+    </details>
+    <section className="field-archive" aria-label="Field Command replays">
+    <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        if (file.size > 24_000_000) throw new Error("Recording is too large.");
+        setImported(readRecording(await file.text()));
+        setUploadError(""); setView("replay");
+      } catch (error) { setUploadError(error instanceof Error ? error.message : "Unable to open recording."); }
+    }} /></label>
+    {uploadError && <p role="alert">{uploadError}</p>}
     </section>
     <details><summary>Controls</summary><p>Click to select, drag a box to select several, and right-click to move or engage. Drag with the right button to set facing.
       Hold Shift to queue orders. Ctrl+1–5 saves a group. Press its number to recall it. Space pauses, WASD pans, and the wheel zooms toward the pointer.

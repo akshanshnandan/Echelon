@@ -12,7 +12,7 @@ test("links the production Field Command entry from home, setup and replays", as
   await expect(page.getByRole("heading", { name: "Field Command" })).toBeVisible();
   await page.getByRole("link", { name: "Research Laboratory" }).click();
   await expect(page).toHaveURL(/view=lab/);
-  await expect(page.getByRole("button", { name: "AI Laboratory" })).toHaveClass(/nav-active/);
+  await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveClass(/nav-active/);
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByRole("link", { name: "Play Field Command" })).toHaveAttribute("href", "./field-command.html");
   await page.getByRole("button", { name: "Replays", exact: true }).click();
@@ -50,7 +50,7 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   expect(seen).toHaveLength(0);
   await page.goto("/?view=privacy");
-  await page.getByRole("region", { name: "Privacy notice" }).getByRole("button", { name: "Enable analytics" }).click();
+  await page.getByRole("region", { name: "Privacy and analytics" }).getByRole("button", { name: "Enable analytics" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("echelon-analytics"))).toBe("on");
   await page.goto("/field-command.html?quick=1");
   await page.getByLabel("Battle speed").selectOption("4");

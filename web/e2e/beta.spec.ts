@@ -17,7 +17,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   await page.waitForTimeout(400);
   expect(outbound).toHaveLength(0);
   await page.getByRole("button",{name:"Enable analytics"}).click();
-  await page.getByRole("button",{name:"Home",exact:true}).click();
+  await page.getByRole("button",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(0);
   expect(outbound.some((url) => /\/(e|batch)\//.test(url))).toBe(true);
   await page.getByRole("button",{name:"Privacy and analytics"}).click();
@@ -29,14 +29,14 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   await page.waitForTimeout(400);
   expect(outbound.length).toBe(count);
   await page.getByRole("button",{name:"Enable analytics"}).click();
-  await page.getByRole("button",{name:"Home",exact:true}).click();
+  await page.getByRole("button",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(count);
 });
 
 test("feedback needs no account and Classic session loss has recovery", async ({page}) => {
   await page.goto("/");
   await page.getByRole("button",{name:"Privacy and analytics"}).click();
-  await expect(page.getByRole("region",{name:"Privacy notice"})).toContainText("off by default");
+  await expect(page.getByRole("region",{name:"Privacy and analytics"})).toContainText("off by default");
   await page.getByRole("button",{name:"Close"}).click();
   await page.getByRole("button",{name:"Give feedback"}).click();
   await page.getByLabel("Feedback rating").selectOption("5");

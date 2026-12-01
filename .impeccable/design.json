@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T18:25:00Z",
+  "title": "Design System: Echelon",
+  "extensions": {
+    "motion": [
+      { "name": "control-response", "value": "150ms ease-out", "purpose": "Engraved controls acknowledge hover and press. Reduced motion removes transform feedback." },
+      { "name": "briefing-arrival", "value": "440ms cubic-bezier(.2,.8,.3,1)", "purpose": "The landing briefing settles onto the campaign map." }
+    ],
+    "breakpoints": [
+      { "name": "stacked-briefing", "value": "900px" },
+      { "name": "draft-columns", "value": "860px" },
+      { "name": "wrapped-navigation", "value": "760px" }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "Campaign headquarters",
+    "overview": "The campaign map is the focal point. Workshop surfaces use matte olive, brass rules and restrained parchment. The interface follows a hierarchy of orders, army readiness and evidence.",
+    "keyCharacteristics": ["Map plate and inset briefing", "Tabular intelligence and after-action reports", "Engraved control feedback"],
+    "rules": [],
+    "dos": ["Use actual battlefield imagery", "Keep deploy beside the roster", "Preserve chart and status color semantics"],
+    "donts": ["Use ornament to conceal a control", "Play interface audio before opt-in"]
+  }
+}
