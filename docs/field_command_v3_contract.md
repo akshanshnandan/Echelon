@@ -29,3 +29,9 @@ Activities: `holding`, `marching`, `engaging`, `reloading`, `charging`, `withdra
 ## Time and compatibility
 
 Simulation advances in fixed `0.2` second ticks. Session playback speed multiplies the number of simulation ticks per wall-clock second; it does not alter per-tick combat, cooldown, energy or morale rules. Replay verification reconstructs the version-specific engine from actions and checks every frame and event. Historical v1/v2 recordings continue through their original engines.
+
+## Browser activation
+
+New Quick Battles, training battles, and drafted battles use v3. Shared challenges and rematches retain their recorded ruleset. Editing a historical challenge creates a new v3 draft. Saved armies store their draft version for validation, including compatibility with presets saved before version labels were added, and can be recruited into new v3 battles. Verified replay imports select the original ruleset and show only the inspection fields available for that version.
+
+Field Command v3 results use the existing v3 rules. Keep them separate from prior v1/v2 balance comparisons and the Command v4 research platform.

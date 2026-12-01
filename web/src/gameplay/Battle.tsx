@@ -2,11 +2,11 @@ import { playMenu } from "../MenuAudio";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
-import { centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point } from "./field";
-import { maps } from "./terrain";
+import { active, centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point, version } from "./field";
+import { groundAt, maps, patches } from "./terrain";
 import { FieldBook, FieldChart } from "./PlayerManual";
-import { BattleRegiment, CommandIcon, mayRally, RegimentInspection, observedRange, type EngineInspectionReader } from "./BattleHud";
-import { version2 } from "./rules-v2";
+import { BattleRegiment, CommandIcon, mayRally, RegimentInspection, observedRange, chargeStatus } from "./BattleHud";
+import { inspectUnit, version3 } from "./rules-v3";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "./map";
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
@@ -14,11 +14,13 @@ import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
 
 const lessons = [
-  "Select a blue formation on the map or roster.",
+  "A draft can leave slots empty. Select a blue formation on the map or roster.",
   "Right-click inside the blue deployment zone to move it. On touch, use Order.",
   "Select several formations with a drag box or Select all, then move them together inside the zone.",
   "Begin Battle, then pause with Space or the Pause button.",
   "While paused, right-click a red formation to order an engagement. Resume when ready.",
+  "Select cavalry, press C or tap Charge, then choose an enemy. The burst spends energy and starts recovery. Woods and marsh prevent charges.",
+  "Press R or tap Retreat, then choose a destination. Controlled withdrawal briefly leaves troops exposed. Energy recovers at rest.",
   "Watch the morale bar. Routed formations retreat. Select one and use Rally when enemies are clear.",
 ];
 const clock = (tick: number) => {
@@ -26,8 +28,8 @@ const clock = (tick: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
-export function Battle({ session, recording, tutorial, audio, onResult, onExit, exitLabel, inspectEngine }:
-  { session?: Session; recording?: Recording; tutorial: boolean; audio: FieldAudio; onResult: () => void; onExit: () => void; exitLabel: string; inspectEngine?: EngineInspectionReader }) {
+export function Battle({ session, recording, tutorial, audio, onResult, onExit, exitLabel }:
+  { session?: Session; recording?: Recording; tutorial: boolean; audio: FieldAudio; onResult: () => void; onExit: () => void; exitLabel: string }) {
   const replay = !!recording;
   const stream = recording ?? session!.recording;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,8 +45,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const redraw = useRef(true);
   const pace = useRef(replay ? 1 : defaultSpeed);
   const lesson = useRef(0);
-  const [touchOrder, setTouchOrder] = useState(false);
-  const [attackMode, setAttackMode] = useState(false);
+  const [orderMode, setOrderMode] = useState<"move" | "attack" | "charge" | "withdraw">();
   const [inspected, setInspected] = useState<number>();
   const pin = useRef<number | undefined>(undefined);
   function inspect(id?: number) { pin.current = id; setInspected(id); redraw.current = true; }
@@ -82,12 +83,33 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const [, refresh] = useState(0);
   const rerender = () => { redraw.current = true; refresh(n => n + 1); };
   const size = stream.setup.size;
-  const map = stream.version === version2 ? stream.setup.map ?? "crossroads" : undefined;
+  const map = stream.version === version ? undefined : stream.setup.map ?? "crossroads";
+  const tactical = !replay && stream.version === version3;
+  const targetMode = useRef(false);
+  targetMode.current = orderMode === "attack" || orderMode === "charge" || orderMode === "withdraw";
   const { events, frames } = stream;
   const end = frames.length - 1;
   const current = session?.field.frame ?? frames[Math.floor(replayAt.current)];
   const phase = current.phase;
   const picked = current.units.filter(unit => unit.alive && selected.current.includes(unit.id));
+  const selectedUnits = current.units.filter(unit => selected.current.includes(unit.id));
+  const ground = map ? patches(size, map) : [];
+  const retreatReason = phase !== "battle" ? "Begin the battle first." :
+    !selectedUnits.length ? "Select a friendly formation." :
+    selectedUnits.some(unit => !active(unit)) ? "Select formations that are still fit and not routing." : "";
+  const chargeReason = retreatReason || (tactical ? selectedUnits.map(unit => {
+    const status = chargeStatus(unit, current.tick, inspectUnit(unit, stream.version, current.tick), groundAt(ground, unit));
+    return status === "Charge ready" ? ""
+      : status === "Charging" ? "Cavalry is already charging." : status || "Select only cavalry to charge.";
+  }).find(Boolean) ?? "" : "");
+  function selectOrder(mode: NonNullable<typeof orderMode>) {
+    const reason = mode === "charge" ? chargeReason : mode === "withdraw" ? retreatReason : "";
+    const open = orderMode !== mode;
+    setOrderMode(open && !reason ? mode : undefined);
+    setPan(false);
+    setMessage(open ? reason ||
+      (mode === "charge" ? "Choose an enemy formation to charge." : mode === "withdraw" ? "Choose a withdrawal destination." : "") : "");
+  }
   const examined = current.units.find(unit => unit.id === (inspected ?? picked[0]?.id));
   const rollOver = current.units.find(unit => unit.id === hovered);
   const frameViewport = canvas.current ? { width: canvas.current.clientWidth, height: canvas.current.clientHeight } : undefined;
@@ -137,6 +159,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
 
   function choose(ids: number[], additive = false) {
     inspect();
+    setOrderMode(undefined);
     selected.current = additive ? [...new Set([...selected.current, ...ids])] : ids;
     setMessage("");
     if (ids.length && lesson.current === 0) lesson.current++;
@@ -158,18 +181,35 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     }
     if (accepted && !running.current) {
       for (const event of cursor.current.take(events, session.field.frame.tick)) {
-        if (event.type === "order" || event.type === "rally") playEvent(event);
+        if (["order", "rally", "charge", "withdraw"].includes(event.type)) playEvent(event);
       }
     }
     rerender();
     return accepted;
   }
 
-  function send(point: Point, endPoint: Point, shift: boolean, targetRequired = false) {
+  function send(point: Point, endPoint: Point, shift: boolean, mode?: typeof orderMode) {
     if (!session) return;
     const deploying = session.field.frame.phase === "deploy";
     const target = deploying ? undefined : closest(session.view.units.filter(unit => unit.side === "red" && unit.alive && !unit.routing), point, 2.4);
-    if (targetRequired && !target) { setMessage("Choose an enemy formation to attack."); return; }
+    const ids = selected.current;
+    if (mode === "charge" || mode === "withdraw") {
+      const reason = mode === "charge" ? chargeReason : retreatReason;
+      if (reason) { setMessage(reason); return; }
+      const { width, height } = dimensions(size);
+      if (mode === "charge" && !target) { setMessage("Choose an enemy formation that is still fighting."); return; }
+      if (mode === "withdraw" && (point.x < 2 || point.x > width - 2 || point.y < 2 || point.y > height - 2)) {
+        setMessage("Choose a destination inside the battlefield.");
+        return;
+      }
+      if (issue(mode === "charge" ? { type: "charge", ids, target: target!.id } : { type: "withdraw", ids, point })) {
+        setOrderMode(undefined);
+        if ((mode === "charge" && lesson.current === 5) || (mode === "withdraw" && lesson.current === 6)) lesson.current++;
+      }
+      return;
+    }
+    if (mode === "attack" && !target) { setMessage("Choose an enemy formation to attack."); return; }
+    setOrderMode(undefined);
     const facing = distance(point, endPoint) > 1.7 ? heading(point, endPoint) : undefined;
     const accepted = issue({ type: deploying ? "deploy" : "order", ids: selected.current, point, facing, target: target?.id, queue: shift });
     if (accepted && deploying && (lesson.current === 1 || (lesson.current === 2 && selected.current.length > 1))) lesson.current++;
@@ -213,12 +253,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (canvas.current && (redraw.current || tick !== paintedTick)) {
         const view = session?.view ?? sample(frames, tick);
         const focus = view.units.find(unit => unit.alive && unit.id === (observation.current ?? pin.current ?? selected.current[0]));
-        const range = focus && { id: focus.id, ...observedRange(focus, size, map, inspectEngine?.(focus, view.tick)) };
+        const range = focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, stream.version, view.tick)) };
         const overlay: Overlay = { range, selected: mode.clean ? [] : selected.current, liveOrders: session?.field.frame.units,
           clean: mode.clean, reduced: mode.reduced,
           fallen: fallen.update(events, frames, tick).slice(0, mode.reduced ? 48 : undefined) };
         const gesture = drag.current;
-        if (!mode.clean && session && (gesture?.order || hover.current) && selected.current.length) {
+        if (!mode.clean && session && !targetMode.current && (gesture?.order || hover.current) && selected.current.length) {
           const point = gesture?.order ? gesture.start : hover.current!.point;
           const facing = gesture?.order && distance(gesture.start, gesture.end) > 1.7 ? heading(gesture.start, gesture.end) : undefined;
           overlay.slots = session.field.slots(selected.current, point, facing, gesture?.shift ?? hover.current?.queue)?.map(slot => slot.point);
@@ -277,7 +317,10 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (event.repeat) return;
       if (event.code === "Space" && !target?.matches("button,a")) { event.preventDefault(); toggle(); }
       if (!replay && key === "o" && !event.ctrlKey && !event.metaKey && selected.current.length) {
-        event.preventDefault(); setTouchOrder(!touchOrder); setAttackMode(false); setPan(false);
+        event.preventDefault(); selectOrder("move");
+      }
+      if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r")) {
+        event.preventDefault(); selectOrder(key === "c" ? "charge" : "withdraw");
       }
       if (event.key === "Escape") {
         if (presentationRef.current.clean) present({ clean: false });
@@ -285,9 +328,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         hover.current = undefined;
         panStart.current = undefined;
         setPan(false);
-        setTouchOrder(false);
-        setAttackMode(false);
-        if (!touchOrder && !pan && !attackMode) choose([]);
+        setOrderMode(undefined);
+        setMessage("");
+        if (!orderMode && !pan) choose([]);
         redraw.current = true;
       }
       const group = /^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2];
@@ -318,7 +361,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     event.currentTarget.focus();
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = pointAt(event);
-    drag.current = { start: point, end: point, order: event.button === 2 || touchOrder, shift: event.shiftKey || queue };
+    drag.current = { start: point, end: point, order: event.button === 2 || !!orderMode, shift: event.shiftKey || queue };
     redraw.current = true;
   };
   const onUp = (event: ReactPointer<HTMLCanvasElement>) => {
@@ -328,8 +371,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     if (!gesture) return;
     const point = pointAt(event);
     if (gesture.order && session) {
-      send(gesture.start, point, gesture.shift, attackMode && event.button !== 2);
-      hover.current = undefined; setTouchOrder(false); setAttackMode(false); return;
+      send(gesture.start, point, gesture.shift, event.button === 2 && orderMode === "attack" ? undefined : orderMode);
+      hover.current = undefined; return;
     }
     const units = (session?.view ?? current).units;
     const candidates = units.filter(unit => unit.side === "blue" && unit.alive);
@@ -384,7 +427,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <button aria-pressed={eventLog} onClick={() => setEventLog(!eventLog)}>Log</button>
       </aside>}
       <dialog ref={manual} className="war-dialog" aria-label="Field Manual">
-        <button className="war-dialog-close" onClick={() => manual.current?.close()}>Close</button><FieldBook />
+        <button className="war-dialog-close" onClick={() => manual.current?.close()}>Close</button><FieldBook tactical={stream.version === version3} />
       </dialog>
       {mixer && <aside className="field-mixer">
         <label>Master <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={sound.volume}
@@ -407,13 +450,13 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           const position = pointAt(event);
           if (event.pointerType === "mouse") observe(closest((session?.view ?? current).units.filter(unit => unit.alive), position, 2.3)?.id);
           const previous = hover.current;
-          hover.current = event.pointerType === "mouse" && (event.altKey || touchOrder) ?
+          hover.current = event.pointerType === "mouse" && (event.altKey || orderMode === "move") ?
             { point: position, queue: event.shiftKey || queue } : undefined;
           if (previous || hover.current) redraw.current = true;
-          const orderPoint = hover.current?.point ?? (drag.current?.order ? drag.current.end : undefined);
+          const orderPoint = orderMode ? position : hover.current?.point ?? (drag.current?.order ? drag.current.end : undefined);
           const target = orderPoint && session?.view.units.some(unit =>
             unit.side === "red" && unit.alive && distance(unit, orderPoint) < 2.3);
-          const command = orderPoint ? (target ? "target" : "move") : "";
+          const command = orderPoint ? (orderMode !== "withdraw" && target ? "target" : "move") : "";
           if (event.currentTarget.dataset.command !== command) event.currentTarget.dataset.command = command;
         }} onPointerCancel={() => { drag.current = null; panStart.current = undefined; redraw.current = true; }}
         onPointerLeave={event => {
@@ -425,11 +468,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         onContextMenu={event => event.preventDefault()}
         onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
-        {lesson.current === 5 && <button onClick={() => {
-          lesson.current++;
+        {lesson.current >= 5 && <button onClick={() => {
+          lesson.current = lessons.length;
           fieldMetric("field_tutorial", stream.setup, { kind: "completed" });
           rerender();
-        }}>Done</button>}</aside>}
+        }}>{lesson.current === lessons.length - 1 ? "Done" : "Finish training"}</button>}</aside>}
       {message && <aside className="field-message" role="status">{message}</aside>}
       {guidance && phase === "deploy" && !tutorial && !replay && <aside className="field-lesson"><b>Set your line</b>
         {picked.length ? <>
@@ -443,11 +486,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <aside className="field-lesson"><span className="field-mouse-hint">Right-click to move or attack. Space pauses.</span>
           <span className="field-touch-hint">Select a regiment, tap Order, then tap its destination.</span>
           <button aria-label="Dismiss battle guidance" onClick={dismissGuidance}>Dismiss</button></aside>}
-      {rollOver && rollOver.id !== examined?.id && <aside className="field-observation"><RegimentInspection unit={rollOver} frame={current} size={size} map={map} reader={inspectEngine} brief /></aside>}
-      {eventLog && <aside className="field-log"><b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result"].includes(event.type)).slice(-8).reverse().map(event =>
+      {rollOver && rollOver.id !== examined?.id && <aside className="field-observation"><RegimentInspection unit={rollOver} frame={current} size={size} map={map} ruleset={stream.version} brief /></aside>}
+      {eventLog && <aside className="field-log"><b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result", "charge", "charge_hit", "withdraw"].includes(event.type)).slice(-8).reverse().map(event =>
         <div key={event.id}>{clock(event.tick)} · {event.unit === undefined ? event.type : `${catalog[current.units[event.unit].kind].name} · ${event.type}`}</div>)}</aside>}
       <nav className="field-camera" aria-label="Camera">
-        <button aria-pressed={pan} onClick={() => { setPan(!pan); setTouchOrder(false); }}>Pan</button>
+        <button aria-pressed={pan} onClick={() => { setPan(!pan); setOrderMode(undefined); setMessage(""); }}>Pan</button>
         <button aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
         <button onClick={() => { present({ cinematic: false }); camera.current = { x: 0, y: 0, zoom: 1 }; rerender(); }}>Fit</button>
@@ -461,17 +504,23 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <button onClick={() => seek(replayAt.current - 25)}>&minus;5s</button>
       <input aria-label="Replay position" type="range" min="0" max={end} step="1" value={Math.floor(replayAt.current)} onChange={event => seek(+event.target.value)} />
       <button onClick={() => seek(replayAt.current + 25)}>+5s</button><span>{clock(end)}</span>
-      {examined && <RegimentInspection unit={examined} frame={current} size={size} map={map} reader={inspectEngine} brief />}
+      {examined && <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} brief />}
     </footer> : <footer className="field-dock battle-command-deck">
       {picked.length > 1 ? <div className="regiment-inspection"><strong>{picked.length} formations selected</strong><span>{picked.reduce((total, unit) => total + unit.alive, 0)} fit personnel</span></div>
-        : <RegimentInspection unit={examined} frame={current} size={size} map={map} reader={inspectEngine} />}
+        : <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} />}
       <section className="battle-roster-section" aria-label="Formation orders">
         <div className="field-orderbar">
           <button onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
-          <button title="Move or assign an attack (O)" aria-label="Order" aria-pressed={touchOrder && !attackMode}
-            disabled={!picked.some(unit => !unit.routing)} onClick={() => { setTouchOrder(!touchOrder || attackMode); setAttackMode(false); setPan(false); }}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
-          <button title="Choose an enemy to attack" aria-pressed={attackMode}
-            disabled={phase !== "battle" || !picked.some(unit => !unit.routing)} onClick={() => { setAttackMode(!attackMode); setTouchOrder(!attackMode); setPan(false); }}><CommandIcon command="attack" />Attack</button>
+          <button title="Move or assign an attack (O)" aria-label="Order" aria-pressed={orderMode === "move"}
+            disabled={!picked.some(unit => !unit.routing)} onClick={() => selectOrder("move")}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
+          <button title="Choose an enemy to attack" aria-pressed={orderMode === "attack"}
+            disabled={phase !== "battle" || !picked.some(unit => !unit.routing)} onClick={() => selectOrder("attack")}><CommandIcon command="attack" />Attack</button>
+          {tactical && <>
+            <button title={chargeReason || "Choose an enemy to charge (C)"} aria-pressed={orderMode === "charge"} aria-keyshortcuts="C" disabled={!!chargeReason}
+              onClick={() => selectOrder("charge")}><CommandIcon command="charge" />Charge</button>
+            <button title={retreatReason || "Choose a withdrawal destination (R)"} aria-pressed={orderMode === "withdraw"} aria-keyshortcuts="R" disabled={!!retreatReason}
+              onClick={() => selectOrder("withdraw")}><CommandIcon command="withdraw" />Retreat</button>
+          </>}
           <button title="Queue the next order (Shift)" aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
           <button title="Cancel queued orders" disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
             onClick={() => issue({ type: "cancel", ids: selected.current })}><CommandIcon command="stop" />Stop</button>
@@ -479,7 +528,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             onClick={() => issue({ type: "rally", ids: selected.current })}><CommandIcon command="rally" />Rally</button>
         </div>
         <div className="field-roster">{current.units.filter(unit => unit.side === "blue").map((unit, index) =>
-          <BattleRegiment key={unit.id} unit={unit} index={index} active={selected.current.includes(unit.id)} frame={current} size={size} map={map} reader={inspectEngine}
+          <BattleRegiment key={unit.id} unit={unit} index={index} active={selected.current.includes(unit.id)} frame={current} size={size} map={map} ruleset={stream.version}
             onInspect={observe} onPick={shift => selected.current.includes(unit.id) && shift
               ? choose(selected.current.filter(id => id !== unit.id)) : choose([unit.id], shift)} />)}</div>
       </section>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { artillery, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
+import { artillery, catalog as catalogV1, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
 import { BattleRating } from "./BattleRating";
-import { validSetup, version, type Difficulty, type Setup } from "./field";
+import { version, type Difficulty, type Setup } from "./field";
 import { readRecording, report, type Recording } from "./recording";
 import { Session } from "./session";
-import { rulesV2 as catalog, version2 } from "./rules-v2";
+import { rulesV2, version2 } from "./rules-v2";
+import { legalArmyV3, validSetupForVersion, version3 } from "./rules-v3";
 import { doctrine } from "./commander-v2";
 import { maps } from "./terrain";
 import { fieldMetric } from "./telemetry";
@@ -34,7 +35,8 @@ function shared(): { setup: Setup; version: Recording["version"] } | null {
     const encoded = new URLSearchParams(location.search).get("challenge");
     if (!encoded || encoded.length > 2200) return null;
     const value = JSON.parse(atob(encoded));
-    return (value.version === version || value.version === version2) && validSetup(value.setup) &&
+    return (value.version === version || value.version === version2 || value.version === version3) &&
+      validSetupForVersion(value.setup, value.version) &&
       (!value.setup.map || Object.hasOwn(maps, value.setup.map)) ? { setup: value.setup, version: value.version } : null;
   } catch { return null; }
 }
@@ -55,7 +57,7 @@ export function Game() {
   });
   const [setup, setSetup] = useState(() => entry.challenge?.setup ?? quick(4));
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
-  const [session, setSession] = useState<Session | undefined>(() => entry.quick ? new Session(setup, version2) : undefined);
+  const [session, setSession] = useState<Session | undefined>(() => entry.quick ? new Session(setup, version3) : undefined);
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
@@ -67,12 +69,13 @@ export function Game() {
   const [candidate, setCandidate] = useState<UnitKind>();
   const [ratedSessions] = useState(() => new WeakSet<Session>());
   const [, refreshRating] = useState(0);
-  const [saved, setSaved] = useState<{ name: string; size: Size; budget: number; blue: UnitKind[] }[]>(() => {
+  const [saved, setSaved] = useState<{ name: string; size: Size; budget: number; blue: UnitKind[]; version?: Recording["version"] }[]>(() => {
     try {
       const value = JSON.parse(localStorage.getItem("field-armies") ?? "[]");
       return Array.isArray(value) ? value.filter(item => item && typeof item.name === "string" && sizes.includes(item.size)
         && Number.isInteger(item.budget) && item.budget >= item.size * 80 && item.budget <= item.size * 165
-        && legalArmy(item.blue, item.size, item.budget)).slice(0, 12) : [];
+        && (item.version === version3 ? legalArmyV3 : legalArmy)(item.blue, item.size, item.budget)
+        && [undefined, version, version2, version3].includes(item.version)).slice(0, 12) : [];
     } catch { return []; }
   });
   function store(next: typeof saved) {
@@ -81,7 +84,7 @@ export function Game() {
   }
   useEffect(() => () => audio.close(), [audio]);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
-  const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version2) => {
+  const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version3) => {
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
     setSetup(config); setDraftSlot(undefined); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
@@ -108,7 +111,7 @@ export function Game() {
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
     };
     return <main className="field-paper field-report dispatch-report">
-      <header><p>{maps[summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
+      <header><p>{maps[summary.version === version ? "crossroads" : summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
         <p>{summary.result?.reason} · {summary.duration}s</p></header>
       <div className="field-actions">
         <button className="field-primary" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
@@ -138,17 +141,25 @@ export function Game() {
     </main>;
   }
 
+  const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : version3;
+  const catalog = ruleset === version ? catalogV1 : rulesV2;
+  const previewMap = ruleset === version ? undefined : setup.map ?? "crossroads";
   const spend = setup.blue.reduce((sum, kind) => sum + catalog[kind].cost, 0);
   const personnel = setup.blue.reduce((sum, kind) => sum + catalog[kind].people, 0);
   const count = setup.blue.filter(artillery).length;
   const cap = Math.ceil(setup.size / 4);
-  const legal = legalArmy(setup.blue, setup.size, setup.budget);
   const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
-  const legalSetup = legal && validSetup(setup);
-  const recruit = (kind: UnitKind) => {
+  const legalSetup = validSetupForVersion(setup, ruleset);
+  const recruitLimit = (kind: UnitKind) => {
     const nextCost = spend + catalog[kind].cost - (replacing ? catalog[replacing].cost : 0);
     const nextArtillery = count + Number(artillery(kind)) - Number(!!replacing && artillery(replacing));
-    if ((!replacing && setup.blue.length >= setup.size) || nextCost > setup.budget || nextArtillery > cap) {
+    if (!replacing && setup.blue.length >= setup.size) return "Select a roster slot to replace.";
+    if (nextCost > setup.budget) return "This regiment would exceed the crown budget.";
+    if (nextArtillery > cap) return "This regiment would exceed the artillery limit.";
+    return "";
+  };
+  const recruit = (kind: UnitKind) => {
+    if (recruitLimit(kind)) {
       setCandidate(kind);
       return;
     }
@@ -163,13 +174,13 @@ export function Game() {
     </nav>
     <header className="recruit-brief">
       <div><h1>Recruit an army</h1><p>Choose your formations, then deploy at the edge of the field.</p>
-        <div className="recruit-factions"><span><i aria-hidden="true" /> Your army</span><span><i aria-hidden="true" /> Opposing army</span></div>
+        <div className="recruit-factions"><span><i aria-hidden="true" /> Your army ({setup.blue.length})</span><span><i aria-hidden="true" /> Opposing army ({setup.red.length})</span></div>
       </div>
       <div className="recruit-conditions">
-        <label>Battle size <select aria-label="Battle size" value={setup.size} onChange={event => {
+        <label>Formation limit <select aria-label="Battle size" value={setup.size} onChange={event => {
           setDraftSlot(undefined); setCandidate(undefined);
           setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map });
-        }}>{sizes.map(size => <option key={size} value={size}>{size}v{size}</option>)}</select></label>
+        }}>{sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Battlefield <select aria-label="Battle map" value={setup.map ?? "crossroads"} onChange={event =>
@@ -178,13 +189,13 @@ export function Game() {
         <span><strong>{setup.budget}</strong> crowns budget</span>
         <small>{doctrine[setup.difficulty]}</small>
       </div>
-      <figure aria-label={maps[setup.map ?? "crossroads"] + " battlefield preview"}>
-        <FieldChart size={setup.size} map={setup.map ?? "crossroads"} />
-        <figcaption>{maps[setup.map ?? "crossroads"]}</figcaption>
+      <figure aria-label={maps[previewMap ?? "crossroads"] + " battlefield preview"}>
+        <FieldChart size={setup.size} map={previewMap} />
+        <figcaption>{maps[previewMap ?? "crossroads"]}</figcaption>
       </figure>
     </header>
     {entry.invalid && <p role="alert">This Field Command challenge is invalid. Choose a new battle below.</p>}
-    {entry.challenge?.version === version && setup === entry.challenge.setup && <p>Shared challenge &middot; Field Command v1</p>}
+    {entry.challenge && setup === entry.challenge.setup && <p>Shared challenge &middot; Field Command {ruleset.split("-").at(-1)}. Editing the setup starts a new v3 battle.</p>}
     <section className="recruit-catalog" aria-labelledby="recruit-catalog-title">
       <div className="recruit-catalog-heading"><h2 id="recruit-catalog-title">Available regiments</h2>
         <p>{replacing ? `Replacing ${catalog[replacing].name}. Choose a regiment.` : setup.blue.length === setup.size
@@ -206,14 +217,15 @@ export function Game() {
         <span>{catalog[candidate].range} range</span><span>{catalog[candidate].cooldown}s reload</span>
         <span>{catalog[candidate].ammo ? `${catalog[candidate].ammo} ammunition` : "Melee"}</span>
         <span>{catalog[candidate].health} toughness</span><span>{catalog[candidate].speed} pace</span>
+        {recruitLimit(candidate) && <small>{recruitLimit(candidate)}</small>}
         </> : <span>Hover, focus or tap a regiment to read its specifications.</span>}</div>
     </section>
     <section className="recruit-tools">
       <details className="field-presets"><summary>Saved armies</summary>
         <div className="field-actions"><label>Preset name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
-          <button disabled={!validSetup(setup) || !presetName.trim()} onClick={() => {
+          <button disabled={!legalSetup || !presetName.trim()} onClick={() => {
             const name = presetName.trim();
-            store([{ name, size: setup.size, budget: setup.budget, blue: [...setup.blue] }, ...saved.filter(item => item.name !== name)].slice(0, 12));
+            store([{ name, size: setup.size, budget: setup.budget, blue: [...setup.blue], version: ruleset }, ...saved.filter(item => item.name !== name)].slice(0, 12));
             setPresetName("");
           }}>Save Army</button>
           {saved.map(item => <span key={item.name}><button onClick={() => {
@@ -256,9 +268,10 @@ export function Game() {
       <div className="recruit-roster-footer">
         <span aria-live="polite"><b>{setup.blue.length}/{setup.size}</b> formations &middot; <b>{personnel}</b> personnel &middot; <b>{setup.budget - spend}</b> crowns left &middot; <b>{count}/{cap}</b> artillery</span>
         <button className="field-primary" data-hq-cue="deploy" disabled={!legalSetup} onClick={() =>
-          start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
+          start(setup, "draft", ruleset)}>Deploy Army</button>
       </div>
-      {!legalSetup && <small>Fill every open slot within the budget and artillery limit.</small>}
+      {!legalSetup && <small>{setup.blue.length === 0 ? "Recruit at least one formation." :
+        "Keep both armies within the crown budget and artillery limit."}</small>}
     </section>
   </main>;
 }

@@ -45,11 +45,18 @@ async function completeBattle(
       legal.find((order) => order.kind === "ADVANCE") ??
       legal[0];
     const unit = current.state.units[chosen.unit_id];
+    // Hold mode submits on unit selection. Set a targeted mode before
+    // selecting the next formation so the previous turn cannot submit it.
+    const selectMode = chosen.kind === "HOLD" ? "advance" : chosen.kind.toLowerCase();
+    await page.getByTestId(`order-${selectMode}`).click();
     await page
       .getByTestId(`cell-${unit.position[0]}-${unit.position[1]}`)
       .click();
-    await page.getByTestId(`order-${chosen.kind.toLowerCase()}`).click();
-    if (chosen.kind !== "HOLD") {
+    const submitted = page.waitForResponse(response =>
+      response.url().endsWith(`/api/games/${game.id}/orders`) && response.request().method() === "POST");
+    if (chosen.kind === "HOLD") {
+      await page.getByTestId("order-hold").click();
+    } else {
       const target = Array.isArray(chosen.target)
         ? chosen.target
         : current.state.units[chosen.target as string].position;
@@ -58,6 +65,7 @@ async function completeBattle(
       ).toHaveClass(/legal/);
       await page.getByTestId(`cell-${target[0]}-${target[1]}`).click();
     }
+    expect((await submitted).ok()).toBe(true);
     turns++;
   }
   const finalState = (await (await page.request.get(`/api/games/${game.id}`)).json()) as Game;

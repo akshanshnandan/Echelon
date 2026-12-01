@@ -1,43 +1,41 @@
-import { artillery, catalog as rulesV1 } from "./catalog";
-import { distance, stepSeconds, type Frame, type Unit } from "./field";
+import { catalog as rulesV1, mounted } from "./catalog";
+import { distance, stepSeconds, type Frame, type Unit, version } from "./field";
+import { inspectUnit, version3, type FieldVersion, type UnitInspection, type UnitV3 } from "./rules-v3";
 import { rulesV2 } from "./rules-v2";
 import { groundAt, patches, type MapId } from "./terrain";
 import { type Size } from "./catalog";
 import { Portrait } from "./PlayerManual";
 
-// Display adapter for the published v3 inspectUnit contract. The v2 caller has no reader.
-export type EngineInspectionReader = (unit: Unit, tick: number) => Readonly<{
-  stamina: number | null;
-  activity: string | null;
-  chargeReady: boolean | null;
-  chargeActive: boolean | null;
-  minimumRange: number;
-  maximumRange: number;
-  reloadRemainingSeconds: number;
-}>;
-
-export function observedRange(unit: Unit, size: Size, map?: MapId, inspection?: ReturnType<EngineInspectionReader>) {
-  const spec = (map ? rulesV2 : rulesV1)[unit.kind];
-  const ground = map ? groundAt(patches(size, map), unit) : undefined;
-  const minimum = inspection?.minimumRange ?? (unit.ammo && artillery(unit.kind) ? (unit.kind === "siege" ? 9 : 6) : 0);
-  const maximum = inspection?.maximumRange ?? (unit.ammo || !spec.ammo ? spec.range : 2.8);
-  return { minimum, maximum, blocked: !!minimum && ground === "woods" };
+export function observedRange(unit: Unit, size: Size, map: MapId | undefined, reading: UnitInspection) {
+  const { minimumRange: minimum, maximumRange: maximum } = reading;
+  return { minimum, maximum, blocked: !!minimum && !!map && groundAt(patches(size, map), unit) === "woods" };
 }
 
-export function unitReading(unit: Unit, frame: Frame, size: Size, map?: MapId, reader?: EngineInspectionReader) {
-  const spec = (map ? rulesV2 : rulesV1)[unit.kind];
-  const recorded = reader?.(unit, frame.tick);
-  const reload = recorded?.reloadRemainingSeconds ?? Math.max(0, unit.ready - frame.tick) * stepSeconds;
-  const { minimum, maximum, blocked } = observedRange(unit, size, map, recorded);
-  const settling = !!map && minimum > 0 && frame.tick - unit.lastMove < (unit.kind === "siege" ? 10 : 6);
+export function chargeStatus(unit: Unit, tick: number, reading: UnitInspection, ground?: ReturnType<typeof groundAt>) {
+  if (!mounted(unit.kind) || reading.chargeReady === null || !unit.alive || unit.routing) return "";
+  if (reading.chargeActive) return "Charging";
+  if (reading.chargeReady) return ground === "woods" || ground === "marsh" ? "Charge blocked by woods or marsh" : "Charge ready";
+  const recovery = ((unit as UnitV3).chargeReady - tick) * stepSeconds;
+  return recovery > 0 ? `Charge recovery ${recovery.toFixed(1)}s` : "Charge requires 35 energy";
+}
+
+function unitReading(unit: Unit, frame: Frame, size: Size, map: MapId | undefined, ruleset: FieldVersion) {
+  const roster = ruleset === version ? rulesV1 : rulesV2;
+  const spec = roster[unit.kind];
+  const reading = inspectUnit(unit, ruleset, frame.tick);
+  const { minimum, maximum, blocked } = observedRange(unit, size, map, reading);
+  const settling = minimum > 0 && frame.tick - unit.lastMove < (unit.kind === "siege" ? 10 : 6);
   const order = unit.orders[0];
-  const target = order?.target === undefined ? undefined : frame.units.find(other => other.id === order.target);
-  const near = frame.units.some(enemy => enemy.side !== unit.side && enemy.alive && !enemy.routing
-    && distance(unit, enemy) >= minimum && distance(unit, enemy) <= maximum);
-  const activity = !unit.alive ? "Destroyed" : unit.routing ? "Routing" : frame.phase === "deploy" ? "Deploying"
-    : blocked ? "Artillery blocked by woods" : settling ? "Setting up guns" : reload > 0 ? (spec.ammo ? "Reloading" : "Recovering")
-    : frame.tick - unit.lastMove <= 1 ? "Moving" : near ? "Enemy in range" : target ? "Target out of reach" : "Holding";
-  return { spec, reload, minimum, maximum, blocked, activity: recorded?.activity ?? activity, order, target, recorded };
+  const target = order?.target === undefined ? undefined : frame.units[order.target];
+  const reload = reading.reloadRemainingSeconds;
+  const withdrawing = ruleset === version3 && (unit as UnitV3).withdrawalActive;
+  const activity = !reading.personnel ? "Destroyed" : unit.routing ? "Routing" : frame.phase === "deploy" ? "Deploying"
+    : reading.chargeActive ? withdrawing ? "Charging · Withdrawing" : "Charging"
+    : withdrawing ? "Withdrawing"
+    : blocked ? "Artillery blocked by woods" : settling ? "Setting up guns"
+    : reading.activity ? reading.activity[0].toUpperCase() + reading.activity.slice(1) : "";
+  return { spec, reading, reload, minimum, maximum, activity, order, target: target && roster[target.kind].name,
+    withdrawing, charge: chargeStatus(unit, frame.tick, reading, map && groundAt(patches(size, map), unit)) };
 }
 
 export function mayRally(unit: Unit, frame: Frame) {
@@ -45,37 +43,42 @@ export function mayRally(unit: Unit, frame: Frame) {
     && !frame.units.some(enemy => enemy.side === "red" && enemy.alive && !enemy.routing && distance(enemy, unit) < 13);
 }
 
-export function RegimentInspection({ unit, frame, size, map, brief, reader }: {
-  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; reader?: EngineInspectionReader;
+export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
+  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; ruleset: FieldVersion;
 }) {
   if (!unit) return <div className="regiment-inspection"><strong>Regiment orders</strong><small>Select a formation to inspect it.</small></div>;
-  const info = unitReading(unit, frame, size, map, reader);
+  const info = unitReading(unit, frame, size, map, ruleset);
   return <div className="regiment-inspection" data-army={unit.side}>
     <strong>{info.spec.name}</strong>
     <small>{unit.side === "red" ? "Enemy observation · " : ""}{info.spec.role}</small>
-    <span>{unit.alive} fit · {Math.round(unit.morale)} morale · {info.spec.ammo ? `${unit.ammo} ammo` : "Melee"}</span>
-    <span>{info.activity}{info.reload > 0 ? ` · ${info.reload.toFixed(1)}s` : ""}</span>
+    <span>{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
+    {(info.activity || info.reload > 0) && <span>{[info.activity, info.reload > 0 ? `Ready in ${info.reload.toFixed(1)}s` : ""].filter(Boolean).join(" · ")}</span>}
+    {info.reading.stamina !== null && <span>{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
+    <span>{info.minimum ? `${info.minimum}–` : ""}{info.maximum} range{info.reading.movementModifier !== null ? ` · ${Math.round(info.reading.movementModifier * 100)}% base pace` : ""}</span>
+    {!brief && info.reload > 0 && <progress aria-label="Reload progress"
+      value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
     {!brief && <>
-      {info.recorded?.stamina != null && <span>{Math.round(info.recorded.stamina)} energy{info.recorded.chargeActive ? " ? Charging" : info.recorded.chargeReady ? " ? Charge ready" : ""}</span>}
-      <span>{unit.killed} killed · {unit.wounded} wounded · {info.minimum ? `${info.minimum}–` : ""}{info.maximum} range</span>
+      <span>{unit.killed} killed &middot; {unit.wounded} wounded</span>
       {unit.side === "blue" && <span>{unit.orders.length} orders{info.order
-        ? info.target ? ` ? Engage ${rulesV1[info.target.kind].name}` : " ? Move" : ""}</span>}
+        ? info.target ? ` · Engage ${info.target}` : " · Move" : ""}</span>}
     </>}
   </div>;
 }
 
-export function BattleRegiment({ unit, index, active, frame, size, map, onPick, onInspect, reader }: {
+export function BattleRegiment({ unit, index, active, frame, size, map, onPick, onInspect, ruleset }: {
   unit: Unit; index: number; active: boolean; frame: Frame; size: Size; map?: MapId;
-  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; reader?: EngineInspectionReader;
+  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; ruleset: FieldVersion;
 }) {
-  const info = unitReading(unit, frame, size, map, reader);
+  const info = unitReading(unit, frame, size, map, ruleset);
   return <button className="battle-regiment" disabled={!unit.alive} aria-pressed={active} data-routing={unit.routing || undefined}
     onFocus={() => onInspect(unit.id)} onBlur={() => onInspect()} onMouseEnter={() => onInspect(unit.id)}
     onMouseLeave={() => onInspect()} onClick={event => onPick(event.shiftKey)}
     title={`${info.spec.name} · ${info.spec.role} · ${unit.alive} fit · ${Math.round(unit.morale)} morale · ${unit.ammo} ammo · ${info.activity}`}>
     <Portrait kind={unit.kind} /><span>{index + 1}. {info.spec.name}</span><small>{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} ammo` : ""}`}</small>
-    <progress className="regiment-fitness" aria-label="Fit personnel" value={unit.alive} max={info.spec.people} />
-    <progress className="regiment-morale" aria-label="Morale" value={unit.morale} max={info.spec.morale} />
+    <progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
+    <progress className="regiment-morale" aria-label="Morale" value={info.reading.morale} max={info.spec.morale} />
+    {info.charge && <small title={info.charge}>{info.charge}</small>}
+    {info.withdrawing && <small>Withdrawing</small>}
     {info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
   </button>;
 }
@@ -83,6 +86,8 @@ export function BattleRegiment({ unit, index, active, frame, size, map, onPick, 
 const commandPaths = {
   move: "M3 8h10m-4-4 4 4-4 4",
   attack: "M8 1v4m0 6v4M1 8h4m6 0h4M12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  charge: "M9 1 3 9h5l-1 6 6-8H8z",
+  withdraw: "M13 4H7a4 4 0 0 0 0 8h5m-3-3 3 3-3 3",
   stop: "M4 4h8v8H4z",
   rally: "M4 15V2l8 1-2 3 2 3-8-1",
 };
