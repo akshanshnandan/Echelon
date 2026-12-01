@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
-import { clamp, distance, heading, holdSeconds, stepSeconds, type Action, type Point } from "./field";
+import { clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point } from "./field";
+import { groundAt, maps, patches } from "./terrain";
+import { version2 } from "./rules-v2";
 import { mapView, paint, type Camera, type Overlay } from "./map";
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
@@ -41,15 +43,27 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const [queue, setQueue] = useState(false);
   const [eventLog, setEventLog] = useState(false);
   const [sound, setSound] = useState({ volume: audio.volume, muted: audio.muted, music: audio.music });
+  const [mixer, setMixer] = useState(false);
   const [message, setMessage] = useState("");
   const [, refresh] = useState(0);
   const rerender = () => refresh(n => n + 1);
   const size = stream.setup.size;
+  const map = stream.version === version2 ? stream.setup.map ?? "crossroads" : undefined;
   const { events, frames } = stream;
   const end = frames.length - 1;
   const current = session?.field.frame ?? frames[Math.floor(replayAt.current)];
   const phase = current.phase;
   const picked = current.units.filter(unit => unit.alive && selected.current.includes(unit.id));
+  const footing = map && picked.length === 1 ? groundAt(patches(size, map), picked[0]) : undefined;
+
+  function playEvent(event: Event) {
+    const width = dimensions(size).width;
+    const cam = camera.current;
+    const pan = event.point ? ((event.point.x + cam.x) / width - 0.5) * cam.zoom * 2 : 0;
+    const winner = frames.at(-1)?.result?.winner;
+    const cue = event.type === "result" ? winner === "blue" ? "victory" : winner === "red" ? "defeat" : "result" : event.type;
+    audio.play(cue, pan, event.id);
+  }
 
   function audioSettings(volume: number, muted: boolean) {
     audio.enable();
@@ -92,7 +106,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     if (accepted && action.type === "begin") { setRunning(true); canvas.current?.focus(); }
     if (accepted && !running.current) {
       for (const event of cursor.current.take(events, session.field.frame.tick)) {
-        if (event.type === "order" || event.type === "rally") audio.play(event.type);
+        if (event.type === "order" || event.type === "rally") playEvent(event);
       }
     }
     rerender();
@@ -142,7 +156,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       }
       let first = start;
       while (first > 0 && events[first - 1].tick >= tick - 6) first--;
-      if (canvas.current) paint(canvas.current, size, cam, view, tick, events.slice(first, start), overlay);
+      if (canvas.current) paint(canvas.current, size, cam, view, tick, events.slice(first, start), overlay, map);
       if (running.current) {
         if ((!replay && view.phase === "result") || (replay && tick >= frames.length - 1)) {
           setRunning(false);
@@ -150,8 +164,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             onResult();
             return;
           }
-          for (const event of cursor.current.take(events, tick)) if (event.type === "result") audio.play(event.type);
-        } else for (const event of cursor.current.take(events, tick)) audio.play(event.type);
+          for (const event of cursor.current.take(events, tick)) if (event.type === "result") playEvent(event);
+        } else for (const event of cursor.current.take(events, tick)) playEvent(event);
       }
       if (now - lastHud >= 110) { lastHud = now; rerender(); }
       request = requestAnimationFrame(animate);
@@ -224,7 +238,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   return <main className="field-battle">
     <header className="field-hud">
       <button onClick={onExit}>{exitLabel}</button>
-      <strong>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Crossroads" : "Paused"}</strong>
+      <strong>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? maps[map ?? "crossroads"] : "Paused"}</strong>
       <span className="field-clock">{clock(current.tick)}</span>
       <span className="field-control" title={`Accumulate ${holdSeconds(size)} seconds of uncontested control`}>
         <b>{clock(current.control.blue)}</b> · <em>{clock(current.control.red)}</em> / {clock(holdSeconds(size) / stepSeconds)}
@@ -238,10 +252,14 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={sound.volume}
         onChange={event => audioSettings(+event.target.value, sound.muted)} />
       <button aria-pressed={sound.music} onClick={() => { audio.enable(); audio.setMusic(!sound.music); setSound({ ...sound, music: audio.music }); }}>Music</button>
+      <button aria-expanded={mixer} onClick={() => setMixer(!mixer)}>Mix</button>
       <button aria-pressed={eventLog} onClick={() => setEventLog(!eventLog)}>Log</button>
     </header>
     <section className="field-stage">
-      <canvas ref={canvas} aria-label="Crossroads battlefield" tabIndex={0} onPointerDown={onDown} onPointerUp={onUp}
+      {mixer && <aside className="field-mixer">{(Object.keys(audio.levels) as (keyof FieldAudio["levels"])[]).map(track =>
+        <label key={track}>{track}<input type="range" aria-label={`${track} level`} min="0" max="1" step="0.05"
+          value={audio.levels[track]} onChange={event => { audio.setLevel(track, +event.target.value); rerender(); }} /></label>)}</aside>}
+      <canvas ref={canvas} aria-label={`${maps[map ?? "crossroads"]} battlefield`} tabIndex={0} onPointerDown={onDown} onPointerUp={onUp}
         onPointerMove={event => {
           if (panStart.current) {
             const origin = panStart.current;
@@ -261,6 +279,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
         {lesson.current === 5 && <button onClick={() => { lesson.current++; rerender(); }}>Done</button>}</aside>}
       {message && <aside className="field-message" role="status">{message}</aside>}
+      {phase === "deploy" && map && !tutorial && <aside className="field-lesson"><b>{maps[map]}</b>Roads speed movement. Woods slow movement, shield against ranged fire and silence artillery inside. Marsh slows movement and breaks charges.</aside>}
       {eventLog && <aside className="field-log"><b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result"].includes(event.type)).slice(-8).reverse().map(event =>
         <div key={event.id}>{clock(event.tick)} · {event.unit === undefined ? event.type : `${catalog[current.units[event.unit].kind].name} · ${event.type}`}</div>)}</aside>}
       <nav className="field-camera" aria-label="Camera">
@@ -280,7 +299,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <button aria-pressed={touchOrder} disabled={!picked.length} onClick={() => { setTouchOrder(!touchOrder); setPan(false); }}>Order</button>
         <button aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
         <button disabled={!picked.some(unit => unit.routing)} onClick={() => issue({ type: "rally", ids: selected.current })}>Rally</button>
-        <span className="field-inspector">{picked.length === 1 ? `${picked[0].alive} fit · ${Math.round(picked[0].morale)} morale · ${picked[0].ammo} ammo · ${picked[0].orders.length} orders`
+        <span className="field-inspector">{picked.length === 1 ? `${picked[0].alive} fit · ${Math.round(picked[0].morale)} morale · ${picked[0].ammo} ammo · ${picked[0].orders.length} orders${footing ? ` · ${footing}` : ""}`
           : picked.length > 1 ? `${picked.length} formations selected` : "Select formations to issue orders"}</span>
       </div>
       <div className="field-roster">{current.units.filter(unit => unit.side === "blue").map((unit, i) =>

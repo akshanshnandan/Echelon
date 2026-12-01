@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { artillery, budgetFor, catalog, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
+import { artillery, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
 import { validSetup, version, type Difficulty, type Setup } from "./field";
 import { readRecording, report, type Recording } from "./recording";
 import { Session } from "./session";
+import { rulesV2 as catalog, version2 } from "./rules-v2";
+import { doctrine } from "./commander-v2";
+import { maps } from "./terrain";
 import "./field.css";
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
 const quick = (size: Size, difficulty: Difficulty = "Cadet"): Setup => ({
-  size, budget: budgetFor(size), blue: draft("Vanguard", size), red: draft("Bulwark", size), difficulty,
+  size, budget: budgetFor(size), blue: draft("Vanguard", size), red: draft("Bulwark", size), difficulty, map: "crossroads",
 });
 const challenges: { name: string; brief: string; setup: Setup }[] = [
   { name: "Break the Battery", brief: "Use the flanks to get inside the guns’ minimum range.", setup: {
@@ -25,7 +28,8 @@ function shared(): Setup | null {
     const encoded = new URLSearchParams(location.search).get("challenge");
     if (!encoded || encoded.length > 2200) return null;
     const value = JSON.parse(atob(encoded));
-    return value.version === version && validSetup(value.setup) ? value.setup : null;
+    return (value.version === version || value.version === version2) && validSetup(value.setup) &&
+      (!value.setup.map || Object.hasOwn(maps, value.setup.map)) ? value.setup : null;
   } catch { return null; }
 }
 
@@ -48,26 +52,39 @@ export function Game() {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const [audio] = useState(() => new FieldAudio());
+  const [presetName, setPresetName] = useState("");
+  const [saved, setSaved] = useState<{ name: string; size: Size; budget: number; blue: UnitKind[] }[]>(() => {
+    try {
+      const value = JSON.parse(localStorage.getItem("field-armies") ?? "[]");
+      return Array.isArray(value) ? value.filter(item => item && typeof item.name === "string" && sizes.includes(item.size)
+        && Number.isInteger(item.budget) && item.budget >= item.size * 80 && item.budget <= item.size * 165
+        && legalArmy(item.blue, item.size, item.budget)).slice(0, 12) : [];
+    } catch { return []; }
+  });
+  function store(next: typeof saved) {
+    localStorage.setItem("field-armies", JSON.stringify(next));
+    setSaved(next);
+  }
   useEffect(() => () => audio.close(), [audio]);
   const start = (config: Setup, training = false) => {
-    setSetup(config); setSession(new Session(config)); setView("battle"); setTutorial(training); setLink(""); setCopied(false); setImported(undefined);
+    setSetup(config); setSession(new Session(config, version2)); setView("battle"); setTutorial(training); setLink(""); setCopied(false); setImported(undefined);
   };
   if ((view === "battle" && session) || (view === "replay" && (imported || session))) return <Battle key={view}
     session={view === "battle" ? session : undefined} recording={view === "replay" ? imported ?? session?.recording : undefined}
     tutorial={view === "battle" && tutorial} audio={audio}
-    onResult={() => { setView("report"); setTimeout(() => audio.play("result"), 100); }}
+    onResult={() => { setView("report"); setTimeout(() => audio.play(session?.field.frame.result?.winner === "blue" ? "victory" : session?.field.frame.result?.winner === "red" ? "defeat" : "result"), 100); }}
     exitLabel={view === "replay" && !imported ? "Report" : "Draft"}
     onExit={() => { setView(view === "replay" && !imported ? "report" : "draft"); setImported(undefined); }} />;
   if (view === "report" && session) {
-    const summary = report(session.field.setup, session.field.frame, session.field.events);
+    const summary = report(session.field.setup, session.field.frame, session.field.events, session.recording.version);
     const share = async () => {
       const url = new URL(location.href);
-      url.searchParams.set("challenge", btoa(JSON.stringify({ version, setup: session.field.setup })));
+      url.searchParams.set("challenge", btoa(JSON.stringify({ version: session.recording.version, setup: session.field.setup })));
       setLink(url.href);
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
     };
     return <main className="field-paper">
-      <header><p>Crossroads · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
+      <header><p>{maps[summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
         <p>{summary.result?.reason} · {summary.duration}s</p></header>
       <div className="field-actions">
         <button className="field-primary" onClick={() => start(setup)}>Rematch</button>
@@ -79,8 +96,8 @@ export function Game() {
       {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
       <div className="field-summary">{summary.armies.map(army => <section key={army.side}>
         <h2>{army.side === "blue" ? "Blue army" : "Red army"}</h2>
-        <dl>{Object.entries(army).filter(([key]) => key !== "side").map(([key, value]) =>
-          <div key={key}><dt>{key === "controlSeconds" ? "Objective control (s)" : key === "inflicted" ? "Casualties inflicted" : key === "survivors" ? "Fit survivors" : key}</dt><dd>{value}</dd></div>)}</dl>
+        <dl>{Object.entries(army).filter(([key]) => key !== "side" && key !== "inflicted").map(([key, value]) =>
+          <div key={key}><dt>{({ controlSeconds: "Objective control (s)", enemyKilled: "Enemy killed", enemyWounded: "Enemy wounded", survivors: "Fit survivors" } as Record<string, string>)[key] ?? key}</dt><dd>{value}</dd></div>)}</dl>
       </section>)}</div>
       <div className="field-table"><table><caption>Formation performance</caption><thead><tr>
         {["Formation", "Start", "Killed", "Wounded", "Fit", "Enemy killed", "Enemy wounded", "Shots", "Routes", "Rallies", "Status"].map(label => <th key={label}>{label}</th>)}
@@ -98,9 +115,9 @@ export function Game() {
   const cap = Math.ceil(setup.size / 4);
   const legal = legalArmy(setup.blue, setup.size, setup.budget);
   return <main className="field-paper">
-    <header><p>Echelon</p><h1>Field Command</h1><p>Secure the Crossroads or break the opposing army.</p></header>
+    <header><p>Echelon</p><h1>Field Command</h1><p>Hold the central objective or break the opposing army.</p></header>
     <div className="field-actions">
-      <button className="field-primary" onClick={() => start(quick(setup.size, setup.difficulty))}>Quick Battle</button>
+      <button className="field-primary" onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map })}>Quick Battle</button>
       <button onClick={() => start(quick(4), true)}>Field Training</button>
       {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup)}>{challenge.name}</button>)}
     </div>
@@ -118,16 +135,31 @@ export function Game() {
     <section className="field-draft">
       <h2>Draft your army</h2>
       <div className="field-actions">
-        <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => setSetup(quick(+event.target.value as Size, setup.difficulty))}>
+        <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map })}>
           {sizes.map(size => <option key={size} value={size}>{size}v{size}</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
+        <label>Map <select aria-label="Battle map" value={setup.map ?? "crossroads"} onChange={event => setSetup({ ...setup, map: event.target.value as Setup["map"] })}>
+          {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <label>Budget <input type="number" min={setup.size * 80} max={setup.size * 165} value={setup.budget} onChange={event => {
           const budget = +event.target.value;
           setSetup({ ...setup, budget, red: draft("Bulwark", setup.size, budget) });
         }}/></label>
         {Object.keys(presets).map(preset => <button key={preset} onClick={() => setSetup({ ...setup, blue: draft(preset, setup.size, setup.budget) })}>{preset}</button>)}
         <button onClick={() => setSetup({ ...setup, blue: [] })}>Clear</button>
+      </div>
+      <p>{doctrine[setup.difficulty]}</p>
+      <div className="field-actions">
+        <label>Preset name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
+        <button disabled={!validSetup(setup) || !presetName.trim()} onClick={() => {
+          const name = presetName.trim();
+          store([{ name, size: setup.size, budget: setup.budget, blue: [...setup.blue] }, ...saved.filter(item => item.name !== name)].slice(0, 12));
+          setPresetName("");
+        }}>Save Army</button>
+        {saved.map(item => <span key={item.name}>
+          <button onClick={() => setSetup({ ...setup, size: item.size, budget: item.budget, blue: [...item.blue], red: draft("Bulwark", item.size, item.budget) })}>{item.name}</button>
+          <button aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>×</button>
+        </span>)}
       </div>
       <p aria-live="polite">{setup.blue.length}/{setup.size} formations · {personnel} personnel · {spend}/{setup.budget} crowns · {count}/{cap} artillery</p>
       <div className="field-actions">{setup.blue.map((kind, index) => <button key={index} title="Remove formation" onClick={() => setSetup({
