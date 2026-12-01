@@ -2,6 +2,8 @@ import { Field, stepSeconds, version, type Action, type Setup } from "./field";
 import { advance, sample, snapshot, type Recording } from "./recording";
 import { FieldV2 } from "./field-v2";
 import { version2 } from "./rules-v2";
+import { version3 } from "./rules-v3";
+import { FieldV3 } from "./field-v3";
 
 export class Session {
   field: Field;
@@ -9,7 +11,7 @@ export class Session {
   remainder = 0;
 
   constructor(setup: Setup, private ruleset: Recording["version"] = version) {
-    this.field = ruleset === version2 ? new FieldV2(setup) : new Field(setup);
+    this.field = ruleset === version3 ? new FieldV3(setup) : ruleset === version2 ? new FieldV2(setup) : new Field(setup);
     this.frames = [snapshot(this.field.frame)];
   }
 

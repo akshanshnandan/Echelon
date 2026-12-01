@@ -1,0 +1,70 @@
+import { artillery, catalog, mounted, sizes, type Size, type UnitKind } from "./catalog";
+import { stepSeconds, validSetup, type Point, type Setup, type Unit } from "./field";
+import { rulesV2, version2 } from "./rules-v2";
+import { version } from "./field";
+
+export const version3 = "field-command-v3";
+export type FieldVersion = typeof version | typeof version2 | typeof version3;
+export type Activity = "holding" | "marching" | "engaging" | "reloading" | "charging" |
+  "withdrawing" | "exhausted" | "routing";
+export type TacticalAction =
+  | { type: "charge"; ids: number[]; target: number }
+  | { type: "withdraw"; ids: number[]; point: Point };
+export type UnitV3 = Unit & {
+  energy: number; activity: Activity; chargeUntil: number; chargeReady: number;
+  chargeTarget: number | null; withdrawalUntil: number; withdrawalActive: boolean;
+  movementModifier: number;
+};
+
+// IDs are dense array indices: Blue 0..blue.length-1, then Red through total-1.
+// They never change during a battle, even when a formation is destroyed.
+export function formationId(side: "blue" | "red", slot: number, blueCount: number) {
+  return side === "blue" ? slot : blueCount + slot;
+}
+
+export function legalArmyV3(army: readonly UnitKind[], size: Size, budget: number): boolean {
+  return Array.isArray(army) && sizes.includes(size) && army.length >= 1 && army.length <= size &&
+    army.every(kind => Object.hasOwn(catalog, kind)) &&
+    army.reduce((sum: number, kind: UnitKind) => sum + catalog[kind].cost, 0) <= budget &&
+    army.filter(artillery).length <= Math.ceil(size / 4);
+}
+
+export function validSetupV3(setup: Setup): boolean {
+  return !!setup && sizes.includes(setup.size) && Number.isInteger(setup.budget) &&
+    setup.budget >= setup.size * 80 && setup.budget <= setup.size * 165 &&
+    ["Cadet", "Officer", "Veteran"].includes(setup.difficulty) &&
+    legalArmyV3(setup.blue, setup.size, setup.budget) &&
+    legalArmyV3(setup.red, setup.size, setup.budget);
+}
+
+export function validSetupForVersion(setup: Setup, ruleset: FieldVersion): boolean {
+  return ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
+}
+
+export type UnitInspection = Readonly<{
+  id: number; side: "blue" | "red"; kind: UnitKind; personnel: number;
+  morale: number; stamina: number | null; ammunition: number;
+  minimumRange: number; maximumRange: number; movementModifier: number | null;
+  reloadRemainingSeconds: number; activity: Activity | null;
+  chargeReady: boolean | null; chargeActive: boolean | null;
+}>;
+
+export function inspectUnit(unit: Unit | UnitV3, ruleset: FieldVersion, tick: number): UnitInspection {
+  const rules = ruleset === version ? catalog : rulesV2;
+  const spec = rules[unit.kind];
+  const ranged = unit.ammo > 0;
+  const minimumRange = ranged && artillery(unit.kind) ? unit.kind === "siege" ? 9 : 6 : 0;
+  const maximumRange = ranged || spec.ammo === 0 ? spec.range : 2.8;
+  const isV3 = ruleset === version3;
+  const v3 = isV3 ? unit as UnitV3 : null;
+  return Object.freeze({
+    id: unit.id, side: unit.side, kind: unit.kind, personnel: unit.alive,
+    morale: unit.morale, stamina: v3?.energy ?? null, ammunition: unit.ammo,
+    minimumRange, maximumRange,
+    movementModifier: v3?.movementModifier ?? null, reloadRemainingSeconds: Math.max(0, unit.ready - tick) * stepSeconds,
+    activity: v3?.activity ?? null,
+    chargeReady: v3 ? mounted(unit.kind) && !unit.routing && unit.alive > 0 &&
+      v3.energy >= 35 && tick >= v3.chargeReady && tick >= v3.chargeUntil : null,
+    chargeActive: v3 ? tick < v3.chargeUntil : null,
+  });
+}
