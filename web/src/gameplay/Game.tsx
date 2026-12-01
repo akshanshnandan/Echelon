@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { artillery, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
+import { BattleRating } from "./BattleRating";
 import { validSetup, version, type Difficulty, type Setup } from "./field";
 import { readRecording, report, type Recording } from "./recording";
 import { Session } from "./session";
@@ -58,6 +59,9 @@ export function Game() {
   const [copied, setCopied] = useState(false);
   const [audio] = useState(() => new FieldAudio());
   const [presetName, setPresetName] = useState("");
+  const [draftSlot, setDraftSlot] = useState<number>();
+  const [ratedSessions] = useState(() => new WeakSet<Session>());
+  const [, refreshRating] = useState(0);
   const [saved, setSaved] = useState<{ name: string; size: Size; budget: number; blue: UnitKind[] }[]>(() => {
     try {
       const value = JSON.parse(localStorage.getItem("field-armies") ?? "[]");
@@ -75,7 +79,7 @@ export function Game() {
   const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version2) => {
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
-    setSetup(config); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
+    setSetup(config); setDraftSlot(undefined); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
   };
   if ((view === "battle" && session) || (view === "replay" && (imported || session))) return <Battle key={view}
     session={view === "battle" ? session : undefined} recording={view === "replay" ? imported ?? session?.recording : undefined}
@@ -98,7 +102,7 @@ export function Game() {
       setLink(url.href);
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
     };
-    return <main className="field-paper">
+    return <main className="field-paper field-report">
       <header><p>{maps[summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
         <p>{summary.result?.reason} · {summary.duration}s</p></header>
       <div className="field-actions">
@@ -109,8 +113,11 @@ export function Game() {
         <button onClick={() => void share()}>Share Challenge</button>
       </div>
       {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
-      <div className="field-summary">{summary.armies.map(army => <section key={army.side}>
-        <h2>{army.side === "blue" ? "Blue army" : "Red army"}</h2>
+      <div className="field-summary">{summary.armies.map(army => <section key={army.side} className={`field-report-army ${army.side}`}>
+        <h2>{army.side === "blue" ? "Your army" : "Opposing army"}</h2>
+        <div className="field-personnel" role="img" aria-label={`${army.survivors} fit, ${army.wounded} wounded, ${army.killed} killed`}>
+          <span style={{ flex: army.survivors }} /><span style={{ flex: army.wounded }} /><span style={{ flex: army.killed }} />
+        </div>
         <dl>{Object.entries(army).filter(([key]) => key !== "side" && key !== "inflicted").map(([key, value]) =>
           <div key={key}><dt>{({ controlSeconds: "Objective control (s)", enemyKilled: "Enemy killed", enemyWounded: "Enemy wounded", survivors: "Fit survivors" } as Record<string, string>)[key] ?? key}</dt><dd>{value}</dd></div>)}</dl>
       </section>)}</div>
@@ -121,6 +128,7 @@ export function Game() {
         <td>{unit.inflictedKilled}</td><td>{unit.inflictedWounded}</td><td>{unit.ammunition}</td><td>{unit.routes}</td><td>{unit.rallies}</td>
         <td>{unit.destroyed ? "Destroyed" : unit.routing ? "Routing" : "In formation"}</td>
       </tr>)}</tbody></table></div>
+      <BattleRating sent={ratedSessions.has(session)} onSent={() => { ratedSessions.add(session); refreshRating(n => n + 1); }} />
     </main>;
   }
 
@@ -129,6 +137,7 @@ export function Game() {
   const count = setup.blue.filter(artillery).length;
   const cap = Math.ceil(setup.size / 4);
   const legal = legalArmy(setup.blue, setup.size, setup.budget);
+  const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
   return <main className="field-paper">
     <header>
       <nav className="field-actions field-links" aria-label="Echelon navigation">
@@ -144,6 +153,7 @@ export function Game() {
       <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
       {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
     </div>
+    <p className="field-hint">First battle? Field Training walks through selection, deployment, and your first attack.</p>
     <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
       const file = event.target.files?.[0];
       event.target.value = "";
@@ -158,7 +168,10 @@ export function Game() {
     <section className="field-draft">
       <h2>Draft your army</h2>
       <div className="field-actions">
-        <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map })}>
+        <label>Size <select aria-label="Battle size" value={setup.size} onChange={event => {
+          setDraftSlot(undefined);
+          setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map });
+        }}>
           {sizes.map(size => <option key={size} value={size}>{size}v{size}</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
@@ -168,8 +181,8 @@ export function Game() {
           const budget = +event.target.value;
           setSetup({ ...setup, budget, red: draft("Bulwark", setup.size, budget) });
         }}/></label>
-        {Object.keys(presets).map(preset => <button key={preset} onClick={() => setSetup({ ...setup, blue: draft(preset, setup.size, setup.budget) })}>{preset}</button>)}
-        <button onClick={() => setSetup({ ...setup, blue: [] })}>Clear</button>
+        {Object.keys(presets).map(preset => <button key={preset} onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: draft(preset, setup.size, setup.budget) }); }}>{preset}</button>)}
+        <button onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: [] }); }}>Clear</button>
       </div>
       <p>{doctrine[setup.difficulty]}</p>
       <div className="field-actions">
@@ -180,29 +193,50 @@ export function Game() {
           setPresetName("");
         }}>Save Army</button>
         {saved.map(item => <span key={item.name}>
-          <button onClick={() => setSetup({ ...setup, size: item.size, budget: item.budget, blue: [...item.blue], red: draft("Bulwark", item.size, item.budget) })}>{item.name}</button>
+          <button onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, size: item.size, budget: item.budget, blue: [...item.blue], red: draft("Bulwark", item.size, item.budget) }); }}>{item.name}</button>
           <button aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>×</button>
         </span>)}
       </div>
-      <p aria-live="polite">{setup.blue.length}/{setup.size} formations · {personnel} personnel · {spend}/{setup.budget} crowns · {count}/{cap} artillery</p>
-      <div className="field-actions">{setup.blue.map((kind, index) => <button key={index} title="Remove formation" onClick={() => setSetup({
-        ...setup, blue: setup.blue.filter((_, i) => i !== index),
-      })}>{catalog[kind].art} {catalog[kind].name} ×</button>)}</div>
+      <div className="field-muster" aria-live="polite">
+        <span><b>{setup.blue.length}/{setup.size}</b> formations</span><span><b>{personnel}</b> personnel</span>
+        <span><b>{setup.budget - spend}</b> crowns left</span><span><b>{count}/{cap}</b> artillery</span>
+      </div>
+      <p className="field-hint">{replacing ? `Choose a replacement for ${catalog[replacing].name}.`
+        : setup.blue.length ? "Select a roster slot to replace its formation." : "Choose formations below to fill your army."}</p>
+      <div className="field-actions">{setup.blue.map((kind, index) => <span key={index} className="field-draft-slot">
+        <button aria-pressed={draftSlot === index} onClick={() => setDraftSlot(draftSlot === index ? undefined : index)}>
+          <span aria-hidden="true">{catalog[kind].art} </span>{index + 1}. {catalog[kind].name}
+        </button>
+        <button aria-label={`Remove formation ${index + 1}: ${catalog[kind].name}`} onClick={() => {
+          setDraftSlot(undefined);
+          setSetup({ ...setup, blue: setup.blue.filter((_, i) => i !== index) });
+        }}>×</button>
+      </span>)}</div>
       <div className="field-catalog">{(Object.keys(catalog) as UnitKind[]).map(kind => {
         const spec = catalog[kind];
-        return <button key={kind} disabled={setup.blue.length >= setup.size || spend + spec.cost > setup.budget || (artillery(kind) && count >= cap)}
-          onClick={() => setSetup({ ...setup, blue: [...setup.blue, kind] })}>
+        const nextCost = spend + spec.cost - (replacing ? catalog[replacing].cost : 0);
+        const nextGuns = count + Number(artillery(kind)) - Number(!!replacing && artillery(replacing));
+        return <button key={kind} disabled={(!replacing && setup.blue.length >= setup.size) || nextCost > setup.budget || nextGuns > cap}
+          onClick={() => {
+            setSetup({ ...setup, blue: replacing ? setup.blue.map((existing, index) => index === draftSlot ? kind : existing) : [...setup.blue, kind] });
+            setDraftSlot(undefined);
+          }}>
           <b>{spec.art} {spec.name} <span>{spec.cost}</span></b><span>{spec.role}</span>
           <small>{spec.people} personnel · {spec.health} toughness · {spec.morale} morale</small>
           <small>{spec.speed} pace · {spec.range} range · {spec.damage} power</small>
           <small>{spec.cooldown}s cooldown · {spec.ammo || "Melee"}{spec.ammo ? " ammo" : ""}</small>
         </button>;
       })}</div>
-      <button className="field-primary" disabled={!legal || !validSetup(setup)} onClick={() =>
-        start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
+      <div className="field-actions field-draft-footer">
+        <span>{legal && validSetup(setup) ? "Army ready for deployment" : "Fill every roster slot within the budget and artillery limit."}</span>
+        <button className="field-primary" disabled={!legal || !validSetup(setup)} onClick={() =>
+          start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
+      </div>
     </section>
     <details><summary>Controls</summary><p>Click to select, drag a box to select several, and right-click to move or engage. Drag with the right button to set facing.
-      Hold Shift to queue orders. Ctrl+1–5 saves a group. Press its number to recall it. Space pauses, WASD pans, the wheel zooms, and Escape cancels orders.</p>
+      Hold Shift to queue orders. Ctrl+1–5 saves a group. Press its number to recall it. Space pauses, WASD pans, and the wheel zooms toward the pointer.
+      Escape clears your selection. Stop cancels queued orders for the selected formations.</p>
+      <p>Roads speed movement. Woods slow movement, shield against ranged fire, and silence artillery inside. Marsh slows movement and breaks charges.</p>
       <p>On touch, select on the map or roster, then use Order and tap a destination. Use Select all for group movement and Pan to move the camera.</p></details>
   </main>;
 }

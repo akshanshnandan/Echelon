@@ -51,6 +51,12 @@ Two headless Chromium samples against the production container at 1280×800 meas
 
 Local regression coverage passed 84 Python tests, 33 Vitest tests, all 24 legacy browser cases including ONNX, and eight Field Command browser checks against the production image. The legacy browser cases were split across local servers to respect the API's per-IP session quota.
 
+### Phase 28 player experience
+
+The HUD labels objective progress and shows roster strength. Deployment previews distinguish legal slots from blocked placements, and the map shows queued orders immediately. Escape clears selection and gesture modes. Stop clears orders. Pointer zoom stays anchored, and a full draft supports replacing a single slot. The report compares personnel and offers an optional rating using the existing feedback endpoint.
+
+The production-browser profile drove complete 4v4 and 15v15 battles at 4×, at 1440×900 in headless Chromium. Before and after, 4v4 averaged 59.6 and 59.9 FPS, and 15v15 averaged 60.0 FPS in both runs. All four p95 frame intervals were 16.7 ms. The settled deployment sample dropped from 61 map paints to zero in one second at both sizes. Reproduce with `node scripts/profile-field-command.mjs` from `web` while the production application is serving on `FIELD_BASE_URL` (defaults to localhost port 4192).
+
 ## Progress
 
 - Phase 26 adds separation and local avoidance for moving formations, simultaneous volleys with proportional overkill attribution, and Crossroads and Orchard Vale terrain drawn from the same shapes the engine uses. Cadet holds predictable lanes and deals normal damage. Drafts can be saved locally. The report separates enemy killed from enemy wounded, and the mixer has spatial effects and independent track levels.

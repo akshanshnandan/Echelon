@@ -1,9 +1,25 @@
 import { artillery, catalog, mounted, type Size } from "./catalog";
-import { centerOf, dimensions, type Event, type Frame, type Point } from "./field";
+import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "./field";
 import { maps as mapNames, patches, type MapId } from "./terrain";
 import { rulesV2 } from "./rules-v2";
 
 export type Camera = Point & { zoom: number };
+export function zoomCamera(camera: Camera, multiplier: number, anchor: Point, center: Point): Camera {
+  const zoom = clamp(camera.zoom * multiplier, 0.8, 3.6);
+  const ratio = camera.zoom / zoom;
+  return { x: (anchor.x + camera.x - center.x) * ratio - anchor.x + center.x,
+    y: (anchor.y + camera.y - center.y) * ratio - anchor.y + center.y, zoom };
+}
+
+export function closest<T extends Point>(units: readonly T[], point: Point, radius: number): T | undefined {
+  let best: T | undefined;
+  let limit = radius * radius;
+  for (const unit of units) {
+    const squared = (unit.x - point.x) ** 2 + (unit.y - point.y) ** 2;
+    if (squared < limit) { best = unit; limit = squared; }
+  }
+  return best;
+}
 export function mapView(canvas: HTMLCanvasElement, size: Size, camera: Camera) {
   const { width, height } = dimensions(size);
   const bounds = canvas.getBoundingClientRect();
@@ -98,9 +114,9 @@ function terrain(size: Size, map?: MapId) {
   return canvas;
 }
 
-export type Overlay = { selected: number[]; slots?: Point[]; box?: [Point, Point]; aim?: [Point, Point] };
+export type Overlay = { selected: number[]; liveOrders?: readonly Unit[]; slots?: Point[]; blocked?: Point; box?: [Point, Point]; aim?: [Point, Point] };
 export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, frame: Frame, tick: number,
-  events: readonly Event[], { selected, slots, box, aim }: Overlay, map?: MapId) {
+  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim }: Overlay, map?: MapId) {
   const view = mapView(canvas, size, camera);
   const { scale, left, top, bounds } = view;
   if (!scale) return;
@@ -151,9 +167,12 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
       ctx.lineWidth = 0.13;
       ctx.setLineDash([0.45, 0.35]);
       let origin: Point = unit;
-      for (const order of unit.orders) {
-        const target = frame.units.find(other => other.id === order.target) ?? order.point;
+      for (const [index, order] of (liveOrders?.[unit.id]?.orders ?? unit.orders).entries()) {
+        const target = order.target === undefined ? order.point : frame.units[order.target] ?? order.point;
         line(origin, target);
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, index ? 0.27 : 0.43, 0, Math.PI * 2);
+        ctx.stroke();
         origin = target;
       }
       ctx.setLineDash([]);
@@ -165,7 +184,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.save();
     ctx.rotate(unit.facing);
     if (map) ctx.scale(0.62, 0.62);
-    ctx.fillStyle = "#20271fcc";
+    ctx.fillStyle = unit.side === "blue" ? "#153641ed" : "#542a26ed";
     ctx.fillRect(-1.1, -1.65, 2.2, 3.3);
     ctx.strokeStyle = picked ? "#fff0bb" : color;
     ctx.lineWidth = picked ? 0.23 : 0.12;
@@ -173,23 +192,34 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(1.15, -0.45); ctx.lineTo(1.75, 0); ctx.lineTo(1.15, 0.45); ctx.fill();
-    const rows = artillery(unit.kind) ? 2 : 3;
-    const columns = artillery(unit.kind) ? 2 : 5;
+    const gun = artillery(unit.kind), horse = mounted(unit.kind);
+    const rows = gun ? 2 : horse ? 2 : 3;
+    const columns = gun ? 2 : horse ? 4 : 5;
     const count = Math.ceil(rows * columns * unit.alive / catalog[unit.kind].people);
+    ctx.beginPath();
     for (let i = 0; i < count; i++) {
       const shift = unit.routing ? Math.sin(tick * 1.8 + i * 3) * 0.18 : 0;
-      ctx.fillRect(-0.8 + Math.floor(i / columns) * 0.61 + shift, -1.28 + (i % columns) * 2.45 / (columns - 1),
-        mounted(unit.kind) ? 0.43 : 0.24, artillery(unit.kind) ? 0.28 : 0.18);
+      const x = -0.8 + Math.floor(i / columns) * (rows === 2 ? 0.86 : 0.61) + shift;
+      const y = -1.22 + (i % columns) * 2.42 / (columns - 1);
+      if (gun) {
+        ctx.rect(x, y - .16, .21, .45);
+        ctx.rect(x + .21, y, .43, .13);
+      } else if (horse) {
+        ctx.moveTo(x, y - .12); ctx.lineTo(x + .57, y); ctx.lineTo(x, y + .17); ctx.closePath();
+      } else {
+        ctx.rect(x, y, unit.kind === "pike" ? .43 : .24, unit.kind === "archer" ? .13 : .2);
+      }
     }
+    ctx.fill();
     ctx.restore();
     ctx.fillStyle = "#171b17";
     const bar = map ? 1.34 : 2.05;
     ctx.fillRect(-1.3, bar, 2.6, 0.23);
     ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
     ctx.fillRect(-1.3, bar, 2.6 * unit.morale / (map ? rulesV2 : catalog)[unit.kind].morale, 0.23);
-    ctx.font = "0.96px system-ui";
+    ctx.font = `${Math.max(.98, 8 / scale)}px system-ui`;
     ctx.fillStyle = color;
-    ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, 0, -2.1);
+    ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, 0, -1.7);
     ctx.restore();
   }
   for (const event of events) {
@@ -206,6 +236,11 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
       ctx.fillStyle = "#ded6bb";
       ctx.fill();
     }
+    if (age < 2 && event.type === "charge") {
+      ctx.beginPath();
+      ctx.arc(target.x, target.y, 0.55 + age * .5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
   ctx.strokeStyle = "#f5e5b7";
@@ -215,6 +250,11 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.strokeRect(slot.x - scale, slot.y - 1.55 * scale, 2 * scale, 3.1 * scale);
   }
   if (aim) line(...aim);
+  if (blocked) {
+    ctx.strokeStyle = "#ff9985";
+    line({ x: blocked.x - .7, y: blocked.y - .7 }, { x: blocked.x + .7, y: blocked.y + .7 });
+    line({ x: blocked.x + .7, y: blocked.y - .7 }, { x: blocked.x - .7, y: blocked.y + .7 });
+  }
   if (box) {
     const [a, b] = box;
     ctx.fillStyle = "#aad5f32e";

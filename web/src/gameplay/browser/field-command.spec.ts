@@ -32,9 +32,12 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.keyboard.press("Escape");
   await page.keyboard.press("1");
   await expect(page.getByText("2 formations selected")).toBeVisible();
+  const invalid = await coordinate(page, 55, 20);
+  await page.mouse.click(invalid.x, invalid.y, { button: "right" });
+  await expect(page.getByRole("status")).toContainText("inside the blue zone");
   const deployment = await coordinate(page, 22, 20);
   await page.mouse.click(deployment.x, deployment.y, { button: "right" });
-  await expect(page.getByText("That order is unavailable here.")).toHaveCount(0);
+  await expect(page.getByText(/inside the blue zone, clear/)).toHaveCount(0);
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.keyboard.press("Space");
   await expect(page.getByText("Paused", { exact: true })).toBeVisible();
@@ -47,6 +50,12 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.mouse.click(next.x, next.y, { button: "right" });
   await page.keyboard.up("Shift");
   await expect(page.getByText(/2 orders/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /1\. Line infantry/ }).click();
+  await expect(page.getByText(/2 orders/)).toBeVisible();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.getByText(/0 orders/)).toBeVisible();
+  await page.mouse.click(destination.x, destination.y, { button: "right" });
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Play", exact: true }).click();
   // The engine clamps suspended tabs, so supply each animation frame while advancing time.
@@ -54,6 +63,16 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await expect(page.getByText(/After-action report/)).toBeVisible();
   await expect(page.getByRole("term").filter({ hasText: "Enemy killed" })).toHaveCount(2);
   await expect(page.getByRole("term").filter({ hasText: "Enemy wounded" })).toHaveCount(2);
+  const feedback: unknown[] = [];
+  await page.route("**/api/feedback", async route => {
+    feedback.push(route.request().postDataJSON());
+    await route.fulfill({ json: { status: "ok" } });
+  });
+  await page.getByRole("radio", { name: "Rate 4 out of 5" }).check();
+  expect(feedback).toEqual([]);
+  await page.getByRole("button", { name: "Send rating" }).click();
+  await expect(page.getByText("Thanks for rating this battle.")).toBeVisible();
+  expect(feedback).toEqual([{ rating: 4, category: "gameplay" }]);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Report" }).click();
   expect((await download).suggestedFilename()).toBe("field-command-report.json");
@@ -67,6 +86,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.getByRole("button", { name: "+5s" }).click();
   await expect(page.getByLabel("Replay position")).toHaveValue("25");
   await page.getByRole("button", { name: "Report" }).click();
+  await expect(page.getByText("Thanks for rating this battle.")).toBeVisible();
   await page.getByRole("button", { name: "Edit Army" }).click();
   await page.getByLabel("Open Replay").setInputFiles(replayFile);
   await expect(page.getByLabel("Replay position")).toBeVisible();
@@ -75,6 +95,20 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await expect(page.getByRole("button", { name: "Deploy Army" })).toBeEnabled();
   await page.getByRole("button", { name: "Deploy Army" }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+});
+
+test("replaces a draft slot and zooms around the formation under the pointer", async ({ page }) => {
+  await page.goto("/field-command.html");
+  await page.getByRole("button", { name: "1. Line infantry", exact: true }).click();
+  await page.getByRole("button", { name: /Pikemen.*Stops mounted charges/ }).click();
+  await expect(page.getByRole("button", { name: "1. Pikemen", exact: true })).toBeVisible();
+  await expect(page.getByText("4/4", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+  const formation = await coordinate(page, 12, 12.8);
+  await page.mouse.move(formation.x, formation.y);
+  await page.mouse.wheel(0, -180);
+  await page.mouse.click(formation.x, formation.y);
+  await expect(page.getByRole("button", { name: /1\. Pikemen/ })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("offers a rematch and persists audio settings", async ({ page }) => {
@@ -98,6 +132,10 @@ test("uses touch selection, deployment and training at a phone viewport", async 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.goto(new URL("/field-command.html", baseURL).href);
   await page.getByRole("button", { name: "Field Training" }).tap();
+  expect(await page.locator(".field-roster button").first().evaluate(button => {
+    const label = button.querySelector("span:not([aria-hidden])")!;
+    return label.getBoundingClientRect().right <= button.getBoundingClientRect().right;
+  })).toBe(true);
   await page.getByRole("button", { name: /1\. Line infantry/ }).tap();
   await page.getByRole("button", { name: "Order", exact: true }).tap();
   const point = await coordinate(page, 21, 12);
