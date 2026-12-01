@@ -118,11 +118,14 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.getByRole("button", { name: "Watch Replay" }).click();
   await page.getByRole("button", { name: "+5s" }).click();
   await expect(page.getByLabel("Replay position")).toHaveValue("25");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Report" }).click();
   await expect(page.getByText("Thanks for rating this battle.")).toBeVisible();
   await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(replayFile);
   await expect(page.getByLabel("Replay position")).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Draft" }).click();
   await page.goto(link);
   await expect(page.getByRole("button", { name: "Deploy Army" })).toBeEnabled();
@@ -150,6 +153,7 @@ test("offers a rematch and persists audio settings", async ({ page }) => {
   await page.goto("/field-command.html");
   await reducePaintFrequency(page);
   await page.getByRole("button", { name: "Quick Battle" }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Mute", exact: true }).click();
   await page.getByRole("button", { name: "Music", exact: true }).click();
   await page.getByLabel("Battle speed").selectOption("4");
@@ -157,6 +161,7 @@ test("offers a rematch and persists audio settings", async ({ page }) => {
   await page.clock.runFor(47_000);
   await page.getByRole("button", { name: "Rematch" }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(page.getByRole("button", { name: "Unmute", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Music", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
@@ -217,15 +222,18 @@ test("keeps a saved army and mixer settings across reload and opens Orchard Vale
   await page.getByRole("button", { name: "Save Army" }).click();
   await page.reload();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByText("Saved armies", { exact: true }).click();
   await page.getByRole("button", { name: "Orchard company", exact: true }).click();
   await page.getByLabel("Battle map").selectOption("orchard");
   await page.getByRole("button", { name: "Deploy Army" }).click();
   await expect(page.getByLabel("Orchard Vale battlefield")).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Mix", exact: true }).click();
   const effects = page.getByRole("slider", { name: "effects level" });
   await effects.fill("0.35");
   await page.reload();
   await page.getByRole("button", { name: "Quick Battle" }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Mix", exact: true }).click();
   await expect(effects).toHaveValue("0.35");
 });
@@ -250,6 +258,7 @@ test("opens a v1 challenge and verifies its exported recording", async ({ page }
   const recording = JSON.parse(await readFile(file, "utf8"));
   expect(recording.version).toBe("field-command-v1");
   await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();
 });
@@ -273,4 +282,21 @@ test("menu audio opts in by keyboard and persists without motion", async ({ page
   const deploy = page.getByRole("button", { name: "Deploy Army" });
   await expect(deploy).toBeInViewport({ ratio: .95 });
   expect(await deploy.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
+});
+
+test("inspects enemy formations read-only and pans the minimap by keyboard", async ({ page }) => {
+  await page.goto("/field-command.html?quick=1");
+  const enemy = await coordinate(page, 96, 12.8);
+  await page.mouse.click(enemy.x, enemy.y);
+  await expect(page.locator(".battle-command-deck [data-army=red]")).toContainText("Enemy observation");
+  await expect(page.getByRole("button", { name: "Order", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Charge", exact: true })).toHaveCount(0);
+  const mini = page.getByRole("button", { name: /Minimap/ });
+  const sight = mini.locator("svg rect").last();
+  const original = await sight.getAttribute("x");
+  await mini.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(sight).not.toHaveAttribute("x", original!);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".battle-command-deck [data-army=red]")).toHaveCount(0);
 });

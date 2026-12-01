@@ -42,7 +42,7 @@ export default function App() {
   const [incomingResult] = useState(() => parseResult(window.location.search));
   const [view, setView] = useState<View>(() => {
     const query = new URLSearchParams(window.location.search);
-    return query.has("challenge") ? "play" : query.get("view") === "lab" ? "lab" : "home";
+    return query.has("challenge") || query.get("view") === "legacy" ? "play" : query.get("view") === "lab" ? "lab" : "home";
   });
   const [labStart, setLabStart] = useState<"arena"|"experiments">(() =>
     new URLSearchParams(window.location.search).get("tab") === "experiments" ? "experiments" : "arena");
@@ -267,13 +267,12 @@ export default function App() {
 
   return (
     <div className={view === "home" ? "app-shell launch-shell" : "app-shell"}>
-      <header className="site-header">
+      {view !== "home" && <header className="site-header">
         <button className="logo-button" aria-label="Echelon home" data-hq-cue="back" onClick={() => setView("home")}>
           {brand()}
         </button>
         <nav aria-label="Main navigation">
           <a href="./field-command.html">Field Command</a>
-          <button className={view === "play" ? "nav-active" : ""} onClick={() => setView("play")}>Play</button>
           <button className={view === "replay" ? "nav-active" : ""} aria-current={view === "replay" ? "page" : undefined}
             onClick={() => setView("replay")}>Replays</button>
           <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
@@ -289,7 +288,7 @@ export default function App() {
         >
           GitHub ↗
         </a>
-      </header>
+      </header>}
 
       {view === "home" && (
         <main className="home page-enter">
@@ -302,7 +301,8 @@ export default function App() {
             <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
-          <LaunchHome onLegacy={() => setView("play")} />
+          <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("experiments")}
+            onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)} />
         </main>
       )}
 
@@ -626,7 +626,12 @@ export default function App() {
         </main>
       )}
 
-      {view === "lab" && <ResearchLab key={labStart} initialView={labStart} />}
+      {view === "lab" && <>
+        {labStart === "experiments" && <nav className="content-wrap legacy-access" aria-label="Research tools">
+          <button onClick={() => setView("play")}>Open Legacy Simulators</button>
+        </nav>}
+        <ResearchLab key={labStart} initialView={labStart} />
+      </>}
 
 
       {consent === null && !!config?.analytics?.token && <section className="beta-notice" aria-label="Analytics choice">
@@ -652,7 +657,7 @@ export default function App() {
         <button onClick={() => setFeedbackOpen(false)}>Close</button>
         {feedbackStatus && <p role="status">{feedbackStatus}</p>}
       </section>}
-      <footer>
+      <footer className={view === "home" ? "war-menu-footer" : undefined}>
         <span>{brand()}</span>
         <MenuAudio />
         <button onClick={() => setPrivacyOpen(true)}>Privacy and analytics</button>

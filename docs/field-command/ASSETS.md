@@ -12,5 +12,7 @@
 | Crossroads trailer | Live browser gameplay and the game’s own synthesized audio | `web/scripts/capture-field-command.mjs` |
 | Headquarters cursors and menu audio | Original Echelon artwork and procedural Web Audio synthesis | `web/public/cursors/`, `web/src/MenuAudio.tsx` |
 | Cormorant Garamond | SIL Open Font License 1.1 | `web/public/fonts/OFL-CormorantGaramond.txt` |
+| Regiment portraits | Original image-generated fictional subjects created for Echelon, cropped and compressed as game assets | `web/public/regiments/` |
+| Command icons, field diagrams, and map previews | Original line art and the game's own terrain coordinates | `web/src/gameplay/BattleHud.tsx`, `web/src/gameplay/PlayerManual.tsx` |
 
 All audio is original procedural synthesis. The website self-hosts Cormorant Garamond under the SIL Open Font License.

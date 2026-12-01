@@ -7,7 +7,7 @@ async function completeBattle(
   army: "Blue" | "Red",
 ) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.goto("/?view=legacy");
   await expect(page.getByText("Choose a battle mode")).toBeVisible();
   if (ruleset === "Expanded") {
     await page
@@ -103,7 +103,7 @@ test("a Red human drafts and completes an Expanded browser battle", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.goto("/?view=legacy");
   await page
     .getByRole("button", { name: /Expanded Draft your own army/ })
     .click();
@@ -132,7 +132,7 @@ test("replay viewer steps through bundled snapshots", async ({ page }) => {
 test("mobile setup and battlefield fit the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.goto("/?view=legacy");
   await expect(page.getByText("Choose a battle mode")).toBeVisible();
   await page.locator(".setup-layout").evaluate(async (element) => {
     await Promise.all(

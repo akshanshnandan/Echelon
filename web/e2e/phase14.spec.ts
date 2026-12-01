@@ -2,7 +2,7 @@ import {expect,test} from '@playwright/test';
 
 test('grand battle drafts, selects and orders fifteen formations', async ({page}) => {
   await page.goto('/');
-  await page.getByRole('button',{name:'Play Echelon'}).click();
+  await page.goto("/?view=legacy");
   await expect(page.getByRole('button',{name:/Command Real-time battlefield/})).toHaveClass(/active/);
   await page.getByLabel('Battle size').selectOption('grand');
   await expect(page.getByText(/15\/15/)).toBeVisible();
@@ -25,7 +25,7 @@ test('grand battle drafts, selects and orders fifteen formations', async ({page}
 test('grand battle controls remain within mobile viewport',async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await page.getByRole('button',{name:'Play Echelon'}).click();
+  await page.goto("/?view=legacy");
   await page.getByLabel('Battle size').selectOption('grand');
   await page.getByRole('button',{name:/Begin battle/}).click();
   await expect(page.locator('svg[aria-label="Command battlefield"]')).toBeVisible();

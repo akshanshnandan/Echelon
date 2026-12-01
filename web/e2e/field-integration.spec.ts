@@ -8,12 +8,12 @@ test("links the production Field Command entry from home, setup and replays", as
   await page.getByRole("link", { name: "Quick Battle", exact: true }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
   await page.goBack();
-  await page.getByRole("link", { name: "Play Field Command" }).click();
-  await expect(page.getByRole("heading", { name: "Field Command" })).toBeVisible();
+  await page.getByRole("link", { name: "Play Battle" }).click();
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.getByRole("link", { name: "Research Laboratory" }).click();
   await expect(page).toHaveURL(/view=lab/);
   await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveClass(/nav-active/);
-  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Open Legacy Simulators", exact: true }).click();
   await expect(page.getByRole("link", { name: "Play Field Command" })).toHaveAttribute("href", "./field-command.html");
   await page.getByRole("button", { name: "Replays", exact: true }).click();
   await page.getByRole("link", { name: "Open Field Command replay" }).click();

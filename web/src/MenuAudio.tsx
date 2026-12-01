@@ -52,14 +52,20 @@ export function playMenu(cue: Cue, gesture = true) {
   source.start();
 }
 
-export function MenuAudio() {
+export function MenuAudio({ listen = true }: { listen?: boolean } = {}) {
   const [settings, setSettings] = useState(preferences);
+  useEffect(() => {
+    const refresh = () => setSettings(preferences);
+    window.addEventListener("echelon-menu-audio-change", refresh);
+    return () => window.removeEventListener("echelon-menu-audio-change", refresh);
+  }, []);
   function update(next: Preferences) {
     preferences = next;
-    setSettings(next);
+    window.dispatchEvent(new Event("echelon-menu-audio-change"));
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Settings stay active in this tab. */ }
   }
   useEffect(() => {
+    if (!listen) return;
     const target = (event: Event) => event.target instanceof Element
       ? event.target.closest<HTMLElement>("a[href], button:not(:disabled), summary, select")
       : null;
@@ -80,7 +86,7 @@ export function MenuAudio() {
       document.removeEventListener("click", click, true);
       document.removeEventListener("pointerover", hover);
     };
-  }, []);
+  }, [listen]);
   return <details className="hq-audio">
     <summary>Menu audio</summary>
     <div className="hq-audio-controls">

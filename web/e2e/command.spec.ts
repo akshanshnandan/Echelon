@@ -6,7 +6,7 @@ test("opt-in trusted PPO opponents are labeled and play Command skirmishes", asy
   for (const code of ["ppo_b_seed1","ppo_fixed_seed1_50k","ppo_mixed_seed1_50k"]) {
     expect(config.command_opponents).toContain(code);
     await page.goto("/");
-    await page.getByRole("button",{name:"Play Echelon"}).click();
+    await page.goto("/?view=legacy");
     await page.getByLabel("Opponent").selectOption(code);
     await expect(page.getByText(/Trained neural policy/)).toBeVisible();
     await page.getByRole("button",{name:/Begin battle/}).click();
@@ -17,7 +17,7 @@ test("opt-in trusted PPO opponents are labeled and play Command skirmishes", asy
 
 test("Command setup, orders, clock, and pause", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play Echelon" }).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button", { name: /Command Real-time battlefield/ }).click();
   await page.getByLabel("Battlefield map").selectOption("ridge_forest");
   await page.getByRole("button", { name: /Begin battle/ }).click();
@@ -40,7 +40,7 @@ test("Command setup, orders, clock, and pause", async ({ page }) => {
 test("Command tap controls fit a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Play Echelon" }).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button", { name: /Command Real-time battlefield/ }).click();
   await page.getByRole("button", { name: /Begin battle/ }).click();
   const field = page.locator("svg[aria-label='Command battlefield']");
@@ -64,7 +64,7 @@ test("archived AI duel plays from version 5 recording", async ({ page }) => {
 
 test("Command control groups and keyboard orders", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button",{name:/Begin battle/}).click();
   await page.getByRole("button",{name:"Got it"}).click();
   const first=page.getByRole("navigation",{name:"Friendly formations"}).getByRole("button",{name:/B1 INF/});
