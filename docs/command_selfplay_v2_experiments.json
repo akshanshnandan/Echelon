@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "scenario_pool": "training-v2",
+  "stages": 2,
+  "steps_per_stage": 8192,
+  "scenario_seed": 73,
+  "scenario_index_start": 30000,
+  "opponent_seed": 577,
+  "max_history": 3,
+  "independent_checkpoint": "runs/command_advanced_v1/command-ppo-fixed-seed1-v2/milestone_50048.zip",
+  "independent_sha256": "fcff1b1e4f8fe1975ac47c88aaaec290ed48daa568a6a9b538854974cede4db4",
+  "runs": [
+    {
+      "id": "command-selfplay-v2-seed0",
+      "start_checkpoint": "runs/command_advanced_v1/command-ppo-mixed-seed0-v2/milestone_50048.zip",
+      "start_sha256": "a2f086d19bdc50e9113698083dab1a0b6680162d23277b12253de1e83987df1a"
+    },
+    {
+      "id": "command-selfplay-v2-seed1",
+      "start_checkpoint": "runs/command_advanced_v1/command-ppo-mixed-seed1-v2/milestone_50048.zip",
+      "start_sha256": "67f6dfe933a630b4b70e7a8f11a8bd708218c3d755506c17fcd2d269c61cd0f1"
+    },
+    {
+      "id": "command-selfplay-v2-seed2",
+      "start_checkpoint": "runs/command_advanced_v1/command-ppo-mixed-seed2-v2/milestone_50048.zip",
+      "start_sha256": "b6e8edd26beca922e24112257186f705ea694ef199c9b9f6140ab5ac6720b29b"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ All six action-v1 sparse-reward MaskablePPO policies completed 100,032 decisions
 
 The [versioned curve artifact](command_advanced_curves_v1.json) contains all 9,378 recorded 64-decision rollout points, hashes for the 25,024, 50,048, and 100,032 checkpoints, and every development score. The exporter verifies checkpoint bytes and all 20 deployment seeds × two maps × two rosters × two mirrored sides for each checkpoint/opponent. Each score below is based on 160 battles per network seed and scripted opponent. The 95% intervals resample three independent training runs and deployment seeds hierarchically; three runs still give limited uncertainty resolution.
 
+**Throughput correction:** earlier continuation callbacks divided the cumulative checkpoint step count by time spent in the current segment, inflating per-rollout decisions per second after 25K and 50K. The exported artifact now recomputes that field from the recorded segment start and elapsed time (`throughput_method: segment_relative_v2`). Checkpoint hashes, episode outcomes, losses, and development scores did not change. Original local metadata retains the raw callback values for audit.
+
 | Training distribution / decisions | Balanced | Aggressive | Defensive |
 | --- | ---: | ---: | ---: |
 | Fixed 25K | 14.8% (3.5–26.3) | 37.4% (17.8–49.3) | 9.4% (5.0–13.3) |

@@ -115,10 +115,42 @@ def build_advanced_registry(root: Path = ROOT):
                                   "Outcome fitness varied between generations",
                                   "No reserved final-test evaluation"],
         })
+    selfplay = _read(docs / "command_selfplay_v2_curves_v1.json")
+    if selfplay["reserved_final_test_opened"] or len(selfplay["runs"]) != 3:
+        raise ValueError("Incomplete self-play v2 provenance")
+    for run in selfplay["runs"]:
+        if len(run["stages"]) != 2:
+            raise ValueError("Incomplete self-play v2 run")
+        for stage in run["stages"]:
+            seed = int(run["id"].rsplit("seed", 1)[1])
+            models.append({
+                "id": f"command-ppo-selfplay-v2-seed{seed}-stage{stage['stage']}",
+                "display_name": f"Command PPO self-play v2 seed {seed}, stage {stage['stage']}",
+                "algorithm": "MaskablePPO", "architecture": "MlpPolicy (64x64)",
+                "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+                "training_decisions": stage["steps"], "additional_selfplay_decisions": stage["stage"] * selfplay["steps_per_stage"],
+                "training_seed": seed, "training_episodes": stage["episodes"],
+                "training_wall_seconds": stage["training_wall_seconds"],
+                "checkpoint_sha256": stage["checkpoint_sha256"],
+                "observation_version": 1, "action_version": 1, "reward_version": 1,
+                "ruleset": "Command v4", "supported_battle_sizes": ["skirmish"],
+                "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+                "development_score": stage["scripted_scores"]["balanced"],
+                "development_scores": stage["scripted_scores"],
+                "candidate_scores": stage["candidate_scores"],
+                "inference_requirements": ["Python", "PyTorch", "sb3-contrib", "Gymnasium"],
+                "artifact_location": f"runs/command_selfplay_v2_fresh/{run['id']}/stage_{stage['stage']}.zip",
+                "status": ["trained", "evaluated", "experimental"],
+                "artifact_distributed": False, "available_for_live_play": False,
+                "local_live_opt_in": False, "public_live_enabled": False,
+                "known_limitations": ["4v4 development evaluation only", "No reserved final-test evaluation",
+                                      "No consistent improvement across three network seeds",
+                                      "Trusted local training checkpoint only"],
+            })
     if len({model["id"] for model in models}) != len(models):
         raise ValueError("Advanced model IDs are not unique")
     return {"schema_version": 2, "ruleset": "Command v4", "models": models,
-            "note": "PPO checkpoints share the MaskablePPO algorithm; action v2 and reward v2 are separate experiments. Development scores are not final-test rankings. Live inference requires an operator flag."}
+            "note": "PPO checkpoints share the MaskablePPO algorithm; self-play stages are continuation checkpoints, not independent algorithms. Action v2 and reward v2 are separate experiments. Development scores are not final-test rankings. Live inference requires an operator flag."}
 
 
 def main():
