@@ -54,6 +54,8 @@ cd web; npm test; npm run build; npm run test:e2e
 
 Repeat the CEM command with seeds/output directories 1 and 2. Training ZIPs, full episode logs, and unexported ledgers remain ignored local artifacts; the published JSON files include checkpoint hashes and outcome provenance. The final runner requires those trusted local checkpoints and refuses changed hashes. Replay captures are reproducible with the commands in [gameplay captures](gameplay_captures.md).
 
+The [bounded local scripted replay sample](command_arena_replay_cost_v1.md) verified six completed 4v4-15v15 recordings with three concurrent sessions. Two 15v15 first verifications took 0.331-0.337 seconds on an unrestricted host; this is not a production capacity result.
+
 ## Validation and remaining gates
 
 The latest research code passed **192 pytest, 87 unittest, 17 frontend unit, 22 standard browser, and two separate opt-in ONNX browser tests**. Both default and ONNX Docker builds, health endpoints, and trusted model imports passed. The six GitHub Actions jobs passed for the final-test, proxy, and replay-load commits; the capture-only commit's jobs were checked separately. The branch has been pushed regularly. No PR was merged and no production configuration was changed.

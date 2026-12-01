@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "agents": [
+    "balanced",
+    "aggressive"
+  ],
+  "sizes": [
+    "skirmish",
+    "field",
+    "grand"
+  ],
+  "seeds": [
+    17,
+    32
+  ],
+  "concurrency": 3,
+  "wall_seconds": 1.1331407000000127,
+  "results": [
+    {
+      "size": "skirmish",
+      "seed": 17,
+      "ticks": 383,
+      "commands": 38,
+      "checkpoints": 19,
+      "payload_bytes": 66099,
+      "simulation_seconds": 0.03896070000007512,
+      "verification_seconds": 0.16157639999994444,
+      "cached_seconds": 4.1000000692292815e-06
+    },
+    {
+      "size": "skirmish",
+      "seed": 32,
+      "ticks": 645,
+      "commands": 35,
+      "checkpoints": 32,
+      "payload_bytes": 96736,
+      "simulation_seconds": 0.04143820000001597,
+      "verification_seconds": 0.22066239999992376,
+      "cached_seconds": 1.7999999499807018e-06
+    },
+    {
+      "size": "field",
+      "seed": 17,
+      "ticks": 442,
+      "commands": 66,
+      "checkpoints": 22,
+      "payload_bytes": 135740,
+      "simulation_seconds": 0.053507599999989,
+      "verification_seconds": 0.14599539999994704,
+      "cached_seconds": 2.6000000161729986e-06
+    },
+    {
+      "size": "field",
+      "seed": 32,
+      "ticks": 655,
+      "commands": 79,
+      "checkpoints": 32,
+      "payload_bytes": 185476,
+      "simulation_seconds": 0.26085679999994227,
+      "verification_seconds": 0.2349519000000555,
+      "cached_seconds": 3.3000000030369847e-06
+    },
+    {
+      "size": "grand",
+      "seed": 17,
+      "ticks": 587,
+      "commands": 159,
+      "checkpoints": 29,
+      "payload_bytes": 310878,
+      "simulation_seconds": 0.47250420000000304,
+      "verification_seconds": 0.33679669999992257,
+      "cached_seconds": 3.3999999686784577e-06
+    },
+    {
+      "size": "grand",
+      "seed": 32,
+      "ticks": 570,
+      "commands": 164,
+      "checkpoints": 28,
+      "payload_bytes": 301349,
+      "simulation_seconds": 0.5040576999999757,
+      "verification_seconds": 0.3314846000000671,
+      "cached_seconds": 3.999999989900971e-06
+    }
+  ]
+}
