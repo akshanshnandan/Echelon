@@ -157,9 +157,16 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     rerender();
   }
 
+  function clearTargeting() {
+    setOrderMode(undefined);
+    hover.current = undefined;
+    if (canvas.current) delete canvas.current.dataset.command;
+    redraw.current = true;
+  }
+
   function choose(ids: number[], additive = false) {
     inspect();
-    setOrderMode(undefined);
+    clearTargeting();
     selected.current = additive ? [...new Set([...selected.current, ...ids])] : ids;
     setMessage("");
     if (ids.length && lesson.current === 0) lesson.current++;
@@ -203,7 +210,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         return;
       }
       if (issue(mode === "charge" ? { type: "charge", ids, target: target!.id } : { type: "withdraw", ids, point })) {
-        setOrderMode(undefined);
+        clearTargeting();
         if ((mode === "charge" && lesson.current === 5) || (mode === "withdraw" && lesson.current === 6)) lesson.current++;
       }
       return;
@@ -311,7 +318,19 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   useEffect(() => {
     function down(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : undefined;
-      if (manual.current?.open || target?.closest("input,select,textarea,[contenteditable=true]")) return;
+      if (manual.current?.open) return;
+      if (event.key === "Escape") {
+        if (event.repeat) return;
+        if (presentationRef.current.clean) present({ clean: false });
+        drag.current = null;
+        panStart.current = undefined;
+        setPan(false);
+        clearTargeting();
+        setMessage("");
+        if (!orderMode && !pan) choose([]);
+        return;
+      }
+      if (target?.closest("input,select,textarea,[contenteditable=true]")) return;
       const key = event.key.toLowerCase();
       if ("wasd".includes(key) && key.length === 1) keys.current.add(key);
       if (event.repeat) return;
@@ -321,17 +340,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       }
       if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r")) {
         event.preventDefault(); selectOrder(key === "c" ? "charge" : "withdraw");
-      }
-      if (event.key === "Escape") {
-        if (presentationRef.current.clean) present({ clean: false });
-        drag.current = null;
-        hover.current = undefined;
-        panStart.current = undefined;
-        setPan(false);
-        setOrderMode(undefined);
-        setMessage("");
-        if (!orderMode && !pan) choose([]);
-        redraw.current = true;
       }
       const group = /^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2];
       if (!replay && group) {
@@ -370,19 +378,20 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     drag.current = null;
     if (!gesture) return;
     const point = pointAt(event);
-    if (gesture.order && session) {
+    const units = (session?.view ?? current).units;
+    const { start } = gesture;
+    const click = distance(point, start) <= 1.4;
+    const unit = click ? closest(units.filter(unit => unit.alive), point, event.pointerType === "touch" ? 3.1 : 2.3) : undefined;
+    const selectFriendly = orderMode === "charge" && event.button === 0 && unit?.side === "blue";
+    if (gesture.order && session && !selectFriendly) {
       send(gesture.start, point, gesture.shift, event.button === 2 && orderMode === "attack" ? undefined : orderMode);
       hover.current = undefined; return;
     }
-    const units = (session?.view ?? current).units;
-    const candidates = units.filter(unit => unit.side === "blue" && unit.alive);
-    const { start } = gesture;
-    if (distance(point, start) <= 1.4) {
-      const unit = closest(units.filter(unit => unit.alive), point, event.pointerType === "touch" ? 3.1 : 2.3);
+    if (click) {
       if (unit?.side === "red" || replay) { choose([]); inspect(unit?.id); return; }
       if (unit && event.shiftKey && selected.current.includes(unit.id)) choose(selected.current.filter(id => id !== unit.id));
       else choose(unit ? [unit.id] : [], event.shiftKey);
-    } else choose(candidates.filter(unit => unit.x >= Math.min(point.x, start.x) && unit.x <= Math.max(point.x, start.x) &&
+    } else choose(units.filter(unit => unit.side === "blue" && unit.alive && unit.x >= Math.min(point.x, start.x) && unit.x <= Math.max(point.x, start.x) &&
       unit.y >= Math.min(point.y, start.y) && unit.y <= Math.max(point.y, start.y)).map(unit => unit.id), event.shiftKey);
   };
 
