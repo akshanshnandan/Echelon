@@ -44,7 +44,8 @@ def _plan(path: Path):
                 not isinstance(run.get("scenario_seed"), int) or
                 run.get("opponent") not in ("balanced", "mixture") or
                 run.get("architecture") not in ("mlp", "entity") or
-                run.get("action_version", 1) not in (1, 2)):
+                run.get("action_version", 1) not in (1, 2) or
+                run.get("reward_version", 1) not in (1, 2)):
             raise ValueError("Invalid advanced experiment configuration")
     return data
 
@@ -89,7 +90,8 @@ def run_plan(*, plan_path: Path = DEFAULT_PLAN, output_root: Path,
                                          metadata["scenario_seed"] != run["scenario_seed"] or
                                          metadata["opponent"] != run["opponent"] or
                                          metadata["architecture"] != run["architecture"] or
-                                         metadata["action_version"] != run.get("action_version", 1)):
+                                         metadata["action_version"] != run.get("action_version", 1) or
+                                         metadata.get("reward_version", 1) != run.get("reward_version", 1)):
                 raise ValueError("Stored experiment metadata differs from the pinned plan")
             completed = metadata["completed_steps"] if metadata else 0
             if completed < target:
@@ -98,6 +100,7 @@ def run_plan(*, plan_path: Path = DEFAULT_PLAN, output_root: Path,
                                  experiment_id=run["id"], architecture=run["architecture"],
                                  opponent=run["opponent"], steps=target-completed,
                                  action_version=run.get("action_version", 1),
+                                 reward_version=run.get("reward_version", 1),
                                  resume=output / "train_final.zip" if metadata else None,
                                  max_steps=target, max_minutes=min(max_stage_minutes, remaining_minutes),
                                  max_memory_mb=max_memory_mb, max_disk_mb=max_disk_mb,

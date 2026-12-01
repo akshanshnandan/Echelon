@@ -11,7 +11,7 @@ import gymnasium as gym
 import numpy as np
 
 from echelon.command_drafting import SIZES, ai_draft
-from echelon.command_engine_v4 import CommandBattle, MAPS
+from echelon.command_engine_v4 import CommandBattle, MAPS, STATS
 from echelon.command_general_v4 import CommandGeneral
 from .encoding import (OBSERVATION_VERSION, ACTION_VERSION, MAX_UNITS, ENTITY_FEATURES,
                        GLOBAL_FEATURES, ACTION_BLOCK, ACTION_COUNT, ORDERS, KINDS,
@@ -25,13 +25,15 @@ class CommandEnv(gym.Env):
     def __init__(self, *, size="skirmish", map_name="open_field", roster=None,
                  enemy_roster=None, agent_army="Blue", opponent="balanced",
                  decision_ticks=30, budget=None, manpower=None, morale_rules=None,
-                 scenario_source=None, action_version=ACTION_VERSION):
+                 scenario_source=None, action_version=ACTION_VERSION, reward_version=1):
         if size not in SIZES or map_name not in MAPS or agent_army not in ("Blue", "Red"):
             raise ValueError("Invalid Command scenario")
         if not isinstance(decision_ticks, int) or not 1 <= decision_ticks <= 100:
             raise ValueError("decision_ticks must be from 1 to 100")
         if action_version not in (ACTION_VERSION, candidate_v2.ACTION_VERSION):
             raise ValueError("Unsupported Command action version")
+        if reward_version not in (1, 2):
+            raise ValueError("Unsupported Command reward version")
         personalities = ("balanced", "aggressive", "defensive")
         if isinstance(opponent, (tuple, list)):
             if not opponent or any(name not in personalities for name in opponent):
@@ -47,6 +49,7 @@ class CommandEnv(gym.Env):
         self.budget, self.manpower, self.morale_rules = budget, manpower, morale_rules
         self.scenario_source = scenario_source
         self.action_version = action_version
+        self.reward_version = reward_version
         self.action_count = ACTION_COUNT if action_version == ACTION_VERSION else candidate_v2.ACTION_COUNT
         self.action_space = gym.spaces.Discrete(self.action_count)
         self.observation_space = gym.spaces.Box(0, 1, shape=(MAX_UNITS * ENTITY_FEATURES * 2 + GLOBAL_FEATURES,), dtype=np.float32)
@@ -107,6 +110,23 @@ class CommandEnv(gym.Env):
         return (legal_mask(self.battle, self.current_army) if self.action_version == ACTION_VERSION else
                 candidate_v2.legal_mask(self.battle, self.current_army))
 
+    def _potential(self):
+        """Army-relative, bounded progress signal for optional potential shaping."""
+        army = self.current_army
+        enemy = "Red" if army == "Blue" else "Blue"
+        objective = (self.battle.hold[army] - self.battle.hold[enemy]) / 35.0
+
+        def mean_state(side):
+            formations = [u for u in self.battle.units.values() if u.army == side]
+            health = sum(max(0.0, u.health) / STATS[u.kind][0] for u in formations) / len(formations)
+            morale = sum(max(0.0, u.morale) / 100.0 if u.health > 0 else 0.0
+                         for u in formations) / len(formations)
+            return health, morale
+
+        friendly_health, friendly_morale = mean_state(army)
+        enemy_health, enemy_morale = mean_state(enemy)
+        return 0.5 * objective + 0.3 * (friendly_health - enemy_health) + 0.2 * (friendly_morale - enemy_morale)
+
     def step(self, action):
         if self.battle is None:
             raise RuntimeError("Call reset before step")
@@ -115,6 +135,7 @@ class CommandEnv(gym.Env):
         if not isinstance(action, (int, np.integer)) or not 0 <= action < self.action_count or not self.action_masks()[action]:
             self.invalid_actions += 1
             return self._observation(), 0.0, False, False, {**self._info(), "invalid_action": True}
+        old_potential = self._potential() if self.reward_version == 2 else 0.0
         if action:
             (apply_action if self.action_version == ACTION_VERSION else candidate_v2.apply_action)(
                 self.battle, self.current_army, action)
@@ -129,11 +150,17 @@ class CommandEnv(gym.Env):
                                           decisions=self.decisions, invalid_actions=self.invalid_actions)
         winner = self.battle.winner
         reward = 0.0 if not self.battle.finished or winner is None else (1.0 if winner == self.current_army else -1.0)
+        if self.reward_version == 2:
+            # Potential-based shaping at the PPO decision discount; terminal
+            # potential is zero, preserving the sparse outcome objective.
+            next_potential = 0.0 if self.battle.finished else self._potential()
+            reward += 0.2 * (0.99 * next_potential - old_potential)
         return self._observation(), reward, self.battle.finished, False, self._info()
 
     def _info(self):
         return {"ruleset_version": 4, "observation_version": OBSERVATION_VERSION,
                 "action_version": self.action_version, "army": getattr(self, "current_army", self.agent_army),
+                "reward_version": self.reward_version,
                 "opponent": getattr(self, "current_opponent", None),
                 "simulator_seed": self.battle.seed,
                 "map": self.battle.map_name,

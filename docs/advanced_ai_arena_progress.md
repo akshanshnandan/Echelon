@@ -1,0 +1,24 @@
+# Advanced AI Arena: current work
+
+Branch `feat/advanced-ai-arena`. Keep Command v4 combat, observation/action v1, historical artifacts, and the reserved final-test pool unchanged. Human gameplay and any new gameplay ruleset are owned by a separate branch.
+
+## Verified milestones
+
+- `9acd4a5`: three 50K PPO ONNX actors, CEM v2, Laboratory curves, and local capacity probes.
+- `c5b76aa`: bounded server-authoritative live AI Arena with verified v5 recordings.
+- `bc50525`: matched 4v4/8v8 transfer study; 8v8 results were poor and remain experimental.
+- `9910ef1`: six sparse PPO runs at 100,032 decisions each, complete development evaluations, 29-entry checkpoint-aware registry, and opt-in reward v2 pipeline. Local gates: 173 pytest, 84 unittest, 15 frontend, 22 standard browser plus two optional ONNX browser tests, both Docker builds and health checks. [CI](https://github.com/akshanshnandan/Echelon/actions/runs/46496552689) passed all six jobs.
+
+## Latest experiment
+
+Three mixed-opponent, action-v1, reward-v2 PPO runs completed 25,024 and 50,048 decisions under `runs/command_reward_shaping_v2`: 150,144 decisions, 7,270 episodes, 993.0 training seconds, zero invalid actions. The shaped means were below matched sparse means in all six development comparisons. See [report](command_reward_shaping_report_v1.md), [curves](command_reward_shaping_curves_v1.json), and the Laboratory. The first `v1` local attempt was stopped after a terminal-only reward accounting flaw; its ignored artifacts are retained. The fresh `v2` run records full episode returns. An idempotent rerun left all episode-log hashes unchanged. Reproduce:
+
+```powershell
+.venv\Scripts\python.exe -m echelon.command_research.orchestrate --plan docs/command_reward_shaping_experiments_v1.json --output-root runs/command_reward_shaping_v2 --through 50048 --max-total-minutes 45 --max-stage-minutes 12 --max-memory-mb 4096 --max-disk-mb 160 --eval-seeds 20 --torch-threads 1
+```
+
+The curves were exported once to `docs/command_reward_shaping_curves_v1.json` and copied identically to `web/public/research/reward_shaping_curves_v1.json`. The milestone gates passed: 174 pytest, 84 unittest, 15 frontend, 22 standard browser, two optional ONNX browser tests, and both Docker builds with health checks. Do not open the reserved final pool or promote a model based on this experiment alone.
+
+## Remaining research gates
+
+Balanced, resumable multi-seed self-play; longer controlled entity-encoder study; sustained production-style mixed-session load test; checkpoint/metric freeze; one reserved-final evaluation; model promotion only after parity and resource validation. The public inference flag remains off. Do not merge or deploy automatically.
