@@ -42,6 +42,8 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   // The engine clamps suspended tabs, so supply each animation frame while advancing time.
   await page.clock.runFor(45_000);
   await expect(page.getByText(/After-action report/)).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: "Enemy killed" })).toHaveCount(2);
+  await expect(page.getByRole("term").filter({ hasText: "Enemy wounded" })).toHaveCount(2);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Report" }).click();
   expect((await download).suggestedFilename()).toBe("field-command-report.json");
@@ -106,4 +108,23 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
   expect(await page.evaluate(() => document.querySelector(".field-battle")!.scrollWidth)).toBe(1280);
   await page.getByRole("button", { name: "Select all" }).click();
   await expect(page.getByText("15 formations selected")).toBeVisible();
+});
+
+test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
+  await page.goto("/field-command.html");
+  await page.getByLabel("Preset name").fill("Orchard company");
+  await page.getByRole("button", { name: "Save Army" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("button", { name: "Orchard company", exact: true }).click();
+  await page.getByLabel("Battle map").selectOption("orchard");
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await expect(page.getByLabel("Orchard Vale battlefield")).toBeVisible();
+  await page.getByRole("button", { name: "Mix", exact: true }).click();
+  const effects = page.getByRole("slider", { name: "effects level" });
+  await effects.fill("0.35");
+  await page.reload();
+  await page.getByRole("button", { name: "Quick Battle" }).click();
+  await page.getByRole("button", { name: "Mix", exact: true }).click();
+  await expect(effects).toHaveValue("0.35");
 });

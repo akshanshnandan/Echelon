@@ -1,5 +1,7 @@
 import { artillery, catalog, mounted, type Size } from "./catalog";
 import { centerOf, dimensions, type Event, type Frame, type Point } from "./field";
+import { maps as mapNames, patches, type MapId } from "./terrain";
+import { rulesV2 } from "./rules-v2";
 
 export type Camera = Point & { zoom: number };
 export function mapView(canvas: HTMLCanvasElement, size: Size, camera: Camera) {
@@ -12,9 +14,10 @@ export function mapView(canvas: HTMLCanvasElement, size: Size, camera: Camera) {
     point: (x: number, y: number) => ({ x: (x - bounds.left - left) / scale, y: (y - bounds.top - top) / scale }) };
 }
 
-const maps = new Map<Size, HTMLCanvasElement>();
-function terrain(size: Size) {
-  const cached = maps.get(size);
+const maps = new Map<string, HTMLCanvasElement>();
+function terrain(size: Size, map?: MapId) {
+  const key = `${size}:${map ?? "legacy"}`;
+  const cached = maps.get(key);
   if (cached) return cached;
   const { width, height } = dimensions(size);
   const canvas = document.createElement("canvas");
@@ -51,13 +54,34 @@ function terrain(size: Size) {
     context.strokeStyle = "#ad946666";
     context.stroke();
   };
-  road(true);
-  road(false);
+  if (!map) { road(true); road(false); }
   for (let i = 0; i < 11000; i++) {
     context.fillStyle = random() > 0.5 ? "#e6d5a521" : "#20281c33";
     context.fillRect(random() * width, random() * height, 0.06 + random() * 0.45, 0.09);
   }
-  for (const [x, y] of [[0.14, 0.14], [0.84, 0.81], [0.15, 0.9], [0.83, 0.12]]) {
+  if (map) for (const patch of [...patches(size, map)].reverse()) {
+    context.save();
+    context.beginPath();
+    context.ellipse(patch.x, patch.y, patch.rx, patch.ry, 0, 0, Math.PI * 2);
+    context.fillStyle = { road: "#a28d62", marsh: "#475e58", woods: "#3a5237" }[patch.kind];
+    context.fill();
+    context.clip();
+    for (let i = 0; i < (patch.kind === "woods" ? 70 : 100); i++) {
+      const x = patch.x + (random() * 2 - 1) * patch.rx;
+      const y = patch.y + (random() * 2 - 1) * patch.ry;
+      if (patch.kind === "woods") {
+        context.beginPath();
+        context.ellipse(x, y, 0.3 + random() * 0.65, 0.65, 0, 0, Math.PI * 2);
+        context.fillStyle = random() > 0.5 ? "#526743" : "#263e2e";
+        context.fill();
+      } else {
+        context.fillStyle = patch.kind === "road" ? "#dac29544" : "#9ab8a355";
+        context.fillRect(x, y, 0.7, 0.08);
+      }
+    }
+    context.restore();
+  }
+  if (!map) for (const [x, y] of [[0.14, 0.14], [0.84, 0.81], [0.15, 0.9], [0.83, 0.12]]) {
     for (let i = 0; i < 44; i++) {
       const dx = (random() - 0.5) * 14, dy = (random() - 0.5) * 9;
       const r = random() * 0.75 + 0.3;
@@ -70,13 +94,13 @@ function terrain(size: Size) {
     }
   }
   context.shadowBlur = 0;
-  maps.set(size, canvas);
+  maps.set(key, canvas);
   return canvas;
 }
 
 export type Overlay = { selected: number[]; slots?: Point[]; box?: [Point, Point]; aim?: [Point, Point] };
 export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, frame: Frame, tick: number,
-  events: readonly Event[], { selected, slots, box, aim }: Overlay) {
+  events: readonly Event[], { selected, slots, box, aim }: Overlay, map?: MapId) {
   const view = mapView(canvas, size, camera);
   const { scale, left, top, bounds } = view;
   if (!scale) return;
@@ -93,7 +117,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.translate(left, top);
   ctx.scale(scale, scale);
   const { width, height } = dimensions(size);
-  ctx.drawImage(terrain(size), 0, 0, width, height);
+  ctx.drawImage(terrain(size, map), 0, 0, width, height);
   if (frame.phase === "deploy") {
     ctx.fillStyle = "#8acce42c";
     ctx.fillRect(2, 2, width / 4 - 2, height - 4);
@@ -115,7 +139,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.font = "1.1px Georgia";
   ctx.textAlign = "center";
   ctx.fillStyle = shade;
-  ctx.fillText("C R O S S R O A D S", center.x, center.y - 10.8);
+  ctx.fillText(map ? mapNames[map].toUpperCase() : "C R O S S R O A D S", center.x, center.y - 10.8);
   const line = (a: Point, b: Point) => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   };
@@ -140,6 +164,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.globalAlpha = unit.routing ? 0.65 : 1;
     ctx.save();
     ctx.rotate(unit.facing);
+    if (map) ctx.scale(0.62, 0.62);
     ctx.fillStyle = "#20271fcc";
     ctx.fillRect(-1.1, -1.65, 2.2, 3.3);
     ctx.strokeStyle = picked ? "#fff0bb" : color;
@@ -158,9 +183,10 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     }
     ctx.restore();
     ctx.fillStyle = "#171b17";
-    ctx.fillRect(-1.3, 2.05, 2.6, 0.23);
+    const bar = map ? 1.34 : 2.05;
+    ctx.fillRect(-1.3, bar, 2.6, 0.23);
     ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
-    ctx.fillRect(-1.3, 2.05, 2.6 * unit.morale / catalog[unit.kind].morale, 0.23);
+    ctx.fillRect(-1.3, bar, 2.6 * unit.morale / (map ? rulesV2 : catalog)[unit.kind].morale, 0.23);
     ctx.font = "0.96px system-ui";
     ctx.fillStyle = color;
     ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, 0, -2.1);
@@ -184,7 +210,10 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   }
   ctx.strokeStyle = "#f5e5b7";
   ctx.lineWidth = 0.16;
-  for (const slot of slots ?? []) ctx.strokeRect(slot.x - 1, slot.y - 1.55, 2, 3.1);
+  for (const slot of slots ?? []) {
+    const scale = map ? 0.62 : 1;
+    ctx.strokeRect(slot.x - scale, slot.y - 1.55 * scale, 2 * scale, 3.1 * scale);
+  }
   if (aim) line(...aim);
   if (box) {
     const [a, b] = box;

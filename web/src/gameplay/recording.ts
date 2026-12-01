@@ -1,9 +1,12 @@
 import { command } from "./commander";
 import { Field, clamp, stepSeconds, version, type Event, type Frame, type Setup } from "./field";
 import { catalog, mounted } from "./catalog";
+import { FieldV2 } from "./field-v2";
+import { commandV2 } from "./commander-v2";
+import { rulesV2, version2 } from "./rules-v2";
 
 export type Recording = {
-  version: typeof version;
+  version: typeof version | typeof version2;
   setup: Setup;
   actions: Field["actions"];
   frames: readonly Frame[];
@@ -15,7 +18,8 @@ export function advance(field: Field) {
   const cavalry = (field.frame.tick + 1) % 8 === 0 ? field.frame.units
     .filter(unit => mounted(unit.kind) && unit.alive && !unit.routing)
     .map(unit => ({ unit, x: unit.x, y: unit.y })) : [];
-  command(field, "red");
+  if (field instanceof FieldV2) commandV2(field, "red");
+  else command(field, "red");
   field.step();
   const moving = cavalry.find(({ unit, x, y }) => Math.hypot(unit.x - x, unit.y - y) > 0.1);
   if (moving) field.emit("hoof", moving.unit);
@@ -45,13 +49,14 @@ export function sample(frames: readonly Frame[], tick: number): Frame {
   }) };
 }
 
-export function report(setup: Setup, frame: Frame, events: readonly Event[]) {
+export function report(setup: Setup, frame: Frame, events: readonly Event[], ruleset: Recording["version"] = version) {
+  const roster = ruleset === version2 ? rulesV2 : catalog;
   const formations = frame.units.map(unit => ({
-    id: unit.id, side: unit.side, unit: catalog[unit.kind].name, starting: catalog[unit.kind].people,
+    id: unit.id, side: unit.side, unit: roster[unit.kind].name, starting: roster[unit.kind].people,
     killed: unit.killed, wounded: unit.wounded, survivors: unit.alive,
     inflictedKilled: unit.inflictedKilled, inflictedWounded: unit.inflictedWounded,
     destroyed: unit.alive === 0, routing: unit.routing, routes: unit.routed, rallies: unit.rallied,
-    ammunition: catalog[unit.kind].ammo - unit.ammo,
+    ammunition: roster[unit.kind].ammo - unit.ammo,
   }));
   const armies = (["blue", "red"] as const).map(side => {
     const units = formations.filter(unit => unit.side === side);
@@ -59,17 +64,19 @@ export function report(setup: Setup, frame: Frame, events: readonly Event[]) {
       killed: units.reduce((n, u) => n + u.killed, 0), wounded: units.reduce((n, u) => n + u.wounded, 0),
       survivors: units.reduce((n, u) => n + u.survivors, 0),
       inflicted: units.reduce((n, u) => n + u.inflictedKilled + u.inflictedWounded, 0),
+      enemyKilled: units.reduce((n, u) => n + u.inflictedKilled, 0),
+      enemyWounded: units.reduce((n, u) => n + u.inflictedWounded, 0),
       destroyed: units.filter(u => u.destroyed).length, routed: units.filter(u => u.routes).length,
       rallied: units.filter(u => u.rallies).length, ammunition: units.reduce((n, u) => n + u.ammunition, 0),
       controlSeconds: Math.round(frame.control[side] * stepSeconds),
     };
   });
-  return { version, setup, duration: Math.round(frame.tick * stepSeconds), result: frame.result, armies, formations, events };
+  return { version: ruleset, setup, duration: Math.round(frame.tick * stepSeconds), result: frame.result, armies, formations, events };
 }
 
-export function verify(setup: Setup, actions: Field["actions"], frames: readonly Frame[], events: readonly Event[]) {
+export function verify(setup: Setup, actions: Field["actions"], frames: readonly Frame[], events: readonly Event[], ruleset: Recording["version"] = version) {
   if (frames.at(-1)?.phase !== "result" || frames.length > 1276) return false;
-  const field = new Field(setup);
+  const field = ruleset === version2 ? new FieldV2(setup) : new Field(setup);
   let index = 0;
   const apply = () => {
     while (actions[index]?.tick === field.frame.tick) {
@@ -88,9 +95,9 @@ export function readRecording(text: string): Recording {
   if (text.length > 24_000_000) throw new Error("Recording is too large.");
   try {
     const value: Recording = JSON.parse(text);
-    if (value.version === version && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
+    if ((value.version === version || value.version === version2) && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
         Array.isArray(value.frames) && Array.isArray(value.events) &&
-        verify(value.setup, value.actions, value.frames, value.events)) return value;
+        verify(value.setup, value.actions, value.frames, value.events, value.version)) return value;
   } catch {
     // Invalid structure and invalid actions both fall through to the same upload error.
   }

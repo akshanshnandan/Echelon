@@ -1,13 +1,15 @@
 import { Field, stepSeconds, version, type Action, type Setup } from "./field";
 import { advance, sample, snapshot, type Recording } from "./recording";
+import { FieldV2 } from "./field-v2";
+import { version2 } from "./rules-v2";
 
 export class Session {
   field: Field;
   frames;
   remainder = 0;
 
-  constructor(setup: Setup) {
-    this.field = new Field(setup);
+  constructor(setup: Setup, private ruleset: Recording["version"] = version) {
+    this.field = ruleset === version2 ? new FieldV2(setup) : new Field(setup);
     this.frames = [snapshot(this.field.frame)];
   }
 
@@ -34,6 +36,6 @@ export class Session {
   get view() { return sample(this.frames, this.tick); }
 
   get recording(): Recording {
-    return { version, setup: this.field.setup, frames: this.frames, events: this.field.events, actions: this.field.actions };
+    return { version: this.ruleset, setup: this.field.setup, frames: this.frames, events: this.field.events, actions: this.field.actions };
   }
 }

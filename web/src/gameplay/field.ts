@@ -5,7 +5,7 @@ export const stepSeconds = 0.2;
 export type Point = { x: number; y: number };
 export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
-export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty };
+export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard" };
 export type Order = { point: Point; facing?: number; target?: number; pace?: number };
 export type Action =
   | { type: "begin" }
@@ -38,6 +38,9 @@ export function validSetup(setup: Setup) {
 }
 
 export class Field {
+  get rules(): Record<UnitKind, { speed: number; people: number; morale: number; ammo: number }> { return catalog; }
+  protected get spacing() { return 2; }
+  protected get slotSpacing() { return 1.8; }
   readonly setup: Setup;
   readonly events: Event[] = [];
   readonly actions: { tick: number; action: Action }[] = [];
@@ -51,9 +54,9 @@ export class Field {
       id: index + (side === "blue" ? 0 : setup.size), side, kind,
       x: side === "blue" ? 12 + Math.floor(index / 5) * 4 : width - 12 - Math.floor(index / 5) * 4,
       y: height * (index % 5 + 1) / (Math.min(setup.size, 5) + 1),
-      facing: side === "blue" ? 0 : Math.PI, alive: catalog[kind].people,
-      killed: 0, wounded: 0, inflictedKilled: 0, inflictedWounded: 0, morale: catalog[kind].morale,
-      ammo: catalog[kind].ammo, ready: 0, routing: false, rallied: 0, routed: 0, momentum: 0, lastMove: -10, orders: [],
+      facing: side === "blue" ? 0 : Math.PI, alive: this.rules[kind].people,
+      killed: 0, wounded: 0, inflictedKilled: 0, inflictedWounded: 0, morale: this.rules[kind].morale,
+      ammo: this.rules[kind].ammo, ready: 0, routing: false, rallied: 0, routed: 0, momentum: 0, lastMove: -10, orders: [],
     })));
     this.frame = { tick: 0, units, phase: "deploy", objective: null, control: { blue: 0, red: 0 } };
   }
@@ -82,7 +85,7 @@ export class Field {
       y: (p.x - average.x) * Math.sin(angle) + (p.y - average.y) * Math.cos(angle),
     }));
     // Converged formations get fresh slots instead of sharing a destination.
-    if (offsets.some((p, i) => offsets.slice(0, i).some(other => distance(p, other) < 1.8))) {
+    if (offsets.some((p, i) => offsets.slice(0, i).some(other => distance(p, other) < this.slotSpacing))) {
       offsets.forEach((p, i) => {
         p.x = (Math.floor(i / 5) - (Math.ceil(units.length / 5) - 1) / 2) * 3;
         p.y = (i % 5 - (Math.min(5, units.length) - 1) / 2) * 3;
@@ -95,7 +98,7 @@ export class Field {
     if (minX > maxX || minY > maxY || (deploying && (point.x < 2 || point.x > width * 0.25 || point.y < 2 || point.y > height - 2))) return null;
     const anchor = { x: clamp(point.x, minX, maxX), y: clamp(point.y, minY, maxY) };
     const slots = offsets.map((p, i) => ({ id: units[i].id, point: { x: quantize(anchor.x + p.x), y: quantize(anchor.y + p.y) } }));
-    if (deploying && slots.some(slot => this.frame.units.some(unit => !ids.includes(unit.id) && distance(unit, slot.point) < 2))) return null;
+    if (deploying && slots.some(slot => this.frame.units.some(unit => !ids.includes(unit.id) && distance(unit, slot.point) < this.spacing))) return null;
     return slots;
   }
 
@@ -123,7 +126,7 @@ export class Field {
       const target = this.frame.units.find(unit => unit.id === action.target && unit.side === "red" && unit.alive);
       if (action.target !== undefined && (deploying || !target)) return false;
       if (!deploying && action.queue && slots.some(slot => this.frame.units[slot.id].orders.length >= 12)) return false;
-      const pace = Math.min(...slots.map(slot => catalog[this.frame.units[slot.id].kind].speed));
+      const pace = Math.min(...slots.map(slot => this.rules[this.frame.units[slot.id].kind].speed));
       for (const slot of slots) {
         const unit = this.frame.units[slot.id];
         if (deploying) {
@@ -236,6 +239,11 @@ export class Field {
       }, undefined);
       if (foe) this.attack(unit, foe);
     }
+    this.finishTick();
+  }
+
+  protected finishTick() {
+    const frame = this.frame;
     const center = centerOf(this.setup.size);
     const blue = frame.units.filter(unit => unit.side === "blue" && active(unit));
     const red = frame.units.filter(unit => unit.side === "red" && active(unit));
