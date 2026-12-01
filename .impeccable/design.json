@@ -1,25 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T18:25:00Z",
+  "generatedAt": "2026-12-01T19:21:53+00:00",
   "title": "Design System: Echelon",
   "extensions": {
     "motion": [
-      { "name": "control-response", "value": "150ms ease-out", "purpose": "Engraved controls acknowledge hover and press. Reduced motion removes transform feedback." },
-      { "name": "briefing-arrival", "value": "440ms cubic-bezier(.2,.8,.3,1)", "purpose": "The landing briefing settles onto the campaign map." }
+      {
+        "name": "menu-response",
+        "value": "150ms ease-out",
+        "purpose": "Respond to menu navigation; disabled under reduced motion."
+      }
     ],
     "breakpoints": [
-      { "name": "stacked-briefing", "value": "900px" },
-      { "name": "draft-columns", "value": "860px" },
-      { "name": "wrapped-navigation", "value": "760px" }
+      {
+        "name": "command-deck-wrap",
+        "value": "780px"
+      },
+      {
+        "name": "compact-recruitment",
+        "value": "440px"
+      }
     ]
   },
   "components": [],
   "narrative": {
     "northStar": "Campaign headquarters",
-    "overview": "The campaign map is the focal point. Workshop surfaces use matte olive, brass rules and restrained parchment. The interface follows a hierarchy of orders, army readiness and evidence.",
-    "keyCharacteristics": ["Map plate and inset briefing", "Tabular intelligence and after-action reports", "Engraved control feedback"],
+    "overview": "A field map supports an engraved game menu. Illustrated regiment sheets lead into a compact command deck and parchment field book.",
+    "keyCharacteristics": [
+      "Map plate and inset briefing",
+      "Tabular intelligence and after-action reports",
+      "Engraved control feedback"
+    ],
     "rules": [],
-    "dos": ["Use actual battlefield imagery", "Keep deploy beside the roster", "Preserve chart and status color semantics"],
-    "donts": ["Use ornament to conceal a control", "Play interface audio before opt-in"]
+    "dos": [
+      "Use actual battlefield imagery",
+      "Keep deploy beside the roster",
+      "Preserve chart and status color semantics"
+    ],
+    "donts": [
+      "Use ornament to conceal a control",
+      "Play interface audio before opt-in"
+    ]
   }
 }

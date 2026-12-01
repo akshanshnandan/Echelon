@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("Command challenge link recreates setup and starts the battle", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", {name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByLabel("Battlefield map").selectOption("ridge_forest");
   await page.getByLabel("Your army").selectOption("Red");
   await page.getByLabel("Opponent").selectOption("defensive");

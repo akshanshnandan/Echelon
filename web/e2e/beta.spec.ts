@@ -13,21 +13,23 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   });
   await page.goto("/");
   await expect(page.getByRole("button",{name:"Enable analytics"})).toBeVisible();
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.waitForTimeout(400);
   expect(outbound).toHaveLength(0);
   await page.getByRole("button",{name:"Enable analytics"}).click();
   await page.getByRole("button",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(0);
   expect(outbound.some((url) => /\/(e|batch)\//.test(url))).toBe(true);
+  await page.getByRole("button",{name:"Settings", exact:true}).click();
   await page.getByRole("button",{name:"Privacy and analytics"}).click();
   await expect(page.getByRole("status").filter({hasText:"Analytics: on"})).toBeVisible();
   await page.getByRole("button",{name:"Turn analytics off"}).click();
   await expect(page.getByRole("status").filter({hasText:"Analytics: off"})).toBeVisible();
   const count=outbound.length;
-  await page.getByRole("button",{name:"Play",exact:true}).click();
+  await page.goto("/?view=legacy");
   await page.waitForTimeout(400);
   expect(outbound.length).toBe(count);
+  await page.getByRole("button",{name:"Privacy and analytics", exact:true}).click();
   await page.getByRole("button",{name:"Enable analytics"}).click();
   await page.getByRole("button",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(count);
@@ -35,6 +37,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
 
 test("feedback needs no account and Classic session loss has recovery", async ({page}) => {
   await page.goto("/");
+  await page.getByRole("button",{name:"Settings", exact:true}).click();
   await page.getByRole("button",{name:"Privacy and analytics"}).click();
   await expect(page.getByRole("region",{name:"Privacy and analytics"})).toContainText("off by default");
   await page.getByRole("button",{name:"Close"}).click();
@@ -46,7 +49,7 @@ test("feedback needs no account and Classic session loss has recovery", async ({
   expect((await feedback).status()).toBe(202);
   await expect(page.getByText("Thanks. Your rating was received.")).toBeVisible();
   await page.getByRole("button",{name:"Close"}).click();
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button",{name:/Classic Original three formations/}).click();
   const created=page.waitForResponse((r) => r.url().endsWith("/api/games") && r.request().method()==="POST");
   await page.getByRole("button",{name:/Begin battle/}).click();

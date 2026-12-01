@@ -1,45 +1,72 @@
 @import "./headquarters.css";
-.launch-shell { background: var(--hq-charcoal); }
-.launch-shell > .home { width: min(100% - 3rem, 92rem); padding-block: clamp(2rem, 5vw, 5rem); }
-.launch-home { color: var(--hq-parchment); }
-.launch-hero { display: grid; grid-template-columns: minmax(17rem, 1.1fr) minmax(0, 2.25fr); align-items: center; }
-.launch-copy {
+#root > .app-shell { background: var(--hq-charcoal); }
+.app-shell .site-header { background: #171c26; box-shadow: inset 0 -3px #745f3e42; }
+.launch-shell > .home { width: 100%; max-width: none; padding: 0; }
+.war-menu {
+  isolation: isolate;
   position: relative;
-  z-index: 1;
-  background: var(--hq-parchment);
-  color: var(--hq-charcoal);
-  border: 1px solid #a99266;
-  padding: clamp(1.4rem, 3.5vw, 3.8rem);
-  margin-inline-end: -1rem;
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+  justify-items: start;
+  padding: clamp(1rem, 5vw, 5rem) clamp(1rem, 9vw, 10rem);
+  color: var(--hq-parchment);
+  background: #111721;
 }
-.launch-copy h1 { font: 700 clamp(3.1rem, 5.9vw, 6rem)/.88 var(--hq-display); letter-spacing: -.025em; margin: 0 0 1.3rem; }
-.launch-copy p { font: 400 clamp(1rem, 1.5vw, 1.18rem)/1.5 system-ui, sans-serif; max-width: 31ch; margin: 0 0 1.4rem; }
-.launch-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .8rem; }
-.launch-actions a, .launch-watch {
-  display: inline-flex; align-items: center; min-height: 44px; padding: .55rem .8rem;
-  border: 1px solid #756344; border-radius: 2px; color: #26231a; font-weight: 700; text-decoration: none;
+.war-menu-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,#131621 0%,#131621ed 27%,#13162143 63%,#13162129 100%),
+    linear-gradient(0deg,#19131b 0%,transparent 38%),
+    url("/launch/field-command.jpg") 66% center / cover no-repeat;
 }
-.launch-actions .launch-play { background: #31362c; color: #fff3d8; border-color: #31362c; }
-.launch-actions a:hover { box-shadow: inset 0 -2px #8f7541; }
-.launch-link { background: transparent; border: 0; color: #4e402c; padding: .6rem 0; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
-.launch-field { margin: 0; position: relative; min-width: 0; border: 1px solid var(--hq-rule); background: #22261e; padding: .6rem; }
-.launch-field :is(img,video) { display: block; inline-size: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--hq-charcoal); }
-.launch-field figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem .8rem; padding: .45rem .3rem .1rem; color: var(--hq-muted); font-size: .9rem; }
-.launch-watch { gap: .75rem; background: var(--hq-olive); color: var(--hq-parchment); }
-.launch-watch span { color: var(--hq-muted); font-variant-numeric: tabular-nums; }
-.launch-copy :focus-visible { outline-color: #665019; }
-@media (max-width: 900px) {
-  .launch-shell > .home { width: min(100% - 2rem, 46rem); padding-top: 1rem; }
-  .launch-hero { grid-template-columns: 1fr; }
-  .launch-copy { margin: 0; }
+.war-menu-plate { width: min(24rem, 100%); text-align: center; }
+.war-menu-plate > img { display: block; margin: 0 auto .45rem; }
+.war-menu h1 {
+  font: 700 clamp(3.5rem,6.5vw,6rem)/.9 var(--hq-display);
+  letter-spacing: .025em; color: #f8e4b6; margin: 0;
 }
-.launch-copy { box-shadow: inset 0 0 0 5px #ded1b4, 5px 10px 20px #12130e40; }
-.launch-field { box-shadow: inset 0 0 0 3px #35372a; }
-.launch-watch, .launch-actions a { box-shadow: inset 0 1px #ffffff30; }
-@media (prefers-reduced-motion: no-preference) {
-  .launch-copy { animation: briefing-arrival 440ms cubic-bezier(.2,.8,.3,1) both; }
-  @keyframes briefing-arrival {
-    from { opacity: .76; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+.war-menu-plate > p { color: var(--hq-muted); font-size: .96rem; margin: .65rem 0 1.7rem; }
+.war-menu nav {
+  display: grid;
+  gap: .42rem;
+  margin: auto;
+  max-width: 20rem;
+  border-block: 3px double var(--hq-rule);
+  padding: .72rem 0;
+}
+.war-menu nav :is(button,a), .war-trailer {
+  display: grid; place-items: center;
+  min-height: 44px;
+  background: #202631e8;
+  border: 1px solid #85704d;
+  border-radius: 1px;
+  box-shadow: var(--hq-engraved);
+  color: #f8e8c6;
+  padding: .48rem 1rem;
+  font: 700 1.3rem/1.1 var(--hq-display);
+  text-decoration: none;
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+.war-menu nav :is(button,a):is(:hover,:focus-visible) { background: #373342; border-color: var(--hq-brass); }
+.war-menu nav .war-menu-primary { background: var(--hq-burgundy); border-color: #cfaa6d; }
+.war-menu nav :is(button,a):active { transform: translateY(1px) scale(.98); }
+.war-trailer { position: absolute; bottom: 2rem; right: 2.25rem; display: flex; gap: .6rem; }
+.war-trailer span { font: 600 .85rem system-ui,sans-serif; color: var(--hq-muted); }
+.war-menu-footer { justify-content: center; }
+.war-menu-footer > :is(span,.hq-audio,button:first-of-type) { display: none; }
+.app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
+.legacy-access button { padding: .5rem .8rem; border: 1px solid var(--hq-rule); border-radius: 2px; background: #20242d; color: var(--hq-parchment); box-shadow: var(--hq-engraved); }
+@media (max-width: 650px) {
+  .war-menu { align-content: start; justify-items: center; min-height: 100svh; padding: 2rem 1.1rem 1rem; }
+  .war-menu-scene {
+    background: linear-gradient(0deg,#121721 12%,#141925eb 61%,#10152280 100%),
+      url("/launch/field-command.jpg") 55% top / auto 70% no-repeat;
   }
+  .war-menu-plate { margin-bottom: 1rem; }
+  .war-trailer { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .war-menu nav :is(button,a) { transition: none; transform: none !important; }
 }

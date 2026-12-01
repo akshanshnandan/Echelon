@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("Command drag selection, pan, zoom, and right-click orders", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button",{name:/Command Real-time battlefield/}).click();
   const created = page.waitForResponse((r) => r.url().endsWith("/api/command") && r.request().method()==="POST");
   await page.getByRole("button",{name:/Begin battle/}).click();
@@ -48,7 +48,7 @@ test("Command replay sample, scrubbing, and malformed upload", async ({page}) =>
 
 test("Command battle finishes and opens its recorded replay", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button",{name:/Command Real-time battlefield/}).click();
   const created=page.waitForResponse((r) => r.url().endsWith("/api/command") && r.request().method()==="POST");
   await page.getByRole("button",{name:/Begin battle/}).click();
@@ -84,7 +84,7 @@ test("Command battle finishes and opens its recorded replay", async ({page}) => 
 
 test("Command pauses polling and recovers clearly from expired sessions", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Play Echelon"}).click();
+  await page.goto("/?view=legacy");
   await page.getByRole("button",{name:/Command Real-time battlefield/}).click();
   const created=page.waitForResponse((r) => r.url().endsWith("/api/command") && r.request().method()==="POST");
   await page.getByRole("button",{name:/Begin battle/}).click();

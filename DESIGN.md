@@ -1,11 +1,11 @@
-﻿---
+---
 name: Echelon
 colors:
-  charcoal: "#191b17"
-  olive: "#262b22"
-  parchment: "#f0e8d5"
-  brass: "#dfbd79"
-  crimson: "#b96660"
+  charcoal: "#111721"
+  ink-panel: "#232833"
+  parchment: "#f5e8ca"
+  brass: "#e3c387"
+  burgundy: "#4c252a"
 typography:
   display:
     fontFamily: "Cormorant Garamond"
@@ -23,32 +23,32 @@ rounded:
 
 ## Overview
 
-The website reads as a campaign headquarters. The homepage opens with a large live-game image and a short field briefing. Preparation, reports, and research use clear working layouts with horizontal rules, aligned fields, and legible measures.
+Echelon opens on a full-screen field plate with an engraved vertical menu. Recruitment uses a battle briefing, an illustrated regiment catalogue, and a persistent muster line. The field itself takes precedence during a battle and the command deck groups selected-unit information, orders, live regiment cards, and the minimap.
 
 ## Colors
 
-Charcoal is the surrounding surface, olive groups working controls, and parchment is the reading surface for the hero briefing. Aged brass carries the primary action and current navigation. Crimson denotes losses and errors.
+Deep navy and charcoal recede behind warm parchment ink. Antique brass defines rules, controls, and focus. Burgundy highlights the active regiment and primary menu action. Blue and red remain separate army signs on the field.
 
 ## Typography
 
-Cormorant Garamond sets titles. Interface copy and controls use system sans serif. Statistics use tabular numerals. Chart and status colors retain their existing semantic assignments.
+Cormorant Garamond sets chapter and screen titles. Interface copy uses readable sans serif, with tabular numerals for personnel, ammunition, and time.
 
 ## Layout
 
-The desktop opening pairs an inset briefing with a large map plate. Mobile places the title and immediate actions above the map. Recruitment keeps deployment alongside the roster. Replay and research controls use predictable left-to-right order and wrap on narrow screens.
+Keep all eight regiments visible together at desktop sizes. The roster and deployment action stay reachable on narrow screens. The command deck retains a compact read-only enemy inspector and a clickable tactical chart.
 
 ## Elevation & Depth
 
-Use borders and matte surfaces. Map edges and captions establish visual depth.
+Use restrained engraved inset frames on menus, draft controls, and dispatches. Parchment is reserved for the Field Manual and settings.
 
 ## Shapes
 
-Use square edges and small control radii. Border strokes distinguish control and surface boundaries.
+Use crisp frame edges and signal flags. Keep true terrain geometry on previews, minimap and attack range.
 
 ## Components
 
-Primary actions use brass with dark ink. Current navigation uses a visible rule and an accessible current state. Research data and reports use scannable tables. Native file inputs, disclosures and selects keep their browser behavior.
+Menu plates, regiment portraits, slot selectors, order controls and tactical charts. Keep disabled orders honest, keyboard focus visible, and cue audio opt-in.
 
 ## Do's and Don'ts
 
-Use Echelon gameplay evidence. Reserve crimson for meaning. Keep labels actionable, focus visible and data readable. Avoid ornamental badges, gloss, and card grids.
+Use original portraits and authentic Echelon battlefield scenes. Maintain contrast on both navy and parchment. Keep legacy simulators accessible through Research. Never borrow proprietary assets from reference games.

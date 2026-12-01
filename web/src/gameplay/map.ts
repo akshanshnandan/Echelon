@@ -125,9 +125,10 @@ export type Overlay = {
   fallen?: readonly Fallen[];
   reduced?: boolean;
   clean?: boolean;
+  range?: { id: number; minimum: number; maximum: number; blocked: boolean };
 };
 export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, frame: Frame, tick: number,
-  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim, fallen = [], reduced, clean }: Overlay, map?: MapId) {
+  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim, fallen = [], reduced, clean, range }: Overlay, map?: MapId) {
   const view = mapView(canvas, size, camera);
   const { scale, left, top, bounds } = view;
   if (!scale) return;
@@ -149,6 +150,23 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.beginPath();
   ctx.rect(0, 0, width, height);
   ctx.clip();
+  const inspected = !clean && range && frame.units.find(unit => unit.id === range.id);
+  if (inspected && range) {
+    ctx.save();
+    ctx.lineWidth = Math.max(.08, 1.4 / scale);
+    ctx.strokeStyle = inspected.side === "red" ? "#ffb1a0" : "#fae2a7";
+    if (range.blocked) ctx.setLineDash([.65, .5]);
+    ctx.beginPath();
+    ctx.arc(inspected.x, inspected.y, range.maximum, 0, 2 * Math.PI);
+    ctx.stroke();
+    if (range.minimum) {
+      ctx.setLineDash([.4, .4]);
+      ctx.beginPath();
+      ctx.arc(inspected.x, inspected.y, range.minimum, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   for (const mark of fallen) {
     ctx.save();
     ctx.translate(mark.x, mark.y);
