@@ -28,8 +28,8 @@ test("mobile landing keeps play and the accessible trailer within the viewport",
   await expect(trailer).toBeVisible();
   await expect.poll(() => trailer.evaluate((node: HTMLVideoElement) => node.readyState)).toBeGreaterThan(1);
   const metadata = await trailer.evaluate((node: HTMLVideoElement) => ({seconds:node.duration, captions:node.textTracks.length}));
-  expect(metadata.seconds).toBeGreaterThanOrEqual(20);
-  expect(metadata.seconds).toBeLessThanOrEqual(25);
+  expect(metadata.seconds).toBeGreaterThanOrEqual(25);
+  expect(metadata.seconds).toBeLessThanOrEqual(35);
   expect(metadata.captions).toBe(1);
   await page.getByRole("link", {name:"Quick Battle",exact:true}).click();
   await expect(page.getByRole("button", {name:"Begin Battle"})).toBeVisible();

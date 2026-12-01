@@ -1,5 +1,6 @@
 import type { Event } from "./field";
 import { hasSound, makeSound } from "./sounds";
+import { scoreSamples } from "./score";
 
 export class EventCursor {
   private next = 0;
@@ -22,9 +23,8 @@ export class EventCursor {
 }
 
 const signals: Record<string, [number, number, number, number]> = {
-  cannon: [94, 32, 0.72, 0.75], volley: [260, 75, 0.21, 0.58], arrows: [870, 290, 0.24, 0.28],
-  charge: [106, 48, 0.35, 0.46], hoof: [135, 64, 0.14, 0.25], clash: [300, 115, 0.18, 0.26],
-  order: [420, 710, 0.12, 0], wavering: [315, 225, 0.29, 0], route: [250, 105, 0.53, 0], rally: [420, 620, 0.33, 0],
+  arrows: [870, 290, 0.24, 0.28], clash: [300, 115, 0.18, 0.26],
+  order: [420, 710, 0.12, 0], wavering: [315, 225, 0.29, 0], rally: [420, 620, 0.33, 0],
   begin: [140, 290, 0.78, 0], result: [220, 330, 0.9, 0],
 };
 
@@ -34,6 +34,9 @@ export class FieldAudio {
   private bed?: GainNode;
   private musicBed?: GainNode;
   private effectsBus?: GainNode;
+  private reflection?: ConvolverNode;
+  private wet?: GainNode;
+  private scoreStarted = false;
   private buffers = new Map<string, AudioBuffer>();
   private recent = new Map<string, number>();
   private noise?: AudioBuffer;
@@ -56,10 +59,28 @@ export class FieldAudio {
       this.context = new AudioContext();
       const ctx = this.context;
       this.bus = ctx.createGain();
-      this.bus.connect(ctx.destination);
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -9;
+      limiter.knee.value = 8;
+      limiter.ratio.value = 8;
+      limiter.attack.value = .003;
+      this.bus.connect(limiter).connect(ctx.destination);
       this.effectsBus = ctx.createGain();
       this.effectsBus.gain.value = this.levels.effects;
       this.effectsBus.connect(this.bus);
+      this.reflection = ctx.createConvolver();
+      this.wet = ctx.createGain();
+      this.wet.gain.value = 0;
+      this.reflection.buffer = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * .62), ctx.sampleRate);
+      for (let channel = 0; channel < 2; channel++) {
+        const impulse = this.reflection.buffer.getChannelData(channel);
+        let seed = 1257 + channel * 111;
+        for (let i = Math.round(ctx.sampleRate * (.029 + channel * .008)); i < impulse.length; i++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          impulse[i] = (seed / 2147483648 - 1) * (1 - i / impulse.length) ** 3;
+        }
+      }
+      this.reflection.connect(this.wet).connect(this.effectsBus);
       this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const samples = this.noise.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -67,7 +88,13 @@ export class FieldAudio {
       wind.buffer = this.noise;
       wind.loop = true;
       const filter = ctx.createBiquadFilter();
-      filter.frequency.value = 240;
+      filter.frequency.value = 280;
+      const gust = ctx.createOscillator();
+      const drift = ctx.createGain();
+      gust.frequency.value = .19;
+      drift.gain.value = 105;
+      gust.connect(drift).connect(filter.frequency);
+      gust.start();
       this.bed = ctx.createGain();
       this.bed.gain.value = 0;
       wind.connect(filter).connect(this.bed).connect(this.bus);
@@ -75,21 +102,8 @@ export class FieldAudio {
       this.musicBed = ctx.createGain();
       this.musicBed.gain.value = 0;
       this.musicBed.connect(this.bus);
-      for (const [frequency, gain] of [[55, 0.5], [82.41, 0.26], [110, 0.13], [130.81, 0.1]]) {
-        const string = ctx.createOscillator();
-        string.frequency.value = frequency;
-        const note = ctx.createGain();
-        note.gain.value = gain;
-        string.connect(note).connect(this.musicBed);
-        const swell = ctx.createOscillator();
-        swell.frequency.value = 0.11 + frequency / 2800;
-        const vibrato = ctx.createGain();
-        vibrato.gain.value = 0.6;
-        swell.connect(vibrato).connect(string.frequency);
-        swell.start();
-        string.start();
-      }
       this.settings(this.volume, this.muted);
+      this.prepareMusic();
     }
     void this.context.resume().catch(() => undefined);
   }
@@ -105,6 +119,7 @@ export class FieldAudio {
   running(on: boolean) {
     this.playing = on;
     if (this.bed && this.context) this.bed.gain.setTargetAtTime(on ? 0.16 * this.levels.ambience : 0, this.context.currentTime, 0.06);
+    if (this.wet && this.context) this.wet.gain.setTargetAtTime(on ? .19 : 0, this.context.currentTime, .022);
     this.musicGain();
     if (!on) this.silence();
   }
@@ -112,11 +127,26 @@ export class FieldAudio {
   setMusic(on: boolean) {
     this.music = on;
     localStorage.setItem("field-music", String(on));
+    this.prepareMusic();
     this.musicGain();
   }
 
+  private prepareMusic() {
+    const ctx = this.context;
+    if (!this.music || this.scoreStarted || !ctx || !this.musicBed) return;
+    const rate = 16000;
+    const score = scoreSamples(rate);
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, score.length, rate);
+    source.buffer.copyToChannel(score, 0);
+    source.loop = true;
+    source.connect(this.musicBed);
+    source.start();
+    this.scoreStarted = true;
+  }
+
   private musicGain() {
-    if (this.musicBed && this.context) this.musicBed.gain.setTargetAtTime(this.music && this.playing ? 0.12 * this.levels.music : 0, this.context.currentTime, 0.12);
+    if (this.musicBed && this.context) this.musicBed.gain.setTargetAtTime(this.music && this.playing ? .72 * this.levels.music : 0, this.context.currentTime, .10);
   }
 
   setLevel(track: keyof FieldAudio["levels"], value: number) {
@@ -130,6 +160,12 @@ export class FieldAudio {
     for (const source of this.voices) source.stop();
     this.voices.clear();
     this.recent.clear();
+    if (this.wet && this.context) {
+      const time = this.context.currentTime;
+      this.wet.gain.cancelScheduledValues(time);
+      this.wet.gain.setValueAtTime(0, time);
+      if (this.playing) this.wet.gain.setTargetAtTime(.19, time + .4, .12);
+    }
   }
 
   close() { void this.context?.close(); }
@@ -143,7 +179,11 @@ export class FieldAudio {
     this.recent.set(bucket, time);
     const panner = ctx.createStereoPanner();
     panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
-    panner.connect(this.effectsBus);
+    const space = ctx.createGain();
+    space.gain.value = 1 - Math.min(.42, Math.abs(pan) * .32);
+    panner.connect(space).connect(this.effectsBus);
+    if (this.reflection && (type === "cannon" || type === "volley" || type === "route" || type === "charge")) space.connect(this.reflection);
+    const disconnect = () => { panner.disconnect(); space.disconnect(); };
     if (hasSound(type)) {
       const variant = variation % 4, key = `${type}:${variant}`;
       const buffer = this.buffers.get(key) ?? makeSound(ctx, type, variant);
@@ -152,11 +192,11 @@ export class FieldAudio {
       source.buffer = buffer;
       source.connect(panner);
       this.voices.add(source);
-      source.onended = () => { this.voices.delete(source); source.disconnect(); panner.disconnect(); };
+      source.onended = () => { this.voices.delete(source); source.disconnect(); disconnect(); };
       source.start(time);
       return;
     }
-    if (!spec) { panner.disconnect(); return; }
+    if (!spec) { disconnect(); return; }
     const [high, low, duration, texture] = spec;
     const envelope = ctx.createGain();
     envelope.gain.setValueAtTime(0.001, time);
@@ -173,7 +213,7 @@ export class FieldAudio {
       source.onended = () => {
         this.voices.delete(source);
         source.disconnect();
-        if (source === tone) { envelope.disconnect(); panner.disconnect(); }
+        if (source === tone) { envelope.disconnect(); disconnect(); }
       };
       source.start(time);
       source.stop(time + duration);

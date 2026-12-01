@@ -2,6 +2,39 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
+
+test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (this: AudioNode, destination: AudioNode | AudioParam, ...ports: number[]) {
+      if (destination === this.context.destination) {
+        const meter = this.context.createAnalyser();
+        const probe = window as Window & { fieldAudioPeak?: () => number };
+        Reflect.apply(connect, this, [meter]);
+        probe.fieldAudioPeak = () => {
+          const data = new Float32Array(meter.fftSize);
+          meter.getFloatTimeDomainData(data);
+          return data.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+        };
+      }
+      return Reflect.apply(connect, this, [destination, ...ports]);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Reduced effects" }).click();
+  await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Cinematic", exact: true }).click();
+  await page.getByRole("button", { name: "Hide HUD" }).click();
+  await expect(page.getByRole("button", { name: "Begin Battle" })).toBeHidden();
+  await page.getByRole("button", { name: "Show HUD" }).click();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  const peak = () => page.evaluate(() => (window as Window & { fieldAudioPeak?: () => number }).fieldAudioPeak?.() ?? 0);
+  await expect.poll(peak).toBeGreaterThan(.001);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect.poll(peak).toBeLessThan(.001);
+});
 async function reducePaintFrequency(page: Page) {
   // The simulated clock still drives the real battle loop. Fewer paints keep
   // full-battle checks practical on software-rendered CI browsers.

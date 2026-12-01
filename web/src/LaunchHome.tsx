@@ -17,7 +17,7 @@ export function LaunchHome({ onLegacy, onArena, onResearch, github }: {
         <button className="launch-link" onClick={onLegacy} aria-label="Classic, Expanded &amp; Command v4 · Play Echelon legacy modes">Classic, Expanded &amp; Command v4</button>
       </div>
       <figure className="launch-field">
-        {watching ? <video controls autoPlay playsInline width={1280} height={720}
+        {watching ? <video controls autoPlay playsInline width={1920} height={1080}
           poster="/launch/field-command.jpg" aria-label="Field Command gameplay trailer"
           ref={element => element?.focus()}>
           <source src="/launch/echelon-trailer.mp4" type="video/mp4" />
@@ -25,7 +25,7 @@ export function LaunchHome({ onLegacy, onArena, onResearch, github }: {
         </video> : <>
           <img src="/launch/field-command.jpg" width={1280} height={720}
             alt="Blue and Red formations clash around the Crossroads objective in Field Command." fetchPriority="high" />
-          <button className="launch-watch" onClick={() => setWatching(true)}>Watch trailer <span>0:23</span></button>
+          <button className="launch-watch" onClick={() => setWatching(true)}>Watch trailer <span>0:27</span></button>
         </>}
         <figcaption>Crossroads · 15v15 Field Command</figcaption>
       </figure>
