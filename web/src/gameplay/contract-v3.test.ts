@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "./catalog";
 import { Field } from "./field";
-import { inspectUnit, formationId, legalArmyV3, validSetupV3, version3 } from "./rules-v3";
+import { inspectUnit, formationId, legalArmyV3, validSetupForVersion, validSetupV3, version3 } from "./rules-v3";
 
 describe("Field v3 interface contract", () => {
   it("accepts underfilled asymmetric legal armies with dense stable IDs", () => {
@@ -11,6 +11,8 @@ describe("Field v3 interface contract", () => {
     const setup = { size: 8 as const, budget: 920, difficulty: "Cadet" as const,
       blue: ["line"] as (keyof typeof catalog)[], red: ["pike", "light"] as (keyof typeof catalog)[] };
     expect(validSetupV3(setup)).toBe(true);
+    expect(validSetupForVersion(setup, version3)).toBe(true);
+    expect(validSetupForVersion(setup, "field-command-v2")).toBe(false);
     expect([formationId("blue", 0, 1), formationId("red", 0, 1), formationId("red", 1, 1)])
       .toEqual([0, 1, 2]);
   });

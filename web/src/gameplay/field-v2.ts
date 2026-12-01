@@ -1,6 +1,7 @@
 import { artillery, mounted } from "./catalog";
 import { active, clamp, dimensions, distance, Field, heading, stepSeconds, type Point, type Setup, type Unit } from "./field";
 import { rulesV2 } from "./rules-v2";
+import { validSetupV3 } from "./rules-v3";
 import { groundAt, maps, patches } from "./terrain";
 
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -14,13 +15,13 @@ export class FieldV2 extends Field {
   protected override get slotSpacing() { return minimumGap; }
   readonly ground;
 
-  constructor(setup: Setup) {
+  constructor(setup: Setup, flexible = false) {
     if (setup.map !== undefined && !Object.hasOwn(maps, setup.map)) throw new Error("Unknown battlefield");
-    super(setup);
+    super(setup, flexible ? validSetupV3 : undefined, flexible);
     this.ground = patches(setup.size, setup.map ?? "crossroads");
   }
 
-  private advanceUnit(unit: Unit, goal: Point, pace: number, occupied: readonly Unit[]) {
+  protected advanceUnit(unit: Unit, goal: Point, pace: number, occupied: readonly Unit[]) {
     const gap = distance(unit, goal);
     if (gap < 0.025) return true;
     const terrain = groundAt(this.ground, unit);
@@ -49,12 +50,12 @@ export class FieldV2 extends Field {
     return gap < minimumGap + 0.25 && neighbors.some(other => distance(other, goal) < minimumGap);
   }
 
-  private range(unit: Unit) {
+  protected range(unit: Unit) {
     const spec = this.rules[unit.kind];
     return [unit.ammo && artillery(unit.kind) ? (unit.kind === "siege" ? 9 : 6) : 0, unit.ammo || !spec.ammo ? spec.range : 2.8];
   }
 
-  private shot(source: Unit, enemies: readonly Unit[]): Shot | undefined {
+  protected shot(source: Unit, enemies: readonly Unit[]): Shot | undefined {
     const spec = this.rules[source.kind];
     const [min, max] = this.range(source);
     const tick = this.frame.tick;
@@ -87,7 +88,7 @@ export class FieldV2 extends Field {
       shock: shock > 1 ? 7 : 0, cue: ranged || (!spec.ammo && (!mounted(source.kind) || charge)) ? spec.audio : "clash" };
   }
 
-  private resolve(shots: readonly Shot[]) {
+  protected resolve(shots: readonly Shot[]) {
     const incoming = new Map<Unit, Shot[]>();
     for (const shot of shots) {
       const { source, target } = shot;

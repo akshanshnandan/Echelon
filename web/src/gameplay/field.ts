@@ -10,7 +10,8 @@ export type Order = { point: Point; facing?: number; target?: number; pace?: num
 export type Action =
   | { type: "begin" }
   | { type: "deploy" | "order"; ids: number[]; point: Point; facing?: number; target?: number; queue?: boolean }
-  | { type: "cancel" | "rally"; ids: number[] };
+  | { type: "cancel" | "rally"; ids: number[] }
+  | import("./rules-v3").TacticalAction;
 export type Event = { id: number; tick: number; type: string; unit?: number; target?: number; point?: Point; killed?: number; wounded?: number };
 export type Unit = Point & {
   id: number; side: Side; kind: UnitKind; facing: number; alive: number; killed: number; wounded: number;
@@ -46,14 +47,14 @@ export class Field {
   readonly actions: { tick: number; action: Action }[] = [];
   readonly frame: Frame;
 
-  constructor(setup: Setup) {
-    if (!validSetup(setup)) throw new Error("Invalid Field Command draft");
+  constructor(setup: Setup, validator: (setup: Setup) => boolean = validSetup, flexible = false) {
+    if (!validator(setup)) throw new Error("Invalid Field Command draft");
     this.setup = structuredClone(setup);
     const { width, height } = dimensions(setup.size);
     const units = (["blue", "red"] as const).flatMap(side => setup[side].map((kind, index): Unit => ({
-      id: index + (side === "blue" ? 0 : setup.size), side, kind,
+      id: index + (side === "blue" ? 0 : flexible ? setup.blue.length : setup.size), side, kind,
       x: side === "blue" ? 12 + Math.floor(index / 5) * 4 : width - 12 - Math.floor(index / 5) * 4,
-      y: height * (index % 5 + 1) / (Math.min(setup.size, 5) + 1),
+      y: height * (index % 5 + 1) / (Math.min(flexible ? setup[side].length : setup.size, 5) + 1),
       facing: side === "blue" ? 0 : Math.PI, alive: this.rules[kind].people,
       killed: 0, wounded: 0, inflictedKilled: 0, inflictedWounded: 0, morale: this.rules[kind].morale,
       ammo: this.rules[kind].ammo, ready: 0, routing: false, rallied: 0, routed: 0, momentum: 0, lastMove: -10, orders: [],

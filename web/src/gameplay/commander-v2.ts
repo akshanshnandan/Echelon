@@ -2,6 +2,7 @@ import { artillery, mounted } from "./catalog";
 import { active, centerOf, distance, type Side, type Unit } from "./field";
 import type { FieldV2 } from "./field-v2";
 import { groundAt } from "./terrain";
+import type { UnitV3 } from "./rules-v3";
 
 export const doctrine = {
   Cadet: "Advances in a visible line and holds its ground. Uses the same combat rules as you.",
@@ -20,7 +21,8 @@ export function commandV2(field: FieldV2, side: Side) {
   const enemy = frame.units.filter(unit => unit.side !== side && active(unit));
   const assignments = new Map<number, number>();
   for (const unit of army) {
-    const index = unit.id % setup.size;
+    if ((unit as UnitV3).chargeUntil > frame.tick || (unit as UnitV3).withdrawalActive) continue;
+    const index = unit.side === "blue" ? unit.id : unit.id - setup.blue.length;
     const mountedWing = mounted(unit.kind) && !cadet;
     const lane = mountedWing ? (index % 2 ? -1 : 1) * (12 + Math.floor(index / 2) * 3)
       : (index % 5 - (Math.min(5, setup.size) - 1) / 2) * 4;

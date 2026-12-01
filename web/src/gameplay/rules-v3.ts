@@ -1,5 +1,5 @@
 import { artillery, catalog, mounted, sizes, type Size, type UnitKind } from "./catalog";
-import { stepSeconds, type Point, type Setup, type Unit } from "./field";
+import { stepSeconds, validSetup, type Point, type Setup, type Unit } from "./field";
 import { rulesV2, version2 } from "./rules-v2";
 import { version } from "./field";
 
@@ -12,7 +12,8 @@ export type TacticalAction =
   | { type: "withdraw"; ids: number[]; point: Point };
 export type UnitV3 = Unit & {
   energy: number; activity: Activity; chargeUntil: number; chargeReady: number;
-  withdrawalUntil: number;
+  chargeTarget: number | null; withdrawalUntil: number; withdrawalActive: boolean;
+  movementModifier: number;
 };
 
 // IDs are dense array indices: Blue 0..blue.length-1, then Red through total-1.
@@ -36,6 +37,10 @@ export function validSetupV3(setup: Setup): boolean {
     legalArmyV3(setup.red, setup.size, setup.budget);
 }
 
+export function validSetupForVersion(setup: Setup, ruleset: FieldVersion): boolean {
+  return ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
+}
+
 export type UnitInspection = Readonly<{
   id: number; side: "blue" | "red"; kind: UnitKind; personnel: number;
   morale: number; stamina: number | null; ammunition: number;
@@ -55,8 +60,8 @@ export function inspectUnit(unit: Unit | UnitV3, ruleset: FieldVersion, tick: nu
   return Object.freeze({
     id: unit.id, side: unit.side, kind: unit.kind, personnel: unit.alive,
     morale: unit.morale, stamina: v3?.energy ?? null, ammunition: unit.ammo,
-    minimumRange: ruleset === version ? 0 : minimumRange, maximumRange,
-    movementModifier: null, reloadRemainingSeconds: Math.max(0, unit.ready - tick) * stepSeconds,
+    minimumRange, maximumRange,
+    movementModifier: v3?.movementModifier ?? null, reloadRemainingSeconds: Math.max(0, unit.ready - tick) * stepSeconds,
     activity: v3?.activity ?? null,
     chargeReady: v3 ? mounted(unit.kind) && !unit.routing && unit.alive > 0 &&
       v3.energy >= 35 && tick >= v3.chargeReady && tick >= v3.chargeUntil : null,

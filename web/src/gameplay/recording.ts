@@ -4,9 +4,12 @@ import { catalog, mounted } from "./catalog";
 import { FieldV2 } from "./field-v2";
 import { commandV2 } from "./commander-v2";
 import { rulesV2, version2 } from "./rules-v2";
+import { version3 } from "./rules-v3";
+import { FieldV3 } from "./field-v3";
+import { commandV3 } from "./commander-v3";
 
 export type Recording = {
-  version: typeof version | typeof version2;
+  version: typeof version | typeof version2 | typeof version3;
   setup: Setup;
   actions: Field["actions"];
   frames: readonly Frame[];
@@ -18,7 +21,8 @@ export function advance(field: Field) {
   const cavalry = (field.frame.tick + 1) % 8 === 0 ? field.frame.units
     .filter(unit => mounted(unit.kind) && unit.alive && !unit.routing)
     .map(unit => ({ unit, x: unit.x, y: unit.y })) : [];
-  if (field instanceof FieldV2) commandV2(field, "red");
+  if (field instanceof FieldV3) commandV3(field, "red");
+  else if (field instanceof FieldV2) commandV2(field, "red");
   else command(field, "red");
   field.step();
   const moving = cavalry.find(({ unit, x, y }) => Math.hypot(unit.x - x, unit.y - y) > 0.1);
@@ -50,7 +54,7 @@ export function sample(frames: readonly Frame[], tick: number): Frame {
 }
 
 export function report(setup: Setup, frame: Frame, events: readonly Event[], ruleset: Recording["version"] = version) {
-  const roster = ruleset === version2 ? rulesV2 : catalog;
+  const roster = ruleset === version ? catalog : rulesV2;
   const formations = frame.units.map(unit => ({
     id: unit.id, side: unit.side, unit: roster[unit.kind].name, starting: roster[unit.kind].people,
     killed: unit.killed, wounded: unit.wounded, survivors: unit.alive,
@@ -76,7 +80,7 @@ export function report(setup: Setup, frame: Frame, events: readonly Event[], rul
 
 export function verify(setup: Setup, actions: Field["actions"], frames: readonly Frame[], events: readonly Event[], ruleset: Recording["version"] = version) {
   if (frames.at(-1)?.phase !== "result" || frames.length > 1276) return false;
-  const field = ruleset === version2 ? new FieldV2(setup) : new Field(setup);
+  const field = ruleset === version3 ? new FieldV3(setup) : ruleset === version2 ? new FieldV2(setup) : new Field(setup);
   let index = 0;
   const apply = () => {
     while (actions[index]?.tick === field.frame.tick) {
@@ -95,7 +99,7 @@ export function readRecording(text: string): Recording {
   if (text.length > 24_000_000) throw new Error("Recording is too large.");
   try {
     const value: Recording = JSON.parse(text);
-    if ((value.version === version || value.version === version2) && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
+    if ((value.version === version || value.version === version2 || value.version === version3) && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
         Array.isArray(value.frames) && Array.isArray(value.events) &&
         verify(value.setup, value.actions, value.frames, value.events, value.version)) return value;
   } catch {
