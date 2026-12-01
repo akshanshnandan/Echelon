@@ -50,7 +50,7 @@ Echelon is a Python research project and browser-playable tactical strategy game
 
 The [research platform report](docs/research_platform_report.md) gathers the Command AI methods, measured comparisons, reproduction commands, and remaining limits in one place.
 
-[Original gameplay clips](docs/gameplay_captures.md) show a live 15v15 Command battle, a trained PPO policy, two competing generals, routing, and the Laboratory. The research clips are replays of verified recordings; they are not live model inference.
+[Original gameplay clips](docs/gameplay_captures.md) include a live 15v15 Command battle, verified archived replays, and a [new silent trailer](docs/phase21_trained_research_trailer.webm) of two trusted 50K PPO generals competing through local ONNX inference alongside the frozen-result Laboratory. Public neural inference remains disabled.
 
 The [20-second silent trailer](docs/phase18_original_trailer.webm) uses only those captured clips.
 

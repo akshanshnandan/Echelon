@@ -10,6 +10,8 @@ The [trusted-local-proxy study](command_http_proxy_trusted_v1.md) completed 854 
 
 ## Verified milestones
 
+Presentation follow-up: authentic [local live PPO duel](phase21_trained_live_arena.webm), [frozen Laboratory walkthrough](phase21_final_laboratory.webm), and [14-second silent trailer](phase21_trained_research_trailer.webm) were captured and checked from the real browser; see [capture commands](gameplay_captures.md). These assets and scripts are pending the next validated commit. Public inference remains disabled.
+
 - `9acd4a5`: three 50K PPO ONNX actors, CEM v2, Laboratory curves, and local capacity probes.
 - `c5b76aa`: bounded server-authoritative live AI Arena with verified v5 recordings.
 - `bc50525`: matched 4v4/8v8 transfer study; 8v8 results were poor and remain experimental.
