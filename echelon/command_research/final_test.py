@@ -144,6 +144,12 @@ def run(*, freeze_path=DEFAULT_FREEZE, output_root: Path, max_minutes=60.0,
         pin.write_text(freeze_sha + "\n", encoding="ascii")
     scenarios_list = scenarios(plan)
     started = perf_counter()
+    prior_progress_path = output_root / "progress.json"
+    prior_progress = json.loads(prior_progress_path.read_text(encoding="utf-8")) if prior_progress_path.exists() else {}
+    if prior_progress and prior_progress.get("freeze_sha256") != freeze_sha:
+        raise ValueError("Final-test progress freeze pin differs")
+    prior_wall_seconds = prior_progress.get("wall_seconds", 0.0)
+    wrote_battle = False
     progress = {"schema_version": 1, "freeze_sha256": freeze_sha,
                 "scenario_pool": plan["scenario_pool"], "models": []}
     for model in plan["models"]:
@@ -167,7 +173,7 @@ def run(*, freeze_path=DEFAULT_FREEZE, output_root: Path, max_minutes=60.0,
                       "memory_limit" if process_memory_mb() >= max_memory_mb else
                       "disk_limit" if directory_mb(output_root) >= max_disk_mb else None)
             if reason:
-                progress.update({"status": reason, "wall_seconds": perf_counter() - started})
+                progress.update({"status": reason, "wall_seconds": prior_wall_seconds + perf_counter() - started})
                 progress["models"].append({"id": model["id"], "completed": index})
                 write_json(output_root / "progress.json", progress)
                 return progress
@@ -179,11 +185,15 @@ def run(*, freeze_path=DEFAULT_FREEZE, output_root: Path, max_minutes=60.0,
                 handle.write(json.dumps(event, separators=(",", ":")) + "\n")
                 handle.flush()
                 os.fsync(handle.fileno())
+            wrote_battle = True
         progress["models"].append({"id": model["id"], "completed": len(scenarios_list)})
+        progress["wall_seconds"] = prior_wall_seconds + perf_counter() - started
         write_json(output_root / "progress.json", progress)
         del agent
         gc.collect()
-    progress.update({"status": "completed", "wall_seconds": perf_counter() - started})
+    if not wrote_battle and prior_progress.get("status") == "completed":
+        return prior_progress
+    progress.update({"status": "completed", "wall_seconds": prior_wall_seconds + perf_counter() - started})
     write_json(output_root / "progress.json", progress)
     return progress
 

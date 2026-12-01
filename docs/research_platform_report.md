@@ -1,8 +1,12 @@
 # Echelon Command AI research platform: development report
 
+## Frozen final-test result (2026-12-01)
+
+The [precommitted freeze](command_final_freeze_v1.md) selected all three 50K fixed PPO, three 50K mixed PPO, and three generation-8 CEM runs before opening a new reserved pool. The [final report](command_final_test_report_v1.md) records 8,640 verified 4v4 battles across 20 deployment seeds, both maps and sides, two legal rosters per army, and three scripted opponents. Mean win-plus-half-draw score against balanced was 31.1% fixed PPO, 29.6% mixed PPO, and 17.9% CEM; hierarchical intervals were broad for PPO. [Summary](command_final_summary_v1.json) and [battle rows](command_final_battles_v1.json) preserve all results. The original development studies below were written while this pool was sealed and are retained as historical context. The final pool is now opened and cannot be used for future tuning or checkpoint selection. Public live neural inference remains disabled.
+
 ## Phase 19–21 update (development, 2026-11-30)
 
-The original Phase 15–18 results below remain historical. The corrected trainer now assigns simulator scenarios independently of neural network seeds, records actual episode allocations, and rejects incompatible resumes. The [historical seed audit](command_historical_seed_audit_v1.json) identified partial deployment-seed overlap in earlier training; those scores are retained with that limitation. The reserved final-test pool remains sealed.
+The original Phase 15–18 results below remain historical. The corrected trainer now assigns simulator scenarios independently of neural network seeds, records actual episode allocations, and rejects incompatible resumes. The [historical seed audit](command_historical_seed_audit_v1.json) identified partial deployment-seed overlap in earlier training; those scores are retained with that limitation. The reserved final-test pool was sealed when this development section was written.
 
 All six sparse-reward action-v1 PPO runs have now reached 100,032 decisions. The [100K report](command_advanced_100k_report_v1.md) documents 600,192 cumulative decisions, 22,171 completed episodes, 9,378 rollout points, complete development evaluations, and regressions from 50K. Fixed training averaged 36.3% against balanced (versus 41.7% at 50K); mixed training averaged 13.4% (versus 22.3%). The corrected runs are development evidence, not a reserved-final result. Longer sparse training motivated the separately versioned [potential reward study](command_reward_shaping_v1.md).
 

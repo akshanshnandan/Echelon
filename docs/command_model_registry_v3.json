@@ -1,0 +1,2179 @@
+{
+  "schema_version": 3,
+  "ruleset": "Command v4",
+  "models": [
+    {
+      "id": "command-ppo-a-seed0-8k",
+      "display_name": "Command PPO-A seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "63a97da13b318b1d19714f8d4d5f61d4830497b24f8ea8c9d37db0b0189c2150",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-a-seed1-8k",
+      "display_name": "Command PPO-A seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "feb2207cc38a1e26da3a91ecf54c2a69f8a32a7dfe3c71e490dd7de68bf90871",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2375,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-a-seed2-8k",
+      "display_name": "Command PPO-A seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "fixed balanced scripted opponent",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "5096968dc3cdac21aba67f182557a4cfdaa87a94715ad339b34361654b09e22e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.00625,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_a8k_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-b-seed0-8k",
+      "display_name": "Command PPO-B seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "e5c7a8cae7c65f7cc35ffc11e349af2b4693f3dcf5dc7381c7f0a7b3df397f68",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.29375,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-b-seed1-8k",
+      "display_name": "Command PPO-B seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "1f457beccacce5178514e0dec948756f826ea980f92071ef3c7d8b4f778c7894",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.3875,
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "ONNX Runtime"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": true,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack",
+        "ONNX action parity verified on 24 development battles",
+        "Public service integration is not enabled"
+      ],
+      "inference_artifact": "models/command-ppo-b-seed1-8k.onnx",
+      "inference_artifact_sha256": "3d6e80cddc8030a5a441d5828715865181d6deee2e7102243652abc60f4f72e8",
+      "local_live_opt_in": true,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-b-seed2-8k",
+      "display_name": "Command PPO-B seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "seeded balanced/aggressive/defensive scripted mixture",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "69203137c098c2f41ae15e1f1305b148d5f51220a5add7014968479fdf67f04a",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.20625,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_ppo_b8k_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "8,192-decision budget",
+        "Not final-test evaluated",
+        "Requires trusted local checkpoint and training stack"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-selfplay-seed0-12k",
+      "display_name": "Command PPO self-play seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "continued PPO-B against scripted, frozen history, and independent PPO mixture",
+      "training_decisions": 12288,
+      "additional_selfplay_decisions": 4096,
+      "training_seed": 0,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "81ba32ef7cd0e1e601e273c8cc8761d71f788449a0d9c8c0fa77da4a0770f761",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19 vs balanced; separate 2-seed head-to-head pool",
+      "development_score": 0.28125,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "One self-play training seed",
+        "Score against balanced regressed",
+        "No reserved final-test evaluation",
+        "Trusted local checkpoint required"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-entity-seed0-8k",
+      "display_name": "Command PPO entity seed 0",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 0,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "495221a5d590e01f46fc3d485b37a4e7cfd0c0f60227df6c1863001d7ac4b44d",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_clean_seed0/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-entity-seed1-8k",
+      "display_name": "Command PPO entity seed 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 1,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "349fe0a459825e784f8a433601d12ce8e3ba6d98cde7d32f512a551ea7c11e7e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2875,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_b8k_seed1/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-entity-seed2-8k",
+      "display_name": "Command PPO entity seed 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "mixed scripted opponents; matched MLP comparison",
+      "training_decisions": 8192,
+      "training_seed": 2,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "279c67af129422b58aa8cbcfa260acfc9368551556524b18c5ed534432f68c65",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.3,
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_clean_seed2/train_final.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": false,
+      "known_limitations": [
+        "Trained only on 4v4 Open Field as Blue",
+        "Fixed-slot action head is not permutation invariant",
+        "Short 8,192-decision budget",
+        "No reserved final-test evaluation"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-cem-seed0-gen5",
+      "display_name": "Command CEM candidate general",
+      "algorithm": "Cross-Entropy Method",
+      "architecture": "linear candidate scorer",
+      "training_method": "outcome fitness on seeded simulated battles",
+      "training_battles": 960,
+      "training_decisions": 28501,
+      "objective_evaluations": 60,
+      "training_seed": 0,
+      "parameter_count": 9,
+      "checkpoint_sha256": "d1c2845d4bee8c00ab5aa6216ef0bab0623a895e1d9d1a7c7c665a2e4977973e",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0-19; both maps, sides, two rosters; balanced opponent",
+      "development_score": 0.2625,
+      "inference_requirements": [
+        "Python standard library",
+        "NumPy",
+        "Gymnasium"
+      ],
+      "artifact_location": "docs/command_cem_checkpoint_v1.json",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "available_for_live_play": false,
+      "artifact_distributed": true,
+      "known_limitations": [
+        "One evolutionary seed and five generations",
+        "Only balanced development opponent evaluated",
+        "Not final-test evaluated"
+      ],
+      "local_live_opt_in": false,
+      "public_live_enabled": false
+    },
+    {
+      "id": "command-ppo-fixed-seed0-50k",
+      "display_name": "Command PPO fixed seed 0 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 0,
+      "training_episodes": 1902,
+      "training_wall_seconds": 456.2458811000106,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "1d65f17271a739b233027730aac7bd803d823fe225b54c08ae2260ac15dd9ca5",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.275,
+      "development_scores": {
+        "balanced": 0.275,
+        "aggressive": 0.48125,
+        "defensive": 0.1125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed0-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.175,
+          "aggressive": 0.46875,
+          "defensive": 0.065625
+        }
+      }
+    },
+    {
+      "id": "command-ppo-fixed-seed0-100k",
+      "display_name": "Command PPO fixed seed 0 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 0,
+      "training_episodes": 3601,
+      "training_wall_seconds": 783.1602435000241,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "e5919abd51bf0775f7d94a3a23cff1543d3a12def3782cb05c86a107048d8e57",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.275,
+      "development_scores": {
+        "balanced": 0.275,
+        "aggressive": 0.48125,
+        "defensive": 0.1125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed0-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-fixed-seed1-50k",
+      "display_name": "Command PPO fixed seed 1 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 1,
+      "training_episodes": 2245,
+      "training_wall_seconds": 304.0444021000003,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "fcff1b1e4f8fe1975ac47c88aaaec290ed48daa568a6a9b538854974cede4db4",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.609375,
+      "development_scores": {
+        "balanced": 0.609375,
+        "aggressive": 0.309375,
+        "defensive": 0.334375
+      },
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "ONNX Runtime"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed1-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": true,
+      "available_for_live_play": false,
+      "local_live_opt_in": true,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation"
+      ],
+      "inference_artifact": "models/command-ppo-fixed-seed1-50k.onnx",
+      "inference_artifact_sha256": "22bae030525344d8b051af4915f3e8dc2671b952df0772c70cac75589fd3b4ec",
+      "onnx_parity_battles": 24,
+      "onnx_parity_decisions": 785,
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.503125,
+          "aggressive": 0.3125,
+          "defensive": 0.359375
+        }
+      }
+    },
+    {
+      "id": "command-ppo-fixed-seed1-100k",
+      "display_name": "Command PPO fixed seed 1 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 1,
+      "training_episodes": 4470,
+      "training_wall_seconds": 625.0185329999949,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "b772d867c6da5690ed38ac4f77444afc5b49f4fac8b49c8921d1c6d1f60badd1",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.525,
+      "development_scores": {
+        "balanced": 0.525,
+        "aggressive": 0.275,
+        "defensive": 0.3625
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed1-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-fixed-seed2-50k",
+      "display_name": "Command PPO fixed seed 2 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 2,
+      "training_episodes": 2081,
+      "training_wall_seconds": 302.52297319998615,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "f75c318a48e09c724b374071c313aed76839f292392a9127dc24ea808feb7e31",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.365625,
+      "development_scores": {
+        "balanced": 0.365625,
+        "aggressive": 0.65625,
+        "defensive": 0.35
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed2-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.25625,
+          "aggressive": 0.6171875,
+          "defensive": 0.2375
+        }
+      }
+    },
+    {
+      "id": "command-ppo-fixed-seed2-100k",
+      "display_name": "Command PPO fixed seed 2 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario balanced scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 2,
+      "training_episodes": 3917,
+      "training_wall_seconds": 708.9356204000069,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "4b7ca16a9372777fe4b6721bc03ddccec614750c85a42436866de258751f449b",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.2875,
+      "development_scores": {
+        "balanced": 0.2875,
+        "aggressive": 0.45625,
+        "defensive": 0.10625
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-fixed-seed2-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-mixed-seed0-50k",
+      "display_name": "Command PPO mixed seed 0 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 0,
+      "training_episodes": 1992,
+      "training_wall_seconds": 302.32306179997977,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "a2f086d19bdc50e9113698083dab1a0b6680162d23277b12253de1e83987df1a",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.06875,
+      "development_scores": {
+        "balanced": 0.06875,
+        "aggressive": 0.409375,
+        "defensive": 0.1
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed0-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.01875,
+          "aggressive": 0.415625,
+          "defensive": 0.078125
+        }
+      }
+    },
+    {
+      "id": "command-ppo-mixed-seed0-100k",
+      "display_name": "Command PPO mixed seed 0 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 0,
+      "training_episodes": 3883,
+      "training_wall_seconds": 666.3286332999705,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "a01cc276b0d7d98603e60aded1dfe60e15efeb1a16359c8ecc7b346efcae5353",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.06875,
+      "development_scores": {
+        "balanced": 0.06875,
+        "aggressive": 0.409375,
+        "defensive": 0.1
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed0-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-mixed-seed1-50k",
+      "display_name": "Command PPO mixed seed 1 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 1,
+      "training_episodes": 1672,
+      "training_wall_seconds": 274.60327900000266,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "67f6dfe933a630b4b70e7a8f11a8bd708218c3d755506c17fcd2d269c61cd0f1",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.2625,
+      "development_scores": {
+        "balanced": 0.2625,
+        "aggressive": 0.825,
+        "defensive": 0.0875
+      },
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "ONNX Runtime"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed1-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": true,
+      "available_for_live_play": false,
+      "local_live_opt_in": true,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation"
+      ],
+      "inference_artifact": "models/command-ppo-mixed-seed1-50k.onnx",
+      "inference_artifact_sha256": "24d8a9afb92a5ed85e0db66f5a278d7975a7baa0a0208b8fd0db4bb0a8b6f176",
+      "onnx_parity_battles": 24,
+      "onnx_parity_decisions": 645,
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.425,
+          "aggressive": 0.7625,
+          "defensive": 0.3421875
+        }
+      }
+    },
+    {
+      "id": "command-ppo-mixed-seed1-100k",
+      "display_name": "Command PPO mixed seed 1 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 1,
+      "training_episodes": 3120,
+      "training_wall_seconds": 636.3919759000128,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "06d59f1b4965c90e195efb71fa44c5f6ebbdf5dc3b902b7d77a970d41e51de2c",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.26875,
+      "development_scores": {
+        "balanced": 0.26875,
+        "aggressive": 0.83125,
+        "defensive": 0.1375
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed1-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-mixed-seed2-50k",
+      "display_name": "Command PPO mixed seed 2 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 50048,
+      "training_seed": 2,
+      "training_episodes": 1626,
+      "training_wall_seconds": 304.57392080000136,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "b6e8edd26beca922e24112257186f705ea694ef199c9b9f6140ab5ac6720b29b",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.3375,
+      "development_scores": {
+        "balanced": 0.3375,
+        "aggressive": 0.81875,
+        "defensive": 0.1
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed2-v2/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.4453125,
+          "aggressive": 0.7171875,
+          "defensive": 0.2390625
+        }
+      }
+    },
+    {
+      "id": "command-ppo-mixed-seed2-100k",
+      "display_name": "Command PPO mixed seed 2 \u00b7 100K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 100032,
+      "training_seed": 2,
+      "training_episodes": 3180,
+      "training_wall_seconds": 617.3706887000008,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "1ad71313c587bb5cc693577a3abe294fed0c855dcfa703b0da8a276daeb4e203",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.065625,
+      "development_scores": {
+        "balanced": 0.065625,
+        "aggressive": 0.775,
+        "defensive": 0.025
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_advanced_v1/command-ppo-mixed-seed2-v2/milestone_100032.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-action2-mixed-seed0-25k",
+      "display_name": "Command PPO action v2 mixed seed 0 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 0,
+      "training_episodes": 1618,
+      "training_wall_seconds": 144.1073616000067,
+      "parameter_count": 139285,
+      "checkpoint_sha256": "614ad30d32a37a77215e0919b22174a3307c07608e02e1a010ccd904a1ccfaee",
+      "observation_version": 1,
+      "action_version": 2,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.484375,
+      "development_scores": {
+        "balanced": 0.484375,
+        "aggressive": 0.49375,
+        "defensive": 0.425
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_action_v2_v1/command-ppo-action2-mixed-seed0/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Group actions affect multiple formations per decision",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-action2-mixed-seed1-25k",
+      "display_name": "Command PPO action v2 mixed seed 1 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 1,
+      "training_episodes": 929,
+      "training_wall_seconds": 137.716711999994,
+      "parameter_count": 139285,
+      "checkpoint_sha256": "716ad24bcb9f2f5e04af0b3b7cd7c58ad5ca82848e962de14d0027f3751ca9ae",
+      "observation_version": 1,
+      "action_version": 2,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.2875,
+      "development_scores": {
+        "balanced": 0.2875,
+        "aggressive": 0.45625,
+        "defensive": 0.10625
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_action_v2_v1/command-ppo-action2-mixed-seed1/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Group actions affect multiple formations per decision",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-action2-mixed-seed2-25k",
+      "display_name": "Command PPO action v2 mixed seed 2 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 2,
+      "training_episodes": 1413,
+      "training_wall_seconds": 146.03564539999934,
+      "parameter_count": 139285,
+      "checkpoint_sha256": "612e4418e504e7360c58324b66dc349a317d73190418a932d91cfcc6a470672a",
+      "observation_version": 1,
+      "action_version": 2,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.71875,
+      "development_scores": {
+        "balanced": 0.71875,
+        "aggressive": 0.71875,
+        "defensive": 0.6375
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_action_v2_v1/command-ppo-action2-mixed-seed2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Group actions affect multiple formations per decision",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed0-25k",
+      "display_name": "Command PPO shaped seed 0 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 25024,
+      "training_seed": 0,
+      "training_episodes": 1098,
+      "training_wall_seconds": 148.5146698000026,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "7e93158c534562daaa637671cff3d8683facd4bfd7f7bcf7fbdf2c9c690162e8",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.234375,
+      "development_scores": {
+        "balanced": 0.234375,
+        "aggressive": 0.821875,
+        "defensive": 0.06875
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed0-v1/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed0-50k",
+      "display_name": "Command PPO shaped seed 0 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 50048,
+      "training_seed": 0,
+      "training_episodes": 1914,
+      "training_wall_seconds": 386.2386238000181,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "9844b6c4505ab455ea5ba75c4ce1d0350dfcd06b801243722f5f24655393bb4f",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.071875,
+      "development_scores": {
+        "balanced": 0.071875,
+        "aggressive": 0.403125,
+        "defensive": 0.034375
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed0-v1/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed1-25k",
+      "display_name": "Command PPO shaped seed 1 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 25024,
+      "training_seed": 1,
+      "training_episodes": 1300,
+      "training_wall_seconds": 155.620952999976,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "372a04b8acfa2950f9d2357b7ec2f17d9060635c7726d9643d7afc91d800f708",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.1375,
+      "development_scores": {
+        "balanced": 0.1375,
+        "aggressive": 0.1375,
+        "defensive": 0.125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed1-v1/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed1-50k",
+      "display_name": "Command PPO shaped seed 1 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 50048,
+      "training_seed": 1,
+      "training_episodes": 2551,
+      "training_wall_seconds": 311.5459467000037,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "ae59e8cc98574b5ce540c94740db8d93343abb63165b3283161855d7fc4ead13",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.01875,
+      "development_scores": {
+        "balanced": 0.01875,
+        "aggressive": 0.15,
+        "defensive": 0.075
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed1-v1/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed2-25k",
+      "display_name": "Command PPO shaped seed 2 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 25024,
+      "training_seed": 2,
+      "training_episodes": 1467,
+      "training_wall_seconds": 146.35920259999693,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "da8ec6886115838dd3e42918f669b70de6997c4761cc99e6901ee2b47df1bbbc",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.203125,
+      "development_scores": {
+        "balanced": 0.203125,
+        "aggressive": 0.5375,
+        "defensive": 0.065625
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed2-v1/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-shaped-seed2-50k",
+      "display_name": "Command PPO shaped seed 2 \u00b7 50K",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v2",
+      "training_decisions": 50048,
+      "training_seed": 2,
+      "training_episodes": 2805,
+      "training_wall_seconds": 295.1946767999907,
+      "parameter_count": 134800,
+      "checkpoint_sha256": "ab24bf21f40951cb8bcca9e210c0aa25f2f78e1ffa62ce4bb1870d85e800b589",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 2,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.078125,
+      "development_scores": {
+        "balanced": 0.078125,
+        "aggressive": 0.496875,
+        "defensive": 0.171875
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_reward_shaping_v2/command-ppo-shaped-seed2-v1/milestone_50048.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Potential reward shaping is experimental",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-v2-seed0-25k",
+      "display_name": "Command PPO entity-v2 seed 0 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 0,
+      "training_episodes": 1096,
+      "training_wall_seconds": 1091.5250678999873,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "87e0351ca31485128096879402f8f2ac21937f988eea011445d9e1211c53fcc8",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.0,
+      "development_scores": {
+        "balanced": 0.0,
+        "aggressive": 0.221875,
+        "defensive": 0.0125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed0-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-v2-seed1-25k",
+      "display_name": "Command PPO entity-v2 seed 1 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 1,
+      "training_episodes": 901,
+      "training_wall_seconds": 198.54015099996468,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "149e7610b9f326eff9ab09caecb79bbde8479b2dabebd0fd3e0fc15e94a3d353",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.0625,
+      "development_scores": {
+        "balanced": 0.0625,
+        "aggressive": 0.2,
+        "defensive": 0.05
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed1-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-v2-seed2-25k",
+      "display_name": "Command PPO entity-v2 seed 2 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 2,
+      "training_episodes": 1263,
+      "training_wall_seconds": 195.62015420003445,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "dd55f376a5afa94bf1a2333a4b0e2b3202dfbe182b89babcf66a822f1b381803",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.11875,
+      "development_scores": {
+        "balanced": 0.11875,
+        "aggressive": 0.165625,
+        "defensive": 0.13125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed2-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-cem-v2-seed0-gen8",
+      "display_name": "Command CEM v2 seed 0",
+      "algorithm": "Cross-Entropy Method",
+      "architecture": "linear candidate scorer",
+      "training_method": "explicit-scenario outcome fitness; 16 candidates and three training seed groups per generation",
+      "training_battles": 1536,
+      "training_decisions": 47259,
+      "objective_evaluations": 128,
+      "training_wall_seconds": 104.03824799999711,
+      "training_seed": 0,
+      "parameter_count": 9,
+      "checkpoint_sha256": "ee6b78ffc28949f3a0911997504b5b43a5c5f65bcd180cb5e3499f725734c6e8",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.2875,
+      "development_scores": {
+        "balanced": 0.2875,
+        "aggressive": 0.45625,
+        "defensive": 0.10625
+      },
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "Gymnasium"
+      ],
+      "artifact_location": "docs/command_cem_v2_development_v1.json",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": true,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "Outcome fitness varied between generations",
+        "No reserved final-test evaluation"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.1640625,
+          "aggressive": 0.465625,
+          "defensive": 0.109375
+        }
+      }
+    },
+    {
+      "id": "command-cem-v2-seed1-gen8",
+      "display_name": "Command CEM v2 seed 1",
+      "algorithm": "Cross-Entropy Method",
+      "architecture": "linear candidate scorer",
+      "training_method": "explicit-scenario outcome fitness; 16 candidates and three training seed groups per generation",
+      "training_battles": 1536,
+      "training_decisions": 44192,
+      "objective_evaluations": 128,
+      "training_wall_seconds": 88.2033989999909,
+      "training_seed": 1,
+      "parameter_count": 9,
+      "checkpoint_sha256": "58721431f166db2273317ffabec82642f86af4a2d72a94ed89d8051fdb1a028f",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.125,
+      "development_scores": {
+        "balanced": 0.125,
+        "aggressive": 0.353125,
+        "defensive": 0.21875
+      },
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "Gymnasium"
+      ],
+      "artifact_location": "docs/command_cem_v2_development_v1.json",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": true,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "Outcome fitness varied between generations",
+        "No reserved final-test evaluation"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.2078125,
+          "aggressive": 0.24375,
+          "defensive": 0.215625
+        }
+      }
+    },
+    {
+      "id": "command-cem-v2-seed2-gen8",
+      "display_name": "Command CEM v2 seed 2",
+      "algorithm": "Cross-Entropy Method",
+      "architecture": "linear candidate scorer",
+      "training_method": "explicit-scenario outcome fitness; 16 candidates and three training seed groups per generation",
+      "training_battles": 1536,
+      "training_decisions": 49056,
+      "objective_evaluations": 128,
+      "training_wall_seconds": 98.34430700002122,
+      "training_seed": 2,
+      "parameter_count": 9,
+      "checkpoint_sha256": "3eef41ba4dd8f9fe2a0267ee7ccac40869b54efdb38eaf3119b02af47ba77ad5",
+      "observation_version": 1,
+      "action_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.2875,
+      "development_scores": {
+        "balanced": 0.2875,
+        "aggressive": 0.45625,
+        "defensive": 0.10625
+      },
+      "inference_requirements": [
+        "Python",
+        "NumPy",
+        "Gymnasium"
+      ],
+      "artifact_location": "docs/command_cem_v2_development_v1.json",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": true,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "Outcome fitness varied between generations",
+        "No reserved final-test evaluation"
+      ],
+      "final_test": {
+        "scenario_pool": "reserved-final-v1",
+        "freeze_sha256": "f105f2df9e905483de74da293063ec7263f55da7bf62b78fa61dba989e9fd6d0",
+        "battles": 960,
+        "score_by_opponent": {
+          "balanced": 0.1640625,
+          "aggressive": 0.465625,
+          "defensive": 0.109375
+        }
+      }
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed0-stage1",
+      "display_name": "Command PPO self-play v2 seed 0, stage 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 58240,
+      "additional_selfplay_decisions": 8192,
+      "training_seed": 0,
+      "training_episodes": 235,
+      "training_wall_seconds": 55.27346950001083,
+      "checkpoint_sha256": "4c5f2596810d130cee7cdbcd19f9b4598bf96e12d38017a4b1304a2ac2bc80e1",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.06875,
+      "development_scores": {
+        "balanced": 0.06875,
+        "aggressive": 0.409375,
+        "defensive": 0.1
+      },
+      "candidate_scores": {
+        "source": 0.5,
+        "independent": 0.0
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed0/stage_1.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed0-stage2",
+      "display_name": "Command PPO self-play v2 seed 0, stage 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 66432,
+      "additional_selfplay_decisions": 16384,
+      "training_seed": 0,
+      "training_episodes": 244,
+      "training_wall_seconds": 55.78041770000709,
+      "checkpoint_sha256": "96926ecd0aa6cb5f768a5ec36df5c4610b1aaf5690eb6301d1efbcddf2aac36b",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.06875,
+      "development_scores": {
+        "balanced": 0.06875,
+        "aggressive": 0.409375,
+        "defensive": 0.1
+      },
+      "candidate_scores": {
+        "source": 0.5,
+        "independent": 0.0
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed0/stage_2.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed1-stage1",
+      "display_name": "Command PPO self-play v2 seed 1, stage 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 58240,
+      "additional_selfplay_decisions": 8192,
+      "training_seed": 1,
+      "training_episodes": 252,
+      "training_wall_seconds": 46.91876050000428,
+      "checkpoint_sha256": "53621b3953d0bcf165143ce1d53bc563e24c28a5474b8068eb85f61160316b79",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.025,
+      "development_scores": {
+        "balanced": 0.025,
+        "aggressive": 0.071875,
+        "defensive": 0.025
+      },
+      "candidate_scores": {
+        "source": 1.0,
+        "independent": 0.25
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed1/stage_1.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed1-stage2",
+      "display_name": "Command PPO self-play v2 seed 1, stage 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 66432,
+      "additional_selfplay_decisions": 16384,
+      "training_seed": 1,
+      "training_episodes": 295,
+      "training_wall_seconds": 33.90238660000614,
+      "checkpoint_sha256": "b56127f843cb70ef2e5ef6eb6d4d70a9460539a8167141b1855f7074dc4945c9",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.14375,
+      "development_scores": {
+        "balanced": 0.14375,
+        "aggressive": 0.34375,
+        "defensive": 0.025
+      },
+      "candidate_scores": {
+        "source": 1.0,
+        "independent": 0.65
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed1/stage_2.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed2-stage1",
+      "display_name": "Command PPO self-play v2 seed 2, stage 1",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 58240,
+      "additional_selfplay_decisions": 8192,
+      "training_seed": 2,
+      "training_episodes": 256,
+      "training_wall_seconds": 56.249629700003425,
+      "checkpoint_sha256": "0b4c40eb105a0992ee008b3685aa5306a3d0a7dc62b7ab57ecd2b6d22427744e",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.3375,
+      "development_scores": {
+        "balanced": 0.3375,
+        "aggressive": 0.81875,
+        "defensive": 0.1
+      },
+      "candidate_scores": {
+        "source": 0.5,
+        "independent": 0.125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed2/stage_1.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-selfplay-v2-seed2-stage2",
+      "display_name": "Command PPO self-play v2 seed 2, stage 2",
+      "algorithm": "MaskablePPO",
+      "architecture": "MlpPolicy (64x64)",
+      "training_method": "staged scripted/frozen/independent opponent curriculum; sparse reward",
+      "training_decisions": 66432,
+      "additional_selfplay_decisions": 16384,
+      "training_seed": 2,
+      "training_episodes": 249,
+      "training_wall_seconds": 74.8001439999789,
+      "checkpoint_sha256": "e6f6ff5961fc3b8706956e790f2d101c64681e44a6548db41b7399768bcb87f5",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1; 20 scripted and 10 candidate deployment seeds; both maps, sides, two rosters",
+      "development_score": 0.3375,
+      "development_scores": {
+        "balanced": 0.3375,
+        "aggressive": 0.81875,
+        "defensive": 0.1
+      },
+      "candidate_scores": {
+        "source": 0.5,
+        "independent": 0.125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_selfplay_v2_fresh/command-selfplay-v2-seed2/stage_2.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 development evaluation only",
+        "No reserved final-test evaluation",
+        "No consistent improvement across three network seeds",
+        "Trusted local training checkpoint only"
+      ]
+    }
+  ],
+  "note": "PPO checkpoints share the MaskablePPO algorithm; self-play stages are continuation checkpoints, not independent algorithms. Action v2 and reward v2 are separate experiments. Development scores are not final-test rankings. Live inference requires an operator flag."
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from echelon.command_research.arena import evolutionary_agent
+from echelon.command_research import final_test
 from echelon.command_research.final_test import DEFAULT_FREEZE, scenarios, simulate, validate_freeze
 
 
@@ -43,3 +44,51 @@ def test_freeze_rejects_changed_scenario_design(tmp_path):
     path.write_text(json.dumps(plan))
     with pytest.raises(ValueError, match="modified final-test freeze"):
         validate_freeze(path, verify_artifacts=False)
+
+
+def test_completed_final_run_preserves_original_wall_time(tmp_path, monkeypatch):
+    freeze = tmp_path / "freeze.json"
+    freeze.write_text("{}")
+    output = tmp_path / "result"
+    output.mkdir()
+    sha = final_test.digest(freeze)
+    (output / "freeze_sha256.txt").write_text(sha + "\n")
+    model = {"id": "one", "sha256": "a" * 64}
+    scenario = {"simulator_seed": 100000}
+    row = {"index": 0, "model_id": "one", "checkpoint_sha256": model["sha256"],
+           "scenario": scenario}
+    (output / "one.jsonl").write_text(json.dumps(row) + "\n")
+    progress = {"status": "completed", "freeze_sha256": sha,
+                "models": [{"id": "one", "completed": 1}], "wall_seconds": 123.4}
+    (output / "progress.json").write_text(json.dumps(progress))
+    monkeypatch.setattr(final_test, "validate_freeze", lambda _: {
+        "models": [model], "decision_ticks": 30, "scenario_pool": "test",
+        "max_wall_minutes": 60, "max_memory_mb": 4096, "max_disk_mb": 160})
+    monkeypatch.setattr(final_test, "scenarios", lambda _: [scenario])
+    assert final_test.run(freeze_path=freeze, output_root=output) == progress
+    assert json.loads((output / "progress.json").read_text()) == progress
+
+
+def test_resumed_final_run_accumulates_prior_wall_time(tmp_path, monkeypatch):
+    freeze = tmp_path / "freeze.json"
+    freeze.write_text("{}")
+    output = tmp_path / "result"
+    output.mkdir()
+    sha = final_test.digest(freeze)
+    (output / "freeze_sha256.txt").write_text(sha + "\n")
+    previous = {"status": "runtime_limit", "freeze_sha256": sha,
+                "models": [{"id": "one", "completed": 0}], "wall_seconds": 123.4}
+    (output / "progress.json").write_text(json.dumps(previous))
+    model = {"id": "one", "sha256": "a" * 64}
+    scenario = {"simulator_seed": 100000}
+    monkeypatch.setattr(final_test, "validate_freeze", lambda _: {
+        "models": [model], "decision_ticks": 30, "scenario_pool": "test",
+        "max_wall_minutes": 60, "max_memory_mb": 4096, "max_disk_mb": 160})
+    monkeypatch.setattr(final_test, "scenarios", lambda _: [scenario])
+    monkeypatch.setattr(final_test, "load_agent", lambda _: object())
+    monkeypatch.setattr(final_test, "simulate", lambda *_args, **_kwargs: {"score": 1.0})
+    monkeypatch.setattr(final_test, "process_memory_mb", lambda: 0)
+    monkeypatch.setattr(final_test, "directory_mb", lambda _: 0)
+    result = final_test.run(freeze_path=freeze, output_root=output)
+    assert result["status"] == "completed" and result["wall_seconds"] >= 123.4
+    assert json.loads((output / "progress.json").read_text())["wall_seconds"] >= 123.4

@@ -4,7 +4,9 @@
 
 ![Measured 100K-decision Command PPO training curves in the Laboratory](docs/phase20_experiments_100k.png)
 
-The ongoing [advanced AI research report](docs/research_platform_report.md) covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and measured short Docker HTTP probes. The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. The reserved final-test pool is sealed; these are development results.
+The [frozen Command v4 final test](docs/command_final_test_report_v1.md) compared nine hash-pinned 4v4 checkpoints in 8,640 reserved battles after the selection freeze was committed. Against balanced scripted play, fixed PPO scored 31.1% (95% interval 17.7–49.8), mixed PPO 29.6% (2.0–45.4), and evolved CEM 17.9% (14.7–21.2). Three training seeds per group show substantial variation. [Full results and methods](docs/command_final_summary_v1.json) are public research artifacts; live neural inference remains a local opt-in feature.
+
+The ongoing [advanced AI research report](docs/research_platform_report.md) also covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and measured Docker HTTP probes. The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. Those earlier studies are development results.
 
 The development branch also has a [live AI Arena](docs/phase21_live_arena.md): two programmed generals can compete through the browser, with a verified recording at the end. Three experimental learned agents are available for local opt-in 4v4 matches when ONNX Runtime is enabled. This new live experience has not been deployed.
 

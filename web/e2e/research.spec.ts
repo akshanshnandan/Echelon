@@ -13,6 +13,11 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   await page.getByRole("button",{name:"Leaderboard"}).click();
   await expect(page.getByText("ppo_a0",{exact:true}).first()).toBeVisible();
   expect(requested).toContain("/research/tournament_mixed_v1.json");
+  expect(requested).toContain("/research/command_final_summary_v1.json");
+  expect(requested).not.toContain("/research/command_final_battles_v1.json");
+  await expect(page.getByRole("heading",{name:"Frozen 4v4 comparison"})).toBeVisible();
+  await expect(page.getByText("31.1%",{exact:true})).toBeVisible();
+  await page.screenshot({path:"../docs/phase21_frozen_final.png",fullPage:true});
   expect(requested).not.toContain("/research/ppo_development_v1.json");
   await page.getByRole("button",{name:"Experiments"}).click();
   await expect(page.getByRole("img",{name:/Development score/})).toBeVisible();
@@ -43,7 +48,7 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   await expect(page.getByRole("img",{name:/Value loss across all recorded training rollouts/})).toBeVisible();
   await page.getByRole("button",{name:"Model registry"}).click();
   await expect(page.getByText("Command CEM candidate general")).toBeVisible();
-  expect(requested).toContain("/research/model_registry_v2.json");
+  expect(requested).toContain("/research/model_registry_v3.json");
   await page.getByRole("button",{name:"Leaderboard"}).click();
   expect(requested.filter((path)=>path==="/research/tournament_mixed_v1.json")).toHaveLength(1);
 });

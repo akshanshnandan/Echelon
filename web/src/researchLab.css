@@ -26,6 +26,7 @@
 .matrix-cell small {color:#c5d2c8;}
 .matrix-empty {color:#82948e;}
 .research-data-link {justify-self:start;margin:6px 0 0;font-size:13px;}
+.final-downloads {display:flex;gap:24px;flex-wrap:wrap;margin-bottom:24px;}
 .experiment-layout {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:18px;}
 .experiment-layout>div,.registry-detail {background:#223538;border:1px solid #536c65;padding:18px;min-width:0;}
 .research-chart {display:block;width:100%;max-height:300px;}
