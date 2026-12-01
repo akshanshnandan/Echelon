@@ -1,6 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
+async function reducePaintFrequency(page: Page) {
+  // The simulated clock still drives the real battle loop. Fewer paints keep
+  // full-battle checks practical on software-rendered CI browsers.
+  await page.evaluate(() => {
+    window.requestAnimationFrame = callback => window.setTimeout(() => callback(performance.now()), 80);
+    window.cancelAnimationFrame = id => window.clearTimeout(id);
+  });
+}
 async function coordinate(page: Page, x: number, y: number, width = 108, height = 64) {
   const rect = (await battlefield(page).boundingBox())!;
   const scale = Math.min(rect.width / width, rect.height / height);
@@ -8,10 +17,11 @@ async function coordinate(page: Page, x: number, y: number, width = 108, height 
 }
 
 test("deploys, groups, queues paused orders, and navigates the report and replay", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   // Fast-forward real browser animation frames while retaining the game's fixed-step clock.
   await page.clock.install();
   await page.goto("/field-command.html");
+  await reducePaintFrequency(page);
   await page.getByRole("button", { name: "Quick Battle" }).click();
   await expect(page.getByLabel("Battle speed")).toHaveValue("0.25");
   const a = await coordinate(page, 7, 8);
@@ -68,9 +78,10 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
 });
 
 test("offers a rematch and persists audio settings", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await page.clock.install();
   await page.goto("/field-command.html");
+  await reducePaintFrequency(page);
   await page.getByRole("button", { name: "Quick Battle" }).click();
   await page.getByRole("button", { name: "Mute", exact: true }).click();
   await page.getByRole("button", { name: "Music", exact: true }).click();
@@ -83,9 +94,9 @@ test("offers a rematch and persists audio settings", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Music", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("uses touch selection, deployment and training at a phone viewport", async ({ browser }) => {
+test("uses touch selection, deployment and training at a phone viewport", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await page.goto("http://127.0.0.1:4180/field-command.html");
+  await page.goto(new URL("/field-command.html", baseURL).href);
   await page.getByRole("button", { name: "Field Training" }).tap();
   await page.getByRole("button", { name: /1\. Line infantry/ }).tap();
   await page.getByRole("button", { name: "Order", exact: true }).tap();
@@ -108,6 +119,24 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
   expect(await page.evaluate(() => document.querySelector(".field-battle")!.scrollWidth)).toBe(1280);
   await page.getByRole("button", { name: "Select all" }).click();
   await expect(page.getByText("15 formations selected")).toBeVisible();
+  await page.getByLabel("Battle speed").selectOption("2");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  const target = await coordinate(page, 76, 53, 152, 106);
+  await page.mouse.click(target.x, target.y, { button: "right" });
+  const intervals = await page.evaluate(() => new Promise<number[]>(resolve => {
+    const samples: number[] = [];
+    let last = 0;
+    const frame = (now: number) => {
+      if (last) samples.push(now - last);
+      last = now;
+      if (samples.length === 120) resolve(samples);
+      else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }));
+  const mean = intervals.reduce((sum, ms) => sum + ms, 0) / intervals.length;
+  console.info("15v15 moving formations", { fps: +(1000 / mean).toFixed(1),
+    p95Ms: +intervals.sort((a, b) => a - b)[114].toFixed(1) });
 });
 
 test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
@@ -127,4 +156,28 @@ test("keeps a saved army and mixer settings across reload and opens Orchard Vale
   await page.getByRole("button", { name: "Quick Battle" }).click();
   await page.getByRole("button", { name: "Mix", exact: true }).click();
   await expect(effects).toHaveValue("0.35");
+});
+
+test("opens a v1 challenge and verifies its exported recording", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.clock.install();
+  const army = ["line", "pike", "archer", "heavy"];
+  const challenge = Buffer.from(JSON.stringify({ version: "field-command-v1", setup: {
+    size: 4, budget: 460, blue: army, red: army, difficulty: "Cadet",
+  } })).toString("base64");
+  await page.goto(`/field-command.html?challenge=${encodeURIComponent(challenge)}`);
+  await reducePaintFrequency(page);
+  await expect(page.getByText(/Shared challenge · Field Command v1/)).toBeVisible();
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await page.getByLabel("Battle speed").selectOption("4");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.clock.runFor(47_000);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Replay" }).click();
+  const file = await (await saved).path();
+  const recording = JSON.parse(await readFile(file, "utf8"));
+  expect(recording.version).toBe("field-command-v1");
+  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByLabel("Open Replay").setInputFiles(file);
+  await expect(page.getByLabel("Replay position")).toBeVisible();
 });

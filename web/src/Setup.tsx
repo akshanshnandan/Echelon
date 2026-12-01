@@ -134,6 +134,8 @@ export function Setup({
             <span className="panel-index">01</span>
             <h2>Rules of engagement</h2>
           </div>
+          <p><a className="primary-button" href="./field-command.html">Play Field Command</a> · <a href="./field-command.html?quick=1">Quick Battle</a></p>
+          <p>Field Command runs in your browser against a scripted opponent. Original Command v4 uses the server, including its supported trained opponents.</p>
           <div className="segmented" role="group" aria-label="Ruleset">
             {(["Classic", "Expanded", "Command"] as const).map((value) => (
               <button

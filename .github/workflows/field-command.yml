@@ -1,0 +1,44 @@
+name: Field Command
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/field-command-integration]
+    paths: ['web/**', 'Dockerfile', 'echelon/web_api.py', '.github/workflows/field-command.yml']
+  pull_request:
+    paths: ['web/**', 'Dockerfile', 'echelon/web_api.py', '.github/workflows/field-command.yml']
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Build and start the production container
+        run: |
+          docker build -t echelon-field-command .
+          docker run -d --name echelon-field-command -p 127.0.0.1:4190:10000 echelon-field-command
+          curl --fail --retry 20 --retry-connrefused http://127.0.0.1:4190/api/health
+          curl --fail --silent http://127.0.0.1:4190/ > /dev/null
+          curl --fail --silent http://127.0.0.1:4190/field-command.html > /dev/null
+      - name: Test production navigation, privacy, and complete battles
+        env:
+          ECHELON_BASE_URL: http://127.0.0.1:4190
+          FIELD_BASE_URL: http://127.0.0.1:4190
+        working-directory: web
+        run: |
+          npx playwright test e2e/field-integration.spec.ts
+          npx playwright test -c playwright.field.config.ts
+      - if: failure()
+        run: docker logs echelon-field-command

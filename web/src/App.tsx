@@ -39,7 +39,10 @@ function brand() {
 export default function App() {
   const [incomingChallenge] = useState(() => parseChallenge(window.location.search));
   const [incomingResult] = useState(() => parseResult(window.location.search));
-  const [view, setView] = useState<View>(new URLSearchParams(window.location.search).has("challenge") ? "play" : "home");
+  const [view, setView] = useState<View>(() => {
+    const query = new URLSearchParams(window.location.search);
+    return query.has("challenge") ? "play" : query.get("view") === "lab" ? "lab" : "home";
+  });
   const [labStart, setLabStart] = useState<"arena"|"experiments">("arena");
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
@@ -49,7 +52,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [expiredGame, setExpiredGame] = useState(false);
   const [consent, setConsent] = useState<"on" | "off" | null>(analyticsConsent);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(() => new URLSearchParams(window.location.search).get("view") === "privacy");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackStatus, setFeedbackStatus] = useState("");
   const [feedbackBusy, setFeedbackBusy] = useState(false);
@@ -271,6 +274,7 @@ export default function App() {
           >
             Home
           </button>
+          <a className="secondary-button" href="./field-command.html">Field Command</a>
           <button
             className={view === "play" ? "nav-active" : ""}
             onClick={() => setView("play")}
@@ -326,8 +330,10 @@ export default function App() {
                 experiments behind Echelon's autonomous generals.
               </p>
               <div className="hero-actions">
+                <a className="primary-button" href="./field-command.html">Play Field Command</a>
+                <a className="secondary-button" href="./field-command.html?quick=1">Quick Battle</a>
                 <button
-                  className="primary-button"
+                  className="secondary-button"
                   onClick={() => setView("play")}
                 >
                   Play Echelon <span>↗</span>
@@ -548,6 +554,7 @@ export default function App() {
             <div className="section-number">03 / REPLAY</div>
           </div>
           <div className="replay-toolbar">
+            <a className="secondary-button" href="./field-command.html#replay-upload">Open Field Command replay</a>
             <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
             <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>
@@ -684,7 +691,7 @@ export default function App() {
       </section>}
       {privacyOpen && <section className="beta-panel" aria-label="Privacy notice">
         <h2>Privacy notice</h2>
-        <p>Echelon works without an account. Optional PostHog analytics record only named page and game events, mode, map, opponent, battle duration, result, replay downloads, and broad error categories. We do not send game IDs, seeds, orders, typed text, or raw errors. PostHog receives network metadata when events are delivered; location enrichment is disabled. Automatic capture, session replay, and person profiles are disabled. Analytics remain off by default. Your browser's Global Privacy Control or Do Not Track signal keeps them off.</p>
+        <p>Echelon works without an account. Optional PostHog analytics record only named page and game events, mode, map, opponent, battle duration, result, battle size, selected speed, replay downloads, and broad error categories. We do not send game IDs, seeds, orders, typed text, or raw errors. PostHog receives network metadata when events are delivered; location enrichment is disabled. Automatic capture, session replay, and person profiles are disabled. Analytics remain off by default. Your browser's Global Privacy Control or Do Not Track signal keeps them off.</p>
         <p>Game sessions live temporarily in server memory. Optional feedback sends only a rating and fixed category to server logs. The hosting provider may process request metadata under its own retention settings. You can change your analytics choice here at any time.</p>
         <button disabled={analyticsBlocked() || !config?.analytics?.token} onClick={() => chooseAnalytics(true)}>Enable analytics</button>
         <button onClick={() => chooseAnalytics(false)}>Turn analytics off</button>

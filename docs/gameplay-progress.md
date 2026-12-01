@@ -24,12 +24,32 @@ The v2 balance diagnostic runs 144 Officer 4v4 battles with both sides, two maps
 
 Field reports count killed, wounded, and fit survivors as disjoint personnel totals. Routed formations can retain fit personnel. Imported recordings reconstruct the battle from ordered inputs and verify events and snapshots before the replay viewer reads them.
 
-## Coordinated integration checklist
+## Production integration
 
-- This branch descends from research commit `cb6dcc5`. Coordinate how to land the gameplay commits after the research merge before integrating into main.
-- Add `field-command.html` as an additional production build entry and link it from the app and setup. Keep the stylesheet in the standalone document.
-- Add a Field Command replay entry that dispatches v1 and v2 independently of other replay formats.
-- Verify integrated production build, legacy replay playback, browser regressions, and the full Python suite before deployment.
+- The integration branch starts at `e831f62`, the fetched `origin/main`. Its four gameplay cherry-picks match the original patches in order.
+- The production build emits `index.html` and `field-command.html`. The existing FastAPI static mount serves both, and each entry loads its own stylesheet.
+- Home and Setup offer primary Field Command play and a direct Quick Battle link. Field Command links back to Home, the Laboratory, and privacy settings. The Replays page links to the dedicated v1/v2 reader. Direct challenge links preserve the recorded rules version.
+- Analytics reuse the existing site consent and privacy signals. Field Command sends named events and allowlisted game metadata after opt-in. It makes no analytics configuration request while consent is off.
+- Research could overlap the navigation changes in `App.tsx` and `Setup.tsx`, the metadata allowlist in `analytics.ts`, or the entry list in `vite.config.ts`. Preserve both HTML entries and route families when reconciling those files. The Field Command workflow is separate from `web.yml`.
+
+### Local production launch
+
+```powershell
+docker build -t echelon-field-command .
+docker run --rm -p 127.0.0.1:4190:10000 echelon-field-command
+```
+
+Open `http://127.0.0.1:4190/`. To run the full Field Command browser suite against this build, set `FIELD_BASE_URL=http://127.0.0.1:4190` and use `npx playwright test -c playwright.field.config.ts` from `web`.
+
+### Phase 27 scale diagnostic
+
+Eight exact-spend Officer matches per size sampled both maps and both side assignments. At 8v8, the heavy-cavalry and heavy-artillery mixes won all four of their respective pairings. At 15v15, heavy cavalry split 2–2 with infantry and the field-artillery mix beat the heavy-artillery mix 3–1. Three grand matches reached the 255-second cap. These results cover four specific compositions and do not motivate a rules change on their own.
+
+In one local Node run, p95 for a full tick including both commanders and snapshot storage was 0.258 ms at 8v8 and 0.431 ms at 15v15. Interpolation p95 was 0.012 ms and 0.018 ms respectively. The largest grand recording was 11.1 MB in compact JSON, so production replay downloads use compact JSON. Reports remain formatted for reading.
+
+Two headless Chromium samples against the production container at 1280×800 measured 40.5 and 60 FPS, with p95 intervals of 49.9 and 16.7 ms. Each sample covered 120 frames during early 15v15 movement. These samples describe one machine and do not cover a full battle.
+
+Local regression coverage passed 84 Python tests, 33 Vitest tests, all 24 legacy browser cases including ONNX, and eight Field Command browser checks against the production image. The legacy browser cases were split across local servers to respect the API's per-IP session quota.
 
 ## Progress
 
@@ -44,4 +64,3 @@ Field reports count killed, wounded, and fit survivors as disjoint personnel tot
 - The 4v4 matches took 50–175 simulated seconds with an 83.5s median, equivalent to 5m34s at 0.25×. In the 15v15 movement benchmark, matches lasted 132 simulated seconds and simulation plus recording took 64–78 ms on this machine. Early routs and time-limit matches can fall outside the target. Human playtesting is still needed to assess pacing and difficulty.
 - The full Python suite passed 84 tests. Vitest passed 25. Playwright passed four standalone scenarios and all 24 legacy scenarios across the regular suite and the separate opt-in ONNX run. The legacy and standalone production builds passed.
 - A 15v15 v1 session in headless Chromium at 1440×900 averaged 58.6 animation frames per second with a 16.8 ms p95 interval during capture. The 26-second WebM was decoded with audible stereo Opus. See [deployment](field-command/deployment.png), [engagement](field-command/engagement.png), [trailer](field-command/crossroads-trailer.webm), and the [asset manifest](field-command/ASSETS.md).
-- Shared-file wiring is pending the coordinated integration stage.

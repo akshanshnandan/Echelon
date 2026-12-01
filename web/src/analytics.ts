@@ -1,4 +1,5 @@
-type EventName = "page_view" | "play_opened" | "battle_started" | "battle_completed" | "replay_downloaded" | "app_error";
+type EventName = "page_view" | "play_opened" | "battle_started" | "battle_completed" | "replay_downloaded" | "app_error"
+  | "field_draft_completed" | "field_tutorial" | "field_rematch" | "field_speed_selected";
 type Properties = Record<string, string | number | boolean>;
 type Client = typeof import("posthog-js").default;
 
@@ -43,7 +44,7 @@ async function loadClient(): Promise<Client | null> {
       opt_out_capturing_by_default: true,
       before_send: (event) => {
         if (!event) return null;
-        const allowed = ["token", "distinct_id", "page", "mode", "map", "opponent", "duration_seconds", "winner", "source", "kind", "$geoip_disable", "$process_person_profile"];
+        const allowed = ["token", "distinct_id", "page", "mode", "map", "opponent", "duration_seconds", "winner", "source", "kind", "speed", "battle_size", "$geoip_disable", "$process_person_profile"];
         event.properties = Object.fromEntries(Object.entries(event.properties ?? {}).filter(([key]) => allowed.includes(key)));
         return event;
       },

@@ -7,6 +7,7 @@ import { version2 } from "./rules-v2";
 import { mapView, paint, type Camera, type Overlay } from "./map";
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
+import { fieldMetric } from "./telemetry";
 
 const lessons = [
   "Select a blue formation on the map or roster.",
@@ -103,7 +104,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     audio.enable();
     const accepted = session.issue(action);
     setMessage(accepted ? "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies." : "That order is unavailable here.");
-    if (accepted && action.type === "begin") { setRunning(true); canvas.current?.focus(); }
+    if (accepted && action.type === "begin") {
+      fieldMetric("battle_started", stream.setup, { speed: pace.current });
+      setRunning(true);
+      canvas.current?.focus();
+    }
     if (accepted && !running.current) {
       for (const event of cursor.current.take(events, session.field.frame.tick)) {
         if (event.type === "order" || event.type === "rally") playEvent(event);
@@ -245,7 +250,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       </span>
       {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => issue({ type: "begin" })}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
-      <select aria-label="Battle speed" value={pace.current} onChange={event => { pace.current = +event.target.value; rerender(); }}>
+      <select aria-label="Battle speed" value={pace.current} onChange={event => {
+        pace.current = +event.target.value;
+        if (!replay) fieldMetric("field_speed_selected", stream.setup, { speed: pace.current });
+        rerender();
+      }}>
         {speeds.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
       </select>
       <button aria-pressed={!sound.muted} onClick={() => audioSettings(sound.volume, !sound.muted)}>{sound.muted ? "Unmute" : "Mute"}</button>
@@ -277,7 +286,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           camera.current.zoom = clamp(camera.current.zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15), 0.8, 3.6);
         }} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
-        {lesson.current === 5 && <button onClick={() => { lesson.current++; rerender(); }}>Done</button>}</aside>}
+        {lesson.current === 5 && <button onClick={() => {
+          lesson.current++;
+          fieldMetric("field_tutorial", stream.setup, { kind: "completed" });
+          rerender();
+        }}>Done</button>}</aside>}
       {message && <aside className="field-message" role="status">{message}</aside>}
       {phase === "deploy" && map && !tutorial && <aside className="field-lesson"><b>{maps[map]}</b>Roads speed movement. Woods slow movement, shield against ranged fire and silence artillery inside. Marsh slows movement and breaks charges.</aside>}
       {eventLog && <aside className="field-log"><b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result"].includes(event.type)).slice(-8).reverse().map(event =>
