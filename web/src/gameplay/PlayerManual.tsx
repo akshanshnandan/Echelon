@@ -62,7 +62,7 @@ const tradeoffs: Record<UnitKind, string> = {
   siege: "Longest range and high damage. Slow, costly, and has the largest close-range gap.",
 };
 
-export function FieldBook({ children }: { children?: ReactNode }) {
+export function FieldBook({ children, tactical = true }: { children?: ReactNode; tactical?: boolean }) {
   return <div className="field-book">
     <h2>Field Manual</h2>
     <ol className="field-drills">
@@ -73,11 +73,19 @@ export function FieldBook({ children }: { children?: ReactNode }) {
     <dl className="field-shortcuts">
       <dt>Space</dt><dd>Pause or resume</dd><dt>W A S D</dt><dd>Pan camera</dd><dt>Wheel</dt><dd>Zoom toward pointer</dd>
       <dt>O</dt><dd>Target an order</dd><dt>Escape</dt><dd>Cancel order mode or clear selection</dd>
+      {tactical && <><dt>C</dt><dd>Select an enemy to charge</dd><dt>R</dt><dd>Choose a controlled withdrawal destination</dd></>}
       <dt>Shift</dt><dd>Extend selection or queue an order</dd><dt>Ctrl + 1–5 / 1–5</dt><dd>Save / recall a control group</dd>
     </dl>
     <h3>Terrain and morale</h3>
     <p>Roads speed up movement. Woods slow formations, protect against ranged fire, and block artillery fire from inside. Marsh slows movement and breaks mounted momentum. Artillery also has a minimum firing range, marked inside its range ring.</p>
     <p>Weapons reload after an attack. Formations with empty ammunition close to melee. Routed troops retreat. Use Rally on a routed friendly formation when enemy troops are clear.</p>
+    {tactical && <>
+      <h3>Recruitment, energy and special orders</h3>
+      <p>Recruit at least one formation. Each army can leave slots empty if it stays within its crown and artillery limits, so the armies can be different sizes.</p>
+      <p>Marching and fighting use energy. Troops recover energy when resting. Low energy and morale reduce pace and combat effectiveness. The inspection panel shows the pace modifier before terrain and charge bonuses.</p>
+      <p>Ready cavalry can spend 30 energy on a short charge when it has at least 35. Select only ready cavalry, press C or tap Charge, then select an enemy. Woods and marsh break the charge, and pikes blunt a frontal impact. The card shows recovery before another charge is available.</p>
+      <p>Press R or tap Retreat, then select a destination. Your formations withdraw together at the slowest regiment's pace. They are briefly more vulnerable and deal less damage. Routing is involuntary and can only be stopped with a successful rally.</p>
+    </>}
     <h3>Formation handbook</h3>
     <div className="field-manual-regiments">{branches.flatMap(branch => branch.units).map(kind => <article key={kind}>
       <Portrait kind={kind} /><div><h4>{rulesV2[kind].name}</h4><p>{tradeoffs[kind]}</p></div>

@@ -182,6 +182,18 @@ test("uses touch selection, deployment and training at a phone viewport", async 
   const canvas = (await battlefield(page).boundingBox())!;
   expect(canvas.height).toBeGreaterThan(520);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const cavalry = page.getByRole("button", { name: /4\. Heavy cavalry/ });
+  await cavalry.tap();
+  await page.getByRole("button", { name: "Begin Battle" }).tap();
+  await page.getByRole("button", { name: "Pause", exact: true }).tap();
+  await page.getByRole("button", { name: "Charge", exact: true }).tap();
+  const enemy = await coordinate(page, 96, 12.8);
+  await page.touchscreen.tap(enemy.x, enemy.y);
+  await expect(cavalry).toContainText("Charging");
+  await page.getByRole("button", { name: "Retreat", exact: true }).tap();
+  const fallback = await coordinate(page, 9, 50);
+  await page.touchscreen.tap(fallback.x, fallback.y);
+  await expect(cavalry).toContainText("Withdrawing");
   await page.close();
 });
 
@@ -238,16 +250,16 @@ test("keeps a saved army and mixer settings across reload and opens Orchard Vale
   await expect(effects).toHaveValue("0.35");
 });
 
-test("opens a v1 challenge and verifies its exported recording", async ({ page }) => {
+for (const version of ["v1", "v2"]) test(`opens a ${version} challenge and verifies its exported recording`, async ({ page }) => {
   test.setTimeout(120_000);
   await page.clock.install();
   const army = ["line", "pike", "archer", "heavy"];
-  const challenge = Buffer.from(JSON.stringify({ version: "field-command-v1", setup: {
+  const challenge = Buffer.from(JSON.stringify({ version: `field-command-${version}`, setup: {
     size: 4, budget: 460, blue: army, red: army, difficulty: "Cadet",
   } })).toString("base64");
   await page.goto(`/field-command.html?challenge=${encodeURIComponent(challenge)}`);
   await reducePaintFrequency(page);
-  await expect(page.getByText(/Shared challenge · Field Command v1/)).toBeVisible();
+  await expect(page.getByText(`Shared challenge \u00b7 Field Command ${version}`, { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Deploy Army" }).click();
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Begin Battle" }).click();
@@ -256,7 +268,7 @@ test("opens a v1 challenge and verifies its exported recording", async ({ page }
   await page.getByRole("button", { name: "Download Replay" }).click();
   const file = await (await saved).path();
   const recording = JSON.parse(await readFile(file, "utf8"));
-  expect(recording.version).toBe("field-command-v1");
+  expect(recording.version).toBe(`field-command-${version}`);
   await page.getByRole("button", { name: "Edit Army" }).click();
   await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
@@ -290,7 +302,7 @@ test("inspects enemy formations read-only and pans the minimap by keyboard", asy
   await page.mouse.click(enemy.x, enemy.y);
   await expect(page.locator(".battle-command-deck [data-army=red]")).toContainText("Enemy observation");
   await expect(page.getByRole("button", { name: "Order", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Charge", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Charge", exact: true })).toBeDisabled();
   const mini = page.getByRole("button", { name: /Minimap/ });
   const sight = mini.locator("svg rect").last();
   const original = await sight.getAttribute("x");
@@ -299,4 +311,86 @@ test("inspects enemy formations read-only and pans the minimap by keyboard", asy
   await expect(sight).not.toHaveAttribute("x", original!);
   await page.keyboard.press("Escape");
   await expect(page.locator(".battle-command-deck [data-army=red]")).toHaveCount(0);
+});
+
+test("recruits an asymmetric v3 army and verifies charge and withdrawal playback", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.clock.install();
+  await page.goto("/field-command.html");
+  await reducePaintFrequency(page);
+  const deploy = page.getByRole("button", { name: "Deploy Army" });
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(deploy).toBeDisabled();
+  await page.getByRole("button", { name: /Light cavalry, Fast flankers/ }).click();
+  await expect(deploy).toBeEnabled();
+  await page.getByRole("button", { name: /Line infantry, Versatile front line/ }).click();
+  await expect(page.getByText("Your army (2)")).toBeVisible();
+  await expect(page.getByText("Opposing army (4)")).toBeVisible();
+  await page.getByText("Saved armies", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Preset name" }).fill("Flying column");
+  await page.getByRole("button", { name: "Save Army", exact: true }).click();
+  await page.reload();
+  await reducePaintFrequency(page);
+  await page.getByText("Saved armies", { exact: true }).click();
+  await page.getByRole("button", { name: "Flying column", exact: true }).click();
+  await deploy.click();
+
+  const cavalry = page.getByRole("button", { name: /1\. Light cavalry/ });
+  const charge = page.getByRole("button", { name: "Charge", exact: true });
+  const retreat = page.getByRole("button", { name: "Retreat", exact: true });
+  await cavalry.click();
+  const placement = await coordinate(page, 21, 21);
+  await page.mouse.click(placement.x, placement.y, { button: "right" });
+  await expect(charge).toBeDisabled();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.keyboard.press("Space");
+  await expect(charge).toBeEnabled();
+  await page.keyboard.press("c");
+  await expect(charge).toHaveAttribute("aria-pressed", "true");
+  const ground = await coordinate(page, 45, 22);
+  await page.mouse.click(ground.x, ground.y);
+  await expect(page.getByRole("status")).toHaveText("Choose an enemy formation that is still fighting.");
+  const enemy = await coordinate(page, 96, 12.8);
+  await page.mouse.click(enemy.x, enemy.y);
+  await expect(cavalry).toContainText("Charging");
+  await expect(page.locator(".battle-command-deck .regiment-inspection")).toContainText(/7[01] energy/);
+  await expect(charge).toBeDisabled();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByLabel("Battle speed").selectOption("4");
+  await page.clock.runFor(850);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(cavalry).toContainText("Charge recovery");
+  await page.keyboard.press("r");
+  await expect(retreat).toHaveAttribute("aria-pressed", "true");
+  const destination = await coordinate(page, 13, 21);
+  await page.mouse.click(destination.x, destination.y);
+  await expect(cavalry).toContainText("Withdrawing");
+  await page.getByRole("button", { name: /2\. Line infantry/ }).click();
+  const center = await coordinate(page, 55, 32);
+  await page.mouse.click(center.x, center.y, { button: "right" });
+
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.clock.runFor(57_000);
+  const exported = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Replay" }).click();
+  const file = await (await exported).path();
+  const recording = JSON.parse(await readFile(file, "utf8"));
+  expect(recording.version).toBe("field-command-v3");
+  expect(recording.frames[0].units.map((unit: { id: number }) => unit.id)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(recording.actions).toEqual(expect.arrayContaining([
+    expect.objectContaining({ action: { type: "charge", ids: [0], target: 2 } }),
+    expect.objectContaining({ action: expect.objectContaining({ type: "withdraw", ids: [0] }) }),
+  ]));
+  expect(recording.events).toEqual(expect.arrayContaining([expect.objectContaining({ type: "volley", unit: 1 })]));
+
+  await page.getByRole("button", { name: "Watch Replay" }).click();
+  const replayPosition = await coordinate(page, 21, 21);
+  await page.mouse.click(replayPosition.x, replayPosition.y);
+  await expect(page.locator(".field-dock .regiment-inspection")).toContainText(/energy.*Charging/);
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: "Report" }).click();
+  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByText("Replay import", { exact: true }).click();
+  await page.getByLabel("Open Replay").setInputFiles(file);
+  await expect(page.getByLabel("Replay position")).toBeVisible();
 });
