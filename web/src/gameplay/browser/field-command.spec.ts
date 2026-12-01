@@ -2,6 +2,39 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
+
+test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (this: AudioNode, destination: AudioNode | AudioParam, ...ports: number[]) {
+      if (destination === this.context.destination) {
+        const meter = this.context.createAnalyser();
+        const probe = window as Window & { fieldAudioPeak?: () => number };
+        Reflect.apply(connect, this, [meter]);
+        probe.fieldAudioPeak = () => {
+          const data = new Float32Array(meter.fftSize);
+          meter.getFloatTimeDomainData(data);
+          return data.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+        };
+      }
+      return Reflect.apply(connect, this, [destination, ...ports]);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Reduced effects" }).click();
+  await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Cinematic", exact: true }).click();
+  await page.getByRole("button", { name: "Hide HUD" }).click();
+  await expect(page.getByRole("button", { name: "Begin Battle" })).toBeHidden();
+  await page.getByRole("button", { name: "Show HUD" }).click();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  const peak = () => page.evaluate(() => (window as Window & { fieldAudioPeak?: () => number }).fieldAudioPeak?.() ?? 0);
+  await expect.poll(peak).toBeGreaterThan(.001);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect.poll(peak).toBeLessThan(.001);
+});
 async function reducePaintFrequency(page: Page) {
   // The simulated clock still drives the real battle loop. Fewer paints keep
   // full-battle checks practical on software-rendered CI browsers.
@@ -179,6 +212,7 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
 
 test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
   await page.goto("/field-command.html");
+  await page.getByText("Saved armies", { exact: true }).click();
   await page.getByLabel("Preset name").fill("Orchard company");
   await page.getByRole("button", { name: "Save Army" }).click();
   await page.reload();
@@ -218,4 +252,25 @@ test("opens a v1 challenge and verifies its exported recording", async ({ page }
   await page.getByRole("button", { name: "Edit Army" }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();
+});
+
+test("menu audio opts in by keyboard and persists without motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/field-command.html");
+  const summary = page.getByText("Menu audio", { exact: true });
+  await summary.click();
+  const toggle = page.getByLabel("Interface sounds");
+  await expect(toggle).not.toBeChecked();
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeChecked();
+  await page.reload();
+  await summary.click();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await summary.click();
+  const deploy = page.getByRole("button", { name: "Deploy Army" });
+  await expect(deploy).toBeInViewport({ ratio: .95 });
+  expect(await deploy.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
 });

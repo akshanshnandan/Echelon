@@ -2,6 +2,7 @@ import { artillery, catalog, mounted, type Size } from "./catalog";
 import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "./field";
 import { maps as mapNames, patches, type MapId } from "./terrain";
 import { rulesV2 } from "./rules-v2";
+import { noise, type Fallen } from "./effects";
 
 export type Camera = Point & { zoom: number };
 export function zoomCamera(camera: Camera, multiplier: number, anchor: Point, center: Point): Camera {
@@ -114,9 +115,19 @@ function terrain(size: Size, map?: MapId) {
   return canvas;
 }
 
-export type Overlay = { selected: number[]; liveOrders?: readonly Unit[]; slots?: Point[]; blocked?: Point; box?: [Point, Point]; aim?: [Point, Point] };
+export type Overlay = {
+  selected: number[];
+  liveOrders?: readonly Unit[];
+  slots?: Point[];
+  blocked?: Point;
+  box?: [Point, Point];
+  aim?: [Point, Point];
+  fallen?: readonly Fallen[];
+  reduced?: boolean;
+  clean?: boolean;
+};
 export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, frame: Frame, tick: number,
-  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim }: Overlay, map?: MapId) {
+  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim, fallen = [], reduced, clean }: Overlay, map?: MapId) {
   const view = mapView(canvas, size, camera);
   const { scale, left, top, bounds } = view;
   if (!scale) return;
@@ -134,7 +145,45 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.scale(scale, scale);
   const { width, height } = dimensions(size);
   ctx.drawImage(terrain(size, map), 0, 0, width, height);
-  if (frame.phase === "deploy") {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, width, height);
+  ctx.clip();
+  for (const mark of fallen) {
+    ctx.save();
+    ctx.translate(mark.x, mark.y);
+    ctx.rotate(mark.angle);
+    ctx.fillStyle = "#171b17a9";
+    ctx.fillRect(-.39, -.16, .81, .35);
+    ctx.fillStyle = mark.side === "blue" ? "#769ba4" : "#ac7563";
+    ctx.fillRect(-.23, -.14, .42, .27);
+    ctx.beginPath();
+    ctx.arc(.28, 0, .1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  for (const event of events) {
+    if (!event.point) continue;
+    const age = tick - event.tick;
+    const smoke = event.type === "cannon" || event.type === "volley";
+    const dust = event.type === "hoof" || event.type === "charge" || event.type === "route";
+    if (!smoke && !dust) continue;
+    const life = reduced ? 4 : event.type === "cannon" ? 36 : smoke ? 22 : 14;
+    if (age < 0 || age >= life) continue;
+    ctx.fillStyle = smoke ? "#e5dbc3" : "#b49c73";
+    ctx.globalAlpha = (1 - age / life) ** 2 * (smoke ? .32 : .24);
+    ctx.beginPath();
+    for (let puff = 0; puff < (reduced ? 1 : smoke ? 5 : 3); puff++) {
+      const x = event.point.x + age * (.09 + puff * .018) + (noise(event.id * 6 + puff) - .5) * 2.4;
+      const y = event.point.y - age * .036 + (noise(event.id * 6 + puff + 53) - .5) * 1.8;
+      const radius = (event.type === "cannon" ? .9 : .43) + age * (smoke ? .076 : .045);
+      ctx.moveTo(x + radius, y);
+      ctx.ellipse(x, y, radius, radius * .67, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+  if (frame.phase === "deploy" && !clean) {
     ctx.fillStyle = "#8acce42c";
     ctx.fillRect(2, 2, width / 4 - 2, height - 4);
     ctx.strokeStyle = "#b7e9ff";
@@ -155,7 +204,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.font = "1.1px Georgia";
   ctx.textAlign = "center";
   ctx.fillStyle = shade;
-  ctx.fillText(map ? mapNames[map].toUpperCase() : "C R O S S R O A D S", center.x, center.y - 10.8);
+  if (!clean) ctx.fillText(map ? mapNames[map].toUpperCase() : "C R O S S R O A D S", center.x, center.y - 10.8);
   const line = (a: Point, b: Point) => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   };
@@ -184,7 +233,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.save();
     ctx.rotate(unit.facing);
     if (map) ctx.scale(0.62, 0.62);
-    ctx.fillStyle = unit.side === "blue" ? "#153641ed" : "#542a26ed";
+    ctx.fillStyle = unit.side === "blue" ? "#153641b9" : "#542a26b9";
     ctx.fillRect(-1.1, -1.65, 2.2, 3.3);
     ctx.strokeStyle = picked ? "#fff0bb" : color;
     ctx.lineWidth = picked ? 0.23 : 0.12;
@@ -193,13 +242,13 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.beginPath();
     ctx.moveTo(1.15, -0.45); ctx.lineTo(1.75, 0); ctx.lineTo(1.15, 0.45); ctx.fill();
     const gun = artillery(unit.kind), horse = mounted(unit.kind);
-    const rows = gun ? 2 : horse ? 2 : 3;
-    const columns = gun ? 2 : horse ? 4 : 5;
-    const count = Math.ceil(rows * columns * unit.alive / catalog[unit.kind].people);
+    const rows = gun ? 2 : horse ? 3 : 4;
+    const columns = gun ? 2 : horse ? 4 : 6;
+    const count = Math.max(1, Math.round(rows * columns * unit.alive / catalog[unit.kind].people));
     ctx.beginPath();
     for (let i = 0; i < count; i++) {
-      const shift = unit.routing ? Math.sin(tick * 1.8 + i * 3) * 0.18 : 0;
-      const x = -0.8 + Math.floor(i / columns) * (rows === 2 ? 0.86 : 0.61) + shift;
+      const shift = unit.routing && !reduced ? Math.sin(tick * 1.8 + i * 3) * 0.18 : 0;
+      const x = -0.8 + Math.floor(i / columns) * 1.6 / (rows - 1) + shift;
       const y = -1.22 + (i % columns) * 2.42 / (columns - 1);
       if (gun) {
         ctx.rect(x, y - .16, .21, .45);
@@ -211,7 +260,17 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
       }
     }
     ctx.fill();
+    if (!reduced && !unit.routing) {
+      const flutter = .17 * Math.sin(tick * .7 + unit.id);
+      ctx.fillStyle = unit.side === "blue" ? "#c8e7e5" : "#e5a78a";
+      ctx.beginPath();
+      ctx.moveTo(-.71, -1.29); ctx.lineTo(-.71, -1.88);
+      ctx.quadraticCurveTo(-.25, -2.09 + flutter, .18, -1.81 + flutter);
+      ctx.lineTo(.18, -1.43 + flutter); ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
+    if (clean) { ctx.restore(); continue; }
     ctx.fillStyle = "#171b17";
     const bar = map ? 1.34 : 2.05;
     ctx.fillRect(-1.3, bar, 2.6, 0.23);
@@ -229,14 +288,16 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.globalAlpha = (1 - age / 6) * 0.8;
     ctx.strokeStyle = event.type === "arrows" ? "#fff4c1" : "#fed293";
     ctx.lineWidth = event.type === "cannon" ? 0.25 : 0.1;
-    if (age < 1.2) line(event.point, target);
-    if (event.type === "volley" || event.type === "cannon") {
+    if (age < 1.25) {
+      line(event.point, target);
+      const travel = Math.min(1, age * 1.8);
+      ctx.fillStyle = "#ffe4a4";
       ctx.beginPath();
-      ctx.arc(event.point.x + age * 0.22, event.point.y - age * 0.12, 0.45 + age * 0.24, 0, Math.PI * 2);
-      ctx.fillStyle = "#ded6bb";
+      ctx.arc(event.point.x + (target.x - event.point.x) * travel,
+        event.point.y + (target.y - event.point.y) * travel, event.type === "cannon" ? .38 : .15, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (age < 2 && event.type === "charge") {
+    if (!reduced && age < 2 && event.type === "charge") {
       ctx.beginPath();
       ctx.arc(target.x, target.y, 0.55 + age * .5, 0, Math.PI * 2);
       ctx.stroke();

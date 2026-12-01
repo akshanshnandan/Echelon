@@ -49,7 +49,10 @@ input[type="range"] { accent-color: var(--gold); }
 .field-lesson { pointer-events: none; }
 .field-lesson button { pointer-events: auto; }
 .field-camera, .field-log, .field-lesson, .field-message { position: absolute; background: #22271fee; border: 1px solid #776d52; padding: 0.5rem; border-radius: 4px; }
-.field-camera { display: flex; gap: 0.25rem; bottom: 0.5rem; right: 0.5rem; }
+.field-camera { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 1rem); gap: 0.25rem; bottom: 0.5rem; right: 0.5rem; }
+.field-show-hud { position: absolute; bottom: .55rem; right: .55rem; }
+.field-battle[data-clean] { grid-template-rows: minmax(0, 1fr); }
+.field-battle[data-clean] :is(.field-hud, .field-dock, .field-stage > aside, .field-camera) { display: none; }
 .field-log { right: 0.5rem; top: 0.5rem; font-size: 0.86rem; }
 .field-lesson, .field-message { left: 0.6rem; max-width: min(32rem, 88%); }
 .field-lesson { top: 0.5rem; }
@@ -118,4 +121,56 @@ input[type="range"] { accent-color: var(--gold); }
   .field-inspector { width: 100%; }
   .field-dock button { min-height: 2.4rem; }
   .field-report-army { padding: .65rem; }
+}
+.field-paper { color: var(--hq-parchment); }
+.field-paper :is(h1,h2,h3,caption) { font-family: var(--hq-display); color: var(--hq-parchment); }
+.field-paper h1 { font-weight: 700; }
+.field-paper h3 { font-size: 1.5rem; margin: 1.25rem 0 .25rem; }
+.field-headquarters { width: min(100% - 2rem, 76rem); padding-top: 1rem; }
+.field-headquarters > header { margin-bottom: .75rem; }
+.field-headquarters .field-links { padding-bottom: .6rem; margin-bottom: 1rem; border-bottom: 1px solid var(--hq-rule); justify-content: flex-start; }
+.field-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.field-links .field-brand { font: 700 1.65rem/1 var(--hq-display); text-decoration: none; margin-inline-end: auto; }
+.field-headquarters .field-missions { border-bottom: 1px solid var(--hq-rule); padding-bottom: .85rem; }
+.field-headquarters .field-draft { background: transparent; border: 0; padding: 1.35rem 0 0; }
+.field-headquarters .field-muster { margin-top: 1rem; border-block: 1px solid var(--hq-rule); background: var(--hq-olive); }
+.field-headquarters .field-draft-footer { border-bottom: 1px solid var(--hq-rule); padding: .65rem 0; }
+.field-headquarters .field-catalog { gap: 0 .9rem; margin-top: .4rem; }
+.field-headquarters .field-catalog button { background: transparent; border-width: 0 0 1px; border-radius: 0; padding: .6rem .15rem; }
+.field-headquarters .field-catalog button:disabled { opacity: 1; color: var(--hq-muted); cursor: default; }
+.field-headquarters .field-catalog button:not(:disabled):hover { background: var(--hq-olive); }
+.field-headquarters .field-roster-hint { color: var(--hq-parchment); }
+.field-headquarters .field-archive { border-block: 1px solid var(--hq-rule); margin: 1rem 0; padding: .4rem 0; }
+.field-paper :is(.field-actions button,.field-actions select,.field-actions input) { min-height: 44px; border-radius: 2px; }
+.field-paper .field-table :is(td,th), .field-muster { font-variant-numeric: tabular-nums; }
+.field-report .field-report-army { border-radius: 0; }
+@media (max-width: 600px) {
+  .field-headquarters .field-links { gap: .3rem .75rem; }
+  .field-headquarters .field-brand { flex-basis: 100%; }
+}
+
+.field-presets { margin-top: 1rem; }
+.field-presets summary { cursor: pointer; padding: .6rem 0; }
+.field-battle canvas:focus-visible { outline: 2px solid var(--hq-brass); outline-offset: -3px; }
+
+.field-challenges summary { cursor: pointer; padding: .6rem 0; }
+.field-headquarters .field-orders label { display: inline-flex; align-items: center; gap: .35rem; }
+.field-headquarters .field-orders .field-actions { gap: .45rem .75rem; }
+@media (min-width: 860px) {
+  .field-briefing { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.45fr); gap: 2rem; }
+  .field-orders { border-inline-end: 1px solid var(--hq-rule); padding-inline-end: 1.5rem; }
+  .field-headquarters .field-recruitment .field-muster { margin-top: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .field-battle canvas { cursor: url("/cursors/select.png") 16 16, crosshair; }
+  .field-battle canvas[data-command="move"] { cursor: url("/cursors/move.png") 16 16, move; }
+  .field-battle canvas[data-command="target"] { cursor: url("/cursors/target.png") 16 16, crosshair; }
+}
+@media (max-width: 600px) {
+  .field-headquarters .field-links { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+  .field-headquarters .field-links .field-brand { grid-row: 1; grid-column: 1; }
+  .field-headquarters .field-links .hq-audio { grid-row: 1; grid-column: 2; justify-self: end; }
+  .field-headquarters .field-links > a:nth-of-type(2) { grid-row: 2; grid-column: 1; }
+  .field-headquarters .field-links > a:nth-of-type(3) { grid-row: 2; grid-column: 2; }
+  .field-headquarters .field-draft { padding-top: .85rem; }
 }

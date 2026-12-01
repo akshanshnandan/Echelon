@@ -1,3 +1,4 @@
+import { playMenu } from "../MenuAudio";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
@@ -8,6 +9,7 @@ import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
 import { fieldMetric } from "./telemetry";
+import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
 
 const lessons = [
   "Select a blue formation on the map or roster.",
@@ -46,6 +48,18 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const [eventLog, setEventLog] = useState(false);
   const [sound, setSound] = useState({ volume: audio.volume, muted: audio.muted, music: audio.music });
   const [mixer, setMixer] = useState(false);
+  const [presentation, setPresentation] = useState(() => ({
+    cinematic: false, clean: false,
+    reduced: (localStorage.getItem("field-reduced-effects") ?? String(matchMedia("(prefers-reduced-motion: reduce)").matches)) === "true",
+  }));
+  const presentationRef = useRef(presentation);
+  function present(next: Partial<typeof presentation>) {
+    const updated = { ...presentationRef.current, ...next };
+    presentationRef.current = updated;
+    setPresentation(updated);
+    redraw.current = true;
+    if (next.reduced !== undefined) localStorage.setItem("field-reduced-effects", String(next.reduced));
+  }
   const [message, setMessage] = useState("");
   const [, refresh] = useState(0);
   const rerender = () => { redraw.current = true; refresh(n => n + 1); };
@@ -135,7 +149,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
 
   useEffect(() => {
     if (replay) cursor.current.seek(events, 0);
-    let request = 0, last = performance.now(), lastHud = last, paintedTick = -1;
+    let request = 0, last = performance.now(), lastHud = last, paintedTick = -1, shot = -1, marched = -1;
+    const fallen = new FallenField();
+    let destination: Camera | undefined;
     const observer = new ResizeObserver(() => { redraw.current = true; });
     if (canvas.current) observer.observe(canvas.current);
     const animate = (now: number) => {
@@ -155,18 +171,30 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         else replayAt.current = Math.min(frames.length - 1, replayAt.current + dt * pace.current / stepSeconds);
       }
       const tick = session?.tick ?? replayAt.current;
+      const mode = presentationRef.current;
+      if (mode.cinematic && destination) {
+        const ease = 1 - Math.exp(-dt * (mode.reduced ? 1.2 : 2.05));
+        if (Math.abs(cam.x - destination.x) + Math.abs(cam.y - destination.y) + Math.abs(cam.zoom - destination.zoom) > .004) {
+          cam.x += (destination.x - cam.x) * ease;
+          cam.y += (destination.y - cam.y) * ease;
+          cam.zoom += (destination.zoom - cam.zoom) * ease;
+          redraw.current = true;
+        }
+      } else if (!mode.cinematic) { shot = -1; destination = undefined; }
       if (canvas.current && (redraw.current || tick !== paintedTick)) {
         const view = session?.view ?? sample(frames, tick);
-        const overlay: Overlay = { selected: selected.current, liveOrders: session?.field.frame.units };
+        const overlay: Overlay = { selected: mode.clean ? [] : selected.current, liveOrders: session?.field.frame.units,
+          clean: mode.clean, reduced: mode.reduced,
+          fallen: fallen.update(events, frames, tick).slice(0, mode.reduced ? 48 : undefined) };
         const gesture = drag.current;
-        if (session && (gesture?.order || hover.current) && selected.current.length) {
+        if (!mode.clean && session && (gesture?.order || hover.current) && selected.current.length) {
           const point = gesture?.order ? gesture.start : hover.current!.point;
           const facing = gesture?.order && distance(gesture.start, gesture.end) > 1.7 ? heading(gesture.start, gesture.end) : undefined;
           overlay.slots = session.field.slots(selected.current, point, facing, gesture?.shift ?? hover.current?.queue)?.map(slot => slot.point);
           if (!overlay.slots) overlay.blocked = point;
           if (facing !== undefined && gesture) overlay.aim = [gesture.start, gesture.end];
         }
-        if (gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4) overlay.box = [gesture.start, gesture.end];
+        if (!mode.clean && gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4) overlay.box = [gesture.start, gesture.end];
         let start = 0, high = events.length;
         while (start < high) {
           const mid = (start + high) >>> 1;
@@ -174,8 +202,19 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           else high = mid;
         }
         let first = start;
-        while (first > 0 && events[first - 1].tick >= tick - 6) first--;
-        paint(canvas.current, size, cam, view, tick, events.slice(first, start), overlay, map);
+        while (first > Math.max(0, start - effectLimit) && events[first - 1].tick >= tick - effectWindow) first--;
+        const recent = events.slice(first, start);
+        if (mode.cinematic && (shot !== Math.floor(tick / 30) || tick < paintedTick)) {
+          shot = Math.floor(tick / 30);
+          destination = cinematicTarget(size, view, recent);
+        }
+        paint(canvas.current, size, cam, view, tick, recent, overlay, map);
+        const beat = Math.floor(tick / 14);
+        if (running.current && beat !== marched) {
+          const marcher = view.units.find(unit => unit.alive && !unit.routing && tick - unit.lastMove < 1.6);
+          if (marcher && beat > marched) audio.play("march", ((marcher.x + cam.x) / dimensions(size).width - .5) * 2, beat);
+          marched = beat;
+        } else if (!running.current) marched = beat;
         paintedTick = tick;
         redraw.current = false;
       }
@@ -207,6 +246,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (event.repeat) return;
       if (event.code === "Space" && !target?.matches("button,a")) { event.preventDefault(); toggle(); }
       if (event.key === "Escape") {
+        if (presentationRef.current.clean) present({ clean: false });
         drag.current = null;
         hover.current = undefined;
         panStart.current = undefined;
@@ -263,12 +303,13 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   };
 
   function zoom(multiplier: number, anchor?: Point) {
+    if (presentationRef.current.cinematic) present({ cinematic: false });
     const center = centerOf(size), cam = camera.current;
     camera.current = zoomCamera(cam, multiplier, anchor ?? { x: center.x - cam.x, y: center.y - cam.y }, center);
     rerender();
   }
 
-  return <main className="field-battle">
+  return <main className="field-battle" data-clean={presentation.clean || undefined}>
     <header className="field-hud">
       <button onClick={onExit}>{exitLabel}</button>
       <div className="field-title">
@@ -282,7 +323,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <progress aria-label={`${side} objective control`} max={holdSeconds(size) / stepSeconds} value={current.control[side]} />
         </div>)}</div>
       </div>
-      {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => issue({ type: "begin" })}>Begin Battle</button>
+      {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
       <select aria-label="Battle speed" value={pace.current} onChange={event => {
         pace.current = +event.target.value;
@@ -319,8 +360,17 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           hover.current = event.pointerType === "mouse" && (event.altKey || touchOrder) ?
             { point: pointAt(event), queue: event.shiftKey || queue } : undefined;
           if (previous || hover.current) redraw.current = true;
+          const orderPoint = hover.current?.point ?? (drag.current?.order ? drag.current.end : undefined);
+          const target = orderPoint && session?.view.units.some(unit =>
+            unit.side === "red" && unit.alive && distance(unit, orderPoint) < 2.3);
+          const command = orderPoint ? (target ? "target" : "move") : "";
+          if (event.currentTarget.dataset.command !== command) event.currentTarget.dataset.command = command;
         }} onPointerCancel={() => { drag.current = null; panStart.current = undefined; redraw.current = true; }}
-        onPointerLeave={() => { if (hover.current) redraw.current = true; hover.current = undefined; }}
+        onPointerLeave={event => {
+          if (hover.current) redraw.current = true;
+          hover.current = undefined;
+          delete event.currentTarget.dataset.command;
+        }}
         onContextMenu={event => event.preventDefault()}
         onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
@@ -343,8 +393,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <button aria-pressed={pan} onClick={() => { setPan(!pan); setTouchOrder(false); }}>Pan</button>
         <button aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
-        <button onClick={() => { camera.current = { x: 0, y: 0, zoom: 1 }; rerender(); }}>Fit</button>
+        <button onClick={() => { present({ cinematic: false }); camera.current = { x: 0, y: 0, zoom: 1 }; rerender(); }}>Fit</button>
+        <button aria-pressed={presentation.cinematic} onClick={() => present({ cinematic: !presentation.cinematic })}>Cinematic</button>
+        <button aria-pressed={presentation.reduced} onClick={() => present({ reduced: !presentation.reduced })}>Reduced effects</button>
+        <button onClick={() => present({ clean: true })}>Hide HUD</button>
       </nav>
+      {presentation.clean && <button className="field-show-hud" onClick={() => present({ clean: false })}>Show HUD</button>}
     </section>
     {replay ? <footer className="field-dock">
       <button onClick={() => seek(replayAt.current - 25)}>−5s</button>

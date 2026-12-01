@@ -2,12 +2,12 @@
 
 ## Assets
 
-- [23-second trailer](../../web/public/launch/echelon-trailer.mp4) and [12.2-second X cut](echelon-x.mp4)
+- [Cinematic trailer](../../web/public/launch/echelon-trailer.mp4) and [X cut](echelon-x.mp4)
 - [Homepage still](../../web/public/launch/field-command.jpg), [1200 × 630 social card](../../web/public/launch/echelon-og.jpg), and [favicon](../../web/public/favicon.svg)
 
-All scenes come from a browser-played Field Command 15v15 battle. The soundtrack uses Field Command's original synthesized score and effects. The MP4s use 720p H.264 and stereo AAC. [X Media Studio encoding guidance](https://help.x.com/en/using-x/media-studio-faqs)
+The trailers use the real 15v15 battlefield and draft UI, an animated title card, and Echelon's own synthesized music and effects. The MP4s use 1080p H.264 and stereo AAC. The battlefield shots render 30 distinct timestamps per second from a verified browser battle. The draft retains its native 25 fps capture cadence. [Asset manifest](../field-command/ASSETS.md) · [X Media Studio encoding guidance](https://help.x.com/en/using-x/media-studio-faqs)
 
-To reproduce from `web`, run `node scripts/capture-launch.mjs` against the production build on port 4196, or set `FIELD_URL` to another Field Command URL. Then run `node scripts/edit-launch-media.mjs` with FFmpeg on `PATH` or `FFMPEG_EXE` set. Raw captures and edit clips stay in `web/node_modules/.cache/launch-capture`. Set `LAUNCH_FONT` for a local bold serif font if needed.
+To reproduce from `web`, run `node scripts/capture-cinematic.mjs` against the production build on port 4199, or set `FIELD_URL` to the Field Command page. Run `node scripts/render-cinematic.mjs` to render the verified replay and its spatial effects, then run `node scripts/edit-cinematic.mjs` with FFmpeg on `PATH` or `FFMPEG_EXE` set. The recording, frames, and soundtrack masters stay in `web/node_modules/.cache/cinematic`. Set `LAUNCH_FONT` to use a local bold serif font. The homepage still and social card use the earlier launch capture scripts.
 
 ## Hosting and domain
 

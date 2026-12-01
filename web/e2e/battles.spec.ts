@@ -8,7 +8,7 @@ async function completeBattle(
 ) {
   await page.goto("/");
   await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.getByText("Choose your command.")).toBeVisible();
+  await expect(page.getByText("Choose a battle mode")).toBeVisible();
   if (ruleset === "Expanded") {
     await page
       .getByRole("button", { name: /Expanded Draft your own army/ })
@@ -133,7 +133,7 @@ test("mobile setup and battlefield fit the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.getByText("Choose your command.")).toBeVisible();
+  await expect(page.getByText("Choose a battle mode")).toBeVisible();
   await page.locator(".setup-layout").evaluate(async (element) => {
     await Promise.all(
       element.getAnimations().map((animation) => animation.finished),

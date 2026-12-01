@@ -4,6 +4,7 @@ import { CommandView, createCommand } from "./CommandView";
 import type { CommandGame } from "./CommandView";
 import { CommandReplayView } from "./CommandReplayView";
 import { ResearchLab } from "./ResearchLab";
+import { MenuAudio } from "./MenuAudio";
 import { validateCommandReplay } from "./commandReplay";
 import { challengeLink, parseChallenge, parseResult } from "./challenge";
 import type { CommandReplay } from "./commandReplay";
@@ -43,7 +44,8 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     return query.has("challenge") ? "play" : query.get("view") === "lab" ? "lab" : "home";
   });
-  const [labStart, setLabStart] = useState<"arena"|"experiments">("arena");
+  const [labStart, setLabStart] = useState<"arena"|"experiments">(() =>
+    new URLSearchParams(window.location.search).get("tab") === "experiments" ? "experiments" : "arena");
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [commandGame, setCommandGame] = useState<CommandGame | null>(null);
@@ -266,35 +268,18 @@ export default function App() {
   return (
     <div className={view === "home" ? "app-shell launch-shell" : "app-shell"}>
       <header className="site-header">
-        <button className="logo-button" onClick={() => setView("home")}>
+        <button className="logo-button" aria-label="Echelon home" data-hq-cue="back" onClick={() => setView("home")}>
           {brand()}
         </button>
         <nav aria-label="Main navigation">
-          <button
-            className={view === "home" ? "nav-active" : ""}
-            onClick={() => setView("home")}
-          >
-            Home
-          </button>
-          <a className="secondary-button" href="./field-command.html">Field Command</a>
-          <button
-            className={view === "play" ? "nav-active" : ""}
-            onClick={() => setView("play")}
-          >
-            Play
-          </button>
-          <button
-            className={view === "replay" ? "nav-active" : ""}
-            onClick={() => setView("replay")}
-          >
-            Replays
-          </button>
-          <button
-            className={view === "lab" ? "nav-active" : ""}
-            onClick={() => setView("lab")}
-          >
-            AI Laboratory
-          </button>
+          <a href="./field-command.html">Field Command</a>
+          <button className={view === "play" ? "nav-active" : ""} onClick={() => setView("play")}>Play</button>
+          <button className={view === "replay" ? "nav-active" : ""} aria-current={view === "replay" ? "page" : undefined}
+            onClick={() => setView("replay")}>Replays</button>
+          <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
+            onClick={() => openLab("arena")}>AI Arena</button>
+          <button className={view === "lab" && labStart !== "arena" ? "nav-active" : ""}
+            onClick={() => openLab("experiments")}>Research</button>
         </nav>
         <a
           className="header-github"
@@ -317,8 +302,7 @@ export default function App() {
             <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
-          <LaunchHome onLegacy={() => setView("play")} onArena={() => openLab("arena")}
-            onResearch={() => openLab("experiments")} github={github} />
+          <LaunchHome onLegacy={() => setView("play")} />
         </main>
       )}
 
@@ -509,14 +493,11 @@ export default function App() {
         <main className="content-wrap replay-page page-enter">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">AFTER ACTION ARCHIVE</span>
-              <h1>Study the battle.</h1>
+              <h1>Battle archive</h1>
               <p>
-                Step through recorded decisions. The viewer reads snapshots; it
-                never calculates combat.
+                Open a recording from your device or watch a recorded battle.
               </p>
             </div>
-            <div className="section-number">03 / REPLAY</div>
           </div>
           <div className="replay-toolbar">
             <a className="secondary-button" href="./field-command.html#replay-upload">Open Field Command replay</a>
@@ -645,7 +626,7 @@ export default function App() {
         </main>
       )}
 
-      {view === "lab" && <ResearchLab initialView={labStart} />}
+      {view === "lab" && <ResearchLab key={labStart} initialView={labStart} />}
 
 
       {consent === null && !!config?.analytics?.token && <section className="beta-notice" aria-label="Analytics choice">
@@ -654,8 +635,8 @@ export default function App() {
         <button onClick={() => chooseAnalytics(false)}>Keep off</button>
         <button onClick={() => setPrivacyOpen(true)}>Privacy details</button>
       </section>}
-      {privacyOpen && <section className="beta-panel" aria-label="Privacy notice">
-        <h2>Privacy notice</h2>
+      {privacyOpen && <section id="privacy" className="beta-panel" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading" tabIndex={-1} ref={element => element?.focus()}>Privacy and analytics</h2>
         <p>Echelon works without an account. Optional PostHog analytics record only named page and game events, mode, map, opponent, battle duration, result, battle size, selected speed, replay downloads, and broad error categories. We do not send game IDs, seeds, orders, typed text, or raw errors. PostHog receives network metadata when events are delivered; location enrichment is disabled. Automatic capture, session replay, and person profiles are disabled. Analytics remain off by default. Your browser's Global Privacy Control or Do Not Track signal keeps them off.</p>
         <p>Game sessions live temporarily in server memory. Optional feedback sends only a rating and fixed category to server logs. The hosting provider may process request metadata under its own retention settings. You can change your analytics choice here at any time.</p>
         <button disabled={analyticsBlocked() || !config?.analytics?.token} onClick={() => chooseAnalytics(true)}>Enable analytics</button>
@@ -673,8 +654,7 @@ export default function App() {
       </section>}
       <footer>
         <span>{brand()}</span>
-        <span>COMMAND · OBSERVE · LEARN</span>
-        <span>Built from deterministic Python battle rules</span>
+        <MenuAudio />
         <button onClick={() => setPrivacyOpen(true)}>Privacy and analytics</button>
         <button onClick={() => {setFeedbackStatus("");setFeedbackOpen(true);}}>Give feedback</button>
       </footer>

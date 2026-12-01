@@ -119,19 +119,16 @@ export function Setup({
     <div className="setup-layout page-enter">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">PREPARE YOUR CAMPAIGN</span>
-          <h1>Choose your command.</h1>
+          <h1>Choose a battle mode</h1>
           <p>
             Set the conditions. Build your force. Every order from here is
             yours.
           </p>
         </div>
-        <div className="section-number">01 / SETUP</div>
       </div>
       <div className="setup-columns">
         <section className="panel setup-main">
           <div className="panel-title">
-            <span className="panel-index">01</span>
             <h2>Rules of engagement</h2>
           </div>
           <p><a className="primary-button" href="./field-command.html">Play Field Command</a> · <a href="./field-command.html?quick=1">Quick Battle</a></p>
@@ -245,7 +242,6 @@ export function Setup({
         </section>
         <section className="panel roster-panel">
           <div className="panel-title">
-            <span className="panel-index">02</span>
             <h2>
               {setup.ruleset === "Expanded" ? "Assemble your army" : setup.ruleset === "Command" ? "Command formation" : "Classic formation"}
             </h2>
