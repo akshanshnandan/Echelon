@@ -29,7 +29,7 @@ jobs:
         run: |
           docker build -t echelon-field-command .
           docker run -d --name echelon-field-command -p 127.0.0.1:4190:10000 echelon-field-command
-          curl --fail --retry 20 --retry-connrefused http://127.0.0.1:4190/api/health
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 4 http://127.0.0.1:4190/api/health
           curl --fail --silent http://127.0.0.1:4190/ > /dev/null
           curl --fail --silent http://127.0.0.1:4190/field-command.html > /dev/null
       - name: Test production navigation, privacy, and complete battles
