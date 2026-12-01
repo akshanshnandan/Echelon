@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
-import { clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point } from "./field";
+import { centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point } from "./field";
 import { groundAt, maps, patches } from "./terrain";
 import { version2 } from "./rules-v2";
-import { mapView, paint, type Camera, type Overlay } from "./map";
+import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "./map";
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
 import { fieldMetric } from "./telemetry";
@@ -36,6 +36,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const hover = useRef<{ point: Point; queue: boolean } | undefined>(undefined);
   const replayAt = useRef(0);
   const running = useRef(false);
+  const redraw = useRef(true);
   const pace = useRef(replay ? 1 : defaultSpeed);
   const lesson = useRef(0);
   const [touchOrder, setTouchOrder] = useState(false);
@@ -47,7 +48,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const [mixer, setMixer] = useState(false);
   const [message, setMessage] = useState("");
   const [, refresh] = useState(0);
-  const rerender = () => refresh(n => n + 1);
+  const rerender = () => { redraw.current = true; refresh(n => n + 1); };
   const size = stream.setup.size;
   const map = stream.version === version2 ? stream.setup.map ?? "crossroads" : undefined;
   const { events, frames } = stream;
@@ -95,6 +96,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
 
   function choose(ids: number[], additive = false) {
     selected.current = additive ? [...new Set([...selected.current, ...ids])] : ids;
+    setMessage("");
     if (ids.length && lesson.current === 0) lesson.current++;
     rerender();
   }
@@ -103,8 +105,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     if (!session) return false;
     audio.enable();
     const accepted = session.issue(action);
-    setMessage(accepted ? "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies." : "That order is unavailable here.");
+    setMessage(accepted ? "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
+      : action.type === "deploy" ? "Place the formation inside the blue zone, clear of other units."
+      : picked.length ? "That order is unavailable here." : "Select a blue formation first.");
     if (accepted && action.type === "begin") {
+      lesson.current = Math.max(3, lesson.current);
       fieldMetric("battle_started", stream.setup, { speed: pace.current });
       setRunning(true);
       canvas.current?.focus();
@@ -121,7 +126,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   function send(point: Point, endPoint: Point, shift: boolean) {
     if (!session) return;
     const deploying = session.field.frame.phase === "deploy";
-    const target = deploying ? undefined : session.view.units.find(unit => unit.side === "red" && unit.alive && distance(point, unit) <= 2.4);
+    const target = deploying ? undefined : closest(session.view.units.filter(unit => unit.side === "red" && unit.alive && !unit.routing), point, 2.4);
     const facing = distance(point, endPoint) > 1.7 ? heading(point, endPoint) : undefined;
     const accepted = issue({ type: deploying ? "deploy" : "order", ids: selected.current, point, facing, target: target?.id, queue: shift });
     if (accepted && deploying && (lesson.current === 1 || (lesson.current === 2 && selected.current.length > 1))) lesson.current++;
@@ -130,40 +135,52 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
 
   useEffect(() => {
     if (replay) cursor.current.seek(events, 0);
-    let request = 0, last = performance.now(), lastHud = last;
+    let request = 0, last = performance.now(), lastHud = last, paintedTick = -1;
+    const observer = new ResizeObserver(() => { redraw.current = true; });
+    if (canvas.current) observer.observe(canvas.current);
     const animate = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       const cam = camera.current;
       const motion = 32 * dt / cam.zoom;
-      cam.x = clamp(cam.x + (Number(keys.current.has("a")) - Number(keys.current.has("d"))) * motion, -100, 100);
-      cam.y = clamp(cam.y + (Number(keys.current.has("w")) - Number(keys.current.has("s"))) * motion, -85, 85);
+      const x = Number(keys.current.has("a")) - Number(keys.current.has("d"));
+      const y = Number(keys.current.has("w")) - Number(keys.current.has("s"));
+      if (x || y) {
+        cam.x = clamp(cam.x + x * motion, -100, 100);
+        cam.y = clamp(cam.y + y * motion, -85, 85);
+        redraw.current = true;
+      }
       if (running.current) {
         if (session) session.update(dt, pace.current);
         else replayAt.current = Math.min(frames.length - 1, replayAt.current + dt * pace.current / stepSeconds);
       }
       const tick = session?.tick ?? replayAt.current;
-      const view = session?.view ?? sample(frames, tick);
-      const overlay: Overlay = { selected: selected.current };
-      const gesture = drag.current;
-      if (session && (gesture?.order || hover.current) && selected.current.length) {
-        const point = gesture?.order ? gesture.start : hover.current!.point;
-        const facing = gesture?.order && distance(gesture.start, gesture.end) > 1.7 ? heading(gesture.start, gesture.end) : undefined;
-        overlay.slots = session.field.slots(selected.current, point, facing, gesture?.shift ?? hover.current?.queue)?.map(slot => slot.point);
-        if (facing !== undefined && gesture) overlay.aim = [gesture.start, gesture.end];
+      if (canvas.current && (redraw.current || tick !== paintedTick)) {
+        const view = session?.view ?? sample(frames, tick);
+        const overlay: Overlay = { selected: selected.current, liveOrders: session?.field.frame.units };
+        const gesture = drag.current;
+        if (session && (gesture?.order || hover.current) && selected.current.length) {
+          const point = gesture?.order ? gesture.start : hover.current!.point;
+          const facing = gesture?.order && distance(gesture.start, gesture.end) > 1.7 ? heading(gesture.start, gesture.end) : undefined;
+          overlay.slots = session.field.slots(selected.current, point, facing, gesture?.shift ?? hover.current?.queue)?.map(slot => slot.point);
+          if (!overlay.slots) overlay.blocked = point;
+          if (facing !== undefined && gesture) overlay.aim = [gesture.start, gesture.end];
+        }
+        if (gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4) overlay.box = [gesture.start, gesture.end];
+        let start = 0, high = events.length;
+        while (start < high) {
+          const mid = (start + high) >>> 1;
+          if (events[mid].tick <= tick) start = mid + 1;
+          else high = mid;
+        }
+        let first = start;
+        while (first > 0 && events[first - 1].tick >= tick - 6) first--;
+        paint(canvas.current, size, cam, view, tick, events.slice(first, start), overlay, map);
+        paintedTick = tick;
+        redraw.current = false;
       }
-      if (gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4) overlay.box = [gesture.start, gesture.end];
-      let start = 0, high = events.length;
-      while (start < high) {
-        const mid = (start + high) >>> 1;
-        if (events[mid].tick <= tick) start = mid + 1;
-        else high = mid;
-      }
-      let first = start;
-      while (first > 0 && events[first - 1].tick >= tick - 6) first--;
-      if (canvas.current) paint(canvas.current, size, cam, view, tick, events.slice(first, start), overlay, map);
       if (running.current) {
-        if ((!replay && view.phase === "result") || (replay && tick >= frames.length - 1)) {
+        if (session?.field.frame.phase === "result" || (replay && tick >= frames.length - 1)) {
           setRunning(false);
           if (!replay) {
             onResult();
@@ -172,26 +189,29 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           for (const event of cursor.current.take(events, tick)) if (event.type === "result") playEvent(event);
         } else for (const event of cursor.current.take(events, tick)) playEvent(event);
       }
-      if (now - lastHud >= 110) { lastHud = now; rerender(); }
+      if (running.current && now - lastHud >= 110) { lastHud = now; refresh(n => n + 1); }
       request = requestAnimationFrame(animate);
     };
     request = requestAnimationFrame(animate);
-    return () => { cancelAnimationFrame(request); audio.running(false); };
+    return () => { cancelAnimationFrame(request); observer.disconnect(); audio.running(false); };
     // The mounted battle owns one simulation and animation loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
 
   useEffect(() => {
     function down(event: KeyboardEvent) {
-      if (event.target instanceof HTMLElement && event.target.matches("input,select,textarea,button,a")) return;
+      const target = event.target instanceof HTMLElement ? event.target : undefined;
+      if (target?.matches("input,select,textarea")) return;
       const key = event.key.toLowerCase();
       if ("wasd".includes(key) && key.length === 1) keys.current.add(key);
       if (event.repeat) return;
-      if (event.code === "Space") { event.preventDefault(); toggle(); }
+      if (event.code === "Space" && !target?.matches("button,a")) { event.preventDefault(); toggle(); }
       if (event.key === "Escape") {
-        if (selected.current.length && session?.field.frame.phase === "battle") issue({ type: "cancel", ids: selected.current });
         drag.current = null;
         hover.current = undefined;
+        panStart.current = undefined;
+        setPan(false);
+        setTouchOrder(false);
         choose([]);
       }
       const group = /^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2];
@@ -208,7 +228,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); };
   });
 
-  const pointAt = (event: ReactPointer<HTMLCanvasElement>) => mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
+  const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">) =>
+    mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
   const onDown = (event: ReactPointer<HTMLCanvasElement>) => {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
     if (pan || event.button === 1) {
@@ -222,6 +243,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = pointAt(event);
     drag.current = { start: point, end: point, order: event.button === 2 || touchOrder, shift: event.shiftKey || queue };
+    redraw.current = true;
   };
   const onUp = (event: ReactPointer<HTMLCanvasElement>) => {
     panStart.current = undefined;
@@ -229,25 +251,37 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     drag.current = null;
     if (!gesture || !session) return;
     const point = pointAt(event);
-    if (gesture.order) { send(gesture.start, point, gesture.shift); setTouchOrder(false); return; }
+    if (gesture.order) { send(gesture.start, point, gesture.shift); hover.current = undefined; setTouchOrder(false); return; }
     const candidates = session.view.units.filter(unit => unit.side === "blue" && unit.alive);
     const { start } = gesture;
     if (distance(point, start) <= 1.4) {
-      const unit = candidates.find(unit => distance(unit, point) < (event.pointerType === "touch" ? 3.1 : 2.3));
+      const unit = closest(candidates, point, event.pointerType === "touch" ? 3.1 : 2.3);
       if (unit && event.shiftKey && selected.current.includes(unit.id)) choose(selected.current.filter(id => id !== unit.id));
       else choose(unit ? [unit.id] : [], event.shiftKey);
     } else choose(candidates.filter(unit => unit.x >= Math.min(point.x, start.x) && unit.x <= Math.max(point.x, start.x) &&
       unit.y >= Math.min(point.y, start.y) && unit.y <= Math.max(point.y, start.y)).map(unit => unit.id), event.shiftKey);
   };
 
+  function zoom(multiplier: number, anchor?: Point) {
+    const center = centerOf(size), cam = camera.current;
+    camera.current = zoomCamera(cam, multiplier, anchor ?? { x: center.x - cam.x, y: center.y - cam.y }, center);
+    rerender();
+  }
+
   return <main className="field-battle">
     <header className="field-hud">
       <button onClick={onExit}>{exitLabel}</button>
-      <strong>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? maps[map ?? "crossroads"] : "Paused"}</strong>
-      <span className="field-clock">{clock(current.tick)}</span>
-      <span className="field-control" title={`Accumulate ${holdSeconds(size)} seconds of uncontested control`}>
-        <b>{clock(current.control.blue)}</b> · <em>{clock(current.control.red)}</em> / {clock(holdSeconds(size) / stepSeconds)}
-      </span>
+      <div className="field-title">
+        <strong>{maps[map ?? "crossroads"]}</strong>
+        <small><span>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Battle" : "Paused"}</span> · <span className="field-clock">{clock(current.tick)}</span></small>
+      </div>
+      <div className="field-control" aria-label="Objective control" title={`Accumulate ${holdSeconds(size)} seconds of uncontested control`}>
+        <small>Control · {clock(holdSeconds(size) / stepSeconds)} to win</small>
+        <div className="field-control-race">{(["blue", "red"] as const).map(side => <div key={side} className={`field-control-side ${side}`}>
+          <span>{side === "blue" ? "Blue" : "Red"} {clock(current.control[side])}</span>
+          <progress aria-label={`${side} objective control`} max={holdSeconds(size) / stepSeconds} value={current.control[side]} />
+        </div>)}</div>
+      </div>
       {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => issue({ type: "begin" })}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
       <select aria-label="Battle speed" value={pace.current} onChange={event => {
@@ -258,14 +292,15 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         {speeds.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
       </select>
       <button aria-pressed={!sound.muted} onClick={() => audioSettings(sound.volume, !sound.muted)}>{sound.muted ? "Unmute" : "Mute"}</button>
-      <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={sound.volume}
-        onChange={event => audioSettings(+event.target.value, sound.muted)} />
       <button aria-pressed={sound.music} onClick={() => { audio.enable(); audio.setMusic(!sound.music); setSound({ ...sound, music: audio.music }); }}>Music</button>
       <button aria-expanded={mixer} onClick={() => setMixer(!mixer)}>Mix</button>
       <button aria-pressed={eventLog} onClick={() => setEventLog(!eventLog)}>Log</button>
     </header>
     <section className="field-stage">
-      {mixer && <aside className="field-mixer">{(Object.keys(audio.levels) as (keyof FieldAudio["levels"])[]).map(track =>
+      {mixer && <aside className="field-mixer">
+        <label>Master <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={sound.volume}
+          onChange={event => audioSettings(+event.target.value, sound.muted)} /></label>
+        {(Object.keys(audio.levels) as (keyof FieldAudio["levels"])[]).map(track =>
         <label key={track}>{track}<input type="range" aria-label={`${track} level`} min="0" max="1" step="0.05"
           value={audio.levels[track]} onChange={event => { audio.setLevel(track, +event.target.value); rerender(); }} /></label>)}</aside>}
       <canvas ref={canvas} aria-label={`${maps[map ?? "crossroads"]} battlefield`} tabIndex={0} onPointerDown={onDown} onPointerUp={onUp}
@@ -276,15 +311,18 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             camera.current.x = clamp(camera.current.x + (event.clientX - origin.x) / view.scale, -100, 100);
             camera.current.y = clamp(camera.current.y + (event.clientY - origin.y) / view.scale, -85, 85);
             panStart.current = { x: event.clientX, y: event.clientY };
+            redraw.current = true;
             return;
           }
-          if (drag.current) drag.current.end = pointAt(event);
+          if (drag.current) { drag.current.end = pointAt(event); redraw.current = true; }
+          const previous = hover.current;
           hover.current = event.pointerType === "mouse" && (event.altKey || touchOrder) ?
             { point: pointAt(event), queue: event.shiftKey || queue } : undefined;
-        }} onPointerCancel={() => { drag.current = null; panStart.current = undefined; }} onPointerLeave={() => { hover.current = undefined; }}
-        onContextMenu={event => event.preventDefault()} onWheel={event => {
-          camera.current.zoom = clamp(camera.current.zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15), 0.8, 3.6);
-        }} />
+          if (previous || hover.current) redraw.current = true;
+        }} onPointerCancel={() => { drag.current = null; panStart.current = undefined; redraw.current = true; }}
+        onPointerLeave={() => { if (hover.current) redraw.current = true; hover.current = undefined; }}
+        onContextMenu={event => event.preventDefault()}
+        onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
         {lesson.current === 5 && <button onClick={() => {
           lesson.current++;
@@ -292,14 +330,20 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           rerender();
         }}>Done</button>}</aside>}
       {message && <aside className="field-message" role="status">{message}</aside>}
-      {phase === "deploy" && map && !tutorial && <aside className="field-lesson"><b>{maps[map]}</b>Roads speed movement. Woods slow movement, shield against ranged fire and silence artillery inside. Marsh slows movement and breaks charges.</aside>}
+      {phase === "deploy" && !tutorial && !replay && <aside className="field-lesson"><b>Set your line</b>
+        {picked.length ? <>
+          <span className="field-mouse-hint">Right-click inside the blue zone to move. Right-drag to set facing.</span>
+          <span className="field-touch-hint">Tap Order, then tap inside the blue zone. Drag to set facing.</span>
+        </>
+          : "Your army is ready. Select a blue formation to reposition it, or begin battle."}
+      </aside>}
       {eventLog && <aside className="field-log"><b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result"].includes(event.type)).slice(-8).reverse().map(event =>
         <div key={event.id}>{clock(event.tick)} · {event.unit === undefined ? event.type : `${catalog[current.units[event.unit].kind].name} · ${event.type}`}</div>)}</aside>}
       <nav className="field-camera" aria-label="Camera">
         <button aria-pressed={pan} onClick={() => { setPan(!pan); setTouchOrder(false); }}>Pan</button>
-        <button aria-label="Zoom in" onClick={() => { camera.current.zoom = clamp(camera.current.zoom * 1.25, 0.8, 3.6); }}>+</button>
-        <button aria-label="Zoom out" onClick={() => { camera.current.zoom = clamp(camera.current.zoom / 1.25, 0.8, 3.6); }}>−</button>
-        <button onClick={() => { camera.current = { x: 0, y: 0, zoom: 1 }; }}>Fit</button>
+        <button aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
+        <button aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
+        <button onClick={() => { camera.current = { x: 0, y: 0, zoom: 1 }; rerender(); }}>Fit</button>
       </nav>
     </section>
     {replay ? <footer className="field-dock">
@@ -311,6 +355,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <button onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
         <button aria-pressed={touchOrder} disabled={!picked.length} onClick={() => { setTouchOrder(!touchOrder); setPan(false); }}>Order</button>
         <button aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
+        <button disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
+          onClick={() => issue({ type: "cancel", ids: selected.current })}>Stop</button>
         <button disabled={!picked.some(unit => unit.routing)} onClick={() => issue({ type: "rally", ids: selected.current })}>Rally</button>
         <span className="field-inspector">{picked.length === 1 ? `${picked[0].alive} fit · ${Math.round(picked[0].morale)} morale · ${picked[0].ammo} ammo · ${picked[0].orders.length} orders${footing ? ` · ${footing}` : ""}`
           : picked.length > 1 ? `${picked.length} formations selected` : "Select formations to issue orders"}</span>
@@ -318,7 +364,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <div className="field-roster">{current.units.filter(unit => unit.side === "blue").map((unit, i) =>
         <button key={unit.id} disabled={!unit.alive} aria-pressed={selected.current.includes(unit.id)} onClick={event =>
           selected.current.includes(unit.id) && event.shiftKey ? choose(selected.current.filter(id => id !== unit.id)) : choose([unit.id], event.shiftKey)}>
-          <b>{catalog[unit.kind].art}</b><span>{i + 1}. {catalog[unit.kind].name}</span><small>{unit.routing ? "Routing" : `${unit.alive} fit`}</small>
+          <b aria-hidden="true">{catalog[unit.kind].art}</b><span>{i + 1}. {catalog[unit.kind].name}</span><small>{unit.routing ? "Routing" : `${unit.alive} fit`}</small>
+          <span aria-hidden="true" className="field-strength" style={{ width: `${100 * unit.alive / catalog[unit.kind].people}%` }} />
         </button>)}</div>
     </footer>}
   </main>;
