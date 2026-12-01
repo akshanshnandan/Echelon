@@ -54,7 +54,8 @@ def docker_sample(container):
 
 
 async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval=0.25,
-                concurrency=8, container=None, spread_loopback_addresses=False):
+                concurrency=8, container=None, spread_loopback_addresses=False,
+                simulated_proxy_clients=False):
     if (not modes or any(mode not in MODES for mode in modes) or
             not 1 <= sessions_per_mode <= 8 or not 1 <= polls <= 60 or
             not 0.05 <= poll_interval <= 2 or not 1 <= concurrency <= 16):
@@ -63,6 +64,12 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
         raise ValueError("Distinct loopback source addresses require a 127.0.0.1 target")
     if spread_loopback_addresses and len(modes) * sessions_per_mode > 32:
         raise ValueError("Too many distinct loopback source addresses")
+    if simulated_proxy_clients and (urlparse(base_url).hostname != "127.0.0.1" or not container):
+        raise ValueError("Simulated proxy headers require a local container target")
+    if simulated_proxy_clients and len(modes) * sessions_per_mode > 32:
+        raise ValueError("Too many simulated proxy clients")
+    if simulated_proxy_clients and spread_loopback_addresses:
+        raise ValueError("Choose one client-address simulation mode")
     samples = []
     results = []
     started = perf_counter()
@@ -117,7 +124,10 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
         async def session(mode, index, session_number):
             transport = (httpx.AsyncHTTPTransport(local_address=f"127.0.0.{session_number + 2}")
                          if spread_loopback_addresses else None)
-            async with httpx.AsyncClient(base_url=base_url, timeout=10, transport=transport) as actor:
+            headers = ({"X-Forwarded-For": f"198.18.0.{session_number + 1}"}
+                       if simulated_proxy_clients else None)
+            async with httpx.AsyncClient(base_url=base_url, timeout=10,
+                                         transport=transport, headers=headers) as actor:
                 path, body = BODIES[mode]
                 body = {**body, "seed": 40_000 + index}
                 status, created = await request(mode, actor.post, path, json=body)
@@ -175,9 +185,12 @@ async def probe(*, base_url, modes, sessions_per_mode=2, polls=12, poll_interval
                          "ticks_advanced": sum(row.get("ticks_advanced", 0) for row in sessions if row["mode"] == mode),
                          "turns_advanced": sum(row.get("turns_advanced", 0) for row in sessions if row["mode"] == mode)}
     return {"schema_version": 1, "base_url": base_url, "modes": list(modes),
-            "source_address_mode": "distinct_client_sockets" if spread_loopback_addresses else "shared",
+            "source_address_mode": ("simulated_trusted_proxy" if simulated_proxy_clients else
+                                    "distinct_client_sockets" if spread_loopback_addresses else "shared"),
             "source_address_note": ("Docker port mapping and production reverse proxies may still present one peer address to the API; inspect server logs before treating this as separate-client load."
-                                    if spread_loopback_addresses else None),
+                                    if spread_loopback_addresses else
+                                    "Synthetic X-Forwarded-For values only model distinct clients behind a locally configured trusted proxy. Never use this option against a public service."
+                                    if simulated_proxy_clients else None),
             "sessions_per_mode": sessions_per_mode, "polls": polls,
             "poll_interval_seconds": poll_interval, "concurrency": concurrency,
             "wall_seconds": elapsed, "requests_per_second": len(results) / elapsed,
@@ -196,6 +209,7 @@ def main():
     parser.add_argument("--concurrency", type=int, default=8)
     parser.add_argument("--container")
     parser.add_argument("--spread-loopback-addresses", action="store_true")
+    parser.add_argument("--simulated-proxy-clients", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     result = asyncio.run(probe(**{key: value for key, value in vars(args).items() if key != "output"}))

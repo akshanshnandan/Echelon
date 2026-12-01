@@ -2,6 +2,8 @@
 
 This is a bounded Docker Desktop measurement, not a production concurrency certification. The one-worker ONNX image was constrained to one CPU and 512 MiB. Public live inference remains operator-disabled. The [probe](../scripts/load_test_web.py) ran two sessions each of Classic, Expanded, scripted Command, fixed-50K PPO Command, mixed-50K PPO Command, and fixed-versus-mixed PPO Arena. Each session attempted 60 polls or actions 1.5 seconds apart. The service used actual HTTP endpoints; no training, tournament, or replay verification request was sent.
 
+A later [local trusted-proxy probe](command_http_proxy_trusted_v1.md) used Uvicorn's exact-peer forwarding trust and twelve synthetic client addresses. It completed 854 HTTP requests with zero errors under the same container CPU and memory limits. That does not establish production proxy trust or public hosting capacity.
+
 | Run | Wall time | Requests | Errors | Completed turn/tick work | Sampled memory | Peak sampled CPU |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
 | [Shared localhost peer](command_http_load_sustained_v1.json) | 104.4 s | 552 | 6 HTTP 429, 1 transport error | 74 Classic/Expanded turns; 4,583 Command/Arena ticks | 64.0–69.6 MiB | 38.1% |
