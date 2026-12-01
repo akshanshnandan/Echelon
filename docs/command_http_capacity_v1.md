@@ -33,3 +33,7 @@ docker rm echelon-load
 ```
 
 The probe only uses built-in legal orders for the turn-based modes; it does not try to maximize battle complexity. It never triggers training or tournaments through HTTP.
+
+## Longer mixed workload
+
+The later [104–126 second mixed-session probe](command_http_sustained_v1.md) exercised twelve sessions including two learned-versus-learned Arenas. It found six HTTP 429 responses from per-peer POST limits in each run, plus one transport error in the first, and observed Docker's port mapping collapsing separate host loopback addresses into one peer. This prevents a production capacity claim from these local samples; live inference remains operator-disabled.

@@ -12,6 +12,8 @@ A controlled [three-seed potential reward study](docs/command_reward_shaping_rep
 
 A new [three-seed staged self-play study](docs/command_selfplay_v2_report.md) added 49,152 decisions and evaluated 3,840 matched development battles. After continuation, mean score against the balanced scripted general was 18.3%, below the 22.3% source score. The Laboratory shows its actual curves and uncertainty; these checkpoints remain local, experimental, and unavailable for public live play.
 
+A [sustained local HTTP probe](docs/command_http_sustained_v1.md) ran twelve mixed sessions for up to 126 seconds in a constrained ONNX container. Trained Command sessions completed without HTTP errors, while shared-peer POST limits produced six 429s; this does not justify public live inference yet.
+
 An [experimental 8v8 transfer check](docs/command_size_transfer_v1.md) evaluated two 4v4-trained PPO checkpoints in 480 matched battles. Their scores fell sharply against balanced and defensive opponents, so the learned actors remain restricted to 4v4. The [battle-level data](docs/command_size_transfer_v1.json) and paired intervals are available; no reserved-final scenarios were used.
 
 Echelon is a Python research project and browser-playable tactical strategy game in which human and AI generals command simplified Napoleonic armies. A deterministic 8×8 battle engine supports rule-based commanders and a Gymnasium environment for masked reinforcement learning. The project includes reproducible evaluations, Classic and Expanded human gameplay, and verified battle replays.

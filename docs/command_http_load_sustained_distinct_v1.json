@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10024",
+  "modes": [
+    "classic",
+    "expanded",
+    "command",
+    "trained_fixed",
+    "trained_mixed",
+    "arena_learned"
+  ],
+  "source_address_mode": "distinct_loopback",
+  "sessions_per_mode": 2,
+  "polls": 60,
+  "poll_interval_seconds": 1.5,
+  "concurrency": 8,
+  "wall_seconds": 125.82847780000884,
+  "requests_per_second": 4.545870775844034,
+  "sessions": [
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 18
+    },
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 19
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 19
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 18
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 418,
+      "ticks_advanced": 418,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 1499,
+      "ticks_advanced": 1499,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 423,
+      "ticks_advanced": 423,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 425,
+      "ticks_advanced": 425,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 488,
+      "ticks_advanced": 488,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 482,
+      "ticks_advanced": 482,
+      "turns_advanced": 0
+    }
+  ],
+  "by_mode": {
+    "classic": {
+      "requests": 78,
+      "status_codes": {
+        "201": 2,
+        "200": 74,
+        "429": 2
+      },
+      "errors": 2,
+      "latency_ms_p50": 88.79899999010377,
+      "latency_ms_p95": 534.559799998533,
+      "latency_ms_max": 23163.803900009952,
+      "ticks_advanced": 0,
+      "turns_advanced": 37
+    },
+    "expanded": {
+      "requests": 78,
+      "status_codes": {
+        "201": 2,
+        "200": 74,
+        "429": 2
+      },
+      "errors": 2,
+      "latency_ms_p50": 107.91699998662807,
+      "latency_ms_p95": 484.9977999983821,
+      "latency_ms_max": 21688.91560001066,
+      "ticks_advanced": 0,
+      "turns_advanced": 37
+    },
+    "command": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 85.70659998804331,
+      "latency_ms_p95": 375.3671000013128,
+      "latency_ms_max": 17212.29540000786,
+      "ticks_advanced": 1917,
+      "turns_advanced": 0
+    },
+    "trained_fixed": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 55.63889999757521,
+      "latency_ms_p95": 429.9094000016339,
+      "latency_ms_max": 12496.54140000348,
+      "ticks_advanced": 847,
+      "turns_advanced": 0
+    },
+    "trained_mixed": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 74.05590001144446,
+      "latency_ms_p95": 299.6186999953352,
+      "latency_ms_max": 642.104600003222,
+      "ticks_advanced": 849,
+      "turns_advanced": 0
+    },
+    "arena_learned": {
+      "requests": 44,
+      "status_codes": {
+        "201": 2,
+        "200": 40,
+        "429": 2
+      },
+      "errors": 2,
+      "latency_ms_p50": 96.29680000944063,
+      "latency_ms_p95": 277.9641000088304,
+      "latency_ms_max": 663.2838000077754,
+      "ticks_advanced": 970,
+      "turns_advanced": 0
+    }
+  },
+  "resource_samples": [
+    {
+      "cpu_percent": 30.83,
+      "memory_usage": "60.06MiB / 512MiB",
+      "memory_percent": 11.73
+    },
+    {
+      "cpu_percent": 12.37,
+      "memory_usage": "64.5MiB / 512MiB",
+      "memory_percent": 12.6
+    },
+    {
+      "cpu_percent": 1.73,
+      "memory_usage": "64.91MiB / 512MiB",
+      "memory_percent": 12.68
+    },
+    {
+      "cpu_percent": 17.52,
+      "memory_usage": "65.45MiB / 512MiB",
+      "memory_percent": 12.78
+    },
+    {
+      "cpu_percent": 12.66,
+      "memory_usage": "65.4MiB / 512MiB",
+      "memory_percent": 12.77
+    },
+    {
+      "cpu_percent": 7.07,
+      "memory_usage": "66.09MiB / 512MiB",
+      "memory_percent": 12.91
+    },
+    {
+      "cpu_percent": 16.08,
+      "memory_usage": "65.34MiB / 512MiB",
+      "memory_percent": 12.76
+    },
+    {
+      "cpu_percent": 15.78,
+      "memory_usage": "66.24MiB / 512MiB",
+      "memory_percent": 12.94
+    },
+    {
+      "cpu_percent": 3.61,
+      "memory_usage": "66.46MiB / 512MiB",
+      "memory_percent": 12.98
+    },
+    {
+      "cpu_percent": 2.77,
+      "memory_usage": "66.75MiB / 512MiB",
+      "memory_percent": 13.04
+    },
+    {
+      "cpu_percent": 13.41,
+      "memory_usage": "66.35MiB / 512MiB",
+      "memory_percent": 12.96
+    },
+    {
+      "cpu_percent": 19.8,
+      "memory_usage": "66.84MiB / 512MiB",
+      "memory_percent": 13.06
+    },
+    {
+      "cpu_percent": 17.16,
+      "memory_usage": "67.52MiB / 512MiB",
+      "memory_percent": 13.19
+    },
+    {
+      "cpu_percent": 6.55,
+      "memory_usage": "67.3MiB / 512MiB",
+      "memory_percent": 13.15
+    },
+    {
+      "cpu_percent": 7.06,
+      "memory_usage": "67.82MiB / 512MiB",
+      "memory_percent": 13.25
+    },
+    {
+      "cpu_percent": 2.18,
+      "memory_usage": "67.83MiB / 512MiB",
+      "memory_percent": 13.25
+    },
+    {
+      "cpu_percent": 0.54,
+      "memory_usage": "68.03MiB / 512MiB",
+      "memory_percent": 13.29
+    },
+    {
+      "cpu_percent": 2.46,
+      "memory_usage": "68.34MiB / 512MiB",
+      "memory_percent": 13.35
+    },
+    {
+      "cpu_percent": 0.43,
+      "memory_usage": "66.83MiB / 512MiB",
+      "memory_percent": 13.05
+    },
+    {
+      "cpu_percent": 2.07,
+      "memory_usage": "67.12MiB / 512MiB",
+      "memory_percent": 13.11
+    },
+    {
+      "cpu_percent": 1.53,
+      "memory_usage": "67.14MiB / 512MiB",
+      "memory_percent": 13.11
+    },
+    {
+      "cpu_percent": 1.57,
+      "memory_usage": "67.64MiB / 512MiB",
+      "memory_percent": 13.21
+    },
+    {
+      "cpu_percent": 1.31,
+      "memory_usage": "67.43MiB / 512MiB",
+      "memory_percent": 13.17
+    },
+    {
+      "cpu_percent": 1.62,
+      "memory_usage": "67.47MiB / 512MiB",
+      "memory_percent": 13.18
+    },
+    {
+      "cpu_percent": 1.6,
+      "memory_usage": "67.75MiB / 512MiB",
+      "memory_percent": 13.23
+    },
+    {
+      "cpu_percent": 1.51,
+      "memory_usage": "68MiB / 512MiB",
+      "memory_percent": 13.28
+    },
+    {
+      "cpu_percent": 2.49,
+      "memory_usage": "68.3MiB / 512MiB",
+      "memory_percent": 13.34
+    },
+    {
+      "cpu_percent": 2.51,
+      "memory_usage": "68.1MiB / 512MiB",
+      "memory_percent": 13.3
+    },
+    {
+      "cpu_percent": 2.42,
+      "memory_usage": "67.9MiB / 512MiB",
+      "memory_percent": 13.26
+    },
+    {
+      "cpu_percent": 0.71,
+      "memory_usage": "67.9MiB / 512MiB",
+      "memory_percent": 13.26
+    },
+    {
+      "cpu_percent": 2.34,
+      "memory_usage": "67.54MiB / 512MiB",
+      "memory_percent": 13.19
+    },
+    {
+      "cpu_percent": 1.75,
+      "memory_usage": "67.55MiB / 512MiB",
+      "memory_percent": 13.19
+    },
+    {
+      "cpu_percent": 2.16,
+      "memory_usage": "67.57MiB / 512MiB",
+      "memory_percent": 13.2
+    },
+    {
+      "cpu_percent": 1.42,
+      "memory_usage": "67.88MiB / 512MiB",
+      "memory_percent": 13.26
+    },
+    {
+      "cpu_percent": 2.03,
+      "memory_usage": "67.68MiB / 512MiB",
+      "memory_percent": 13.22
+    },
+    {
+      "cpu_percent": 1.47,
+      "memory_usage": "67.96MiB / 512MiB",
+      "memory_percent": 13.27
+    },
+    {
+      "cpu_percent": 2.17,
+      "memory_usage": "67.76MiB / 512MiB",
+      "memory_percent": 13.23
+    },
+    {
+      "cpu_percent": 0.32,
+      "memory_usage": "67.32MiB / 512MiB",
+      "memory_percent": 13.15
+    },
+    {
+      "cpu_percent": 2.09,
+      "memory_usage": "68.27MiB / 512MiB",
+      "memory_percent": 13.33
+    },
+    {
+      "cpu_percent": 2.11,
+      "memory_usage": "67.55MiB / 512MiB",
+      "memory_percent": 13.19
+    },
+    {
+      "cpu_percent": 0.4,
+      "memory_usage": "67.08MiB / 512MiB",
+      "memory_percent": 13.1
+    },
+    {
+      "cpu_percent": 1.61,
+      "memory_usage": "67.58MiB / 512MiB",
+      "memory_percent": 13.2
+    }
+  ]
+}

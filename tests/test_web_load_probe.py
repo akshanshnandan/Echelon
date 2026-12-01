@@ -18,3 +18,8 @@ class LoadProbeTests(unittest.TestCase):
                         {"modes": ["invalid"]}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 asyncio.run(probe(base_url="http://127.0.0.1:1", **{"modes": ["classic"], **options}))
+
+    def test_distinct_loopback_sources_cannot_target_remote_services(self):
+        with self.assertRaisesRegex(ValueError, "127.0.0.1 target"):
+            asyncio.run(probe(base_url="https://example.com", modes=["classic"],
+                              spread_loopback_addresses=True))
