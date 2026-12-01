@@ -17,6 +17,8 @@ The shaped mean was lower in all six development comparisons. Its 50K balanced s
 
 The initial local `runs/command_reward_shaping_v1` attempt was stopped after one 25K checkpoint because it omitted full episode-return accounting. Its ignored artifacts remain as an aborted attempt and are excluded above. The fresh `v2` run recorded episode returns and was checked with an idempotent orchestrator rerun: all three episode logs retained identical hashes and no evaluations were regenerated.
 
+The curve exporter also corrects per-rollout decisions per second after the 25K continuation boundary using recorded segment-relative steps and elapsed time. The original trainer logged cumulative checkpoint steps in that field; the published artifact identifies the correction as `segment_relative_v2`. Scores, checkpoint hashes, and episode returns are unaffected.
+
 Reproduce with trusted local dependencies and bounded resources:
 
 ```powershell

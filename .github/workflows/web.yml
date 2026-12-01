@@ -28,6 +28,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_command.py -q
       - run: python -m pip install 'pytest>=8,<9'
       - run: python -m pytest -q tests/test_web_load_probe.py
+      - run: python -m pytest -q tests/test_proxy_rate_boundary.py
       - run: python -m pytest -q tests/test_command_v4.py
       - run: python -m pytest -q tests/test_command_result.py
       - run: python -m pytest -q tests/test_command_recording_v5_web.py
@@ -62,7 +63,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<9'
       - run: python -m pip install onnxruntime==1.32.0
       - run: python -m unittest discover -s tests -q
-      - run: python -m pytest -q tests/test_command_research.py tests/test_command_encoding.py tests/test_command_baselines.py tests/test_command_training.py tests/test_command_evolution.py tests/test_command_evolution_v2.py tests/test_command_cem_v2_summary.py tests/test_command_arena.py tests/test_command_live_arena.py tests/test_command_tournament.py tests/test_command_generalization.py tests/test_command_onnx.py tests/test_command_seed_audit.py tests/test_command_scenario_plan.py tests/test_command_orchestrate.py tests/test_command_equal_budget.py tests/test_command_export_curves.py tests/test_command_candidate_v2.py tests/test_command_registry_advanced.py tests/test_command_size_transfer.py tests/test_command_reward_shaping.py
+      - run: python -m pytest -q tests/test_command_research.py tests/test_command_encoding.py tests/test_command_baselines.py tests/test_command_training.py tests/test_command_evolution.py tests/test_command_evolution_v2.py tests/test_command_cem_v2_summary.py tests/test_command_arena.py tests/test_command_live_arena.py tests/test_command_tournament.py tests/test_command_generalization.py tests/test_command_onnx.py tests/test_command_seed_audit.py tests/test_command_scenario_plan.py tests/test_command_orchestrate.py tests/test_command_equal_budget.py tests/test_command_export_curves.py tests/test_command_candidate_v2.py tests/test_command_registry_advanced.py tests/test_command_size_transfer.py tests/test_command_reward_shaping.py tests/test_command_selfplay_v2.py tests/test_command_selfplay_v2_orchestrate.py tests/test_command_selfplay_v2_export.py tests/test_command_architecture_advanced_export.py tests/test_command_final_test.py tests/test_command_final_export.py
       - run: python -m pytest -q tests/test_command_onnx_live.py
 
   inference:

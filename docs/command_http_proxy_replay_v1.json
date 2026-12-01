@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10225",
+  "modes": [
+    "classic",
+    "expanded",
+    "command",
+    "trained_fixed",
+    "trained_mixed",
+    "arena_learned"
+  ],
+  "source_address_mode": "simulated_trusted_proxy",
+  "source_address_note": "Synthetic X-Forwarded-For values only model distinct clients behind a locally configured trusted proxy. Never use this option against a public service.",
+  "sessions_per_mode": 2,
+  "polls": 30,
+  "poll_interval_seconds": 1.0,
+  "concurrency": 8,
+  "wall_seconds": 39.33241309999721,
+  "requests_per_second": 12.610464522961983,
+  "sessions": [
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 30,
+      "replay_status": null
+    },
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 30,
+      "replay_status": null
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 29,
+      "replay_status": null
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 27,
+      "replay_status": null
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 418,
+      "ticks_advanced": 418,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 1245,
+      "ticks_advanced": 1245,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 423,
+      "ticks_advanced": 423,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 425,
+      "ticks_advanced": 425,
+      "turns_advanced": 0,
+      "replay_status": null
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 488,
+      "ticks_advanced": 488,
+      "turns_advanced": 0,
+      "replay_status": 200
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 482,
+      "ticks_advanced": 482,
+      "turns_advanced": 0,
+      "replay_status": 200
+    }
+  ],
+  "by_mode": {
+    "classic": {
+      "requests": 122,
+      "status_codes": {
+        "201": 2,
+        "200": 120
+      },
+      "errors": 0,
+      "latency_ms_p50": 37.85330001846887,
+      "latency_ms_p95": 141.52499998454005,
+      "latency_ms_max": 3827.7913999918383,
+      "replay_responses": 0,
+      "replay_bytes_max": null,
+      "replay_latency_ms_p95": null,
+      "ticks_advanced": 0,
+      "turns_advanced": 60
+    },
+    "expanded": {
+      "requests": 118,
+      "status_codes": {
+        "201": 2,
+        "200": 116
+      },
+      "errors": 0,
+      "latency_ms_p50": 34.834899997804314,
+      "latency_ms_p95": 129.07019999693148,
+      "latency_ms_max": 3237.6803000224754,
+      "replay_responses": 0,
+      "replay_bytes_max": null,
+      "replay_latency_ms_p95": null,
+      "ticks_advanced": 0,
+      "turns_advanced": 56
+    },
+    "command": {
+      "requests": 64,
+      "status_codes": {
+        "201": 2,
+        "200": 62
+      },
+      "errors": 0,
+      "latency_ms_p50": 21.696999989217147,
+      "latency_ms_p95": 88.57710001757368,
+      "latency_ms_max": 2607.320699986303,
+      "replay_responses": 0,
+      "replay_bytes_max": null,
+      "replay_latency_ms_p95": null,
+      "ticks_advanced": 1663,
+      "turns_advanced": 0
+    },
+    "trained_fixed": {
+      "requests": 64,
+      "status_codes": {
+        "201": 2,
+        "200": 62
+      },
+      "errors": 0,
+      "latency_ms_p50": 23.70560000417754,
+      "latency_ms_p95": 69.57989998045377,
+      "latency_ms_max": 1895.5242999945767,
+      "replay_responses": 0,
+      "replay_bytes_max": null,
+      "replay_latency_ms_p95": null,
+      "ticks_advanced": 847,
+      "turns_advanced": 0
+    },
+    "trained_mixed": {
+      "requests": 64,
+      "status_codes": {
+        "201": 2,
+        "200": 62
+      },
+      "errors": 0,
+      "latency_ms_p50": 23.21659997687675,
+      "latency_ms_p95": 39.104600000428036,
+      "latency_ms_max": 44.41120001138188,
+      "replay_responses": 0,
+      "replay_bytes_max": null,
+      "replay_latency_ms_p95": null,
+      "ticks_advanced": 849,
+      "turns_advanced": 0
+    },
+    "arena_learned": {
+      "requests": 64,
+      "status_codes": {
+        "201": 2,
+        "200": 62
+      },
+      "errors": 0,
+      "latency_ms_p50": 16.46059998893179,
+      "latency_ms_p95": 90.00340002239682,
+      "latency_ms_max": 107.09670002688654,
+      "replay_responses": 2,
+      "replay_bytes_max": 73220,
+      "replay_latency_ms_p95": 91.17329999571666,
+      "ticks_advanced": 970,
+      "turns_advanced": 0
+    }
+  },
+  "request_errors": [],
+  "resource_samples": [
+    {
+      "cpu_percent": 36.07,
+      "memory_usage": "59.36MiB / 512MiB",
+      "memory_percent": 11.59
+    },
+    {
+      "cpu_percent": 2.54,
+      "memory_usage": "61.94MiB / 512MiB",
+      "memory_percent": 12.1
+    },
+    {
+      "cpu_percent": 3.45,
+      "memory_usage": "62.47MiB / 512MiB",
+      "memory_percent": 12.2
+    },
+    {
+      "cpu_percent": 5.63,
+      "memory_usage": "63.46MiB / 512MiB",
+      "memory_percent": 12.39
+    },
+    {
+      "cpu_percent": 9.06,
+      "memory_usage": "64.3MiB / 512MiB",
+      "memory_percent": 12.56
+    },
+    {
+      "cpu_percent": 11.34,
+      "memory_usage": "64.83MiB / 512MiB",
+      "memory_percent": 12.66
+    },
+    {
+      "cpu_percent": 10.84,
+      "memory_usage": "64.97MiB / 512MiB",
+      "memory_percent": 12.69
+    },
+    {
+      "cpu_percent": 16.67,
+      "memory_usage": "65.29MiB / 512MiB",
+      "memory_percent": 12.75
+    },
+    {
+      "cpu_percent": 16.42,
+      "memory_usage": "65.63MiB / 512MiB",
+      "memory_percent": 12.82
+    },
+    {
+      "cpu_percent": 14.08,
+      "memory_usage": "65.97MiB / 512MiB",
+      "memory_percent": 12.88
+    },
+    {
+      "cpu_percent": 14.55,
+      "memory_usage": "66MiB / 512MiB",
+      "memory_percent": 12.89
+    },
+    {
+      "cpu_percent": 17.88,
+      "memory_usage": "66.05MiB / 512MiB",
+      "memory_percent": 12.9
+    },
+    {
+      "cpu_percent": 22.8,
+      "memory_usage": "66.71MiB / 512MiB",
+      "memory_percent": 13.03
+    },
+    {
+      "cpu_percent": 17.09,
+      "memory_usage": "67.16MiB / 512MiB",
+      "memory_percent": 13.12
+    },
+    {
+      "cpu_percent": 9.46,
+      "memory_usage": "67.52MiB / 512MiB",
+      "memory_percent": 13.19
+    },
+    {
+      "cpu_percent": 4.5,
+      "memory_usage": "67.16MiB / 512MiB",
+      "memory_percent": 13.12
+    },
+    {
+      "cpu_percent": 13.42,
+      "memory_usage": "67.07MiB / 512MiB",
+      "memory_percent": 13.1
+    }
+  ]
+}

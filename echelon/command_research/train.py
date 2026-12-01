@@ -35,11 +35,13 @@ def parameter_hash(model):
 
 class BudgetCallback(BaseCallback):
     def __init__(self, *, output: Path, started: float, max_minutes: float,
-                 max_memory_mb: float, max_disk_mb: float, checkpoint_steps: int):
+                 max_memory_mb: float, max_disk_mb: float, checkpoint_steps: int,
+                 initial_steps: int = 0):
         super().__init__()
         self.output, self.started = output, started
         self.max_minutes, self.max_memory_mb = max_minutes, max_memory_mb
         self.max_disk_mb, self.checkpoint_steps = max_disk_mb, checkpoint_steps
+        self.initial_steps = initial_steps
         self.history = []
         self.episodes = 0
         self.invalid_actions = 0
@@ -77,7 +79,7 @@ class BudgetCallback(BaseCallback):
         elapsed = perf_counter() - self.started
         values = self.model.logger.name_to_value
         self.history.append({"steps": self.num_timesteps, "wall_seconds": elapsed,
-                             "decisions_per_second": self.num_timesteps / max(elapsed, 1e-9),
+                             "decisions_per_second": (self.num_timesteps - self.initial_steps) / max(elapsed, 1e-9),
                              "episodes": self.episodes, "invalid_actions": self.invalid_actions,
                              "mean_terminal_reward_100": (sum(self.episode_rewards[-100:]) /
                                                           len(self.episode_rewards[-100:])
@@ -152,7 +154,8 @@ def train(*, output: Path, seed: int, steps: int, opponent: str = "balanced",
     started = perf_counter()
     callback = BudgetCallback(output=output, started=started, max_minutes=max_minutes,
                               max_memory_mb=max_memory_mb, max_disk_mb=max_disk_mb,
-                              checkpoint_steps=checkpoint_steps)
+                              checkpoint_steps=checkpoint_steps,
+                              initial_steps=initial_steps)
     if resume:
         callback.next_checkpoint = model.num_timesteps + checkpoint_steps
     model.learn(total_timesteps=steps, callback=callback, reset_num_timesteps=resume is None)

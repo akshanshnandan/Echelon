@@ -31,6 +31,10 @@ def test_export_curves_checks_provenance_and_order(tmp_path: Path):
                               "entropy_loss": -1.0, "invalid_actions": 0,
                               "decisions_per_second": 100.0}]}
     (root / "orchestrator_progress.json").write_text(json.dumps(progress), encoding="utf-8")
+    metadata["completed_steps"] = 128
+    metadata["segments"].append({"start_steps": 64, "end_steps": 128})
+    metadata["rollouts"].append({"steps": 128, "wall_seconds": 2.0,
+                                 "decisions_per_second": 64000.0})
     (run / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
     evaluation = {"checkpoint_sha256": digest, "scenario_pool": "development-v1",
                   "summary": {"score": 0.5}, "seeds": [0],
@@ -45,6 +49,8 @@ def test_export_curves_checks_provenance_and_order(tmp_path: Path):
     assert result["runs"][0]["milestones"][0]["completed_episodes"] == 2
     assert result["runs"][0]["reward_version"] == 2
     assert result["runs"][0]["rollouts"][0]["mean_episode_return_100"] == -0.2
+    assert result["runs"][0]["rollouts"][1]["decisions_per_second"] == 32.0
+    assert result["throughput_method"] == "segment_relative_v2"
     assert result["comparisons"][0]["mean_score"] == 0.5
     checkpoint.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="hash mismatch"):

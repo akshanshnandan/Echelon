@@ -53,7 +53,19 @@ def export_curves(root: Path) -> dict:
                                "completed_episodes": item.get("completed_episodes"),
                                "training_wall_seconds": item.get("training_wall_seconds"),
                                "development_scores": item["development_scores"]})
-        curves = [{key: entry.get(key) for key in METRICS} for entry in metadata["rollouts"]]
+        curves = []
+        for entry in metadata["rollouts"]:
+            point = {key: entry.get(key) for key in METRICS}
+            segment = next((item for item in metadata["segments"]
+                            if item["start_steps"] < entry["steps"] <= item["end_steps"]), None)
+            if segment is None:
+                raise ValueError("Rollout has no matching training segment")
+            if entry.get("wall_seconds"):
+                # Older continuation callbacks divided cumulative checkpoint steps
+                # by segment time. Recompute from recorded segment-relative steps.
+                point["decisions_per_second"] = ((entry["steps"] - segment["start_steps"]) /
+                                                  entry["wall_seconds"])
+            curves.append(point)
         steps = [entry["steps"] for entry in curves]
         if steps != sorted(set(steps)) or (milestones and max(steps) < milestones[-1]["steps"]):
             raise ValueError("Rollout sequence is incomplete or non-monotonic")
@@ -84,7 +96,8 @@ def export_curves(root: Path) -> dict:
                           "deployment_seeds": len(by_run[0]), "scores_by_run": run_scores,
                           "mean_score": sum(run_scores) / len(run_scores),
                           "score_ci95_hierarchical_bootstrap": [samples[49], samples[1949]]})
-    return {"schema_version": 1, "source_plan_sha256": progress["plan_sha256"],
+    return {"schema_version": 1, "throughput_method": "segment_relative_v2",
+            "source_plan_sha256": progress["plan_sha256"],
             "scenario_pool": "development-v1", "reserved_final_test_opened": False,
             "runs": runs, "comparisons": summaries}
 

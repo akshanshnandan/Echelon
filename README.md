@@ -4,11 +4,21 @@
 
 ![Measured 100K-decision Command PPO training curves in the Laboratory](docs/phase20_experiments_100k.png)
 
-The ongoing [advanced AI research report](docs/research_platform_report.md) covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and measured short Docker HTTP probes. The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. The reserved final-test pool is sealed; these are development results.
+The [frozen Command v4 final test](docs/command_final_test_report_v1.md) compared nine hash-pinned 4v4 checkpoints in 8,640 reserved battles after the selection freeze was committed. Against balanced scripted play, fixed PPO scored 31.1% (95% interval 17.7–49.8), mixed PPO 29.6% (2.0–45.4), and evolved CEM 17.9% (14.7–21.2). Three training seeds per group show substantial variation. [Full results and methods](docs/command_final_summary_v1.json) are public research artifacts; live neural inference remains a local opt-in feature.
+
+The ongoing [advanced AI research report](docs/research_platform_report.md) also covers six corrected 100K-decision PPO runs, a three-seed evolutionary experiment, action-v2 research, historical seed contamination, three hash-pinned local ONNX actors, and [bounded Docker HTTP probes](docs/command_http_proxy_trusted_v1.md). The [100K report](docs/command_advanced_100k_report_v1.md) documents regressions as well as gains. Those earlier studies are development results.
+
+The [Phase 19–21 release report](docs/advanced_ai_arena_release_report.md) collects verified results, exact reproduction commands, local resource measurements, model availability, and remaining public-hosting gates.
 
 The development branch also has a [live AI Arena](docs/phase21_live_arena.md): two programmed generals can compete through the browser, with a verified recording at the end. Three experimental learned agents are available for local opt-in 4v4 matches when ONNX Runtime is enabled. This new live experience has not been deployed.
 
 A controlled [three-seed potential reward study](docs/command_reward_shaping_report_v1.md) completed 150,144 additional training decisions. Its shaped policies scored below the matched sparse-reward means on all six 25K/50K development comparisons; the original reward remains the default.
+
+A new [three-seed staged self-play study](docs/command_selfplay_v2_report.md) added 49,152 decisions and evaluated 3,840 matched development battles. After continuation, mean score against the balanced scripted general was 18.3%, below the 22.3% source score. The Laboratory shows its actual curves and uncertainty; these checkpoints remain local, experimental, and unavailable for public live play.
+
+A [sustained local HTTP probe](docs/command_http_sustained_v1.md) ran twelve mixed sessions for up to 126 seconds in a constrained ONNX container. Trained Command sessions completed without HTTP errors, while shared-peer POST limits produced six 429s; this does not justify public live inference yet.
+
+A [matched 25K entity-encoder study](docs/command_entity_advanced_25k_report.md) found the smaller shared encoder underperformed the MLP across three training seeds: 6.0% versus 23.3% against balanced scripted generals, and 19.6% versus 68.6% against aggressive. All outcomes, curves, and paired uncertainty are published; the entity checkpoints remain experimental and local.
 
 An [experimental 8v8 transfer check](docs/command_size_transfer_v1.md) evaluated two 4v4-trained PPO checkpoints in 480 matched battles. Their scores fell sharply against balanced and defensive opponents, so the learned actors remain restricted to 4v4. The [battle-level data](docs/command_size_transfer_v1.json) and paired intervals are available; no reserved-final scenarios were used.
 
@@ -42,7 +52,7 @@ Echelon is a Python research project and browser-playable tactical strategy game
 
 The [research platform report](docs/research_platform_report.md) gathers the Command AI methods, measured comparisons, reproduction commands, and remaining limits in one place.
 
-[Original gameplay clips](docs/gameplay_captures.md) show a live 15v15 Command battle, a trained PPO policy, two competing generals, routing, and the Laboratory. The research clips are replays of verified recordings; they are not live model inference.
+[Original gameplay clips](docs/gameplay_captures.md) include a live 15v15 Command battle, verified archived replays, and a [new silent trailer](docs/phase21_trained_research_trailer.webm) of two trusted 50K PPO generals competing through local ONNX inference alongside the frozen-result Laboratory. Public neural inference remains disabled.
 
 The [20-second silent trailer](docs/phase18_original_trailer.webm) uses only those captured clips.
 

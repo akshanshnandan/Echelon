@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "base_url": "http://127.0.0.1:10224",
+  "modes": [
+    "classic",
+    "expanded",
+    "command",
+    "trained_fixed",
+    "trained_mixed",
+    "arena_learned"
+  ],
+  "source_address_mode": "simulated_trusted_proxy",
+  "source_address_note": "Synthetic X-Forwarded-For values only model distinct clients behind a locally configured trusted proxy. Never use this option against a public service.",
+  "sessions_per_mode": 2,
+  "polls": 60,
+  "poll_interval_seconds": 1.5,
+  "concurrency": 8,
+  "wall_seconds": 111.8680161999946,
+  "requests_per_second": 7.63399610549312,
+  "sessions": [
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 30
+    },
+    {
+      "mode": "classic",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 30
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 29
+    },
+    {
+      "mode": "expanded",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 0,
+      "ticks_advanced": 0,
+      "turns_advanced": 27
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 418,
+      "ticks_advanced": 418,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "command",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 1499,
+      "ticks_advanced": 1499,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_fixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 423,
+      "ticks_advanced": 423,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 424,
+      "ticks_advanced": 424,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "trained_mixed",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 425,
+      "ticks_advanced": 425,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 488,
+      "ticks_advanced": 488,
+      "turns_advanced": 0
+    },
+    {
+      "mode": "arena_learned",
+      "created": true,
+      "initial_tick": 0,
+      "final_tick": 482,
+      "ticks_advanced": 482,
+      "turns_advanced": 0
+    }
+  ],
+  "by_mode": {
+    "classic": {
+      "requests": 182,
+      "status_codes": {
+        "201": 2,
+        "200": 180
+      },
+      "errors": 0,
+      "latency_ms_p50": 42.80169997946359,
+      "latency_ms_p95": 495.54870001156814,
+      "latency_ms_max": 8880.887200008146,
+      "ticks_advanced": 0,
+      "turns_advanced": 60
+    },
+    "expanded": {
+      "requests": 178,
+      "status_codes": {
+        "201": 2,
+        "200": 176
+      },
+      "errors": 0,
+      "latency_ms_p50": 45.29459998593666,
+      "latency_ms_p95": 432.2208000230603,
+      "latency_ms_max": 7771.756500005722,
+      "ticks_advanced": 0,
+      "turns_advanced": 56
+    },
+    "command": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 18.246799998451024,
+      "latency_ms_p95": 345.7156000076793,
+      "latency_ms_max": 5107.479999976931,
+      "ticks_advanced": 1917,
+      "turns_advanced": 0
+    },
+    "trained_fixed": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 22.59770000819117,
+      "latency_ms_p95": 284.7304999886546,
+      "latency_ms_max": 3149.2505999922287,
+      "ticks_advanced": 847,
+      "turns_advanced": 0
+    },
+    "trained_mixed": {
+      "requests": 124,
+      "status_codes": {
+        "201": 2,
+        "200": 122
+      },
+      "errors": 0,
+      "latency_ms_p50": 19.268900010501966,
+      "latency_ms_p95": 279.0746000246145,
+      "latency_ms_max": 629.7286000044551,
+      "ticks_advanced": 849,
+      "turns_advanced": 0
+    },
+    "arena_learned": {
+      "requests": 122,
+      "status_codes": {
+        "201": 2,
+        "200": 120
+      },
+      "errors": 0,
+      "latency_ms_p50": 28.231200005393475,
+      "latency_ms_p95": 209.80800001416355,
+      "latency_ms_max": 627.024799992796,
+      "ticks_advanced": 970,
+      "turns_advanced": 0
+    }
+  },
+  "request_errors": [],
+  "resource_samples": [
+    {
+      "cpu_percent": 55.84,
+      "memory_usage": "60.44MiB / 512MiB",
+      "memory_percent": 11.8
+    },
+    {
+      "cpu_percent": 13.6,
+      "memory_usage": "64.35MiB / 512MiB",
+      "memory_percent": 12.57
+    },
+    {
+      "cpu_percent": 12.22,
+      "memory_usage": "64.18MiB / 512MiB",
+      "memory_percent": 12.54
+    },
+    {
+      "cpu_percent": 4.14,
+      "memory_usage": "64.88MiB / 512MiB",
+      "memory_percent": 12.67
+    },
+    {
+      "cpu_percent": 9.94,
+      "memory_usage": "65.27MiB / 512MiB",
+      "memory_percent": 12.75
+    },
+    {
+      "cpu_percent": 1.56,
+      "memory_usage": "65.89MiB / 512MiB",
+      "memory_percent": 12.87
+    },
+    {
+      "cpu_percent": 6.98,
+      "memory_usage": "65.34MiB / 512MiB",
+      "memory_percent": 12.76
+    },
+    {
+      "cpu_percent": 10.07,
+      "memory_usage": "66.46MiB / 512MiB",
+      "memory_percent": 12.98
+    },
+    {
+      "cpu_percent": 2.04,
+      "memory_usage": "66.39MiB / 512MiB",
+      "memory_percent": 12.97
+    },
+    {
+      "cpu_percent": 7.79,
+      "memory_usage": "66.3MiB / 512MiB",
+      "memory_percent": 12.95
+    },
+    {
+      "cpu_percent": 4.0,
+      "memory_usage": "66.26MiB / 512MiB",
+      "memory_percent": 12.94
+    },
+    {
+      "cpu_percent": 5.57,
+      "memory_usage": "66.56MiB / 512MiB",
+      "memory_percent": 13.0
+    },
+    {
+      "cpu_percent": 10.89,
+      "memory_usage": "67.02MiB / 512MiB",
+      "memory_percent": 13.09
+    },
+    {
+      "cpu_percent": 7.22,
+      "memory_usage": "67.12MiB / 512MiB",
+      "memory_percent": 13.11
+    },
+    {
+      "cpu_percent": 6.66,
+      "memory_usage": "67.36MiB / 512MiB",
+      "memory_percent": 13.16
+    },
+    {
+      "cpu_percent": 14.77,
+      "memory_usage": "68.01MiB / 512MiB",
+      "memory_percent": 13.28
+    },
+    {
+      "cpu_percent": 6.42,
+      "memory_usage": "68.12MiB / 512MiB",
+      "memory_percent": 13.3
+    },
+    {
+      "cpu_percent": 10.92,
+      "memory_usage": "67.8MiB / 512MiB",
+      "memory_percent": 13.24
+    },
+    {
+      "cpu_percent": 8.81,
+      "memory_usage": "68.46MiB / 512MiB",
+      "memory_percent": 13.37
+    },
+    {
+      "cpu_percent": 14.91,
+      "memory_usage": "67.75MiB / 512MiB",
+      "memory_percent": 13.23
+    },
+    {
+      "cpu_percent": 16.7,
+      "memory_usage": "67.65MiB / 512MiB",
+      "memory_percent": 13.21
+    },
+    {
+      "cpu_percent": 16.75,
+      "memory_usage": "67.92MiB / 512MiB",
+      "memory_percent": 13.27
+    },
+    {
+      "cpu_percent": 2.36,
+      "memory_usage": "68.4MiB / 512MiB",
+      "memory_percent": 13.36
+    },
+    {
+      "cpu_percent": 11.32,
+      "memory_usage": "68.08MiB / 512MiB",
+      "memory_percent": 13.3
+    },
+    {
+      "cpu_percent": 7.22,
+      "memory_usage": "68.93MiB / 512MiB",
+      "memory_percent": 13.46
+    },
+    {
+      "cpu_percent": 4.9,
+      "memory_usage": "68.47MiB / 512MiB",
+      "memory_percent": 13.37
+    },
+    {
+      "cpu_percent": 9.82,
+      "memory_usage": "67.89MiB / 512MiB",
+      "memory_percent": 13.26
+    },
+    {
+      "cpu_percent": 4.53,
+      "memory_usage": "68.1MiB / 512MiB",
+      "memory_percent": 13.3
+    },
+    {
+      "cpu_percent": 6.11,
+      "memory_usage": "68.15MiB / 512MiB",
+      "memory_percent": 13.31
+    },
+    {
+      "cpu_percent": 9.93,
+      "memory_usage": "68.58MiB / 512MiB",
+      "memory_percent": 13.39
+    },
+    {
+      "cpu_percent": 5.03,
+      "memory_usage": "68.76MiB / 512MiB",
+      "memory_percent": 13.43
+    },
+    {
+      "cpu_percent": 5.64,
+      "memory_usage": "68.47MiB / 512MiB",
+      "memory_percent": 13.37
+    },
+    {
+      "cpu_percent": 10.32,
+      "memory_usage": "68.58MiB / 512MiB",
+      "memory_percent": 13.39
+    },
+    {
+      "cpu_percent": 7.97,
+      "memory_usage": "67.12MiB / 512MiB",
+      "memory_percent": 13.11
+    },
+    {
+      "cpu_percent": 10.05,
+      "memory_usage": "68.29MiB / 512MiB",
+      "memory_percent": 13.34
+    },
+    {
+      "cpu_percent": 4.45,
+      "memory_usage": "68.34MiB / 512MiB",
+      "memory_percent": 13.35
+    },
+    {
+      "cpu_percent": 5.7,
+      "memory_usage": "69.08MiB / 512MiB",
+      "memory_percent": 13.49
+    },
+    {
+      "cpu_percent": 9.77,
+      "memory_usage": "68.89MiB / 512MiB",
+      "memory_percent": 13.46
+    },
+    {
+      "cpu_percent": 6.57,
+      "memory_usage": "68.7MiB / 512MiB",
+      "memory_percent": 13.42
+    },
+    {
+      "cpu_percent": 12.92,
+      "memory_usage": "69.12MiB / 512MiB",
+      "memory_percent": 13.5
+    },
+    {
+      "cpu_percent": 11.46,
+      "memory_usage": "68.95MiB / 512MiB",
+      "memory_percent": 13.47
+    },
+    {
+      "cpu_percent": 3.34,
+      "memory_usage": "68.66MiB / 512MiB",
+      "memory_percent": 13.41
+    },
+    {
+      "cpu_percent": 7.32,
+      "memory_usage": "68.84MiB / 512MiB",
+      "memory_percent": 13.45
+    },
+    {
+      "cpu_percent": 10.84,
+      "memory_usage": "68.58MiB / 512MiB",
+      "memory_percent": 13.39
+    },
+    {
+      "cpu_percent": 2.92,
+      "memory_usage": "68.35MiB / 512MiB",
+      "memory_percent": 13.35
+    },
+    {
+      "cpu_percent": 5.18,
+      "memory_usage": "67.88MiB / 512MiB",
+      "memory_percent": 13.26
+    }
+  ]
+}
