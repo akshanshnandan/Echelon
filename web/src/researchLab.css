@@ -67,3 +67,9 @@
 .arena-status span {color:#b8c9be;}
 .live-arena .war-map {width:100%;height:min(72vh,780px);max-height:none;aspect-ratio:auto;}
 @media(max-width:760px) {.research-heading,.research-context {align-items:start;flex-direction:column;}.research-tabs button {padding:11px 13px;}.experiment-layout,.registry-layout {grid-template-columns:1fr;}.research-lab {padding-top:20px;}}
+
+.research-details {min-width:0;}
+.research-details > summary {width:fit-content;padding:8px 0;color:#edcd8d;cursor:pointer;}
+.research-details[open] > :not(summary) {margin-top:12px;}
+.research-details .research-data-link {white-space:normal;}
+.research-details > .research-data-link {display:block;width:fit-content;}
