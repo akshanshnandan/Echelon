@@ -18,13 +18,15 @@ def test_export_curves_checks_provenance_and_order(tmp_path: Path):
     digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
     progress = {"schema_version": 1, "plan_sha256": "plan", "runs": [{
         "experiment_id": "study-seed0", "milestones": [{"steps": 64,
-        "checkpoint_sha256": digest, "development_scores": {"balanced": 0.5}}]}]}
+        "checkpoint_sha256": digest, "completed_episodes": 2,
+        "training_wall_seconds": 1.0, "development_scores": {"balanced": 0.5}}]}]}
     metadata = {"experiment_id": "study-seed0", "seed": 0, "opponent": "mixture",
-                "action_version": 1,
+                "action_version": 1, "reward_version": 2,
                 "completed_steps": 64, "episodes": 2, "invalid_actions": 0,
                 "wall_seconds": 1.0,
                 "segments": [{"start_steps": 0, "end_steps": 64}],
                 "rollouts": [{"steps": 64, "mean_terminal_reward_100": 0.0,
+                              "mean_episode_return_100": -0.2,
                               "policy_loss": -0.1, "value_loss": 0.2,
                               "entropy_loss": -1.0, "invalid_actions": 0,
                               "decisions_per_second": 100.0}]}
@@ -40,6 +42,9 @@ def test_export_curves_checks_provenance_and_order(tmp_path: Path):
     result = export_curves(root)
     assert result["source_plan_sha256"] == "plan"
     assert result["runs"][0]["milestones"][0]["checkpoint_sha256"] == digest
+    assert result["runs"][0]["milestones"][0]["completed_episodes"] == 2
+    assert result["runs"][0]["reward_version"] == 2
+    assert result["runs"][0]["rollouts"][0]["mean_episode_return_100"] == -0.2
     assert result["comparisons"][0]["mean_score"] == 0.5
     checkpoint.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="hash mismatch"):

@@ -11,4 +11,6 @@
 
 The policy chooses one legal high-level Command candidate every 30 simulation ticks. Command v4 executes movement and combat. Its output cannot be used for field or grand battles, and it has no reserved final-test evaluation. The observed performance varies strongly by opponent and training seed. Local inference requires the optional ONNX dependency and `ECHELON_ENABLE_COMMAND_ONNX=1`; the server validates the bundled artifact hash and never accepts an uploaded model file.
 
+An [experimental 8v8 transfer study](command_size_transfer_v1.md) found 0.0% score against balanced over 40 unfamiliar field battles, versus 50.0% on matched 4v4 controls. This reinforces the 4v4-only support constraint; it does not explain the cause of the decline.
+
 Reproduce the checkpoint with the `command_advanced_experiments_v1.json` plan and the commands in `command_advanced_50k_report_v1.md`. Export with `python -m echelon.command_research.export_onnx --checkpoint runs/command_advanced_v1/command-ppo-fixed-seed1-v2/milestone_50048.zip --output models/command-ppo-fixed-seed1-50k.onnx --report docs/command_ppo_fixed_seed1_50k_onnx_v1.json`.

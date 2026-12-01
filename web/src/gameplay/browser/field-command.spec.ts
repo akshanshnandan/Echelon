@@ -1,0 +1,130 @@
+import { expect, test, type Page } from "@playwright/test";
+
+function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
+async function coordinate(page: Page, x: number, y: number, width = 108, height = 64) {
+  const rect = (await battlefield(page).boundingBox())!;
+  const scale = Math.min(rect.width / width, rect.height / height);
+  return { x: rect.x + (rect.width - width * scale) / 2 + x * scale, y: rect.y + (rect.height - height * scale) / 2 + y * scale };
+}
+
+test("deploys, groups, queues paused orders, and navigates the report and replay", async ({ page }) => {
+  test.setTimeout(60_000);
+  // Fast-forward real browser animation frames while retaining the game's fixed-step clock.
+  await page.clock.install();
+  await page.goto("/field-command.html");
+  await page.getByRole("button", { name: "Quick Battle" }).click();
+  await expect(page.getByLabel("Battle speed")).toHaveValue("0.25");
+  const a = await coordinate(page, 7, 8);
+  const b = await coordinate(page, 17, 28);
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y); await page.mouse.up();
+  await expect(page.getByText("2 formations selected")).toBeVisible();
+  await page.keyboard.press("Control+1");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("1");
+  await expect(page.getByText("2 formations selected")).toBeVisible();
+  const deployment = await coordinate(page, 22, 20);
+  await page.mouse.click(deployment.x, deployment.y, { button: "right" });
+  await expect(page.getByText("That order is unavailable here.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.keyboard.press("Space");
+  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  const first = await coordinate(page, 22, 14);
+  await page.mouse.click(first.x, first.y);
+  const destination = await coordinate(page, 54, 32);
+  await page.mouse.click(destination.x, destination.y, { button: "right" });
+  await page.keyboard.down("Shift");
+  const next = await coordinate(page, 58, 35);
+  await page.mouse.click(next.x, next.y, { button: "right" });
+  await page.keyboard.up("Shift");
+  await expect(page.getByText(/2 orders/)).toBeVisible();
+  await page.getByLabel("Battle speed").selectOption("4");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  // The engine clamps suspended tabs, so supply each animation frame while advancing time.
+  await page.clock.runFor(45_000);
+  await expect(page.getByText(/After-action report/)).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: "Enemy killed" })).toHaveCount(2);
+  await expect(page.getByRole("term").filter({ hasText: "Enemy wounded" })).toHaveCount(2);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Report" }).click();
+  expect((await download).suggestedFilename()).toBe("field-command-report.json");
+  const exported = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Replay" }).click();
+  const replayFile = await (await exported).path();
+  await page.getByRole("button", { name: "Share Challenge" }).click();
+  const link = await page.getByRole("textbox").inputValue();
+  expect(link).toContain("challenge=");
+  await page.getByRole("button", { name: "Watch Replay" }).click();
+  await page.getByRole("button", { name: "+5s" }).click();
+  await expect(page.getByLabel("Replay position")).toHaveValue("25");
+  await page.getByRole("button", { name: "Report" }).click();
+  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByLabel("Open Replay").setInputFiles(replayFile);
+  await expect(page.getByLabel("Replay position")).toBeVisible();
+  await page.getByRole("button", { name: "Draft" }).click();
+  await page.goto(link);
+  await expect(page.getByRole("button", { name: "Deploy Army" })).toBeEnabled();
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+});
+
+test("offers a rematch and persists audio settings", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
+  await page.goto("/field-command.html");
+  await page.getByRole("button", { name: "Quick Battle" }).click();
+  await page.getByRole("button", { name: "Mute", exact: true }).click();
+  await page.getByRole("button", { name: "Music", exact: true }).click();
+  await page.getByLabel("Battle speed").selectOption("4");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.clock.runFor(47_000);
+  await page.getByRole("button", { name: "Rematch" }).click();
+  await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Unmute", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Music", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("uses touch selection, deployment and training at a phone viewport", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.goto("http://127.0.0.1:4180/field-command.html");
+  await page.getByRole("button", { name: "Field Training" }).tap();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).tap();
+  await page.getByRole("button", { name: "Order", exact: true }).tap();
+  const point = await coordinate(page, 21, 12);
+  await page.touchscreen.tap(point.x, point.y);
+  await expect(page.getByText(/Select several formations/)).toBeVisible();
+  const canvas = (await battlefield(page).boundingBox())!;
+  expect(canvas.height).toBeGreaterThan(520);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.close();
+});
+
+test("keeps the grand battlefield and controls in the viewport", async ({ page }) => {
+  await page.goto("/field-command.html");
+  await page.getByLabel("Battle size").selectOption("15");
+  await page.getByRole("button", { name: "Quick Battle" }).click();
+  const rect = (await battlefield(page).boundingBox())!;
+  expect(rect.x).toBe(0);
+  expect(rect.width).toBe(1280);
+  expect(await page.evaluate(() => document.querySelector(".field-battle")!.scrollWidth)).toBe(1280);
+  await page.getByRole("button", { name: "Select all" }).click();
+  await expect(page.getByText("15 formations selected")).toBeVisible();
+});
+
+test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
+  await page.goto("/field-command.html");
+  await page.getByLabel("Preset name").fill("Orchard company");
+  await page.getByRole("button", { name: "Save Army" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("button", { name: "Orchard company", exact: true }).click();
+  await page.getByLabel("Battle map").selectOption("orchard");
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await expect(page.getByLabel("Orchard Vale battlefield")).toBeVisible();
+  await page.getByRole("button", { name: "Mix", exact: true }).click();
+  const effects = page.getByRole("slider", { name: "effects level" });
+  await effects.fill("0.35");
+  await page.reload();
+  await page.getByRole("button", { name: "Quick Battle" }).click();
+  await page.getByRole("button", { name: "Mix", exact: true }).click();
+  await expect(effects).toHaveValue("0.35");
+});
