@@ -21,11 +21,16 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   expect(requested).toContain("/research/advanced_curves_v1.json");
   expect(requested).toContain("/research/reward_shaping_curves_v1.json");
   expect(requested).toContain("/research/selfplay_v2_curves_v1.json");
+  expect(requested).toContain("/research/entity_advanced_curves_v1.json");
+  expect(requested).toContain("/research/entity_architecture_25k_v1.json");
   expect(requested).toContain("/research/size_transfer_v1.json");
   await expect(page.getByRole("heading",{name:"Longer PPO training"})).toBeVisible();
   await expect(page.getByText("100,032",{exact:true}).first()).toBeVisible();
   await expect(page.getByRole("heading",{name:"Potential reward experiment"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Staged self-play"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Entity encoder at 25K"})).toBeVisible();
+  await expect(page.getByText("-17.3%",{exact:true})).toBeVisible();
+  await page.screenshot({path:"../docs/phase20_entity_25k.png",fullPage:true});
   await expect(page.getByText("18.3%",{exact:true}).first()).toBeVisible();
   await page.screenshot({path:"../docs/phase20_selfplay_v2.png",fullPage:true});
   await expect(page.getByRole("img",{name:/Episode return, last 100 episodes across shaped-reward/})).toBeVisible();

@@ -19,7 +19,8 @@ def build_advanced_registry(root: Path = ROOT):
     historical = _read(docs / "command_model_registry_v1.json")
     curves = (_read(docs / "command_advanced_curves_v1.json"),
               _read(docs / "command_action_v2_curves_v1.json"),
-              _read(docs / "command_reward_shaping_curves_v1.json"))
+              _read(docs / "command_reward_shaping_curves_v1.json"),
+              _read(docs / "command_entity_advanced_curves_v1.json"))
     exports = {}
     for name in ("fixed", "mixed"):
         report = _read(docs / f"command_ppo_{name}_seed1_50k_onnx_v1.json")
@@ -35,14 +36,17 @@ def build_advanced_registry(root: Path = ROOT):
         for run in study["runs"]:
             version = run["action_version"]
             reward_version = run.get("reward_version", 1)
+            entity = run.get("architecture") == "entity"
             distribution = run["opponent_distribution"]
             if distribution not in ("balanced", "mixture"):
                 raise ValueError("Unknown advanced opponent distribution")
-            label = ("shaped" if reward_version == 2 else
+            label = ("entity-v2" if entity else "shaped" if reward_version == 2 else
                      "fixed" if distribution == "balanced" else "mixed")
             seed = run["network_seed"]
             # Preserve the published 50K actor when longer runs add checkpoints.
-            milestones = ([point for point in run["milestones"] if point["steps"] >= 50048]
+            milestones = ([point for point in run["milestones"] if point["steps"] >= 25024]
+                          if entity else
+                          [point for point in run["milestones"] if point["steps"] >= 50048]
                           if version == 1 and reward_version == 1 else
                           run["milestones"] if reward_version == 2 else run["milestones"][-1:])
             for latest in milestones:
@@ -56,7 +60,7 @@ def build_advanced_registry(root: Path = ROOT):
                 entry = {
                 "id": model_id,
                 "display_name": f"Command PPO {'action v2 ' if version == 2 else ''}{label} seed {seed} · {thousands.upper()}",
-                "algorithm": "MaskablePPO", "architecture": "MlpPolicy (64x64)",
+                "algorithm": "MaskablePPO", "architecture": ("shared formation encoder with masked army pooling" if entity else "MlpPolicy (64x64)"),
                 "training_method": f"explicit-scenario {distribution} scripted opponent distribution; reward v{reward_version}",
                 "training_decisions": latest["steps"], "training_seed": seed,
                 "training_episodes": latest.get("completed_episodes") or run["completed_episodes"],
@@ -71,13 +75,14 @@ def build_advanced_registry(root: Path = ROOT):
                 "development_scores": latest["development_scores"],
                 "inference_requirements": (["Python", "NumPy", "ONNX Runtime"] if export else
                                            ["Python", "PyTorch", "sb3-contrib", "Gymnasium"]),
-                "artifact_location": f"runs/{'command_reward_shaping_v2' if reward_version == 2 else 'command_advanced_v1' if version == 1 else 'command_action_v2_v1'}/{run['experiment_id']}/milestone_{latest['steps']}.zip",
+                "artifact_location": f"runs/{'command_entity_advanced_v1' if entity else 'command_reward_shaping_v2' if reward_version == 2 else 'command_advanced_v1' if version == 1 else 'command_action_v2_v1'}/{run['experiment_id']}/milestone_{latest['steps']}.zip",
                 "status": ["trained", "evaluated", "experimental"],
                 "artifact_distributed": bool(export),
                 "available_for_live_play": False,
                 "local_live_opt_in": bool(export), "public_live_enabled": False,
                 "known_limitations": ["4v4 training and development evaluation only",
                                       "No reserved final-test evaluation",
+                                      *( ["Entity encoder underperformed the matched MLP at 25K"] if entity else [] ),
                                       *( ["Potential reward shaping is experimental"] if reward_version == 2 else [] ),
                                       *( ["Group actions affect multiple formations per decision"] if version == 2 else [] ),
                                       *( [] if export else ["Trusted local training checkpoint only"] )],

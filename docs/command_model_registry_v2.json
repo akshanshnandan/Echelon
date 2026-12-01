@@ -1479,6 +1479,153 @@
       ]
     },
     {
+      "id": "command-ppo-entity-v2-seed0-25k",
+      "display_name": "Command PPO entity-v2 seed 0 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 0,
+      "training_episodes": 1096,
+      "training_wall_seconds": 1091.5250678999873,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "87e0351ca31485128096879402f8f2ac21937f988eea011445d9e1211c53fcc8",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.0,
+      "development_scores": {
+        "balanced": 0.0,
+        "aggressive": 0.221875,
+        "defensive": 0.0125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed0-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-v2-seed1-25k",
+      "display_name": "Command PPO entity-v2 seed 1 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 1,
+      "training_episodes": 901,
+      "training_wall_seconds": 198.54015099996468,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "149e7610b9f326eff9ab09caecb79bbde8479b2dabebd0fd3e0fc15e94a3d353",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.0625,
+      "development_scores": {
+        "balanced": 0.0625,
+        "aggressive": 0.2,
+        "defensive": 0.05
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed1-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
+      "id": "command-ppo-entity-v2-seed2-25k",
+      "display_name": "Command PPO entity-v2 seed 2 \u00b7 25K",
+      "algorithm": "MaskablePPO",
+      "architecture": "shared formation encoder with masked army pooling",
+      "training_method": "explicit-scenario mixture scripted opponent distribution; reward v1",
+      "training_decisions": 25024,
+      "training_seed": 2,
+      "training_episodes": 1263,
+      "training_wall_seconds": 195.62015420003445,
+      "parameter_count": 37456,
+      "checkpoint_sha256": "dd55f376a5afa94bf1a2333a4b0e2b3202dfbe182b89babcf66a822f1b381803",
+      "observation_version": 1,
+      "action_version": 1,
+      "reward_version": 1,
+      "ruleset": "Command v4",
+      "supported_battle_sizes": [
+        "skirmish"
+      ],
+      "evaluation_provenance": "development-v1 seeds 0\u201319; both maps, sides, two rosters; three scripted opponents",
+      "development_score": 0.11875,
+      "development_scores": {
+        "balanced": 0.11875,
+        "aggressive": 0.165625,
+        "defensive": 0.13125
+      },
+      "inference_requirements": [
+        "Python",
+        "PyTorch",
+        "sb3-contrib",
+        "Gymnasium"
+      ],
+      "artifact_location": "runs/command_entity_advanced_v1/command-ppo-entity-seed2-v2/milestone_25024.zip",
+      "status": [
+        "trained",
+        "evaluated",
+        "experimental"
+      ],
+      "artifact_distributed": false,
+      "available_for_live_play": false,
+      "local_live_opt_in": false,
+      "public_live_enabled": false,
+      "known_limitations": [
+        "4v4 training and development evaluation only",
+        "No reserved final-test evaluation",
+        "Entity encoder underperformed the matched MLP at 25K",
+        "Trusted local training checkpoint only"
+      ]
+    },
+    {
       "id": "command-cem-v2-seed0-gen8",
       "display_name": "Command CEM v2 seed 0",
       "algorithm": "Cross-Entropy Method",
