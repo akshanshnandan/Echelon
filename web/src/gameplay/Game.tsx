@@ -8,6 +8,7 @@ import { Session } from "./session";
 import { rulesV2 as catalog, version2 } from "./rules-v2";
 import { doctrine } from "./commander-v2";
 import { maps } from "./terrain";
+import { fieldMetric } from "./telemetry";
 import "./field.css";
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
@@ -23,18 +24,18 @@ const challenges: { name: string; brief: string; setup: Setup }[] = [
   } },
 ];
 
-function shared(): Setup | null {
+function shared(): { setup: Setup; version: Recording["version"] } | null {
   try {
     const encoded = new URLSearchParams(location.search).get("challenge");
     if (!encoded || encoded.length > 2200) return null;
     const value = JSON.parse(atob(encoded));
     return (value.version === version || value.version === version2) && validSetup(value.setup) &&
-      (!value.setup.map || Object.hasOwn(maps, value.setup.map)) ? value.setup : null;
+      (!value.setup.map || Object.hasOwn(maps, value.setup.map)) ? { setup: value.setup, version: value.version } : null;
   } catch { return null; }
 }
 
-function save(name: string, data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+function save(name: string, data: unknown, indent?: number) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, indent)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
@@ -43,9 +44,13 @@ function save(name: string, data: unknown) {
 }
 
 export function Game() {
-  const [setup, setSetup] = useState(() => shared() ?? quick(4));
-  const [view, setView] = useState<"draft" | "battle" | "report" | "replay">("draft");
-  const [session, setSession] = useState<Session>();
+  const [entry] = useState(() => {
+    const challenge = shared(), query = new URLSearchParams(location.search);
+    return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1" };
+  });
+  const [setup, setSetup] = useState(() => entry.challenge?.setup ?? quick(4));
+  const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
+  const [session, setSession] = useState<Session | undefined>(() => entry.quick ? new Session(setup, version2) : undefined);
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
@@ -66,19 +71,29 @@ export function Game() {
     setSaved(next);
   }
   useEffect(() => () => audio.close(), [audio]);
-  const start = (config: Setup, training = false) => {
-    setSetup(config); setSession(new Session(config, version2)); setView("battle"); setTutorial(training); setLink(""); setCopied(false); setImported(undefined);
+  useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
+  const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version2) => {
+    fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
+    if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
+    setSetup(config); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
   };
   if ((view === "battle" && session) || (view === "replay" && (imported || session))) return <Battle key={view}
     session={view === "battle" ? session : undefined} recording={view === "replay" ? imported ?? session?.recording : undefined}
     tutorial={view === "battle" && tutorial} audio={audio}
-    onResult={() => { setView("report"); setTimeout(() => audio.play(session?.field.frame.result?.winner === "blue" ? "victory" : session?.field.frame.result?.winner === "red" ? "defeat" : "result"), 100); }}
+    onResult={() => {
+      if (!session) return;
+      const result = session.field.frame.result?.winner;
+      fieldMetric("battle_completed", session.field.setup, { winner: result ?? "draw", duration_seconds: Math.round(session.field.frame.tick / 5) });
+      setView("report"); setTimeout(() => audio.play(result === "blue" ? "victory" : result === "red" ? "defeat" : "result"), 100);
+    }}
     exitLabel={view === "replay" && !imported ? "Report" : "Draft"}
     onExit={() => { setView(view === "replay" && !imported ? "report" : "draft"); setImported(undefined); }} />;
   if (view === "report" && session) {
     const summary = report(session.field.setup, session.field.frame, session.field.events, session.recording.version);
     const share = async () => {
       const url = new URL(location.href);
+      url.searchParams.delete("quick");
+      url.hash = "";
       url.searchParams.set("challenge", btoa(JSON.stringify({ version: session.recording.version, setup: session.field.setup })));
       setLink(url.href);
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
@@ -87,9 +102,9 @@ export function Game() {
       <header><p>{maps[summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
         <p>{summary.result?.reason} · {summary.duration}s</p></header>
       <div className="field-actions">
-        <button className="field-primary" onClick={() => start(setup)}>Rematch</button>
+        <button className="field-primary" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
         <button onClick={() => setView("draft")}>Edit Army</button><button onClick={() => setView("replay")}>Watch Replay</button>
-        <button onClick={() => save("field-command-report.json", summary)}>Download Report</button>
+        <button onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
         <button onClick={() => save("field-command-replay.json", session.recording)}>Download Replay</button>
         <button onClick={() => void share()}>Share Challenge</button>
       </div>
@@ -115,13 +130,21 @@ export function Game() {
   const cap = Math.ceil(setup.size / 4);
   const legal = legalArmy(setup.blue, setup.size, setup.budget);
   return <main className="field-paper">
-    <header><p>Echelon</p><h1>Field Command</h1><p>Hold the central objective or break the opposing army.</p></header>
+    <header>
+      <nav className="field-actions field-links" aria-label="Echelon navigation">
+        <a href="./">Echelon home</a><a href="./?view=lab">Research Laboratory</a><a href="./?view=privacy">Privacy and analytics</a>
+      </nav>
+      <h1>Field Command</h1>
+      <p>Command a browser-local army against scripted opposition. Server-run Command v4 and its trained opponents live in Echelon’s legacy modes.</p>
+    </header>
+    {entry.invalid && <p role="alert">This Field Command challenge is invalid. Start a new battle below.</p>}
+    {entry.challenge?.version === version && setup === entry.challenge.setup && <p>Shared challenge · Field Command v1</p>}
     <div className="field-actions">
-      <button className="field-primary" onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map })}>Quick Battle</button>
-      <button onClick={() => start(quick(4), true)}>Field Training</button>
-      {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup)}>{challenge.name}</button>)}
+      <button className="field-primary" onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map }, "quick")}>Quick Battle</button>
+      <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
+      {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
     </div>
-    <label className="field-import">Open Replay <input aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
+    <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
       const file = event.target.files?.[0];
       event.target.value = "";
       if (!file) return;
@@ -175,7 +198,8 @@ export function Game() {
           <small>{spec.cooldown}s cooldown · {spec.ammo || "Melee"}{spec.ammo ? " ammo" : ""}</small>
         </button>;
       })}</div>
-      <button className="field-primary" disabled={!legal || !validSetup(setup)} onClick={() => start(setup)}>Deploy Army</button>
+      <button className="field-primary" disabled={!legal || !validSetup(setup)} onClick={() =>
+        start(setup, "draft", setup === entry.challenge?.setup ? entry.challenge.version : version2)}>Deploy Army</button>
     </section>
     <details><summary>Controls</summary><p>Click to select, drag a box to select several, and right-click to move or engage. Drag with the right button to set facing.
       Hold Shift to queue orders. Ctrl+1–5 saves a group. Press its number to recall it. Space pauses, WASD pans, the wheel zooms, and Escape cancels orders.</p>
