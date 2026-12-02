@@ -16,6 +16,7 @@ import "../headquarters.css";
 import { MenuAudio } from "../MenuAudio";
 import "./field.css";
 import "./player.css";
+import "./battle-selection.css";
 import { branches, FieldChart, Portrait } from "./PlayerManual";
 
 const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
@@ -188,33 +189,46 @@ export function Game() {
     setDraftSlot(undefined);
     setNotice({ text: replacing ? `Replaced ${catalog[replacing].name} with ${catalog[kind].name}.` : `Added ${catalog[kind].name}.` });
   };
-  return <main className="field-paper recruitment">
+  return <main className={custom ? "field-paper recruitment" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
       <a href="./">Main Menu</a><MenuAudio /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
       <a href="./?view=privacy">Privacy and analytics</a>
     </nav>
-    <header className={custom ? "army-entry army-entry-compact" : "army-entry"}>
+    {custom ? <header className="army-entry army-entry-compact">
       <h1>Recruit an army</h1>
-      {custom ? <div className="field-actions">
+      <div className="field-actions">
         {!entry.challenge && <button onClick={() => setCustom(false)}>Army options</button>}
         <button onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map }, "quick")}>Quick Battle</button>
-      </div> : <div className="army-paths">
-        <section>
-          <h2>Prepared Army</h2>
-          <p><strong>Recommended for your first battle.</strong> Take the starter roster straight to deployment.</p>
-          <button className="field-primary" onClick={() => start({ ...quick(setup.size, setup.difficulty), map: setup.map }, "quick")}>Quick Battle</button>
-        </section>
-        <section>
-          <h2>Custom Army</h2>
-          <p>Choose a map and build your roster.</p>
-          <button aria-expanded={custom} aria-controls="custom-army" onClick={() => {
-            setCustom(true);
-            requestAnimationFrame(() => document.getElementById("battle-size")?.focus());
-          }}>Build a custom army</button>
-        </section>
-      </div>}
+      </div>
       <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
-    </header>
+    </header> : <>
+      <header className="selection-heading"><h1>Select a battle</h1></header>
+      <div className="selection-modes">
+        <section className="selection-mode selection-quick" aria-labelledby="quick-battle-title">
+          <div className="selection-copy">
+            <p className="selection-recommendation">Recommended for your first battle</p>
+            <h2 id="quick-battle-title">Quick Battle</h2>
+            <p>Take a prepared army straight to deployment.</p>
+            <button className="field-primary" data-hq-cue="deploy" onClick={() =>
+              start({ ...quick(setup.size, setup.difficulty), map: setup.map }, "quick")}>Quick Battle</button>
+          </div>
+        </section>
+        <section className="selection-mode selection-custom" aria-labelledby="custom-battle-title">
+          <div className="selection-copy">
+            <h2 id="custom-battle-title">Custom Battle</h2>
+            <p>Choose the battlefield and recruit your own army.</p>
+            <button aria-controls="custom-army" onClick={() => {
+              setCustom(true);
+              requestAnimationFrame(() => document.getElementById("battle-size")?.focus());
+            }}>Build a custom army</button>
+          </div>
+        </section>
+      </div>
+      <section className="selection-training" aria-labelledby="field-training-title">
+        <div><h2 id="field-training-title">Field Training</h2><p>Learn to select formations, issue orders, and take the objective.</p></div>
+        <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
+      </section>
+    </>}
     {entry.invalid && <p role="alert">This Field Command challenge is invalid. Choose a new battle below.</p>}
     <div id="custom-army" className="custom-army" hidden={!custom}>
     <div className="army-builder">
@@ -315,7 +329,7 @@ export function Game() {
         "Keep both armies within the crown budget and artillery limit."}</small>}
     </section>
     </div>
-    <section className="recruit-tools">
+    <section className="recruit-tools" aria-label="Battle tools">
       <details className="field-presets"><summary>Saved armies</summary>
         <div className="field-actions"><label>Preset name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
           <button disabled={!legalSetup || !presetName.trim()} onClick={() => {
