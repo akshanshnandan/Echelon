@@ -451,7 +451,7 @@ for (const mobile of [false, true]) {
         const status = page.locator(".recruit-notice [role=status]");
         const pike = /Pikemen, Stops mounted charges/;
         const siege = /Heavy artillery, Siege fire/;
-        await expect(page.getByRole("heading", { name: "Prepared Army" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Quick Battle" })).toBeVisible();
         await expect(page.getByRole("tablist")).toBeHidden();
         await activate("Build a custom army");
         await expect(page.getByRole("tab", { name: "Infantry" })).toHaveAttribute("aria-selected", "true");
