@@ -1,6 +1,6 @@
 # Echelon
 
-**Command an army, watch autonomous generals compete, and inspect their actual training data.** The public browser build offers Command, Classic, and Expanded play, archived AI Arena battles, and an artifact-driven Laboratory. Live trained-agent inference is currently a **local opt-in** feature; it is disabled on the public site.
+[Play Echelon](https://playechelon.org/) in your browser. Field Command v3 is the real-time strategy game. The separate Command v4 research simulator powers the AI Arena and Research Laboratory. Live learned generals are available through local opt-in.
 
 ![Measured 100K-decision Command PPO training curves in the Laboratory](docs/phase20_experiments_100k.png)
 

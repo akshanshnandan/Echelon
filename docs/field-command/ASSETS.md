@@ -7,7 +7,7 @@
 | Battle cues, ambient wind, and optional music | Original Web Audio synthesis created for Echelon | `web/src/gameplay/audio.ts`, `web/src/gameplay/sounds.ts` |
 | Fallen figures, dust, drifting smoke, and banners | Original procedural drawing from recorded game events | `web/src/gameplay/effects.ts`, `web/src/gameplay/map.ts` |
 | Cinematic music and percussion | Original procedural composition created for Echelon, with no third-party samples | `web/src/gameplay/score.ts` |
-| Cinematic launch trailer and X cut | Browser capture of the game, mixed with the original in-game effects and score | `web/scripts/capture-cinematic.mjs`, `web/scripts/render-cinematic.mjs`, `web/scripts/edit-cinematic.mjs` |
+| Cinematic launch trailer, X cut, and social preview | Verified Field Command v3 15v15 replay and browser footage, mixed with the original in-game effects and score | `web/scripts/capture-cinematic.mjs`, `web/scripts/render-cinematic.mjs`, `web/scripts/edit-cinematic.mjs` |
 | Deployment and engagement images | Direct captures of the standalone gameplay harness | `web/scripts/capture-field-command.mjs` |
 | Crossroads trailer | Live browser gameplay and the game’s own synthesized audio | `web/scripts/capture-field-command.mjs` |
 | Headquarters cursors and menu audio | Original Echelon artwork and procedural Web Audio synthesis | `web/public/cursors/`, `web/src/MenuAudio.tsx` |

@@ -1,3 +1,4 @@
+import { shareOrigin } from "./shareOrigin";
 import type { Kind } from "./types";
 import type { SetupState } from "./Setup";
 
@@ -53,7 +54,7 @@ export function challengeFromSetup(setup:SetupState, roster:Kind[]):CommandChall
 }
 
 export function challengeLink(challenge:CommandChallenge, origin:string, pathname:string):string {
-  const url = new URL(pathname, origin);
+  const url = new URL(pathname, shareOrigin(origin));
   url.searchParams.set("challenge",JSON.stringify(validateChallenge(challenge)));
   return url.toString();
 }
@@ -98,7 +99,7 @@ export function validateResult(input:unknown):CommandResult {
 }
 
 export function resultLink(result:CommandResult,origin:string,pathname:string):string {
-  const url=new URL(pathname,origin);
+  const url=new URL(pathname,shareOrigin(origin));
   url.searchParams.set("result",JSON.stringify(validateResult(result)));
   return url.toString();
 }

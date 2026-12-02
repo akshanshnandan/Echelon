@@ -90,6 +90,7 @@ export default function App() {
     if (enabled && analyticsBlocked()) return;
     setAnalyticsConsent(enabled);
     setConsent(enabled ? "on" : "off");
+    if (enabled && consent !== "on") void track("page_view", { page: view });
   }
 
   async function feedback() {

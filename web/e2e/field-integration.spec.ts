@@ -5,11 +5,14 @@ test.use({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
 
 test("links the production Field Command entry from home, setup and replays", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/");
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", "https://playechelon.org/launch/echelon-og.jpg");
   await page.getByRole("link", { name: "Quick Battle", exact: true }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
   await page.goBack();
   await page.getByRole("link", { name: "Play Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/field-command.html");
   await page.getByRole("link", { name: "Research Laboratory" }).click();
   await expect(page).toHaveURL(/view=lab/);
   await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveClass(/nav-active/);
@@ -22,6 +25,11 @@ test("links the production Field Command entry from home, setup and replays", as
 });
 
 test("uses the main site's consent choice for Field Command", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = callback => window.setTimeout(() => callback(performance.now()), 80);
+    window.cancelAnimationFrame = id => window.clearTimeout(id);
+  });
   const api = await page.request.get("/api/config");
   const config = await api.json();
   await page.route("**/api/config", route => route.fulfill({ json: {
@@ -56,9 +64,38 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await expect.poll(() => seen.map(event => event.event), { timeout: 15_000 }).toEqual(expect.arrayContaining([
-    "field_draft_completed", "field_speed_selected", "battle_started",
+    "page_view", "field_draft_completed", "field_speed_selected", "battle_started",
   ]));
   const speed = seen.find(event => event.event === "field_speed_selected")?.properties;
   expect(speed).toMatchObject({ mode: "field_command", speed: 4, battle_size: 4 });
   expect(speed).not.toHaveProperty("$current_url");
+  await page.clock.runFor(57_000);
+  await expect(page.getByText(/After-action report/)).toBeVisible();
+  const replay = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Replay" }).click();
+  expect((await replay).suggestedFilename()).toBe("field-command-replay.json");
+  await page.getByRole("button", { name: "Rematch" }).click();
+  await expect.poll(() => seen.map(event => event.event)).toEqual(expect.arrayContaining([
+    "battle_completed", "replay_downloaded", "field_rematch",
+  ]));
+
+  await page.goto("/field-command.html");
+  await page.getByRole("button", { name: "Field Training" }).click();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.keyboard.press("Space");
+  await page.getByRole("button", { name: /1\. Line infantry/ }).click();
+  const canvas = (await page.getByLabel("Crossroads battlefield").boundingBox())!;
+  const scale = Math.min(canvas.width / 108, canvas.height / 64);
+  await page.mouse.click(canvas.x + (canvas.width - 108 * scale) / 2 + 96 * scale,
+    canvas.y + (canvas.height - 64 * scale) / 2 + 12.8 * scale, { button: "right" });
+  await page.getByRole("button", { name: "Finish training" }).click();
+  await expect.poll(() => seen.filter(event => event.event === "field_tutorial").map(event => event.properties))
+    .toEqual(expect.arrayContaining([expect.objectContaining({ kind: "started" }), expect.objectContaining({ kind: "completed" })]));
+
+  await page.goto("/?view=privacy");
+  await page.getByRole("button", { name: "Turn analytics off" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("echelon-analytics"))).toBe("off");
+  await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  expect(seen.filter(event => event.event === "battle_started")).toHaveLength(2);
 });
