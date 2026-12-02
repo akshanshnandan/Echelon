@@ -63,6 +63,7 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
   await page.getByRole("region", { name: "Privacy and analytics" }).getByRole("button", { name: "Enable analytics" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("echelon-analytics"))).toBe("on");
   await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Continue to deployment" }).click();
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await expect.poll(() => seen.map(event => event.event), { timeout: 15_000 }).toEqual(expect.arrayContaining([
@@ -83,6 +84,7 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
 
   await page.goto("/field-command.html");
   await page.getByRole("button", { name: "Field Training" }).click();
+  await page.getByRole("button", { name: "Continue to deployment" }).click();
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.keyboard.press("Space");
   await page.getByRole("button", { name: /1\. Line infantry/ }).click();
@@ -98,6 +100,7 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
   await page.getByRole("button", { name: "Turn analytics off" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("echelon-analytics"))).toBe("off");
   await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Continue to deployment" }).click();
   await page.getByRole("button", { name: "Begin Battle" }).click();
   expect(seen.filter(event => event.event === "battle_started")).toHaveLength(2);
 });

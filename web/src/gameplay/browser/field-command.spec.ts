@@ -5,7 +5,7 @@ function battlefield(page: Page) { return page.getByLabel("Crossroads battlefiel
 
 test.beforeEach(async ({ page }, testInfo) => {
   if (!testInfo.tags.includes("@beginner")) {
-    await page.addInitScript(() => sessionStorage.setItem("field-briefing-seen", "true"));
+    await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   }
 });
 
@@ -59,7 +59,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   test.setTimeout(120_000);
   // Fast-forward real browser animation frames while retaining the game's fixed-step clock.
   await page.clock.install();
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await reducePaintFrequency(page);
   await page.getByRole("button", { name: "Quick Battle" }).click();
   await expect(page.getByLabel("Battle speed")).toHaveValue("0.25");
@@ -140,7 +140,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
 });
 
 test("replaces a draft slot and zooms around the formation under the pointer", async ({ page }) => {
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await page.getByRole("button", { name: "1. Line infantry", exact: true }).click();
   await page.getByRole("button", { name: /Pikemen.*Stops mounted charges/ }).click();
   await expect(page.getByRole("button", { name: "1. Pikemen", exact: true })).toBeVisible();
@@ -156,7 +156,7 @@ test("replaces a draft slot and zooms around the formation under the pointer", a
 test("offers a rematch and persists audio settings", async ({ page }) => {
   test.setTimeout(120_000);
   await page.clock.install();
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await reducePaintFrequency(page);
   await page.getByRole("button", { name: "Quick Battle" }).click();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -212,7 +212,7 @@ test("uses touch selection, deployment and training at a phone viewport", async 
 });
 
 test("keeps the grand battlefield and controls in the viewport", async ({ page }) => {
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await page.getByLabel("Battle size").selectOption("15");
   await page.getByRole("button", { name: "Quick Battle" }).click();
   const rect = (await battlefield(page).boundingBox())!;
@@ -242,7 +242,7 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
 });
 
 test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await page.getByText("Saved armies", { exact: true }).click();
   await page.getByLabel("Preset name").fill("Orchard company");
   await page.getByRole("button", { name: "Save Army" }).click();
@@ -292,7 +292,7 @@ for (const version of ["v1", "v2"]) test(`opens a ${version} challenge and verif
 test("menu audio opts in by keyboard and persists without motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   const summary = page.getByText("Menu audio", { exact: true });
   await summary.click();
   const toggle = page.getByLabel("Interface sounds");
@@ -306,6 +306,7 @@ test("menu audio opts in by keyboard and persists without motion", async ({ page
   await toggle.uncheck();
   await summary.click();
   const deploy = page.getByRole("button", { name: "Deploy Army" });
+  await deploy.scrollIntoViewIfNeeded();
   await expect(deploy).toBeInViewport({ ratio: .95 });
   expect(await deploy.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
 });
@@ -330,16 +331,17 @@ test("inspects enemy formations read-only and pans the minimap by keyboard", asy
 test("recruits an asymmetric v3 army and verifies charge and withdrawal playback", async ({ page }) => {
   test.setTimeout(120_000);
   await page.clock.install();
-  await page.goto("/field-command.html");
+  await page.goto("/field-command.html?army=custom");
   await reducePaintFrequency(page);
   const deploy = page.getByRole("button", { name: "Deploy Army" });
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(deploy).toBeDisabled();
+  await page.getByRole("tab", { name: "Cavalry" }).click();
   await page.getByRole("button", { name: /Light cavalry, Fast flankers/ }).click();
+  await page.getByRole("tab", { name: "Infantry" }).click();
   await expect(deploy).toBeEnabled();
   await page.getByRole("button", { name: /Line infantry, Versatile front line/ }).click();
-  await expect(page.getByText("Your army (2)")).toBeVisible();
-  await expect(page.getByText("Opposing army (4)")).toBeVisible();
+  await expect(page.getByText("2 friendly vs 4 opposing formations")).toBeVisible();
   await page.getByText("Saved armies", { exact: true }).click();
   await page.getByRole("textbox", { name: "Preset name" }).fill("Flying column");
   await page.getByRole("button", { name: "Save Army", exact: true }).click();
@@ -449,8 +451,14 @@ for (const mobile of [false, true]) {
         const status = page.locator(".recruit-notice [role=status]");
         const pike = /Pikemen, Stops mounted charges/;
         const siege = /Heavy artillery, Siege fire/;
-        await expect(page.getByRole("list", { name: "Battle setup steps" })).toBeVisible();
-        await expect(page.getByText(/Quick Battle gives you a starter army/)).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Prepared Army" })).toBeVisible();
+        await expect(page.getByRole("tablist")).toBeHidden();
+        await activate("Build a custom army");
+        await expect(page.getByRole("tab", { name: "Infantry" })).toHaveAttribute("aria-selected", "true");
+        const pickCategory = async (name: string) => {
+          const tab = page.getByRole("tab", { name });
+          if (mobile) await tab.tap(); else await tab.click();
+        };
         await activate(pike);
         await expect(alert).toContainText(/roster is full.*remove a regiment.*replace/i);
         await activate("1. Line infantry");
@@ -460,13 +468,16 @@ for (const mobile of [false, true]) {
         await activate("Remove formation 1: Pikemen");
         await expect(status).toHaveText("Removed Pikemen.");
         await activate("Clear");
+        await pickCategory("Artillery");
         await activate(siege);
         await expect(status).toHaveText("Added Heavy artillery.");
         await activate(siege);
         await expect(alert).toHaveText("Artillery limit reached (1). Remove or replace an artillery regiment.");
         await activate("Clear");
+        await pickCategory("Cavalry");
         await activate(/Heavy cavalry, Shock/);
         await activate(/Heavy cavalry, Shock/);
+        await pickCategory("Artillery");
         await activate(siege);
         await expect(alert).toHaveText("You need 15 more crowns for this regiment.");
         await expect(page.locator(".recruit-limits")).toContainText("150 crowns left");
@@ -488,7 +499,7 @@ for (const mobile of [false, true]) {
         await activate("Full Field Manual");
         await expect(page.getByRole("dialog", { name: "Field Manual" })).toBeVisible();
         await activate("Close");
-        await briefing.getByRole("checkbox", { name: "Skip automatic briefings" }).check();
+        await briefing.getByRole("checkbox", { name: "Don't show again" }).check();
         if (mobile) await activate("Continue to deployment");
         else await action("Continue to deployment").press("Enter");
         await expect(briefing).toBeHidden();
@@ -502,7 +513,9 @@ for (const mobile of [false, true]) {
 
         await activate("Help");
         await expect(briefing).toBeVisible();
+        await briefing.getByRole("checkbox", { name: "Don't show again" }).uncheck();
         await activate("Continue to deployment");
+        await expect.poll(() => page.evaluate(() => localStorage.getItem("field-briefing-dismissed"))).toBe(null);
         await expect(page.getByLabel("Objective control", { exact: true })).toContainText("Unclaimed");
         await activate(/1\. Line infantry/);
         const position = await coordinate(page, 21, 12.8);
@@ -526,11 +539,20 @@ for (const mobile of [false, true]) {
         await expect(page.getByText(/After-action report/)).toBeVisible();
         await page.evaluate(() => {
           localStorage.removeItem("field-briefing-dismissed");
-          sessionStorage.removeItem("field-briefing-seen");
         });
         await activate("Watch Replay");
         await expect(page.getByLabel("Replay position")).toBeVisible();
         await expect(briefing).toBeHidden();
+        await activate("Menu");
+        await activate("Report");
+        await activate("Rematch");
+        await expect(briefing).toBeVisible();
+        await activate("Continue to deployment");
+        const newBattle = await context.newPage();
+        await newBattle.addInitScript(() => sessionStorage.setItem("field-briefing-seen", "true"));
+        await newBattle.goto("/field-command.html?quick=1");
+        await expect(newBattle.getByRole("dialog", { name: "Battle briefing" })).toBeVisible();
+        await newBattle.close();
       } finally { await context.close(); }
     });
 }
