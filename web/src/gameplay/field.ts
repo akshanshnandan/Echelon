@@ -30,6 +30,7 @@ export const active = (unit: Unit) => unit.alive > 0 && !unit.routing;
 export const dimensions = (size: Size) => ({ width: size === 4 ? 108 : size === 8 ? 128 : 152, height: size === 4 ? 64 : size === 8 ? 83 : 106 });
 export const centerOf = (size: Size) => ({ x: dimensions(size).width / 2, y: dimensions(size).height / 2 });
 export const holdSeconds = (size: Size) => size === 4 ? 85 : size === 8 ? 110 : 135;
+export const battleLimitSeconds = (size: Size) => size === 4 ? 175 : size === 8 ? 210 : 255;
 
 export function validSetup(setup: Setup) {
   return !!setup && sizes.includes(setup.size) && Number.isInteger(setup.budget) &&
@@ -253,7 +254,7 @@ export class Field {
     frame.objective = blueOn === redOn ? null : blueOn ? "blue" : "red";
     if (frame.objective) frame.control[frame.objective]++;
     const holdTicks = holdSeconds(this.setup.size) / stepSeconds;
-    const limit = (this.setup.size === 4 ? 175 : this.setup.size === 8 ? 210 : 255) / stepSeconds;
+    const limit = battleLimitSeconds(this.setup.size) / stepSeconds;
     if (!blue.length || !red.length) frame.result = { winner: blue.length ? "blue" : red.length ? "red" : null, reason: "Army broken" };
     else if (frame.objective && frame.control[frame.objective] >= holdTicks) frame.result = { winner: frame.objective, reason: "Crossroads secured" };
     else if (frame.tick >= limit) {

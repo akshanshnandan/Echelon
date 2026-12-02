@@ -164,3 +164,31 @@ html,body { background: #111721; color: var(--hq-parchment); }
   .recruitment { width: calc(100% - 24px); }
   .field-camera button { padding-inline: 7px; }
 }
+
+.recruit-steps { display: flex; flex-wrap: wrap; gap: .3rem 2rem; margin: .15rem 0 .65rem; padding-left: 1.3rem; color: var(--hq-muted); }
+.recruit-steps a { text-underline-offset: .2em; }
+.recruit-start, .recruit-limits { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: .35rem 0; }
+.recruit-limits { padding: .35rem .6rem; border: 1px solid var(--hq-rule); background: #20242d; }
+.recruit-notice { min-height: 1.5em; color: #e8d7ac; }
+.recruit-notice[data-error] { padding: .28rem .55rem; border-inline-start: 3px solid #f2ab9b; color: #ffe2d9; background: #422a32; }
+details.recruit-intelligence { display: block; }
+.recruit-intelligence summary { cursor: pointer; width: fit-content; }
+.recruit-intelligence[open] > :not(summary) { display: inline-block; margin-inline-end: .8rem; }
+.battle-briefing-dialog { max-width: min(42rem, calc(100vw - 1.5rem)); }
+.battle-briefing-dialog h2 { margin-bottom: .35rem; }
+.battle-briefing-dialog h2:focus { outline: none; }
+.battle-briefing-dialog p { margin: .55rem 0; line-height: 1.4; }
+.briefing-plan { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; align-items: center; gap: .9rem; }
+.briefing-plan figure { margin: 0; font-size: .85rem; text-align: center; }
+.briefing-blue { color: #234c69; }
+.briefing-red { color: #792a24; }
+.briefing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-top: .8rem; }
+.briefing-actions button:first-child { background: #5a3438; }
+@media (max-width: 510px) {
+  .recruit-feedback { position: sticky; top: 0; z-index: 2; background: #1b202b; }
+  .recruit-steps { gap: .15rem 1.6rem; font-size: .85rem; }
+  .briefing-plan { display: block; }
+  .briefing-plan figure { float: right; width: 7.5rem; margin: 0 0 .25rem .6rem; }
+  .briefing-actions label { flex-basis: 100%; }
+  .field-help { padding-inline: .35rem; }
+}

@@ -1,8 +1,8 @@
 import { playMenu } from "../MenuAudio";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { catalog, defaultSpeed, speeds } from "./catalog";
 import { EventCursor, FieldAudio } from "./audio";
-import { active, centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point, version } from "./field";
+import { active, battleLimitSeconds, centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point, version } from "./field";
 import { groundAt, maps, patches } from "./terrain";
 import { FieldBook, FieldChart } from "./PlayerManual";
 import { BattleRegiment, CommandIcon, mayRally, RegimentInspection, observedRange, chargeStatus } from "./BattleHud";
@@ -53,6 +53,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const observation = useRef<number | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   const manual = useRef<HTMLDialogElement>(null);
+  const briefing = useRef<HTMLDialogElement>(null);
+  const briefingTitle = useRef<HTMLHeadingElement>(null);
+  const [skipBriefing, setSkipBriefing] = useState(() => localStorage.getItem("field-briefing-dismissed") === "true");
   const [guidance, setGuidance] = useState(() => localStorage.getItem("field-guidance-dismissed") !== "true");
   const dismissGuidance = () => { localStorage.setItem("field-guidance-dismissed", "true"); setGuidance(false); };
   function observe(id?: number) {
@@ -91,6 +94,18 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const end = frames.length - 1;
   const current = session?.field.frame ?? frames[Math.floor(replayAt.current)];
   const phase = current.phase;
+  const goal = holdSeconds(size);
+  const center = centerOf(size);
+  const armedInCenter = current.units.filter(unit => active(unit) && distance(unit, center) < 10);
+  const contested = armedInCenter.some(unit => unit.side === "blue") && armedInCenter.some(unit => unit.side === "red");
+  const objective = current.objective === "blue" ? "You hold it" : current.objective === "red" ? "Opponent holds it"
+    : contested ? "Contested" : "Unclaimed";
+  const canOrder = current.units.some(unit => active(unit) && selected.current.includes(unit.id));
+  useLayoutEffect(() => {
+    if (replay || localStorage.getItem("field-briefing-dismissed") === "true" || sessionStorage.getItem("field-briefing-seen")) return;
+    briefing.current?.showModal();
+    briefingTitle.current?.focus({ preventScroll: true });
+  }, [replay]);
   const picked = current.units.filter(unit => unit.alive && selected.current.includes(unit.id));
   const selectedUnits = current.units.filter(unit => selected.current.includes(unit.id));
   const ground = map ? patches(size, map) : [];
@@ -143,7 +158,22 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     rerender();
   }
 
+  function openBriefing() {
+    if (running.current) setRunning(false);
+    setMenu(false);
+    briefing.current?.showModal();
+    briefingTitle.current?.focus({ preventScroll: true });
+  }
+
+  function closeBriefing() {
+    if (replay) return;
+    if (skipBriefing) localStorage.setItem("field-briefing-dismissed", "true");
+    else localStorage.removeItem("field-briefing-dismissed");
+    sessionStorage.setItem("field-briefing-seen", "true");
+  }
+
   function toggle() {
+    if (briefing.current?.open) return;
     if (session?.field.frame.phase === "deploy") return;
     audio.enable();
     if (replay && replayAt.current >= end) seek(0);
@@ -174,7 +204,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   }
 
   function issue(action: Action) {
-    if (!session) return false;
+    if (!session || briefing.current?.open) return false;
     audio.enable();
     const accepted = session.issue(action);
     setMessage(accepted ? "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
@@ -318,7 +348,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   useEffect(() => {
     function down(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : undefined;
-      if (manual.current?.open) return;
+      if (manual.current?.open || briefing.current?.open) return;
       if (event.key === "Escape") {
         if (event.repeat) return;
         if (presentationRef.current.clean) present({ clean: false });
@@ -409,14 +439,15 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <strong>{maps[map ?? "crossroads"]}</strong>
         <small><span>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Battle" : "Paused"}</span> · <span className="field-clock">{clock(current.tick)}</span></small>
       </div>
-      <div className="field-control" aria-label="Objective control" title={`Accumulate ${holdSeconds(size)} seconds of uncontested control`}>
-        <small>Control · {clock(holdSeconds(size) / stepSeconds)} to win</small>
+      <div className="field-control" aria-label="Objective control" title={`Only uncontested time inside the central circle counts. Hold for ${goal} seconds in total to win.`}>
+        <small>Objective: <b>{objective}</b></small>
         <div className="field-control-race">{(["blue", "red"] as const).map(side => <div key={side} className={`field-control-side ${side}`}>
-          <span>{side === "blue" ? "Blue" : "Red"} {clock(current.control[side])}</span>
-          <progress aria-label={`${side} objective control`} max={holdSeconds(size) / stepSeconds} value={current.control[side]} />
+          <span>{side === "blue" ? "You" : "Opponent"} {Math.floor(current.control[side] * stepSeconds)}/{goal}s</span>
+          <progress aria-label={`${side} objective control`} max={goal / stepSeconds} value={current.control[side]} />
         </div>)}</div>
       </div>
-      {!replay && phase === "deploy" ? <button className="field-primary" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
+      <button className="field-help" onClick={openBriefing}>Help</button>
+      {!replay && phase === "deploy" ? <button className="field-primary" title="Lock in your deployment and start the battle clock" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
       <select aria-label="Battle speed" value={pace.current} onChange={event => {
         pace.current = +event.target.value;
@@ -435,6 +466,26 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <button aria-expanded={mixer} onClick={() => setMixer(!mixer)}>Mix</button>
       <button aria-pressed={eventLog} onClick={() => setEventLog(!eventLog)}>Log</button>
       </aside>}
+      <dialog ref={briefing} className="war-dialog battle-briefing-dialog" aria-labelledby="field-briefing-title" onClose={closeBriefing}>
+        <h2 ref={briefingTitle} tabIndex={-1} id="field-briefing-title">Battle briefing</h2>
+        <div className="briefing-plan">
+          <figure><FieldChart size={size} map={map} units={current.units} /><figcaption>The center circle is the objective.</figcaption></figure>
+          <div>
+            <p><strong className="briefing-blue">Blue is your army.</strong> <strong className="briefing-red">Red is the opponent.</strong></p>
+            <p>Win by breaking the opposing army or controlling the central objective alone for <strong>{goal} seconds in total</strong>. The count pauses when both sides have troops fighting inside the circle.</p>
+            <p>At {battleLimitSeconds(size)} seconds, the side with more objective time wins. If tied, the side with more troops still fighting wins. If both are tied, the battle is a draw.</p>
+          </div>
+        </div>
+        <p><strong>Desktop.</strong> Select friendly formations, then right-click the ground to move or an enemy to attack. Press Space to pause and scroll to zoom.</p>
+        <p><strong>Touch.</strong> Tap a friendly regiment, tap Order, then tap its destination or target. Use Pause and the zoom buttons.</p>
+        <p>Troops attack automatically when an enemy is in range and their weapons are ready. Place your troops inside the blue zone during deployment. <strong>Begin Battle</strong> locks in deployment and starts the clock.</p>
+        <div className="briefing-actions">
+          <button onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>
+          <button onClick={() => manual.current?.showModal()}>Full Field Manual</button>
+          {!replay && <label><input type="checkbox" checked={skipBriefing}
+            onChange={event => setSkipBriefing(event.target.checked)} /> Skip automatic briefings</label>}
+        </div>
+      </dialog>
       <dialog ref={manual} className="war-dialog" aria-label="Field Manual">
         <button className="war-dialog-close" onClick={() => manual.current?.close()}>Close</button><FieldBook tactical={stream.version === version3} />
       </dialog>
@@ -488,7 +539,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <span className="field-mouse-hint">Right-click inside the blue zone to move. Right-drag to set facing.</span>
           <span className="field-touch-hint">Tap Order, then tap inside the blue zone. Drag to set facing.</span>
         </>
-          : "Select a blue formation to reposition it, or begin battle."}
+          : "Select a blue formation to reposition it. Begin Battle starts the clock."}
         <button aria-label="Dismiss battle guidance" onClick={dismissGuidance}>Dismiss</button>
       </aside>}
       {guidance && phase === "battle" && current.tick < 45 && !tutorial && !replay &&
@@ -520,10 +571,10 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <section className="battle-roster-section" aria-label="Formation orders">
         <div className="field-orderbar">
           <button onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
-          <button title="Move or assign an attack (O)" aria-label="Order" aria-pressed={orderMode === "move"}
-            disabled={!picked.some(unit => !unit.routing)} onClick={() => selectOrder("move")}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
-          <button title="Choose an enemy to attack" aria-pressed={orderMode === "attack"}
-            disabled={phase !== "battle" || !picked.some(unit => !unit.routing)} onClick={() => selectOrder("attack")}><CommandIcon command="attack" />Attack</button>
+          <button title={canOrder ? "Move or assign an attack (O)" : "Select a friendly formation that can still fight."} aria-label="Order" aria-pressed={orderMode === "move"}
+            disabled={!canOrder} onClick={() => selectOrder("move")}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
+          <button title={phase === "deploy" ? "Begin the battle before attacking." : canOrder ? "Choose an enemy to attack" : "Select a friendly formation that can still fight."} aria-pressed={orderMode === "attack"}
+            disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("attack")}><CommandIcon command="attack" />Attack</button>
           {tactical && <>
             <button title={chargeReason || "Choose an enemy to charge (C)"} aria-pressed={orderMode === "charge"} aria-keyshortcuts="C" disabled={!!chargeReason}
               onClick={() => selectOrder("charge")}><CommandIcon command="charge" />Charge</button>
@@ -531,9 +582,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
               onClick={() => selectOrder("withdraw")}><CommandIcon command="withdraw" />Retreat</button>
           </>}
           <button title="Queue the next order (Shift)" aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
-          <button title="Cancel queued orders" disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
+          <button title={picked.some(unit => unit.orders.length) ? "Cancel queued orders" : "Select a formation with a pending order."} disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
             onClick={() => issue({ type: "cancel", ids: selected.current })}><CommandIcon command="stop" />Stop</button>
-          <button title="Rally routed troops when clear of enemies" disabled={!picked.some(unit => mayRally(unit, current))}
+          <button title="Select a routed formation clear of enemies. Each formation can rally once." disabled={!picked.some(unit => mayRally(unit, current))}
             onClick={() => issue({ type: "rally", ids: selected.current })}><CommandIcon command="rally" />Rally</button>
         </div>
         <div className="field-roster">{current.units.filter(unit => unit.side === "blue").map((unit, index) =>

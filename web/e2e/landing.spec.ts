@@ -41,5 +41,6 @@ test("mobile landing keeps play and the accessible trailer within the viewport",
   expect(metadata.captions).toBe(1);
   await page.getByRole("button", {name:"Close", exact:true}).click();
   await page.getByRole("link", {name:"Quick Battle",exact:true}).click();
+  await page.getByRole("button", {name:"Continue to deployment"}).click();
   await expect(page.getByRole("button", {name:"Begin Battle"})).toBeVisible();
 });

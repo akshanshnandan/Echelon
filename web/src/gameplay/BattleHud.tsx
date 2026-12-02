@@ -51,10 +51,10 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
   return <div className="regiment-inspection" data-army={unit.side}>
     <strong>{info.spec.name}</strong>
     <small>{unit.side === "red" ? "Enemy observation · " : ""}{info.spec.role}</small>
-    <span>{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
+    <span title="Fit troops can still fight. Morale measures resolve, and ammunition is the supply of shots left.">{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
     {(info.activity || info.reload > 0) && <span>{[info.activity, info.reload > 0 ? `Ready in ${info.reload.toFixed(1)}s` : ""].filter(Boolean).join(" · ")}</span>}
-    {info.reading.stamina !== null && <span>{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
-    <span>{info.minimum ? `${info.minimum}–` : ""}{info.maximum} range{info.reading.movementModifier !== null ? ` · ${Math.round(info.reading.movementModifier * 100)}% base pace` : ""}</span>
+    {info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
+    <span title="Attack distance in field units. Artillery may also have a minimum range. Base pace excludes terrain and charges.">{info.minimum ? `${info.minimum}–` : ""}{info.maximum} range{info.reading.movementModifier !== null ? ` · ${Math.round(info.reading.movementModifier * 100)}% base pace` : ""}</span>
     {!brief && info.reload > 0 && <progress aria-label="Reload progress"
       value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
     {!brief && <>

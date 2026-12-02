@@ -1,6 +1,6 @@
 import { artillery, catalog, mounted, type Size } from "./catalog";
 import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "./field";
-import { maps as mapNames, patches, type MapId } from "./terrain";
+import { patches, type MapId } from "./terrain";
 import { rulesV2 } from "./rules-v2";
 import { noise, type Fallen } from "./effects";
 
@@ -219,10 +219,15 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.setLineDash([0.35, 0.45]);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font = "1.1px Georgia";
+  ctx.font = "bold 1.5px Georgia";
   ctx.textAlign = "center";
   ctx.fillStyle = shade;
-  if (!clean) ctx.fillText(map ? mapNames[map].toUpperCase() : "C R O S S R O A D S", center.x, center.y - 10.8);
+  if (!clean) {
+    ctx.strokeStyle = "#1b201b";
+    ctx.lineWidth = .26;
+    ctx.strokeText("CENTRAL OBJECTIVE", center.x, center.y - 10.8);
+    ctx.fillText("CENTRAL OBJECTIVE", center.x, center.y - 10.8);
+  }
   const line = (a: Point, b: Point) => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   };
