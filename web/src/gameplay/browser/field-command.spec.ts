@@ -3,6 +3,12 @@ import { readFile } from "node:fs/promises";
 
 function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
 
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!testInfo.tags.includes("@beginner")) {
+    await page.addInitScript(() => sessionStorage.setItem("field-briefing-seen", "true"));
+  }
+});
+
 test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
   await page.addInitScript(() => {
     const connect = AudioNode.prototype.connect;
@@ -170,6 +176,7 @@ test("uses touch selection, deployment and training at a phone viewport", async 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.goto(new URL("/field-command.html", baseURL).href);
   await page.getByRole("button", { name: "Field Training" }).tap();
+  await page.getByRole("button", { name: "Continue to deployment" }).tap();
   expect(await page.locator(".field-roster button").first().evaluate(button => {
     const label = button.querySelector("span:not([aria-hidden])")!;
     return label.getBoundingClientRect().right <= button.getBoundingClientRect().right;
@@ -425,3 +432,105 @@ test("recruits an asymmetric v3 army and verifies charge and withdrawal playback
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();
 });
+
+for (const mobile of [false, true]) {
+  test(`first-time recruitment and briefing on ${mobile ? "mobile" : "desktop"}`, { tag: "@beginner" },
+    async ({ browser, baseURL }, testInfo) => {
+      const context = await browser.newContext({ baseURL, viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+        hasTouch: mobile, isMobile: mobile });
+      const page = await context.newPage();
+      await page.clock.install();
+      try {
+        await page.goto("/field-command.html");
+        await reducePaintFrequency(page);
+        const action = (name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
+        const activate = async (name: string | RegExp) => mobile ? action(name).tap() : action(name).click();
+        const alert = page.locator(".recruit-notice [role=alert]");
+        const status = page.locator(".recruit-notice [role=status]");
+        const pike = /Pikemen, Stops mounted charges/;
+        const siege = /Heavy artillery, Siege fire/;
+        await expect(page.getByRole("list", { name: "Battle setup steps" })).toBeVisible();
+        await expect(page.getByText(/Quick Battle gives you a starter army/)).toBeVisible();
+        await activate(pike);
+        await expect(alert).toContainText(/roster is full.*remove a regiment.*replace/i);
+        await activate("1. Line infantry");
+        await expect(page.getByText(/Replacing Line infantry/)).toBeVisible();
+        await activate(pike);
+        await expect(status).toHaveText("Replaced Line infantry with Pikemen.");
+        await activate("Remove formation 1: Pikemen");
+        await expect(status).toHaveText("Removed Pikemen.");
+        await activate("Clear");
+        await activate(siege);
+        await expect(status).toHaveText("Added Heavy artillery.");
+        await activate(siege);
+        await expect(alert).toHaveText("Artillery limit reached (1). Remove or replace an artillery regiment.");
+        await activate("Clear");
+        await activate(/Heavy cavalry, Shock/);
+        await activate(/Heavy cavalry, Shock/);
+        await activate(siege);
+        await expect(alert).toHaveText("You need 15 more crowns for this regiment.");
+        await expect(page.locator(".recruit-limits")).toContainText("150 crowns left");
+        await expect(alert).toBeInViewport();
+        await alert.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: testInfo.outputPath("recruitment.jpg"), quality: 85 });
+
+        if (mobile) {
+          await page.goto("/field-command.html?quick=1");
+          await reducePaintFrequency(page);
+        } else await activate("Quick Battle");
+        const briefing = page.getByRole("dialog", { name: "Battle briefing" });
+        await expect(briefing).toContainText("85 seconds in total");
+        await expect(briefing).toContainText("At 175 seconds");
+        await page.keyboard.press("Space");
+        await page.clock.runFor(600);
+        await expect(page.locator(".field-clock")).toHaveText("0:00");
+        await page.screenshot({ path: testInfo.outputPath("briefing.jpg"), quality: 85 });
+        await activate("Full Field Manual");
+        await expect(page.getByRole("dialog", { name: "Field Manual" })).toBeVisible();
+        await activate("Close");
+        await briefing.getByRole("checkbox", { name: "Skip automatic briefings" }).check();
+        if (mobile) await activate("Continue to deployment");
+        else await action("Continue to deployment").press("Enter");
+        await expect(briefing).toBeHidden();
+        await expect.poll(() => page.evaluate(() => localStorage.getItem("field-briefing-dismissed"))).toBe("true");
+        await expect(page.locator(".field-roster button")).toHaveCount(4);
+        const nextTab = await context.newPage();
+        await nextTab.goto("/field-command.html?quick=1");
+        await expect(nextTab.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+        await expect(nextTab.getByRole("dialog", { name: "Battle briefing" })).toBeHidden();
+        await nextTab.close();
+
+        await activate("Help");
+        await expect(briefing).toBeVisible();
+        await activate("Continue to deployment");
+        await expect(page.getByLabel("Objective control", { exact: true })).toContainText("Unclaimed");
+        await activate(/1\. Line infantry/);
+        const position = await coordinate(page, 21, 12.8);
+        if (mobile) {
+          await activate("Order");
+          await page.touchscreen.tap(position.x, position.y);
+        } else await page.mouse.click(position.x, position.y, { button: "right" });
+        await expect(page.getByText(/inside the blue zone, clear/)).toHaveCount(0);
+        await page.getByLabel("Battle speed").selectOption("4");
+        await activate("Begin Battle");
+        await page.clock.runFor(900);
+        await activate("Help");
+        const time = await page.locator(".field-clock").textContent();
+        await page.clock.runFor(3000);
+        await expect(page.locator(".field-clock")).toHaveText(time!);
+        await activate("Return to battlefield");
+        await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+        await page.screenshot({ path: testInfo.outputPath("battlefield.jpg"), quality: 85 });
+        await activate("Play");
+        await page.clock.runFor(57_000);
+        await expect(page.getByText(/After-action report/)).toBeVisible();
+        await page.evaluate(() => {
+          localStorage.removeItem("field-briefing-dismissed");
+          sessionStorage.removeItem("field-briefing-seen");
+        });
+        await activate("Watch Replay");
+        await expect(page.getByLabel("Replay position")).toBeVisible();
+        await expect(briefing).toBeHidden();
+      } finally { await context.close(); }
+    });
+}

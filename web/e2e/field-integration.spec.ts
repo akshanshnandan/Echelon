@@ -8,6 +8,7 @@ test("links the production Field Command entry from home, setup and replays", as
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/");
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", "https://playechelon.org/launch/echelon-og.jpg");
   await page.getByRole("link", { name: "Quick Battle", exact: true }).click();
+  await page.getByRole("button", { name: "Continue to deployment" }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
   await page.goBack();
   await page.getByRole("link", { name: "Play Battle" }).click();
@@ -53,6 +54,7 @@ test("uses the main site's consent choice for Field Command", async ({ page }) =
     await route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, json: { status: 1 } });
   });
   await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Continue to deployment" }).click();
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
