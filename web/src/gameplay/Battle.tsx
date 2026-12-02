@@ -102,7 +102,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     : contested ? "Contested" : "Unclaimed";
   const canOrder = current.units.some(unit => active(unit) && selected.current.includes(unit.id));
   useLayoutEffect(() => {
-    if (replay || localStorage.getItem("field-briefing-dismissed") === "true" || sessionStorage.getItem("field-briefing-seen")) return;
+    if (replay || localStorage.getItem("field-briefing-dismissed") === "true") return;
     briefing.current?.showModal();
     briefingTitle.current?.focus({ preventScroll: true });
   }, [replay]);
@@ -169,7 +169,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     if (replay) return;
     if (skipBriefing) localStorage.setItem("field-briefing-dismissed", "true");
     else localStorage.removeItem("field-briefing-dismissed");
-    sessionStorage.setItem("field-briefing-seen", "true");
   }
 
   function toggle() {
@@ -483,7 +482,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <button onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>
           <button onClick={() => manual.current?.showModal()}>Full Field Manual</button>
           {!replay && <label><input type="checkbox" checked={skipBriefing}
-            onChange={event => setSkipBriefing(event.target.checked)} /> Skip automatic briefings</label>}
+            onChange={event => setSkipBriefing(event.target.checked)} /> Don't show again</label>}
         </div>
       </dialog>
       <dialog ref={manual} className="war-dialog" aria-label="Field Manual">

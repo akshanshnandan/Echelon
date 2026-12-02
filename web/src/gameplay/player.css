@@ -192,3 +192,58 @@ details.recruit-intelligence { display: block; }
   .briefing-actions label { flex-basis: 100%; }
   .field-help { padding-inline: .35rem; }
 }
+
+.recruitment { font-size: 16px; padding-bottom: 2rem; }
+.recruitment :is(small, figcaption, .recruit-slot, .recruit-tools summary) { font-size: .875em; }
+.recruitment button { min-height: 44px; }
+.army-entry { padding: 1rem; background: #20242d; border: 3px double var(--hq-rule) !important; }
+.army-entry h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.army-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-block: .8rem 1rem; }
+.army-paths > section + section { border-inline-start: 1px solid var(--hq-rule); padding-inline-start: 1.25rem; }
+.army-paths h2 { margin: 0; }
+.army-paths p { margin: .4rem 0 .7rem; }
+.custom-army:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .42fr); gap: 1.1rem; align-items: start; }
+.army-builder { min-width: 0; }
+.army-settings { padding: .8rem; border: 1px solid var(--hq-rule); background: #20242d; margin-bottom: 1rem; }
+.army-settings h2 { margin-bottom: .45rem; }
+.recruitment .recruit-roster { position: sticky; top: 1rem; bottom: auto; margin: 0; max-height: calc(100dvh - 2rem); overflow: auto; }
+.recruitment .recruit-roster h2 { font-size: 1.55rem; }
+.recruitment .recruit-lineup { display: flex; flex-wrap: wrap; }
+.recruitment .recruit-limits { gap: .25rem .7rem; font-size: .9em; }
+.recruitment .recruit-roster-footer { font-size: .9em; }
+.recruit-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .4rem .75rem; }
+.recruitment .recruit-tabs [aria-selected=true] { background: #563239 !important; border-color: #efcc8b; }
+.recruitment .recruit-card-row:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+.recruitment .recruit-card-row[hidden] { display: none; }
+.recruitment article.recruit-card { background: #20242d; padding: 0; }
+.recruitment .recruit-card > img { height: clamp(10rem, 21vw, 15rem); max-height: none; object-position: center 12%; }
+.regiment-card-content { padding: .75rem; }
+.recruitment .regiment-card-content :is(h3,p) { margin: 0 0 .5rem; }
+.regiment-card-content p { line-height: 1.45; }
+.regiment-card-content details { font-size: .875em; margin-top: .6rem; }
+.regiment-card-content summary { cursor: pointer; }
+.recruitment .recruit-notice { margin-top: .4rem; }
+.recruitment .recruit-tools { margin-top: 1rem; }
+@media (max-width: 780px) {
+  .custom-army:not([hidden]) { display: block; }
+  .recruitment .recruit-roster { position: static; max-height: none; margin-top: 1rem; }
+  .recruitment .recruit-feedback { top: 0; z-index: 2; }
+}
+@media (max-width: 480px) {
+  .army-paths { grid-template-columns: 1fr; gap: 1rem; }
+  .army-paths > section + section { border-inline-start: 0; border-top: 1px solid var(--hq-rule); padding: .8rem 0 0; }
+  .recruitment .recruit-card-row:not([hidden]) { grid-template-columns: 1fr; }
+}
+
+.mobile-army-summary { display: none; }
+@media (max-width: 780px) {
+  .mobile-army-summary { display: block; margin: 0; padding: .45rem; font-size: .875em; }
+}
+
+.army-entry-compact { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .85rem; }
+.army-entry-compact h1 { margin-inline-end: auto; }
+.army-entry-compact .field-actions { margin: 0; }
+
+.army-map-preview { margin-top: .55rem; font-size: .875em; }
+.army-map-preview summary { cursor: pointer; }
+.army-map-preview .field-chart { margin: .45rem 0 0; }
