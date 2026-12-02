@@ -14,7 +14,12 @@ test("homepage shows gameplay and routes to Arena and research", async ({page}) 
   await page.getByRole("button", {name:"AI Arena"}).click();
   await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
   await page.getByRole("button", {name:"Research"}).click();
-  await expect(page.getByRole("img", {name:/Development score/})).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", {name:"Can AI learn to command an army?"})).toBeVisible();
+  const study = page.locator("section.research-view").filter({
+    has: page.getByRole("heading", {name:"Can AI learn from the result alone?"}),
+  });
+  await study.getByText("Technical Details", {exact:true}).click();
+  await expect(study.getByRole("img", {name:/Development score/})).toBeVisible({ timeout: 15_000 });
 });
 
 test("mobile landing keeps play and the accessible trailer within the viewport", async ({page}) => {

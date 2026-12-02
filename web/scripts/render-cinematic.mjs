@@ -25,12 +25,16 @@ try {
     const { hasSound, makeSound } = await import("/src/gameplay/sounds.ts");
     const recording = readRecording(text);
     const { events, frames, setup } = recording;
-    const contact = events.find(event => event.type === "volley" || event.type === "cannon")?.tick;
+    if (recording.version !== "field-command-v3" || setup.size !== 15) throw new Error("Expected a verified v3 grand battle");
+    const cannon = events.find(event => event.type === "cannon" && event.tick > (events.find(first => first.type === "volley")?.tick ?? 0));
+    const charge = events.find(event => event.type === "charge");
+    const contact = cannon?.tick;
     const route = events.find(event => event.type === "route")?.tick;
-    if (contact === undefined || route === undefined) throw new Error("The recording needs engagement and routing events");
+    if (contact === undefined || !cannon.point || !charge?.point || route === undefined) throw new Error("The recording needs engagement and routing events");
     const scenes = [
       { name: "march", start: Math.max(5, contact - 43), seconds: 3.5, zoom: 1.25, pace: 1.8 },
-      { name: "contact", start: Math.max(0, contact - 3), seconds: 5.2, zoom: 2, pace: 1.55 },
+      { name: "contact", start: Math.max(0, contact - 1), seconds: 5.2, zoom: 2.2, pace: 1.55, focus: cannon.point },
+      { name: "charge", start: Math.max(0, charge.tick - 6), seconds: 4.0, zoom: 3.35, pace: 1.26, focus: charge.point, focusUnit: charge.unit },
       { name: "breaking", start: Math.max(contact, route - 7), seconds: 6.7, zoom: 2.4, pace: 1.65 },
       { name: "climax", start: route + 38, seconds: 5.4, zoom: 2.62, pace: 1.9 },
     ];
@@ -47,6 +51,11 @@ try {
       const recent = events.filter(event => event.tick <= tick && event.tick >= tick - effectWindow).slice(-effectLimit);
       if (i % 20 === 0) {
         destination = { ...cinematicTarget(setup.size, frame, recent), zoom: scene.zoom };
+        const focus = frame.units[scene.focusUnit] ?? (i < 60 ? scene.focus : undefined);
+        if (focus) {
+          destination.x = center.x - focus.x;
+          destination.y = center.y - focus.y;
+        }
         if (scene.name === "march") {
           const team = frame.units.filter(unit => unit.side === "blue" && unit.alive);
           destination.x = clamp(center.x - 16 - team.reduce((sum, unit) => sum + unit.x, 0) / team.length, -24, 24);
@@ -105,7 +114,7 @@ try {
     };
     return scenes;
   }, await readFile(resolve(folder, "recording.json"), "utf8"));
-  for (const scene of scenes) {
+  for (const scene of scenes.filter(scene => !process.env.CINEMATIC_SCENE || scene.name === process.env.CINEMATIC_SCENE)) {
     const count = Math.round(scene.seconds * 30);
     for (let start = 0; start < count; start += 8) {
       const pictures = await page.evaluate(({ scene, start, count }) => Array.from({ length: Math.min(8, count - start) },

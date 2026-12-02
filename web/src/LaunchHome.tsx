@@ -28,7 +28,7 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy }: {
         <button onClick={() => open("settings")}>Settings</button>
       </nav>
     </section>
-    <button className="war-trailer" onClick={() => open("trailer")}>Watch trailer <span>0:27</span></button>
+    <button className="war-trailer" onClick={() => open("trailer")}>Watch trailer <span>0:35</span></button>
     <dialog className="war-dialog" ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : "Settings"}
       onClose={() => { dialog.current?.querySelector("video")?.pause(); setPanel(undefined); }}>
       <button className="war-dialog-close" onClick={() => dialog.current?.close()}>Close</button>

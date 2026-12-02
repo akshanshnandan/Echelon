@@ -1,3 +1,4 @@
+import { shareOrigin } from "../shareOrigin";
 import { useEffect, useState } from "react";
 import { artillery, catalog as catalogV1, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
@@ -10,7 +11,7 @@ import { rulesV2, version2 } from "./rules-v2";
 import { legalArmyV3, validSetupForVersion, version3 } from "./rules-v3";
 import { doctrine } from "./commander-v2";
 import { maps } from "./terrain";
-import { fieldMetric } from "./telemetry";
+import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
 import { MenuAudio } from "../MenuAudio";
 import "./field.css";
@@ -83,6 +84,7 @@ export function Game() {
     setSaved(next);
   }
   useEffect(() => () => audio.close(), [audio]);
+  useEffect(() => { fieldPageView(); }, []);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
   const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version3) => {
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
@@ -103,9 +105,7 @@ export function Game() {
   if (view === "report" && session) {
     const summary = report(session.field.setup, session.field.frame, session.field.events, session.recording.version);
     const share = async () => {
-      const url = new URL(location.href);
-      url.searchParams.delete("quick");
-      url.hash = "";
+      const url = new URL(location.pathname, shareOrigin(location.origin));
       url.searchParams.set("challenge", btoa(JSON.stringify({ version: session.recording.version, setup: session.field.setup })));
       setLink(url.href);
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
@@ -118,7 +118,7 @@ export function Game() {
         <a href="./">Return to Menu</a>
         <button onClick={() => setView("draft")}>Edit Army</button><button onClick={() => setView("replay")}>Watch Replay</button>
         <button onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
-        <button onClick={() => save("field-command-replay.json", session.recording)}>Download Replay</button>
+        <button onClick={() => { save("field-command-replay.json", session.recording); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
         <button onClick={() => void share()}>Share Challenge</button>
       </div>
       {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}

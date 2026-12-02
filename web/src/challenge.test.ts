@@ -12,6 +12,14 @@ describe("Command challenge links", () => {
     expect(parseChallenge(new URL(link).search)).toEqual({setup:{...setup,first_army:"Blue",deployment:"fixed",roster:[...roster]}});
   });
 
+  it("shares the official domain from Render and preserves local links", () => {
+    const challenge = challengeFromSetup(initialSetup, [...roster]);
+    expect(new URL(challengeLink(challenge, "https://echelon-browser.onrender.com", "/")).origin)
+      .toBe("https://playechelon.org");
+    expect(new URL(challengeLink(challenge, "http://localhost:5173", "/")).origin)
+      .toBe("http://localhost:5173");
+  });
+
   it("round trips the fixed trained opponent and rejects unsupported battle sizes", () => {
     for (const [code,id] of [["ppo_b_seed1","command-ppo-b-seed1-8k"],
       ["ppo_fixed_seed1_50k","command-ppo-fixed-seed1-50k"],
