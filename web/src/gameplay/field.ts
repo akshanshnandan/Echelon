@@ -6,14 +6,20 @@ export type Point = { x: number; y: number };
 export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
 export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard";
-  doctrine?: import("./rules-v4").TacticalDoctrine };
+  doctrine?: import("./rules-v4").TacticalDoctrine;
+  generated?: import("./battlefield-generator").GeneratedBattlefield;
+  mode?: import("./rules-v5").BattleMode;
+  blueFaction?: import("./factions").FactionId; redFaction?: import("./factions").FactionId;
+  blueSpecial?: (import("./factions").SpecialRegimentId | null)[];
+  redSpecial?: (import("./factions").SpecialRegimentId | null)[] };
 export type Order = { point: Point; facing?: number; target?: number; pace?: number };
 export type Action =
   | { type: "begin" }
   | { type: "deploy" | "order"; ids: number[]; point: Point; facing?: number; target?: number; queue?: boolean }
   | { type: "cancel" | "rally"; ids: number[] }
   | import("./rules-v3").TacticalAction
-  | import("./rules-v4").ExperimentalAction;
+  | import("./rules-v4").ExperimentalAction
+  | import("./rules-v5").TacticalOrderV5;
 export type Event = { id: number; tick: number; type: string; unit?: number; target?: number; point?: Point; killed?: number; wounded?: number };
 export type Unit = Point & {
   id: number; side: Side; kind: UnitKind; facing: number; alive: number; killed: number; wounded: number;
@@ -23,16 +29,19 @@ export type Unit = Point & {
 export type Frame = {
   tick: number; units: Unit[]; phase: "deploy" | "battle" | "result";
   objective: Side | null; control: Record<Side, number>; result?: { winner: Side | null; reason: string };
+  objectives?: (Side | null)[];
+  defenseBudget?: Record<Side, number>;
 };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const quantize = (n: number) => Math.round(n * 1_000_000) / 1_000_000;
 export const heading = (a: Point, b: Point) => quantize(Math.atan2(b.y - a.y, b.x - a.x));
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 export const active = (unit: Unit) => unit.alive > 0 && !unit.routing;
-export const dimensions = (size: Size) => ({ width: size === 4 ? 108 : size === 8 ? 128 : 152, height: size === 4 ? 64 : size === 8 ? 83 : 106 });
+export const dimensions = (size: Size) => ({ width: size === 4 ? 108 : size === 8 ? 128 : size === 15 ? 152 : 190,
+  height: size === 4 ? 64 : size === 8 ? 83 : size === 15 ? 106 : 130 });
 export const centerOf = (size: Size) => ({ x: dimensions(size).width / 2, y: dimensions(size).height / 2 });
-export const holdSeconds = (size: Size) => size === 4 ? 85 : size === 8 ? 110 : 135;
-export const battleLimitSeconds = (size: Size) => size === 4 ? 175 : size === 8 ? 210 : 255;
+export const holdSeconds = (size: Size) => size === 4 ? 85 : size === 8 ? 110 : size === 15 ? 135 : 180;
+export const battleLimitSeconds = (size: Size) => size === 4 ? 175 : size === 8 ? 210 : size === 15 ? 255 : 310;
 
 export function validSetup(setup: Setup) {
   return !!setup && sizes.includes(setup.size) && Number.isInteger(setup.budget) &&

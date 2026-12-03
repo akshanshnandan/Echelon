@@ -1,10 +1,12 @@
 import { dimensions, type Point, type Setup } from "./field";
+import { generateBattlefield, type GeneratedBattlefield } from "./battlefield-generator";
 
 export const maps = { crossroads: "Crossroads", orchard: "Orchard Vale" } as const;
 export type MapId = keyof typeof maps;
 export type Patch = Point & { rx: number; ry: number; kind: "woods" | "road" | "marsh" };
 
-export function patches(size: Setup["size"], map: MapId): Patch[] {
+export function patches(size: Setup["size"], map: MapId, generated?: GeneratedBattlefield): Patch[] {
+  if (generated) return generateBattlefield(size, generated);
   const { width, height } = dimensions(size);
   const specs: [number, number, number, number, Patch["kind"]][] = map === "orchard"
     ? [[0.5, 0.5, 0.48, 0.06, "road"], [0.25, 0.29, 0.13, 0.16, "woods"], [0.75, 0.71, 0.13, 0.16, "woods"],

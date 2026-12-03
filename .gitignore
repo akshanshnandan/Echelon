@@ -239,6 +239,7 @@ runs/
 Thumbs.db
 web/node_modules/
 web/dist/
+web/dist-local-preview/
 web/test-results/
 web/playwright-report/
 web/*.tsbuildinfo

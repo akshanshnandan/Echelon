@@ -10,9 +10,12 @@ import { commandV3 } from "./commander-v3";
 import { FieldV4 } from "./field-v4";
 import { commandV4 } from "./commander-v4";
 import { version4 } from "./rules-v4";
+import { FieldV5 } from "./field-v5";
+import { version5 } from "./rules-v5";
+import { commandV5 } from "./commander-v5";
 
 export type Recording = {
-  version: typeof version | typeof version2 | typeof version3 | typeof version4;
+  version: typeof version | typeof version2 | typeof version3 | typeof version4 | typeof version5;
   setup: Setup;
   actions: Field["actions"];
   frames: readonly Frame[];
@@ -24,7 +27,8 @@ export function advance(field: Field) {
   const cavalry = (field.frame.tick + 1) % 8 === 0 ? field.frame.units
     .filter(unit => mounted(unit.kind) && unit.alive && !unit.routing)
     .map(unit => ({ unit, x: unit.x, y: unit.y })) : [];
-  if (field instanceof FieldV4) commandV4(field, "red");
+  if (field instanceof FieldV5) commandV5(field, "red");
+  else if (field instanceof FieldV4) commandV4(field, "red");
   else if (field instanceof FieldV3) commandV3(field, "red");
   else if (field instanceof FieldV2) commandV2(field, "red");
   else command(field, "red");
@@ -84,7 +88,7 @@ export function report(setup: Setup, frame: Frame, events: readonly Event[], rul
 
 export function verify(setup: Setup, actions: Field["actions"], frames: readonly Frame[], events: readonly Event[], ruleset: Recording["version"] = version) {
   if (frames.at(-1)?.phase !== "result" || frames.length > 1276) return false;
-  const field = ruleset === version4 ? new FieldV4(setup) : ruleset === version3 ? new FieldV3(setup)
+  const field = ruleset === version5 ? new FieldV5(setup) : ruleset === version4 ? new FieldV4(setup) : ruleset === version3 ? new FieldV3(setup)
     : ruleset === version2 ? new FieldV2(setup) : new Field(setup);
   let index = 0;
   const apply = () => {
@@ -105,7 +109,8 @@ export function readRecording(text: string): Recording {
   try {
     const value: Recording = JSON.parse(text);
     if ((value.version === version || value.version === version2 || value.version === version3 ||
-        (import.meta.env.DEV && value.version === version4)) && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
+        ((import.meta.env.DEV || import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1") &&
+          (value.version === version4 || value.version === version5))) && Array.isArray(value.actions) && value.actions.length <= 20_000 &&
         Array.isArray(value.frames) && Array.isArray(value.events) &&
         verify(value.setup, value.actions, value.frames, value.events, value.version)) return value;
   } catch {

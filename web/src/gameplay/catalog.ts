@@ -11,7 +11,8 @@ export const catalog = {
 } as const;
 
 export type UnitKind = keyof typeof catalog;
-export type Size = 4 | 8 | 15;
+export type Size = 4 | 8 | 15 | 25;
+// Public and historical rulesets remain limited to these sizes.
 export const sizes: Size[] = [4, 8, 15];
 export const speeds = [0.1, 0.25, 0.5, 1, 2, 4];
 export const defaultSpeed = 0.25;

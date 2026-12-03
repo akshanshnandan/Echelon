@@ -3,9 +3,12 @@ import { stepSeconds, validSetup, type Point, type Setup, type Unit } from "./fi
 import { rulesV2, version2 } from "./rules-v2";
 import { version } from "./field";
 import { version4 } from "./rules-v4";
+import { version5 } from "./rules-v5";
+import { validateBattlefield } from "./battlefield-generator";
+import { validFactions } from "./factions";
 
 export const version3 = "field-command-v3";
-export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4;
+export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4 | typeof version5;
 export type Activity = "holding" | "marching" | "engaging" | "reloading" | "charging" |
   "withdrawing" | "exhausted" | "routing";
 export type TacticalAction =
@@ -39,9 +42,24 @@ export function validSetupV3(setup: Setup): boolean {
 }
 
 export function validSetupForVersion(setup: Setup, ruleset: FieldVersion): boolean {
-  return ruleset === version4 ? validSetupV3(setup) &&
+  return ruleset === version5 ? validSetupV5(setup) :
+    ruleset === version4 ? validSetupV3(setup) &&
     [undefined, "aggressive", "balanced", "defensive"].includes(setup.doctrine)
     : ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
+}
+
+export function validSetupV5(setup: Setup): boolean {
+  const legal = (army: readonly UnitKind[]) => Array.isArray(army) && army.length >= 1 && army.length <= setup.size &&
+    army.every(kind => Object.hasOwn(catalog, kind)) &&
+    army.reduce((sum: number, kind: UnitKind) => sum + catalog[kind].cost, 0) <= setup.budget &&
+    army.filter(artillery).length <= Math.ceil(setup.size / 4);
+  return !!setup && [4, 8, 15, 25].includes(setup.size) && Number.isInteger(setup.budget) &&
+    setup.budget >= setup.size * 80 && setup.budget <= setup.size * 165 &&
+    ["Cadet", "Officer", "Veteran"].includes(setup.difficulty) && legal(setup.blue) && legal(setup.red) &&
+    [undefined, "aggressive", "balanced", "defensive"].includes(setup.doctrine) &&
+    [undefined, "classic", "multiple", "elimination"].includes(setup.mode) &&
+    validFactions(setup) &&
+    (!setup.generated || validateBattlefield(setup.size, setup.generated));
 }
 
 export type UnitInspection = Readonly<{
@@ -58,7 +76,7 @@ export function inspectUnit(unit: Unit | UnitV3, ruleset: FieldVersion, tick: nu
   const ranged = unit.ammo > 0;
   const minimumRange = ranged && artillery(unit.kind) ? unit.kind === "siege" ? 9 : 6 : 0;
   const maximumRange = ranged || spec.ammo === 0 ? spec.range : 2.8;
-  const isV3 = ruleset === version3 || ruleset === version4;
+  const isV3 = ruleset === version3 || ruleset === version4 || ruleset === version5;
   const v3 = isV3 ? unit as UnitV3 : null;
   return Object.freeze({
     id: unit.id, side: unit.side, kind: unit.kind, personnel: unit.alive,

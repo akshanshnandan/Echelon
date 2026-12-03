@@ -1,6 +1,9 @@
 import { artillery, catalog, mounted, type Size } from "./catalog";
 import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "./field";
 import { patches, type MapId } from "./terrain";
+import type { GeneratedBattlefield } from "./battlefield-generator";
+import { factions } from "./factions";
+import type { UnitV5 } from "./rules-v5";
 import { rulesV2 } from "./rules-v2";
 import type { UnitV4 } from "./rules-v4";
 import { noise, type Fallen } from "./effects";
@@ -33,8 +36,8 @@ export function mapView(canvas: HTMLCanvasElement, size: Size, camera: Camera) {
 }
 
 const maps = new Map<string, HTMLCanvasElement>();
-function terrain(size: Size, map?: MapId) {
-  const key = `${size}:${map ?? "legacy"}`;
+function terrain(size: Size, map?: MapId, generated?: GeneratedBattlefield) {
+  const key = `${size}:${map ?? "legacy"}:${generated?.archetype ?? ""}:${generated?.seed ?? ""}`;
   const cached = maps.get(key);
   if (cached) return cached;
   const { width, height } = dimensions(size);
@@ -77,7 +80,7 @@ function terrain(size: Size, map?: MapId) {
     context.fillStyle = random() > 0.5 ? "#e6d5a521" : "#20281c33";
     context.fillRect(random() * width, random() * height, 0.06 + random() * 0.45, 0.09);
   }
-  if (map) for (const patch of [...patches(size, map)].reverse()) {
+  if (map) for (const patch of [...patches(size, map, generated)].reverse()) {
     context.save();
     context.beginPath();
     context.ellipse(patch.x, patch.y, patch.rx, patch.ry, 0, 0, Math.PI * 2);
@@ -127,9 +130,11 @@ export type Overlay = {
   reduced?: boolean;
   clean?: boolean;
   range?: { id: number; minimum: number; maximum: number; blocked: boolean };
+  chargeTargets?: { id: number; ready: boolean }[];
 };
 export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, frame: Frame, tick: number,
-  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim, fallen = [], reduced, clean, range }: Overlay, map?: MapId) {
+  events: readonly Event[], { selected, liveOrders, slots, blocked, box, aim, fallen = [], reduced, clean, range, chargeTargets }: Overlay, map?: MapId,
+  generated?: GeneratedBattlefield) {
   const view = mapView(canvas, size, camera);
   const { scale, left, top, bounds } = view;
   if (!scale) return;
@@ -146,7 +151,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.translate(left, top);
   ctx.scale(scale, scale);
   const { width, height } = dimensions(size);
-  ctx.drawImage(terrain(size, map), 0, 0, width, height);
+  ctx.drawImage(terrain(size, map, generated), 0, 0, width, height);
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, width, height);
@@ -213,6 +218,16 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   }
   const shade = frame.objective === "blue" ? "#b8deef" : frame.objective === "red" ? "#ffc0a7" : "#f4e3ae";
   const center = centerOf(size);
+  if (frame.objectives?.length === 3) {
+    for (const [index, owner] of frame.objectives.entries()) {
+      const y = center.y + height * (index - 1) * .22;
+      ctx.beginPath(); ctx.arc(center.x, y, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
+      ctx.lineWidth = .18; ctx.setLineDash([.45, .45]); ctx.stroke(); ctx.setLineDash([]);
+      if (!clean) { ctx.font = "bold 1.5px Georgia"; ctx.textAlign = "center"; ctx.fillStyle = ctx.strokeStyle;
+        ctx.fillText(`POINT ${index + 1}`, center.x, y - 8.8); }
+    }
+  } else if (frame.objectives === undefined) {
   ctx.beginPath();
   ctx.arc(center.x, center.y, 10, 0, Math.PI * 2);
   ctx.strokeStyle = shade;
@@ -229,11 +244,21 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.strokeText("CENTRAL OBJECTIVE", center.x, center.y - 10.8);
     ctx.fillText("CENTRAL OBJECTIVE", center.x, center.y - 10.8);
   }
+  }
   const line = (a: Point, b: Point) => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   };
   for (const unit of frame.units) {
     if (!unit.alive) continue;
+    const chargeMark = chargeTargets?.find(target => target.id === unit.id);
+    if (chargeMark) {
+      ctx.save();
+      ctx.strokeStyle = chargeMark.ready ? "#f4d58d" : "#b8d8c7";
+      ctx.lineWidth = .25;
+      if (!chargeMark.ready) ctx.setLineDash([.55, .4]);
+      ctx.beginPath(); ctx.arc(unit.x, unit.y, 3.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     const picked = selected.includes(unit.id);
     if (picked) {
       ctx.strokeStyle = "#f6dfad99";
@@ -258,14 +283,23 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.rotate(unit.facing);
     if (map) ctx.scale(0.62, 0.62);
     const tactical = "formation" in unit ? unit as UnitV4 : null;
+    const faction = "faction" in unit ? factions[(unit as UnitV5).faction] : null;
+    const earthwork = faction && ((unit as UnitV5).entrenched || (unit as UnitV5).entrenchUntil > tick);
     ctx.fillStyle = unit.side === "blue" ? "#153641b9" : "#542a26b9";
     const body = tactical?.formation === "column" ? { x: -1.55, y: -1.05, w: 3.1, h: 2.1 }
       : tactical?.formation === "square" ? { x: -1.15, y: -1.15, w: 2.3, h: 2.3 }
       : { x: -1.1, y: -1.65, w: 2.2, h: 3.3 };
     ctx.fillRect(body.x, body.y, body.w, body.h);
-    ctx.strokeStyle = picked ? "#fff0bb" : color;
+    ctx.strokeStyle = picked ? "#fff0bb" : faction?.color ?? color;
     ctx.lineWidth = picked ? 0.23 : 0.12;
     ctx.strokeRect(body.x, body.y, body.w, body.h);
+    if (earthwork) {
+      ctx.strokeStyle = (unit as UnitV5).entrenched ? "#d8b787" : "#a99c7b";
+      ctx.lineWidth = .2;
+      if (!(unit as UnitV5).entrenched) ctx.setLineDash([.3, .24]);
+      ctx.strokeRect(body.x - .42, body.y - .42, body.w + .84, body.h + .84);
+      ctx.setLineDash([]);
+    }
     if (tactical?.pendingFormation) {
       ctx.setLineDash([0.32, 0.2]);
       ctx.strokeRect(body.x - 0.25, body.y - 0.25, body.w + 0.5, body.h + 0.5);

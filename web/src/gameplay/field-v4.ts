@@ -10,10 +10,10 @@ const sectorRank: Record<Engagement, number> = { front: 0, flank: 1, rear: 2 };
 
 /** Experimental successor. Historical FieldV3 methods and recordings remain untouched. */
 export class FieldV4 extends FieldV3 {
-  override readonly version = version4 as typeof version4;
+  override readonly version: string = version4;
 
-  constructor(setup: Setup) {
-    super(setup);
+  constructor(setup: Setup, validator?: (setup: Setup) => boolean) {
+    super(setup, validator);
     for (const unit of this.frame.units as UnitV4[]) Object.assign(unit, {
       formation: "line", pendingFormation: null, formationUntil: 0,
       bayonetUntil: 0, bayonetReady: 0, bayonetTarget: null,

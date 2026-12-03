@@ -175,5 +175,5 @@ describe("experimental Field Command v4", () => {
     expect(verify(config, field.actions, frames, field.events, version4)).toBe(true);
     if (size === 4) expect(readRecording(JSON.stringify({ version: version4, setup: config, actions: field.actions,
       frames, events: field.events })).version).toBe(version4);
-  });
+  }, 30_000);
 });

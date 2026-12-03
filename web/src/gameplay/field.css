@@ -35,6 +35,16 @@ input[type="range"] { accent-color: var(--gold); }
 .field-formation-controls { display: inline-flex; align-items: center; gap: .2rem; padding-inline: .4rem;
   border-inline-start: 1px solid #65664b; }
 .field-formation-controls button { font-size: .78rem; }
+.field-tactics { position: relative; color: #f5e8ca; }
+.field-tactics summary { cursor: pointer; padding: .45rem .55rem; border: 1px solid #887956; border-radius: 2px; }
+.field-tactics[open] summary { color: #201b15; background: #e3c387; }
+.field-tactics-menu { position: absolute; left: 0; bottom: calc(100% + .4rem); z-index: 8;
+  display: flex; flex-direction: column; gap: .3rem; min-width: 9.5rem; padding: .4rem;
+  background: #202430; border: 1px solid #a78b58; box-shadow: 0 5px 14px #0a0f17a6; }
+.field-tactics-menu button { text-align: left; white-space: nowrap; }
+.field-groups { display: flex; align-items: center; justify-content: safe center; gap: .3rem; margin: .2rem 0;
+  overflow-x: auto; scrollbar-color: #a78b58 #202430; }
+.field-groups button { flex: none; min-height: 1.5rem; padding: .15rem .4rem; font-size: .69rem; }
 .field-title { display: grid; min-width: 6rem; line-height: 1.2; padding-inline: .25rem; }
 .field-title small { color: #bcb99f; }
 .field-hud .field-primary { margin-inline-start: auto; }
@@ -59,10 +69,18 @@ input[type="range"] { accent-color: var(--gold); }
 .field-battle[data-clean] { grid-template-rows: minmax(0, 1fr); }
 .field-battle[data-clean] :is(.field-hud, .field-dock, .field-stage > aside, .field-camera) { display: none; }
 .field-log { right: 0.5rem; top: 0.5rem; font-size: 0.86rem; }
+.field-log-brief { max-width: min(19rem, 43vw); font-size: .72rem; opacity: .92; pointer-events: none; }
+.field-log-brief b { color: #e3c387; }
 .field-lesson, .field-message { left: 0.6rem; max-width: min(32rem, 88%); }
 .field-lesson { top: 0.5rem; }
 .field-lesson b { display: block; color: var(--gold); }
 .field-message { bottom: 0.5rem; }
+.field-target-list { position: absolute; right: .6rem; bottom: 3.5rem; z-index: 3; display: flex; align-items: center;
+  gap: .35rem; max-width: min(78vw, 64rem); padding: .4rem; overflow-x: auto; color: #f5e8ca;
+  background: #22271ff2; border: 1px solid #a78b58; border-radius: 3px; }
+.field-target-list strong { flex: none; margin: 0 .35rem; font-size: .75rem; }
+.field-target-list button { flex: none; white-space: nowrap; }
+@media (max-width: 700px) { .field-target-list { left: .5rem; right: .5rem; bottom: 3.4rem; max-width: none; } }
 .field-inspector { color: #cbc3a7; }
 .field-roster { display: flex; width: 100%; overflow-x: auto; gap: 0.35rem; padding-top: 0.4rem; }
 .field-roster button { position: relative; flex: 0 0 auto; display: grid; grid-template-columns: 1.3rem auto; grid-template-rows: auto auto; text-align: left; white-space: nowrap; align-items: center; padding-bottom: .6rem; overflow: hidden; }

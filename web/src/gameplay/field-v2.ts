@@ -15,9 +15,9 @@ export class FieldV2 extends Field {
   protected override get slotSpacing() { return minimumGap; }
   readonly ground;
 
-  constructor(setup: Setup, flexible = false) {
+  constructor(setup: Setup, flexible = false, validator?: (setup: Setup) => boolean) {
     if (setup.map !== undefined && !Object.hasOwn(maps, setup.map)) throw new Error("Unknown battlefield");
-    super(setup, flexible ? validSetupV3 : undefined, flexible);
+    super(setup, validator ?? (flexible ? validSetupV3 : undefined), flexible);
     this.ground = patches(setup.size, setup.map ?? "crossroads");
   }
 

@@ -163,6 +163,10 @@ html,body { background: #111721; color: var(--hq-parchment); }
 @media (max-width: 440px) {
   .recruitment { width: calc(100% - 24px); }
   .field-camera button { padding-inline: 7px; }
+  .battle-roster-section .field-orderbar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-color: #a78b58 #202430; padding-bottom: .2rem; }
+  .battle-roster-section .field-orderbar > * { flex: none; }
+  .battle-command-deck > .regiment-inspection { max-height: 7rem; overflow-y: auto; }
+  .field-log-brief { max-width: 10rem; font-size: .67rem; }
 }
 
 .recruit-steps { display: flex; flex-wrap: wrap; gap: .3rem 2rem; margin: .15rem 0 .65rem; padding-left: 1.3rem; color: var(--hq-muted); }
@@ -170,7 +174,7 @@ html,body { background: #111721; color: var(--hq-parchment); }
 .recruit-start, .recruit-limits { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: .35rem 0; }
 .recruit-limits { padding: .35rem .6rem; border: 1px solid var(--hq-rule); background: #20242d; }
 .recruit-notice { min-height: 1.5em; color: #e8d7ac; }
-.recruit-notice[data-error] { padding: .28rem .55rem; border-inline-start: 3px solid #f2ab9b; color: #ffe2d9; background: #422a32; }
+.recruit-notice[data-error] { padding: .28rem .55rem; border: 1px solid #f2ab9b; color: #ffe2d9; background: #422a32; }
 details.recruit-intelligence { display: block; }
 .recruit-intelligence summary { cursor: pointer; width: fit-content; }
 .recruit-intelligence[open] > :not(summary) { display: inline-block; margin-inline-end: .8rem; }
