@@ -35,7 +35,7 @@ ffmpeg -framerate 6 -i runs/field-arena/phase35b/frames/%04d.png -f s16le -ar 44
 | Images | Baked directional frames with layered faces, shadows and smoke | Shared low-poly parts with directional lighting and a higher ceiling for camera work |
 | Frame costs | Canvas draw calls and depth sort scale with visible actors. Atlas misses cost more than warm frames. | One instanced troop mesh, but per-frame transforms and GPU upload still scale with visible parts. Software WebGL is especially expensive. |
 | Memory | Bounded CPU-side tile cache, plus a cached terrain bitmap per map object | Terrain texture, instance matrices and colors, geometry and driver allocation |
-| Compatibility | Canvas 2D and a dependency-free rendering path at runtime | Three.js 0.180.0 and a functional WebGL2 implementation |
+| Compatibility | Canvas 2D rendering, with the WebGL comparison module bundled into the local preview | Three.js 0.180.0 and a functional WebGL2 implementation |
 | Maintenance | Shared parts generate bitmap frames, so uniform or equipment changes have one source | The same part definitions support animated soldier transforms. Future rigged assets add pipeline work. |
 
 Canvas sprites are the primary prototype and fallback. Both renderers draw from the same representative formation actors and interpolate positions and angles between samples. The visual soldier count falls with personnel and zoom, capped by quality. The actor list is presentation data with no individual decision-making. Synthetic studies demonstrate square, column, line and interpolated transitions. In regular v3 replays a column is a display convention inferred from the existing movement activity, not an engine formation order. The renderers draw actual objective and terrain geometry. Woodland canopies, ground color and tracks are decorative within authoritative patches. Neither base map supplies authoritative river, bridge, building or elevation geometry.
@@ -57,5 +57,6 @@ See [raw frame times and JS heap samples](render-performance.json). JS heap was 
 - Same recorded moment in the [original renderer](captures/original.webp), [animated sprites](captures/sprites-engagement.webp) and [instanced WebGL](captures/webgl-engagement.webp).
 - [Infantry square study](captures/infantry-close.webp), [Crossroads terrain](captures/terrain.webp) and [synthetic 25v25 stress scene](captures/synthetic-25v25.webp).
 - [Decision analysis](captures/decision-analysis.webp), [tournament standings](captures/tournament.webp) and [mobile Arena](captures/mobile.webp).
+- [18-second Arena preview](captures/arena-preview.mp4), captured from the verified 15v15 replay with the original Echelon score.
 
 See the [controlled tournament report](BENCHMARK.md), [asset provenance](ASSETS.md) and [Arena methodology and future integration](INTEGRATION.md). Phase 35A’s [protocol and results](../field-arena/README.md) remain available separately.
