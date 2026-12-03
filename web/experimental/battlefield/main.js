@@ -221,8 +221,13 @@ window.previewBattlefield=(state)=>{
   theater.classList.toggle("cinema",state.cinema??false);
   zoom=state.zoom??1;tick=state.tick??tick;
   dest={x:state.x??map.width/2,y:state.y??map.height/2};
+  if(state.lockedCamera)camera={...dest};
   draw(performance.now());
 };
+// Offline promotional capture injects frames reproduced from a verified recording.
+// The viewer still reads snapshots and never advances the simulation.
+window.loadCinematicRecording=(recording,frames)=>processPayload({recording,frames});
+window.cinematicFrameAt=tick=>sample(record,tick);
 window.measureBattlefield=async state=>{
   window.previewBattlefield(state);
   const times=[], intervals=[];

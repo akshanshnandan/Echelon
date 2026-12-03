@@ -141,6 +141,14 @@ function smoke(ctx,e,scale, x,y){
   g.addColorStop(0,glow?"#fff0ba":"rgba(216,214,190,"+(.54*(1-e.age))+")");
   g.addColorStop(1,"#e0d4be00");
   ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+  if(!glow){
+    for(let i=0;i<3;i++){
+      const drift=(i-1)*radius*.48;
+      ctx.fillStyle=`rgba(214,218,205,${.09*(1-e.age)})`;
+      ctx.beginPath();ctx.ellipse(x+drift+e.age*scale*.4,y-radius*.15-i*radius*.16,
+        radius*(.34+i*.06),radius*.2,-.2,0,Math.PI*2);ctx.fill();
+    }
+  }
 }
 export function spriteRenderer(canvas){
   const ctx=canvas.getContext("2d");
@@ -158,7 +166,7 @@ export function spriteRenderer(canvas){
       const [sx,sy]=screen(actor.x,actor.y);
       if(sx < -50||sy < -50||sx > width+50||sy > height+50)continue;
       const direction=Math.round(actor.angle/(Math.PI/8));
-      const gait=Math.round(actor.gait);
+      const gait=Math.round(actor.gait*2)/2;
       const key=[actor.kind,actor.palette.coat,direction,gait,actor.standard,!!actor.fire,!!actor.recoil,pitch].join("/");
       if(!atlas.has(key)){
         const tile=document.createElement("canvas");
@@ -171,7 +179,7 @@ export function spriteRenderer(canvas){
         if(atlas.size>850)atlas.delete(atlas.keys().next().value);
       }
       ctx.fillStyle="#23302569";ctx.beginPath();ctx.ellipse(sx+scale*.11,sy,scale*(actor.kind==="heavy"||actor.kind==="light"?.59:.29),scale*.19,0,0,Math.PI*2);ctx.fill();
-      ctx.drawImage(atlas.get(key),sx-2*scale,sy-67/24*scale,4*scale,4*scale);
+      ctx.drawImage(atlas.get(key),sx-2*scale,sy-67/24*scale+actor.gait*scale*.055,4*scale,4*scale);
     }
     for(const e of visual.effects){ const [sx,sy]=screen(e.x+e.age, e.y-e.age);smoke(ctx,e,scale,sx,sy); }
   }
