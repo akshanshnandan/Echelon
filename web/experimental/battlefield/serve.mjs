@@ -1,0 +1,72 @@
+import { createServer } from "../../node_modules/vite/dist/node/index.js";
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const report = new URL("../../../docs/experimental-battlefield/benchmark.json", import.meta.url);
+const publish = process.argv.includes("--benchmark");
+let busy=false;
+const server = await createServer({ root, configFile:false, cacheDir:"node_modules/.vite-arena",
+  optimizeDeps:{noDiscovery:true,include:[]},
+  plugins:publish?[]:[{name:"local-arena",configureServer(vite){vite.middlewares.use(handleArena);}}],
+  server:{
+  host:"127.0.0.1",port:5184,strictPort:true,middlewareMode:publish,watch:publish?null:undefined,ws:false,
+}});
+const load = name => server.ssrLoadModule("/src/field-arena/"+name+".ts");
+if(publish){
+  try{
+    const { controlledTournament } = await load("tournament");
+    const bench=controlledTournament([1000,1001,1002,1003],[4,8,15]);
+    await writeFile(report,JSON.stringify(bench));
+    for(const group of bench.groups) console.log(group.id,group.matches.length,group.sides,
+      Math.round(group.ticks*1000/group.wallMs)+" ticks/s",group.standings);
+  }finally{await server.close();}
+}else{
+  await server.listen();
+  console.log("http://127.0.0.1:5184/experimental/battlefield/");
+}
+
+function thin(match){
+    const {frames,...recording}=match;
+    return {recording,frames:frames.filter(frame=>frame.tick%3===0||frame.tick===match.final.tick)};
+}
+async function handleArena(req,res,next){
+    const path=req.url?.split("?")[0];
+    if(!["/arena-local/match","/arena-local/verify","/arena-local/benchmark"].includes(path)) return next();
+    res.setHeader("Content-Type","application/json");
+    if(path==="/arena-local/benchmark"&&req.method==="GET"){
+      try{res.end(await readFile(report));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Benchmark has not been generated"}));}
+      return;
+    }
+    if(req.method!=="POST"||req.headers.origin!=="http://127.0.0.1:5184"){
+      res.statusCode=403;res.end(JSON.stringify({error:"Local Arena requests only"}));return;
+    }
+    if(busy){res.statusCode=429;res.end(JSON.stringify({error:"An Arena match is already running"}));return;}
+    busy=true;
+    try{
+      const chunks=[];let length=0;
+      for await(const chunk of req){
+        length+=chunk.length;
+        if(length>8_000_000)throw new Error("Arena recording exceeds the local import limit");
+        chunks.push(chunk);
+      }
+      const data=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      const {playMatch,reproduceMatch}=await load("runner");
+      if(path.endsWith("/verify")){
+        // Capture frames from trusted replay simulation, never from submitted data.
+        res.end(JSON.stringify(thin(reproduceMatch({...data,frames:[]},true))));
+      }else{
+        const {developmentGrid}=await load("scenarios");
+        const {builtin}=await load("agents");
+        const {competitiveIds}=await load("competitive");
+        const {seed,size,map,blue,red}=data;
+        if(![4,8,15].includes(size)||!["crossroads","orchard"].includes(map)||
+          ![...competitiveIds,"scripted"].includes(blue)||!competitiveIds.includes(red))throw new Error("Invalid match parameters");
+        const scenario=developmentGrid([seed],[size]).find(item=>item.setup.map===map&&!item.mirrored);
+        res.end(JSON.stringify(thin(playMatch(scenario,[builtin(blue),builtin(red)],true))));
+      }
+    }catch(error){
+      res.statusCode=400;
+      res.end(JSON.stringify({error:error instanceof Error?error.message:"Arena request failed"}));
+    }finally{busy=false;}
+}
