@@ -10,6 +10,7 @@ import { Session } from "./session";
 import { rulesV2, version2 } from "./rules-v2";
 import { legalArmyV3, validSetupForVersion, version3 } from "./rules-v3";
 import { doctrine } from "./commander-v2";
+import { version4, type TacticalDoctrine } from "./rules-v4";
 import { maps } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
@@ -48,10 +49,16 @@ function shared(): { setup: Setup; version: Recording["version"] } | null {
     const encoded = new URLSearchParams(location.search).get("challenge");
     if (!encoded || encoded.length > 2200) return null;
     const value = JSON.parse(atob(encoded));
-    return (value.version === version || value.version === version2 || value.version === version3) &&
+    return (value.version === version || value.version === version2 || value.version === version3 ||
+      (localPreview() && value.version === version4)) &&
       validSetupForVersion(value.setup, value.version) &&
       (!value.setup.map || Object.hasOwn(maps, value.setup.map)) ? { setup: value.setup, version: value.version } : null;
   } catch { return null; }
+}
+
+function localPreview() {
+  return import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(location.hostname) &&
+    new URLSearchParams(location.search).get("v2preview") === "1";
 }
 
 function save(name: string, data: unknown, indent?: number) {
@@ -66,11 +73,14 @@ function save(name: string, data: unknown, indent?: number) {
 export function Game() {
   const [entry] = useState(() => {
     const challenge = shared(), query = new URLSearchParams(location.search);
-    return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1" };
+    return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1",
+      preview: localPreview() };
   });
-  const [setup, setSetup] = useState(() => entry.challenge?.setup ?? quick(4));
+  const [setup, setSetup] = useState(() => entry.challenge?.setup ??
+    (entry.preview ? { ...quick(4), doctrine: "balanced" as TacticalDoctrine } : quick(4)));
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
-  const [session, setSession] = useState<Session | undefined>(() => entry.quick ? new Session(setup, version3) : undefined);
+  const [session, setSession] = useState<Session | undefined>(() => entry.quick ?
+    new Session(setup, entry.preview ? version4 : version3) : undefined);
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
@@ -89,8 +99,8 @@ export function Game() {
       const value = JSON.parse(localStorage.getItem("field-armies") ?? "[]");
       return Array.isArray(value) ? value.filter(item => item && typeof item.name === "string" && sizes.includes(item.size)
         && Number.isInteger(item.budget) && item.budget >= item.size * 80 && item.budget <= item.size * 165
-        && (item.version === version3 ? legalArmyV3 : legalArmy)(item.blue, item.size, item.budget)
-        && [undefined, version, version2, version3].includes(item.version)).slice(0, 12) : [];
+        && (item.version === version3 || item.version === version4 ? legalArmyV3 : legalArmy)(item.blue, item.size, item.budget)
+        && [undefined, version, version2, version3, ...(entry.preview ? [version4] : [])].includes(item.version)).slice(0, 12) : [];
     } catch { return []; }
   });
   function store(next: typeof saved) {
@@ -100,7 +110,8 @@ export function Game() {
   useEffect(() => () => audio.close(), [audio]);
   useEffect(() => { fieldPageView(); }, []);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
-  const start = (config: Setup, source = "draft", ruleset: Recording["version"] = version3) => {
+  const start = (config: Setup, source = "draft", ruleset: Recording["version"] = entry.preview ? version4 : version3) => {
+    if (ruleset === version4) config = { ...config, doctrine: config.doctrine ?? setup.doctrine ?? "balanced" };
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
     setSetup(config); setDraftSlot(undefined); setNotice(undefined); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
@@ -163,7 +174,7 @@ export function Game() {
     </main>;
   }
 
-  const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : version3;
+  const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : entry.preview ? version4 : version3;
   const catalog = ruleset === version ? catalogV1 : rulesV2;
   const spend = setup.blue.reduce((sum, kind) => sum + catalog[kind].cost, 0);
   const personnel = setup.blue.reduce((sum, kind) => sum + catalog[kind].people, 0);
@@ -235,12 +246,18 @@ export function Game() {
     <section className="army-settings" aria-labelledby="army-settings-title">
       <h2 id="army-settings-title">Battle settings</h2>
       <div className="recruit-conditions">
+        {entry.preview && <p role="status">Experimental tactical preview · local development only · separate v4 replay rules</p>}
         <label>Formation limit <select id="battle-size" aria-label="Battle size" value={setup.size} onChange={event => {
           setDraftSlot(undefined); setNotice(undefined);
-          setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map });
+          setSetup({ ...quick(+event.target.value as Size, setup.difficulty), map: setup.map,
+            ...(entry.preview ? { doctrine: setup.doctrine ?? "balanced" } : {}) });
         }}>{sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
+        {entry.preview && <label>Opponent doctrine <select aria-label="Opponent doctrine" value={setup.doctrine ?? "balanced"}
+          onChange={event => setSetup({ ...setup, doctrine: event.target.value as TacticalDoctrine })}>
+          {(["aggressive", "balanced", "defensive"] as const).map(item => <option key={item} value={item}>{item}</option>)}
+        </select></label>}
         <label>Battlefield <select aria-label="Battle map" value={setup.map ?? "crossroads"} onChange={event =>
           setSetup({ ...setup, map: event.target.value as Setup["map"] })}>
           {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>

@@ -30,6 +30,11 @@ input[type="range"] { accent-color: var(--gold); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
 }
 .field-hud strong { font: 600 1.24rem Georgia, serif; color: var(--gold); }
+.field-experimental-badge { border: 1px solid #c3a56b; color: #f3d89a; background: #3b3527;
+  padding: .3rem .5rem; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
+.field-formation-controls { display: inline-flex; align-items: center; gap: .2rem; padding-inline: .4rem;
+  border-inline-start: 1px solid #65664b; }
+.field-formation-controls button { font-size: .78rem; }
 .field-title { display: grid; min-width: 6rem; line-height: 1.2; padding-inline: .25rem; }
 .field-title small { color: #bcb99f; }
 .field-hud .field-primary { margin-inline-start: auto; }

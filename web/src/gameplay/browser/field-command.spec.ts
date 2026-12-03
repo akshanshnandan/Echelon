@@ -9,6 +9,18 @@ test.beforeEach(async ({ page }, testInfo) => {
   }
 });
 
+test("local v4 preview exposes formation controls while the default battle remains v3", async ({ page }) => {
+  await page.goto("/field-command.html?quick=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toHaveCount(0);
+  await page.goto("/field-command.html?quick=1&v2preview=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await expect(page.getByText("Changing to column", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
+});
+
 test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
   await page.addInitScript(() => {
     const connect = AudioNode.prototype.connect;

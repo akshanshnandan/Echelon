@@ -9,7 +9,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
 
 /** Versioned simulation: v1/v2 constructors and replay verification stay frozen. */
 export class FieldV3 extends FieldV2 {
-  readonly version = version3;
+  readonly version: string = version3;
 
   constructor(setup: Setup) {
     super(setup, true);

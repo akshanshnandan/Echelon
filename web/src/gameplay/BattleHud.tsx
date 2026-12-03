@@ -4,6 +4,7 @@ import { inspectUnit, version3, type FieldVersion, type UnitInspection, type Uni
 import { rulesV2 } from "./rules-v2";
 import { groundAt, patches, type MapId } from "./terrain";
 import { type Size } from "./catalog";
+import { version4, type UnitV4 } from "./rules-v4";
 import { Portrait } from "./PlayerManual";
 
 export function observedRange(unit: Unit, size: Size, map: MapId | undefined, reading: UnitInspection) {
@@ -28,7 +29,7 @@ function unitReading(unit: Unit, frame: Frame, size: Size, map: MapId | undefine
   const order = unit.orders[0];
   const target = order?.target === undefined ? undefined : frame.units[order.target];
   const reload = reading.reloadRemainingSeconds;
-  const withdrawing = ruleset === version3 && (unit as UnitV3).withdrawalActive;
+  const withdrawing = (ruleset === version3 || ruleset === version4) && (unit as UnitV3).withdrawalActive;
   const activity = !reading.personnel ? "Destroyed" : unit.routing ? "Routing" : frame.phase === "deploy" ? "Deploying"
     : reading.chargeActive ? withdrawing ? "Charging · Withdrawing" : "Charging"
     : withdrawing ? "Withdrawing"
@@ -48,12 +49,18 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
 }) {
   if (!unit) return <div className="regiment-inspection"><strong>Regiment orders</strong><small>Select a formation to inspect it.</small></div>;
   const info = unitReading(unit, frame, size, map, ruleset);
+  const experimental = ruleset === version4 ? unit as UnitV4 : null;
   return <div className="regiment-inspection" data-army={unit.side}>
     <strong>{info.spec.name}</strong>
     <small>{unit.side === "red" ? "Enemy observation · " : ""}{info.spec.role}</small>
     <span title="Fit troops can still fight. Morale measures resolve, and ammunition is the supply of shots left.">{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
     {(info.activity || info.reload > 0) && <span>{[info.activity, info.reload > 0 ? `Ready in ${info.reload.toFixed(1)}s` : ""].filter(Boolean).join(" · ")}</span>}
     {info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
+    {experimental && <span>{experimental.pendingFormation ? `Changing to ${experimental.pendingFormation}` : `${experimental.formation} formation`}
+      {experimental.bayonetUntil > frame.tick ? " · Bayonet charge" : experimental.bayonetReady > frame.tick ?
+        ` · Bayonet ready in ${((experimental.bayonetReady - frame.tick) * stepSeconds).toFixed(1)}s` : ""}
+      {experimental.lastEngagement !== "front" && experimental.lastEngagement && frame.tick - experimental.lastEngagementTick < 10 ?
+        ` · ${experimental.lastEngagement} attack received` : ""}</span>}
     <span title="Attack distance in field units. Artillery may also have a minimum range. Base pace excludes terrain and charges.">{info.minimum ? `${info.minimum}–` : ""}{info.maximum} range{info.reading.movementModifier !== null ? ` · ${Math.round(info.reading.movementModifier * 100)}% base pace` : ""}</span>
     {!brief && info.reload > 0 && <progress aria-label="Reload progress"
       value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
@@ -78,6 +85,8 @@ export function BattleRegiment({ unit, index, active, frame, size, map, onPick, 
     <progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
     <progress className="regiment-morale" aria-label="Morale" value={info.reading.morale} max={info.spec.morale} />
     {info.charge && <small title={info.charge}>{info.charge}</small>}
+    {ruleset === version4 && <small>{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
+      `${(unit as UnitV4).formation} formation`}</small>}
     {info.withdrawing && <small>Withdrawing</small>}
     {info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
   </button>;

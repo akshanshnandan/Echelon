@@ -5,13 +5,15 @@ export const stepSeconds = 0.2;
 export type Point = { x: number; y: number };
 export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
-export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard" };
+export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard";
+  doctrine?: import("./rules-v4").TacticalDoctrine };
 export type Order = { point: Point; facing?: number; target?: number; pace?: number };
 export type Action =
   | { type: "begin" }
   | { type: "deploy" | "order"; ids: number[]; point: Point; facing?: number; target?: number; queue?: boolean }
   | { type: "cancel" | "rally"; ids: number[] }
-  | import("./rules-v3").TacticalAction;
+  | import("./rules-v3").TacticalAction
+  | import("./rules-v4").ExperimentalAction;
 export type Event = { id: number; tick: number; type: string; unit?: number; target?: number; point?: Point; killed?: number; wounded?: number };
 export type Unit = Point & {
   id: number; side: Side; kind: UnitKind; facing: number; alive: number; killed: number; wounded: number;

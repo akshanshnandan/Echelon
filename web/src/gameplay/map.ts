@@ -2,6 +2,7 @@ import { artillery, catalog, mounted, type Size } from "./catalog";
 import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "./field";
 import { patches, type MapId } from "./terrain";
 import { rulesV2 } from "./rules-v2";
+import type { UnitV4 } from "./rules-v4";
 import { noise, type Fallen } from "./effects";
 
 export type Camera = Point & { zoom: number };
@@ -256,11 +257,20 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.save();
     ctx.rotate(unit.facing);
     if (map) ctx.scale(0.62, 0.62);
+    const tactical = "formation" in unit ? unit as UnitV4 : null;
     ctx.fillStyle = unit.side === "blue" ? "#153641b9" : "#542a26b9";
-    ctx.fillRect(-1.1, -1.65, 2.2, 3.3);
+    const body = tactical?.formation === "column" ? { x: -1.55, y: -1.05, w: 3.1, h: 2.1 }
+      : tactical?.formation === "square" ? { x: -1.15, y: -1.15, w: 2.3, h: 2.3 }
+      : { x: -1.1, y: -1.65, w: 2.2, h: 3.3 };
+    ctx.fillRect(body.x, body.y, body.w, body.h);
     ctx.strokeStyle = picked ? "#fff0bb" : color;
     ctx.lineWidth = picked ? 0.23 : 0.12;
-    ctx.strokeRect(-1.1, -1.65, 2.2, 3.3);
+    ctx.strokeRect(body.x, body.y, body.w, body.h);
+    if (tactical?.pendingFormation) {
+      ctx.setLineDash([0.32, 0.2]);
+      ctx.strokeRect(body.x - 0.25, body.y - 0.25, body.w + 0.5, body.h + 0.5);
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(1.15, -0.45); ctx.lineTo(1.75, 0); ctx.lineTo(1.15, 0.45); ctx.fill();
@@ -302,6 +312,14 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.font = `${Math.max(.98, 8 / scale)}px system-ui`;
     ctx.fillStyle = color;
     ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, 0, -1.7);
+    if (tactical) {
+      ctx.font = `${Math.max(0.9, 7 / scale)}px system-ui`;
+      ctx.fillText(tactical.pendingFormation ? "↻" : tactical.formation === "square" ? "□" : tactical.formation === "column" ? "Ⅱ" : "═", 0, -2.55);
+      if (tactical.lastEngagement && tactical.lastEngagement !== "front" && tick - tactical.lastEngagementTick < 9) {
+        ctx.fillStyle = tactical.lastEngagement === "rear" ? "#ff9d80" : "#f5d28e";
+        ctx.fillText(tactical.lastEngagement.toUpperCase(), 0, -3.5);
+      }
+    }
     ctx.restore();
   }
   for (const event of events) {

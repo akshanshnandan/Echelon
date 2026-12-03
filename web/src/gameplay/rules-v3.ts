@@ -2,9 +2,10 @@ import { artillery, catalog, mounted, sizes, type Size, type UnitKind } from "./
 import { stepSeconds, validSetup, type Point, type Setup, type Unit } from "./field";
 import { rulesV2, version2 } from "./rules-v2";
 import { version } from "./field";
+import { version4 } from "./rules-v4";
 
 export const version3 = "field-command-v3";
-export type FieldVersion = typeof version | typeof version2 | typeof version3;
+export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4;
 export type Activity = "holding" | "marching" | "engaging" | "reloading" | "charging" |
   "withdrawing" | "exhausted" | "routing";
 export type TacticalAction =
@@ -38,7 +39,9 @@ export function validSetupV3(setup: Setup): boolean {
 }
 
 export function validSetupForVersion(setup: Setup, ruleset: FieldVersion): boolean {
-  return ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
+  return ruleset === version4 ? validSetupV3(setup) &&
+    [undefined, "aggressive", "balanced", "defensive"].includes(setup.doctrine)
+    : ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
 }
 
 export type UnitInspection = Readonly<{
@@ -55,7 +58,7 @@ export function inspectUnit(unit: Unit | UnitV3, ruleset: FieldVersion, tick: nu
   const ranged = unit.ammo > 0;
   const minimumRange = ranged && artillery(unit.kind) ? unit.kind === "siege" ? 9 : 6 : 0;
   const maximumRange = ranged || spec.ammo === 0 ? spec.range : 2.8;
-  const isV3 = ruleset === version3;
+  const isV3 = ruleset === version3 || ruleset === version4;
   const v3 = isV3 ? unit as UnitV3 : null;
   return Object.freeze({
     id: unit.id, side: unit.side, kind: unit.kind, personnel: unit.alive,
