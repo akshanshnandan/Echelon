@@ -5,12 +5,13 @@ import { battleLimitSeconds, stepSeconds, type Frame, type Order, type Side } fr
 import { FieldV3 } from "../gameplay/field-v3";
 import { report } from "../gameplay/recording";
 import { selectAction, validateAgent, type Agent } from "./agents";
+import { competitive, decide } from "./competitive";
 import { applyChoice, decisionTicks, legalActions, observe, protocol, sides, type ArenaAction } from "./protocol";
 import { rng, seat, seedDeployment, validateScenario, type Scenario } from "./scenarios";
 
 export const matchVersion = "field-arena-match-v1";
 type Decision = { tick: number; seconds: number; side: Side } & (
-  { action: ArenaAction } |
+  { action: ArenaAction; components?: Record<string, number> } |
   { nativeOrders: { unit: number; orders: Order[] }[] }
 );
 export type Entrants = readonly [Agent, Agent];
@@ -25,6 +26,7 @@ export function playMatch(scenario: Scenario, entrants: Entrants, captureFrames 
   const initial = structuredClone(field.frame);
   const frames: Frame[] = captureFrames ? [initial] : [];
   const decisions: Decision[] = [];
+  const decisionMs = { blue: 0, red: 0 };
   const counts = { blue: { opportunities: 0, commands: 0, passes: 0 }, red: { opportunities: 0, commands: 0, passes: 0 } };
   const random = entrants.map((_, index) => rng(scenario.seed * 31 + index));
   field.dispatch({ type: "begin" });
@@ -36,7 +38,12 @@ export function playMatch(scenario: Scenario, entrants: Entrants, captureFrames 
       const index = seat(side, scenario.mirrored), agent = entrants[index];
       if (agent.id === "scripted" || tick % decisionTicks) return undefined;
       const actions = legalActions(field, side);
-      return { tick, side, index: selectAction(agent.id, observe(field, side), actions, random[index]) };
+      const observation = observe(field, side);
+      const startedDecision = performance.now();
+      const selection = competitive(agent.id) ? decide(agent.id, observation, actions)
+        : { index: selectAction(agent.id, observation, actions, random[index]) };
+      decisionMs[side] += performance.now() - startedDecision;
+      return { tick, side, ...selection };
     });
     // Reverse application order in the return leg. Current actions only mutate their own side.
     for (const side of scenario.mirrored ? ["red", "blue"] as const : sides) {
@@ -56,11 +63,12 @@ export function playMatch(scenario: Scenario, entrants: Entrants, captureFrames 
       } else {
         const choice = choices[side === "blue" ? 0 : 1];
         if (!choice) continue;
-        const action = applyChoice(field, side, choice);
+        const { tick: decisionTick, side: decisionSide, index } = choice;
+        const action = applyChoice(field, side, { tick: decisionTick, side: decisionSide, index });
         counts[side].opportunities++;
         if (action.kind === "pass") counts[side].passes++;
         else counts[side].commands++;
-        decisions.push({ ...mark, action });
+        decisions.push("components" in choice ? { ...mark, action, components: choice.components } : { ...mark, action });
       }
     }
     field.step();
@@ -77,7 +85,7 @@ export function playMatch(scenario: Scenario, entrants: Entrants, captureFrames 
     })),
   };
   const digest = hashRecord(result);
-  return { ...result, digest, wallMs: performance.now() - started, frames };
+  return { ...result, digest, wallMs: performance.now() - started, frames, decisionMs };
 }
 
 export type Match = ReturnType<typeof playMatch>;
@@ -89,7 +97,7 @@ function hashRecord(record: object) {
 /** Verify the recorded decisions and events, then rebuild display frames with the pinned built-ins. */
 export function reproduceMatch(expected: Match, captureFrames = true) {
   if (expected.version !== matchVersion) throw new Error("Incompatible Arena recording version");
-  const { digest, wallMs: _wallMs, frames: _frames, ...record } = expected;
+  const { digest, wallMs: _wallMs, frames: _frames, decisionMs: _decisionMs, ...record } = expected;
   if (hashRecord(record) !== digest) throw new Error("Arena recording digest mismatch");
   const actual = playMatch(expected.scenario, expected.entrants, captureFrames);
   if (actual.digest !== digest) throw new Error("Arena reproduction diverged");

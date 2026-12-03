@@ -1,5 +1,6 @@
 import type { Size } from "../gameplay/catalog";
 import { agentIds, builtin, type AgentId } from "./agents";
+import { competitiveIds } from "./competitive";
 import { playMatch, type Match } from "./runner";
 import { developmentGrid, seat } from "./scenarios";
 
@@ -18,16 +19,16 @@ function matchRow(match: Match) {
 }
 
 const record = () => ({ wins: 0, draws: 0, losses: 0, points: 0 });
-export function aggregate(rows: readonly ResultRow[]) {
-  const standings = Object.fromEntries(agentIds.map(id => [id, {
+export function aggregate(rows: readonly ResultRow[], ids: readonly AgentId[] = agentIds) {
+  const standings = Object.fromEntries(ids.map(id => [id, {
     ...record(), elo: 1500, controlSeconds: 0, killed: 0, wounded: 0,
     commands: 0, opportunities: 0, passes: 0, morale: 0, moraleSamples: 0,
   }])) as Record<AgentId, ReturnType<typeof record> & {
     elo: number; controlSeconds: number; killed: number; wounded: number;
     commands: number; opportunities: number; passes: number; morale: number; moraleSamples: number;
   }>;
-  const matrix = Object.fromEntries(agentIds.map(id => [id,
-    Object.fromEntries(agentIds.filter(other => id !== other).map(other => [other, record()])),
+  const matrix = Object.fromEntries(ids.map(id => [id,
+    Object.fromEntries(ids.filter(other => id !== other).map(other => [other, record()])),
   ])) as Record<AgentId, Partial<Record<AgentId, ReturnType<typeof record>>>>;
 
   for (let i = 0; i < rows.length; i += 2) {
@@ -67,13 +68,49 @@ export function aggregate(rows: readonly ResultRow[]) {
     return { id, ...stats, games, score: games ? stats.points / games : null,
       averageFinalFitMorale: moraleSamples ? morale / moraleSamples : null };
   });
-  const matchups = Object.fromEntries(agentIds.map(id => [id,
+  const matchups = Object.fromEntries(ids.map(id => [id,
     Object.fromEntries(Object.entries(matrix[id]).map(([opponent, cell]) => {
       const games = cell.wins + cell.losses + cell.draws;
       return [opponent, { ...cell, games, score: games ? cell.points / games : null }];
     })),
   ]));
   return { standings: totals, matchups };
+}
+
+export function controlledTournament(seeds: readonly number[], sizes: readonly Size[]) {
+  const grid = developmentGrid(seeds, sizes);
+  const groups: { id: string; entrants: readonly AgentId[]; results: ReturnType<typeof matchRow>[]; latency: Record<string, { milliseconds: number; opportunities: number }> }[] = [
+    { id: "equal-budget-v1", entrants: competitiveIds, results: [], latency: {} },
+    { id: "native-reference-v1", entrants: ["scripted", "hybrid"], results: [], latency: {} },
+  ];
+  for (const group of groups) {
+    for (const [i, a] of group.entrants.entries()) for (const b of group.entrants.slice(i + 1)) for (const scenario of grid) {
+      const match = playMatch(scenario, [builtin(a), builtin(b)]);
+      group.results.push(matchRow(match));
+      for (const side of ["blue", "red"] as const) {
+        const id = match.entrants[seat(side, scenario.mirrored)].id;
+        if (id === "scripted") continue;
+        const total = group.latency[id] ??= { milliseconds: 0, opportunities: 0 };
+        total.milliseconds += match.decisionMs[side];
+        total.opportunities += match.counts[side].opportunities;
+      }
+    }
+  }
+  return { rules: "field-command-v3", seeds, sizes, pool: "development", groups: groups.map(group => {
+    const { results: matches, entrants, latency, id } = group;
+    const sides = { blue: 0, red: 0, draws: 0 };
+    for (const match of matches) sides[match.winningSide ?? "draws"]++;
+    const pairedScores = Object.fromEntries(entrants.map(agent => {
+      const bySeed = seeds.map(seed => {
+        const rows = matches.filter(row => row.scenario.seed === seed && row.agents.includes(agent));
+        return rows.reduce((sum, row) => sum + (row.winner === agent ? 1 : row.winner === null ? .5 : 0), 0) / rows.length;
+      });
+      return [agent, { min: Math.min(...bySeed), max: Math.max(...bySeed) }];
+    }));
+    const ticks = matches.reduce((sum, match) => sum + match.ticks, 0);
+    const wallMs = matches.reduce((sum, match) => sum + match.wallMs, 0);
+    return { id, matches, sides, pairedScores, latency, ticks, wallMs, ...aggregate(matches, entrants) };
+  }) };
 }
 
 export function tournament(seeds: readonly number[], sizes?: readonly Size[], recordMatch?: (match: Match, index: number) => void) {

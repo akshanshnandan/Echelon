@@ -1,9 +1,10 @@
 import { artillery } from "../gameplay/catalog";
 import { distance } from "../gameplay/field";
 import { protocol, type ArenaAction, type Observation } from "./protocol";
+import { competitive, type CompetitiveId } from "./competitive";
 
 export const agentIds = ["scripted", "random", "objective", "utility"] as const;
-export type AgentId = typeof agentIds[number];
+export type AgentId = typeof agentIds[number] | CompetitiveId;
 export type Agent = { id: AgentId; revision: 1; compatibility: typeof protocol };
 
 export function builtin(id: AgentId): Agent {
@@ -11,14 +12,14 @@ export function builtin(id: AgentId): Agent {
 }
 
 export function validateAgent(agent: Agent) {
-  if (!agentIds.includes(agent?.id) || agent.revision !== 1 ||
+  if ((!agentIds.some(id => id === agent?.id) && !competitive(agent?.id)) || agent.revision !== 1 ||
       Object.keys(agent).length !== 3 ||
       Object.entries(protocol).some(([key, value]) => agent.compatibility?.[key as keyof typeof protocol] !== value)) {
     throw new Error("Unknown or incompatible Arena agent");
   }
 }
 
-export function selectAction(id: Exclude<AgentId, "scripted">, observation: Observation, actions: readonly ArenaAction[], random: () => number) {
+export function selectAction(id: Exclude<typeof agentIds[number], "scripted">, observation: Observation, actions: readonly ArenaAction[], random: () => number) {
   if (id === "random") return Math.floor(random() * actions.length);
   const formations = new Map(observation.units.map(unit => [unit.id, unit]));
   const center = observation.center;
