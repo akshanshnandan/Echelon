@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const report = new URL("../../../docs/experimental-battlefield/benchmark.json", import.meta.url);
 const v2Report = new URL("../../../docs/phase38a/benchmark.json", import.meta.url);
 const v2Showcase = new URL("../../../docs/phase38a/showcase.json", import.meta.url);
+const candidateShowcase = new URL("../../../docs/phase38c/showcase.json", import.meta.url);
 const pilotReport = new URL("../../../docs/phase38b/pilot-results.json", import.meta.url);
 const publish = process.argv.includes("--benchmark");
 const port = Number(process.env.ECHELON_ARENA_PORT ?? 5184);
@@ -37,7 +38,7 @@ function thin(match){
 }
 async function handleArena(req,res,next){
     const path=req.url?.split("?")[0];
-    if(!["/arena-local/match","/arena-local/verify","/arena-local/benchmark","/arena-local/v2/match","/arena-local/v2/benchmark","/arena-local/v2/showcase","/arena-local/v2/pilot"].includes(path)) return next();
+    if(!["/arena-local/match","/arena-local/verify","/arena-local/benchmark","/arena-local/v2/match","/arena-local/v2/benchmark","/arena-local/v2/showcase","/arena-local/v2/pilot","/arena-local/v2/candidate-showcase"].includes(path)) return next();
     res.setHeader("Content-Type","application/json");
     if(path.endsWith("/benchmark")&&req.method==="GET"){
       try{res.end(await readFile(path.includes("/v2/")?v2Report:report));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Benchmark has not been generated"}));}
@@ -45,6 +46,10 @@ async function handleArena(req,res,next){
     }
     if(path==="/arena-local/v2/pilot"&&req.method==="GET"){
       try{res.end(await readFile(pilotReport));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Pilot results are unavailable"}));}
+      return;
+    }
+    if(path==="/arena-local/v2/candidate-showcase"&&req.method==="GET"){
+      try{res.end(await readFile(candidateShowcase));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Candidate showcase is unavailable"}));}
       return;
     }
     if(path==="/arena-local/v2/showcase"&&req.method==="GET"){
@@ -74,6 +79,11 @@ async function handleArena(req,res,next){
           verifyOnline(result.recording.battle);
         }
         res.end(JSON.stringify(result));
+        return;
+      }
+      if(path.endsWith("/verify")&&data.version==="field-v5-online-v1"){
+        const {onlineRecordingView}=await server.ssrLoadModule("/src/arena-v2/recording-view.ts");
+        res.end(JSON.stringify(onlineRecordingView(data)));
         return;
       }
       const {playMatch,reproduceMatch}=await load("runner");

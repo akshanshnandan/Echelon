@@ -9,8 +9,17 @@ const server = await createServer({ root: resolve(import.meta.dirname, ".."), co
 try {
   const { ResearchMatch, learningVersion, actionCount, observationSize } =
     await server.ssrLoadModule("/src/arena-v2/learning.ts");
+  const candidate = process.argv[2] === "--candidates";
+  const { CandidateMatch, candidateVersion, candidateCount, candidateObservationSize } = candidate
+    ? await server.ssrLoadModule("/src/arena-v2/candidates.ts") : {};
+  const protocol = candidate ? candidateVersion : learningVersion;
   const { verifyOnline } = await server.ssrLoadModule("/src/multiplayer/match.ts");
-  if (process.argv[2] === "--verify") {
+  if (process.argv[2] === "--diagnose") {
+    const { diagnosePilot } = await server.ssrLoadModule("/src/arena-v2/diagnose-pilot.ts");
+    const side = process.argv[4];
+    if (side !== "blue" && side !== "red") throw Error("Specify the learner seat");
+    console.log(JSON.stringify(diagnosePilot(JSON.parse(await readFile(process.argv[3], "utf8")), side)));
+  } else if (process.argv[2] === "--verify") {
     console.log(verifyOnline(JSON.parse(await readFile(process.argv[3], "utf8"))).digest);
   } else if (process.argv[2] === "--example") {
     const { createObjectivePatrol } = await server.ssrLoadModule("/src/arena-v2/example-general.ts");
@@ -30,10 +39,14 @@ try {
       try {
         if (line.length > 4096) throw Error("Request too large");
         const request = JSON.parse(line);
-        if (request.op === "hello") respond({ protocol: learningVersion, actionCount, observationSize });
-        else if (request.protocol !== learningVersion) throw Error("Unsupported protocol");
+        if (request.op === "hello") respond({ protocol, actionCount: candidate ? candidateCount : actionCount,
+          observationSize: candidate ? candidateObservationSize : observationSize });
+        else if (request.protocol !== protocol) throw Error("Unsupported protocol");
         else if (request.op === "reset") {
-          const next = new ResearchMatch(request.scenario);
+          const { reference, shaping, ...scenario } = request.scenario;
+          if (candidate && ((reference !== undefined && !["uniform", "heuristic", "legacy"].includes(reference)) ||
+              (shaping !== undefined && typeof shaping !== "boolean"))) throw Error("Invalid candidate scenario");
+          const next = candidate ? new CandidateMatch(scenario, shaping, reference) : new ResearchMatch(request.scenario);
           episode = next;
           respond(episode.observe());
         } else if (!episode) throw Error("Reset required");

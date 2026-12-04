@@ -4,12 +4,13 @@ import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
 const root=resolve(import.meta.dirname,"../..");
-const v2=process.argv.includes("--v2");
-const source=resolve(root,v2?"docs/phase38a/showcase.json":"docs/experimental-battlefield/captures/arena-cinematic-source.json");
-const work=resolve(root,v2?"runs/arena-v2/capture":"runs/field-arena/phase35a-gameplay");
-const output=resolve(root,v2?"docs/phase38a":"docs/experimental-battlefield/captures/phase35a");
+const candidates=process.argv.includes("--candidates");
+const v2=candidates||process.argv.includes("--v2");
+const source=resolve(root,candidates?"docs/phase38c/showcase.json":v2?"docs/phase38a/showcase.json":"docs/experimental-battlefield/captures/arena-cinematic-source.json");
+const work=resolve(root,candidates?"runs/arena-candidates/capture":v2?"runs/arena-v2/capture":"runs/field-arena/phase35a-gameplay");
+const output=resolve(root,candidates?"docs/phase38c":v2?"docs/phase38a":"docs/experimental-battlefield/captures/phase35a");
 const fps=30;
-const clips=v2?[{name:"arena-v2-gameplay",first:132,last:222,x:80,y:61,zoom:2.05}]:[
+const clips=candidates?[{name:"candidate-gameplay",first:120,last:220,x:54,y:32,zoom:2.55}]:v2?[{name:"arena-v2-gameplay",first:132,last:222,x:80,y:61,zoom:2.05}]:[
   {name:"march-and-stop",first:176,last:196,x:70,y:49,zoom:3.4},
   {name:"formation-turn",first:186,last:204,x:69,y:49,zoom:4.5},
   {name:"engagement",first:200,last:222,x:84,y:55,zoom:2.6},
@@ -18,13 +19,13 @@ const clips=v2?[{name:"arena-v2-gameplay",first:132,last:222,x:80,y:61,zoom:2.05
 ];
 await mkdir(work,{recursive:true});await mkdir(output,{recursive:true});
 const framesPath=resolve(work,"verified-frames.json");
-execFileSync(process.execPath,v2?["web/field-arena/run-v2.mjs","--verify",source,framesPath]:
+const verified=execFileSync(process.execPath,candidates?["web/field-arena/learning-worker.mjs","--verify",source]:v2?["web/field-arena/run-v2.mjs","--verify",source,framesPath]:
   ["web/field-arena/run.mjs","--verify",source,"--frames",framesPath],{cwd:root,stdio:"pipe"});
 const recording=JSON.parse(await readFile(source,"utf8"));
-const reproduced=JSON.parse(await readFile(framesPath,"utf8"));
-if(v2?recording.battle.digest!==reproduced.recording.battle.digest:recording.digest!==reproduced.digest)
+const reproduced=candidates?null:JSON.parse(await readFile(framesPath,"utf8"));
+if(candidates?recording.digest!==verified.toString().trim():v2?recording.battle.digest!==reproduced.recording.battle.digest:recording.digest!==reproduced.digest)
   throw new Error("Gameplay source verification failed");
-const port=v2?"4393":"5184";
+const port=candidates?"4394":v2?"4393":"5184";
 const url=`http://127.0.0.1:${port}/experimental/battlefield/`;
 const server=spawn(process.execPath,["web/experimental/battlefield/serve.mjs"],
   {cwd:root,env:{...process.env,ECHELON_ARENA_PORT:port},stdio:"ignore"});
@@ -43,7 +44,14 @@ try{
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
   await page.goto(url+(v2?"?arena=v2":""));
   await page.waitForFunction(()=>!!window.loadCinematicRecording);
-  if(v2){
+  if(candidates){
+    await page.getByRole("button",{name:"Watch trained candidate policy"}).click();
+    await page.getByText(recording.digest.slice(0,12),{exact:false}).waitFor();
+    await page.getByRole("slider",{name:"Battle time"}).fill("170");
+    await page.getByText("Verified Field V5 command stream",{exact:true}).waitFor();
+    await page.setViewportSize({width:1920,height:1080});
+    console.log("Verified trained candidate replay import, commands and scrubbing");
+  }else if(v2){
     await page.getByRole("heading",{name:"The V2 Arena"}).waitFor();
     await page.getByRole("cell",{name:"Aggressive",exact:true}).first().waitFor();
     await page.getByRole("cell",{name:"Trained reinforcement learning",exact:true}).waitFor();

@@ -1,6 +1,6 @@
 import { budgetFor, catalog, draft, sizes, type Size } from "../gameplay/catalog";
 import { archetypes, type Archetype } from "../gameplay/battlefield-generator";
-import { active, battleLimitSeconds, clamp, dimensions, distance, holdSeconds, stepSeconds, type Point, type Side } from "../gameplay/field";
+import { active, battleLimitSeconds, clamp, dimensions, distance, holdSeconds, stepSeconds, type Frame, type Point, type Side } from "../gameplay/field";
 import { stableMovement, type BattleMode, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "../multiplayer/match";
 import type { Command } from "../multiplayer/protocol";
@@ -56,21 +56,23 @@ export class ResearchMatch {
     if (general) this.agents[side] = typeof general === "string" ? createGeneral(general, seed * 2) : general;
   }
 
-  private get frame() { return this.match.field.frame; }
-  private units(side: Side) { return (this.frame.units as UnitV5[]).filter(unit => unit.side === side); }
+  protected get frame() { return this.match.field.frame; }
+  protected units(side: Side) { return (this.frame.units as UnitV5[]).filter(unit => unit.side === side); }
   private controlDiff() {
     return (this.frame.control[this.scenario.side] - this.frame.control[opposite(this.scenario.side)]) / this.objectiveGoal;
   }
 
-  private options() {
-    const side = this.scenario.side;
+  protected options() { return this.legacyOptions(this.scenario.side, this.frame); }
+
+  protected legacyOptions(side: Side, frame: Frame) {
     const choices = Array<Command | null>(actionCount).fill(null);
-    if (this.frame.result) return choices;
-    const enemies = this.units(opposite(side)).filter(active);
+    if (frame.result) return choices;
+    const units = frame.units as UnitV5[];
+    const enemies = units.filter(unit => unit.side !== side && active(unit));
     const { width, height } = this.bounds;
     const direction = side === "blue" ? 1 : -1;
-    for (const [slot, unit] of this.units(side).entries()) {
-      if (!active(unit) || blocked(unit, this.frame.tick)) continue;
+    for (const [slot, unit] of units.filter(unit => unit.side === side).entries()) {
+      if (!active(unit) || blocked(unit, frame.tick)) continue;
       const base = 1 + slot * stride;
       const ids = [unit.id];
       const point = (x: number, y: number) => ({ x: clamp(x, 2, width - 2), y: clamp(y, 2, height - 2) });

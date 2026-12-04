@@ -28,3 +28,22 @@ def test_seeded_reset_and_masked_action():
         assert not terminated and not truncated
     finally:
         env.close()
+
+
+def test_candidate_observation_ablation_preserves_mask():
+    scenario = {
+        "seed": 71001, "size": 4, "map": "crossroads", "mode": "classic", "cadence": 10,
+        "side": "red", "roster": "Vanguard", "opponentRoster": "Vanguard", "opponent": "balanced",
+    }
+    full = FieldEnvironment({}, candidates=True)
+    core = FieldEnvironment({}, candidates=True, core_features=True)
+    try:
+        a, _ = full.reset(options={"scenario": scenario})
+        b, _ = core.reset(options={"scenario": scenario})
+        np.testing.assert_array_equal(a[:370], b[:370])
+        np.testing.assert_array_equal(full.action_masks(), core.action_masks())
+        assert full.heuristic == core.heuristic and full.action_masks()[full.heuristic]
+        assert np.any(a[370:] != 0) and np.all(b[370:] == 0)
+    finally:
+        core.close()
+        full.close()

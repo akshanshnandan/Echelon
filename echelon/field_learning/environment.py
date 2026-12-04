@@ -12,15 +12,18 @@ PROTOCOL = "field-v5-learning-v1"
 
 
 class FieldEnvironment(gym.Env):
-    def __init__(self, training_plan):
+    def __init__(self, training_plan, *, candidates=False, core_features=False):
         self.plan = training_plan
+        self.core_features = core_features
+        self.protocol = "field-v5-candidates-v1" if candidates else PROTOCOL
         self.worker = subprocess.Popen(
-            ["node", str(ROOT / "web/field-arena/learning-worker.mjs")],
+            ["node", str(ROOT / "web/field-arena/learning-worker.mjs"),
+             *(["--candidates"] if candidates else [])],
             cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8",
         )
         try:
             hello = self.request("hello")
-            if hello["protocol"] != PROTOCOL:
+            if hello["protocol"] != self.protocol:
                 raise RuntimeError("Incompatible Field Command worker")
             self.observation_space = gym.spaces.Box(
                 -np.inf, np.inf, (hello["observationSize"],), dtype=np.float32
@@ -34,7 +37,7 @@ class FieldEnvironment(gym.Env):
         self.total_reward = 0.0
 
     def request(self, op, **payload):
-        self.worker.stdin.write(json.dumps(dict(op=op, protocol=PROTOCOL, **payload)) + "\n")
+        self.worker.stdin.write(json.dumps(dict(op=op, protocol=self.protocol, **payload)) + "\n")
         self.worker.stdin.flush()
         line = self.worker.stdout.readline()
         if not line:
@@ -45,11 +48,14 @@ class FieldEnvironment(gym.Env):
         return response
 
     def observe(self, response):
+        self.heuristic = response.get("heuristic")
         self.mask = np.asarray(response["mask"], dtype=bool)
         observation = np.asarray(response["observation"], dtype=np.float32)
         if (observation.shape != self.observation_space.shape or not np.isfinite(observation).all()
                 or self.mask.shape != (self.action_space.n,) or not self.mask[0]):
             raise RuntimeError("Invalid observation or action mask from Field Command")
+        if self.core_features:
+            observation[370:] = 0
         return observation
 
     def reset(self, *, seed=None, options=None):
@@ -74,6 +80,8 @@ class FieldEnvironment(gym.Env):
         response = self.request("step", action=int(action))
         self.total_reward += response["reward"]
         info = {"terminalReward": response["terminal"], "objectiveReward": response["objective"]}
+        if "strength" in response:
+            info["strengthReward"] = response["strength"]
         if response["terminated"]:
             info["summary"] = response["summary"]
             self.completed.append({**response["summary"], "reward": self.total_reward})

@@ -35,6 +35,16 @@ if(v2){
     }catch(error){assign("status",error.message);}
   };
   el("match-form").append(showcase);
+  const candidates=document.createElement("button");
+  candidates.type="button";candidates.textContent="Watch trained candidate policy";
+  candidates.onclick=async()=>{
+    try{
+      const response=await fetch("/arena-local/v2/candidate-showcase");
+      if(!response.ok)throw Error("Candidate showcase is unavailable");
+      await request("verify",await response.json());
+    }catch(error){assign("status",error.message);}
+  };
+  el("match-form").append(candidates);
   loadLearningResults();
 }
 const history=new Map();
@@ -65,8 +75,9 @@ function processPayload(payload){
   const battle=competition?recording.battle:recording;
   const id=battle.digest;
   const tactical=recording.version==="arena-tactical-replay-v1";
-  const entry={recording,frames,digest:id,final:battle.final,setup:competition||tactical?battle.setup:recording.scenario.setup,
-    events:competition?payload.events:recording.events,metrics:payload.metrics};
+  const online=recording.version==="field-v5-online-v1";
+  const entry={recording,frames,digest:id,final:battle.final,setup:competition||tactical||online?battle.setup:recording.scenario.setup,
+    events:competition||online?payload.events:recording.events,metrics:payload.metrics};
   if(!history.has(id)){
     while(history.size>=6){
       const oldest=history.keys().next().value;history.delete(oldest);
@@ -74,6 +85,7 @@ function processPayload(payload){
     }
     history.set(id,entry);
     el("history").append(option(id,competition?tacticalNames[recording.scenario.blue]+" vs "+tacticalNames[recording.scenario.red]+" · V2":
+      online?"Verified Field V5 replay":
       tactical?"Experimental v5 · "+entry.setup.size+"v"+entry.setup.size:
       recording.entrants.map(a=>names[a.id]??a.id).join(" vs ")+" · "+recording.scenario.seed));
   }
@@ -188,9 +200,10 @@ function analysis(frame){
     const a=totals(frame,side);
     return side.toUpperCase()+" · "+a.personnel+" personnel · "+a.casualties+" casualties · "+(a.morale===null?"no fit units":Math.round(a.morale)+" mean morale");
   }).join("  |  "));
-  if(record.recording?.version==="arena-v2-match-v1"){
-    const {scenario,battle}=record.recording;
-    assign("decisions",["blue","red"].map(side=>{
+  const online=record.recording?.version==="field-v5-online-v1";
+  if(online||record.recording?.version==="arena-v2-match-v1"){
+    const {scenario,battle}=online?{battle:record.recording}:record.recording;
+    assign("decisions",online?"Verified Field V5 command stream":["blue","red"].map(side=>{
       const actor=(side==="blue")!==scenario.swapped?scenario.blue:scenario.red;
       const stat=record.metrics?.[side];
       return tacticalNames[actor]+(stat?" · "+stat.accepted+" accepted / "+stat.offered+" opportunities":"");
