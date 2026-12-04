@@ -51,7 +51,7 @@ The local load probe runs eight 15v15 matches, with both seats' snapshots cloned
 
 Two local runs under concurrent development workloads yielded 13–67 ms median and 214–745 ms p95 per eight-match batch. At five ticks per second the simulated snapshot stream totaled roughly 1.99 MB/s before compression and 0.18 MB/s after it. The 200 ms tick interval fell below p95 in both runs. Treat the eight-match limit as a resource ceiling and start with one active match on the free tier until a staging load test supports a higher target.
 
-The production-shaped Node and FastAPI processes passed local HTTP smoke checks. Docker Desktop's daemon was unavailable, so the container image itself was not run.
+The production-shaped Node and FastAPI processes passed local HTTP smoke checks. Docker Desktop's daemon was unavailable locally. The GitHub Browser edition workflow built and exercised the container image on the feature branch; all six jobs passed.
 
 Next milestones are a staging session with two human players, deployment smoke testing on Render, room recovery after restart, delta or push updates, and a read-only spectator role. The same command boundary can then host an AI controller with a versioned observation and action budget.
 
