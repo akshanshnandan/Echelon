@@ -40,5 +40,8 @@ jobs:
         run: |
           npx playwright test e2e/field-integration.spec.ts
           npx playwright test -c playwright.field.config.ts
+      - name: Test the localhost V2 preview
+        working-directory: web
+        run: npx playwright test -c playwright.field.config.ts --grep 'local v5 preview|distant column bayonet'
       - if: failure()
         run: docker logs echelon-field-command

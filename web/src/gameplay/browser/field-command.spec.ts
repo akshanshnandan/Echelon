@@ -9,6 +9,9 @@ test.beforeEach(async ({ page }, testInfo) => {
   }
 });
 
+test.describe("localhost V2 preview", () => {
+test.skip(!!process.env.FIELD_BASE_URL, "The production build intentionally disables the local V2 preview.");
+
 test("local v5 preview exposes formation controls while the default battle remains v3", async ({ page }) => {
   await page.goto("/field-command.html?quick=1");
   await expect(page.getByText("V2 tactical preview", { exact: false })).toHaveCount(0);
@@ -35,6 +38,7 @@ test("distant column bayonet targeting prepares an approach without rejection", 
   await page.getByRole("region", { name: "Charge targets" }).getByRole("button", { name: /Approach/ }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "Approaching target" })).toBeVisible();
   await expect(page.getByText("Approaching for bayonet charge", { exact: false }).first()).toBeVisible();
+});
 });
 
 test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
