@@ -1,0 +1,19 @@
+{
+  "version": "field-v5-learning-v1",
+  "training": {
+    "networkSeed": 38,
+    "steps": 2048,
+    "seedRange": [3000, 12000],
+    "opponents": ["balanced", "aggressive"],
+    "scenario": {"map":"crossroads","size":4,"mode":"classic","cadence":10,"roster":"Vanguard","opponentRoster":"Vanguard"},
+    "ppo": {"n_steps":128,"batch_size":64,"n_epochs":4,"gamma":0.995,"learning_rate":0.0003}
+  },
+  "evaluation": {
+    "seeds": [53001, 53002, 53003, 53004],
+    "maps": ["crossroads", "forest"],
+    "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+    "scenario": {"size":4,"mode":"classic","cadence":10,"roster":"Vanguard","opponentRoster":"Vanguard"},
+    "checkpoint": "final",
+    "compare": ["ppo", "uniform-masked"]
+  }
+}

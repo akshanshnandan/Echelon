@@ -46,6 +46,8 @@ try{
   if(v2){
     await page.getByRole("heading",{name:"The V2 Arena"}).waitFor();
     await page.getByRole("cell",{name:"Aggressive",exact:true}).first().waitFor();
+    await page.getByRole("cell",{name:"Trained reinforcement learning",exact:true}).waitFor();
+    await page.getByRole("cell",{name:"Experimental random reference",exact:true}).waitFor();
     await page.getByLabel("Formations per side").selectOption("4");
     await page.getByRole("button",{name:"Generate match"}).click();
     await page.getByText(/Verified precomputed replay/).waitFor();

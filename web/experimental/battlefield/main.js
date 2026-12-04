@@ -24,7 +24,7 @@ if(v2){
   assign("arena-version","Open V3 Arena");
   assign("arena-heading","FIELD COMMAND V2 · LOCAL COMPETITION");
   document.querySelector("main h1").textContent="The V2 Arena";
-  document.querySelector(".intro p").textContent="Choose two generals, then watch the recorded tactical battle.";
+  document.querySelector(".intro p").textContent="Choose two handcrafted generals, then watch the recorded tactical battle.";
   const showcase=document.createElement("button");
   showcase.type="button";showcase.textContent="Watch verified showcase";
   showcase.onclick=async()=>{
@@ -35,6 +35,7 @@ if(v2){
     }catch(error){assign("status",error.message);}
   };
   el("match-form").append(showcase);
+  loadLearningResults();
 }
 const history=new Map();
 const mode=()=>el("renderer").value;
@@ -297,6 +298,32 @@ window.measureBattlefield=async state=>{
   const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
   return {fps:1000/mean(intervals),frameMs:mean(times),p95Ms:[...times].sort((a,b)=>a-b)[Math.floor(times.length*.95)]};
 };
+async function loadLearningResults(){
+  const panel=document.createElement("section"), heading=document.createElement("h2"), note=document.createElement("p");
+  panel.className="panel";heading.textContent="Experimental learning results";
+  panel.append(heading,note);
+  el("tournament").after(panel);
+  try{
+    const response=await fetch("/arena-local/v2/pilot");
+    if(!response.ok)throw Error("Missing report");
+    const report=await response.json();
+    const rows=[["Field V2 PPO","Trained reinforcement learning","ppo"],
+      ["Uniform masked","Experimental random reference","uniform-masked"]].map(([name,type,id])=>{
+      const matches=report.matches.filter(match=>match.policy===id);
+      const wins=matches.filter(match=>match.result.winner===match.scenario.side).length;
+      const draws=matches.filter(match=>match.result.winner===null).length;
+      const decisions=matches.reduce((sum,match)=>sum+match.decisions,0);
+      const latency=matches.reduce((sum,match)=>sum+match.latencyMs,0)/decisions;
+      return [name,type,wins,draws,matches.length-wins-draws,latency.toFixed(3)+" ms"];
+    });
+    note.textContent="Offline 4v4 pilot on held-out scenarios. These agents are separate from the handcrafted standings and unavailable for live play.";
+    const provenance=document.createElement("p");
+    provenance.textContent="Final checkpoint "+report.checkpointSha256.slice(0,12)+" · "+report.training.decisions+" training decisions · "+report.protocol;
+    panel.append(table(["General","Category","Wins","Draws","Losses","Mean policy time"],rows),provenance);
+  }catch{
+    note.textContent="Offline pilot results are currently unavailable.";
+  }
+}
 function table(head,rows){
   const node=document.createElement("table"), header=node.createTHead().insertRow(), body=node.createTBody();
   for(const value of head){const cell=document.createElement("th");cell.scope="col";cell.textContent=value;header.append(cell);}
