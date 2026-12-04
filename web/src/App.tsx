@@ -304,7 +304,8 @@ export default function App() {
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
           <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("experiments")}
-            onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)} />
+            onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)}
+            playtestSignup={!!config?.playtest_signup} />
         </main>
       )}
 

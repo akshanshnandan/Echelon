@@ -56,6 +56,13 @@
 .war-trailer span { font: 600 .85rem system-ui,sans-serif; color: var(--hq-muted); }
 .war-menu-footer { justify-content: center; }
 .war-menu-footer > :is(span,.hq-audio,button:first-of-type) { display: none; }
+.war-playtest { max-width: 34rem; }
+.war-playtest form { display: grid; gap: .9rem; margin: 1rem 0; }
+.war-playtest-email { display: grid; gap: .35rem; }
+.war-playtest input[type="email"] { width: 100%; padding: .65rem; font: inherit; }
+.war-playtest-consent { display: flex; gap: .5rem; align-items: flex-start; }
+.war-playtest-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.war-playtest-privacy { font-size: .85rem; line-height: 1.5; }
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
 .legacy-access button { padding: .5rem .8rem; border: 1px solid var(--hq-rule); border-radius: 2px; background: #20242d; color: var(--hq-parchment); box-shadow: var(--hq-engraved); }
 @media (max-width: 650px) {

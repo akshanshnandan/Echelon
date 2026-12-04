@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile } from "node:fs/promises";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 const base = process.env.ECHELON_DEMO_URL ?? "http://127.0.0.1:4190";
 const work = "../runs/multiplayer";
@@ -57,6 +57,11 @@ try {
   await clickPoint(host, 54, 32);
   await guest.getByRole("button", { name: /Light cavalry/ }).first().click();
   await clickPoint(guest, 71, 51);
+  await expect.poll(async () => {
+    const current = await state(host);
+    return current.match.frame.units.some(unit => unit.side === "red" && unit.orders.length) &&
+      current.match.frame.units[0].orders.length > 0;
+  }, { timeout: 15_000, intervals: [200, 400, 800] }).toBe(true);
   const first = await state(host);
   assert.ok(first.match.frame.units[0].orders.length);
   assert.ok(first.match.frame.units.some(unit => unit.side === "red" && unit.orders.length));

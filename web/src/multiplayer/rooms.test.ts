@@ -44,7 +44,10 @@ describe("private multiplayer", () => {
     expect(rooms.view(blue.code, blue.token).seats.red?.connected).toBe(false);
     expect(rooms.view(red.code, red.token).side).toBe("red");
     expect(rooms.view(blue.code, blue.token).seats.red?.connected).toBe(true);
-    for (let i = 51; i < 875; i++) { now += 200; rooms.pump(); }
+    for (let i = 51; i < 875; i++) {
+      now += 200; rooms.pump();
+      if (i % 5 === 0) rooms.view(blue.code, blue.token);
+    }
     const archived = rooms.replay(blue.code, blue.token);
     expect(new Set(archived.commands.map(command => command.side))).toEqual(new Set(["blue", "red"]));
     expect(archived.final).toEqual(rooms.view(red.code, red.token).match?.frame);
@@ -82,5 +85,23 @@ describe("private multiplayer", () => {
     now += 30 * 60_000 + 1;
     rooms.pump();
     expect(() => rooms.view(blue.code, blue.token)).toThrow(/expired/);
+  });
+
+  it("pauses an abandoned battle without losing the reconnecting seat", () => {
+    let now = 0;
+    const rooms = new Rooms(() => now);
+    const { blue, red } = readyRoom(rooms);
+    rooms.act(blue.code, blue.token, { type: "start" });
+    now += 200;
+    rooms.pump();
+    const tick = rooms.view(blue.code, blue.token).match!.frame.tick;
+    now += 11_000;
+    rooms.pump();
+    now += 60_000;
+    rooms.pump();
+    expect(rooms.view(blue.code, blue.token).match!.frame.tick).toBe(tick);
+    now += 200;
+    rooms.pump();
+    expect(rooms.view(red.code, red.token).match!.frame.tick).toBe(tick + 1);
   });
 });

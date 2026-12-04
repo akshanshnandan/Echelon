@@ -1,5 +1,6 @@
 type EventName = "page_view" | "play_opened" | "battle_started" | "battle_completed" | "replay_downloaded" | "app_error"
-  | "field_draft_completed" | "field_tutorial" | "field_rematch" | "field_speed_selected";
+  | "field_draft_completed" | "field_tutorial" | "field_rematch" | "field_speed_selected"
+  | "multiplayer_interest" | "playtest_signup";
 type Properties = Record<string, string | number | boolean>;
 type Client = typeof import("posthog-js").default;
 

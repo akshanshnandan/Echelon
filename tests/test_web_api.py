@@ -1,6 +1,12 @@
 """Authoritative web sessions over the original engines."""
 import copy
+import os
+import sqlite3
+import tempfile
 import unittest
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -27,6 +33,45 @@ class WebApiTests(unittest.TestCase):
         self.assertEqual(config['draft']['gold'], 13000)
         self.assertEqual(config['draft']['units']['cavalry']['manpower'], 10)
         self.assertEqual(set(config['analytics']), {'token', 'host'})
+        self.assertFalse(config['playtest_signup'])
+
+    def test_opt_in_playtest_signup_is_private_and_removable(self):
+        self.assertEqual(self.client.post('/api/playtest-signup', json={
+            'email': 'one@example.com', 'consent': True}).status_code, 404)
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+                'ECHELON_PLAYTEST_SIGNUP': '1',
+                'ECHELON_PLAYTEST_SIGNUP_DB': str(Path(directory) / 'contacts.sqlite3')}):
+            web_api.rate_limiter = web_api.RateLimiter()
+            self.assertTrue(self.client.get('/api/config').json()['playtest_signup'])
+            self.assertEqual(self.client.post('/api/playtest-signup', json={
+                'email': 'one@example.com', 'consent': False}).status_code, 422)
+            self.assertEqual(self.client.post('/api/playtest-signup', json={
+                'email': 'one@example.com', 'consent': True, 'website': 'bot'}).status_code, 400)
+            response = self.client.post('/api/playtest-signup', json={
+                'email': ' ONE@EXAMPLE.COM ', 'consent': True})
+            self.assertEqual(response.status_code, 202)
+            token = response.json()['removal_token']
+            self.assertEqual(len(token), 43)
+            duplicate = self.client.post('/api/playtest-signup', json={
+                'email': 'one@example.com', 'consent': True})
+            self.assertEqual(duplicate.status_code, 202)
+            self.assertEqual(len(duplicate.json()['removal_token']), 43)
+            self.assertNotEqual(duplicate.json()['removal_token'], token)
+            with closing(sqlite3.connect(Path(directory) / 'contacts.sqlite3')) as db:
+                self.assertEqual(db.execute('SELECT email FROM signups').fetchall(), [('one@example.com',)])
+                db.execute('UPDATE signups SET created = 0')
+                db.commit()
+            next_response = self.client.post('/api/playtest-signup', json={
+                'email': 'next@example.com', 'consent': True})
+            self.assertEqual(next_response.status_code, 202)
+            with closing(sqlite3.connect(Path(directory) / 'contacts.sqlite3')) as db:
+                self.assertEqual(db.execute('SELECT email FROM signups').fetchall(), [('next@example.com',)])
+            self.assertEqual(self.client.post('/api/playtest-signup/remove', json={
+                'token': token}).status_code, 200)
+            self.assertEqual(self.client.post('/api/playtest-signup/remove', json={
+                'token': next_response.json()['removal_token']}).status_code, 200)
+            with closing(sqlite3.connect(Path(directory) / 'contacts.sqlite3')) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM signups').fetchone()[0], 0)
 
     def test_public_request_guard_and_feedback(self):
         self.assertEqual(self.client.post('/api/feedback', json={'rating': 4, 'category': 'controls'}).status_code, 202)

@@ -142,6 +142,10 @@ export class Rooms {
     for (const [code, room] of this.rooms) {
       if (now - room.touched > roomTtl) { this.rooms.delete(code); continue; }
       if (!room.match || room.match.field.frame.phase !== "battle") continue;
+      if (sides.every(side => !room.seats[side] || now - room.seats[side]!.seen >= disconnectMs)) {
+        room.nextTick = now + 200;
+        continue;
+      }
       let ticks = 0;
       while (room.nextTick <= now && room.match.field.frame.phase === "battle" && ticks++ < 3) {
         room.match.step();
