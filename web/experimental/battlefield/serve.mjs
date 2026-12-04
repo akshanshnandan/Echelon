@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const report = new URL("../../../docs/experimental-battlefield/benchmark.json", import.meta.url);
+const v2Report = new URL("../../../docs/phase38a/benchmark.json", import.meta.url);
+const v2Showcase = new URL("../../../docs/phase38a/showcase.json", import.meta.url);
 const publish = process.argv.includes("--benchmark");
 const port = Number(process.env.ECHELON_ARENA_PORT ?? 5184);
 const origin = `http://127.0.0.1:${port}`;
@@ -34,10 +36,14 @@ function thin(match){
 }
 async function handleArena(req,res,next){
     const path=req.url?.split("?")[0];
-    if(!["/arena-local/match","/arena-local/verify","/arena-local/benchmark"].includes(path)) return next();
+    if(!["/arena-local/match","/arena-local/verify","/arena-local/benchmark","/arena-local/v2/match","/arena-local/v2/benchmark","/arena-local/v2/showcase"].includes(path)) return next();
     res.setHeader("Content-Type","application/json");
-    if(path==="/arena-local/benchmark"&&req.method==="GET"){
-      try{res.end(await readFile(report));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Benchmark has not been generated"}));}
+    if(path.endsWith("/benchmark")&&req.method==="GET"){
+      try{res.end(await readFile(path.includes("/v2/")?v2Report:report));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Benchmark has not been generated"}));}
+      return;
+    }
+    if(path==="/arena-local/v2/showcase"&&req.method==="GET"){
+      try{res.end(await readFile(v2Showcase));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Showcase has not been generated"}));}
       return;
     }
     if(req.method!=="POST"||req.headers.origin!==origin){
@@ -53,6 +59,18 @@ async function handleArena(req,res,next){
         chunks.push(chunk);
       }
       const data=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      if(path==="/arena-local/v2/match"||path.endsWith("/verify")&&data.version==="arena-v2-match-v1"){
+        const {playV2,reproduceV2}=await server.ssrLoadModule("/src/arena-v2/runner.ts");
+        const result=path.endsWith("/verify")?reproduceV2(data):playV2({
+          seed:data.seed,size:data.size,map:data.map,blue:data.blue,red:data.red,cadence:10,swapped:false,
+        },true);
+        if(path.endsWith("/match")){
+          const {verifyOnline}=await server.ssrLoadModule("/src/multiplayer/match.ts");
+          verifyOnline(result.recording.battle);
+        }
+        res.end(JSON.stringify(result));
+        return;
+      }
       const {playMatch,reproduceMatch}=await load("runner");
       if(path.endsWith("/verify")){
         // Capture frames from trusted replay simulation, never from submitted data.

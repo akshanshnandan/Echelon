@@ -7,6 +7,8 @@ import {stepSeconds} from "../../src/gameplay/field";
 const el=id=>document.getElementById(id);
 const option=(value,label)=>new Option(label,value);
 const assign=(id,text)=>{el(id).textContent=text;};
+const v2=new URLSearchParams(location.search).get("arena")==="v2";
+const tacticalNames={balanced:"Balanced",aggressive:"Aggressive",defensive:"Defensive",maneuver:"Maneuver"};
 const names={tactical:"Tactical utility",strategist:"Objective strategy",formation:"Formation coordination",
   planner:"Bounded lookahead",hybrid:"Hybrid planning",scripted:"Native scripted commander",utility:"Legacy utility",random:"Legacy random",objective:"Legacy objective"};
 for(const id of ["blue","red"]){
@@ -14,6 +16,26 @@ for(const id of ["blue","red"]){
   el(id).replaceChildren(...list.map(([key,label])=>option(key,label)));
 }
 el("blue").value="formation";el("red").value="hybrid";
+if(v2){
+  for(const id of ["blue","red"])el(id).replaceChildren(...Object.entries(tacticalNames).map(([key,name])=>option(key,name)));
+  el("red").value="maneuver";
+  el("map").append(option("countryside","Generated countryside · three points"));
+  el("arena-version").href="?arena=v3";
+  assign("arena-version","Open V3 Arena");
+  assign("arena-heading","FIELD COMMAND V2 · LOCAL COMPETITION");
+  document.querySelector("main h1").textContent="The V2 Arena";
+  document.querySelector(".intro p").textContent="Choose two generals, then watch the recorded tactical battle.";
+  const showcase=document.createElement("button");
+  showcase.type="button";showcase.textContent="Watch verified showcase";
+  showcase.onclick=async()=>{
+    try{
+      const response=await fetch("/arena-local/v2/showcase");
+      if(!response.ok)throw Error("Showcase is unavailable");
+      await request("verify",await response.json());
+    }catch(error){assign("status",error.message);}
+  };
+  el("match-form").append(showcase);
+}
 const history=new Map();
 const mode=()=>el("renderer").value;
 const theater=document.querySelector(".theater");
@@ -31,29 +53,34 @@ function selectRecord(value,id){
   el("units").replaceChildren(...record.frames[0].units.map(u=>option(u.id,u.side+" · "+labels[u.kind]+" "+(u.id+1))));
   el("units").value=selected;
   el("export").disabled=!record.recording;
-  assign("status",record.recording?"Verified precomputed replay · "+record.recording.digest.slice(0,12):"Verified 15v15 excerpt · precomputed replay");
-  const ending=record.recording?.final.result;
+  assign("status",record.recording?"Verified precomputed replay · "+record.digest.slice(0,12):"Archived V3 excerpt · generate a match to start");
+  const ending=record.final?.result;
   assign("result",ending? (ending.winner ? ending.winner.toUpperCase()+" wins" : "Draw")+" · "+ending.reason : "Recorded battle excerpt");
   drawGraph();
 }
 function processPayload(payload){
-  const {recording,frames}=payload, id=recording.digest;
+  const {recording,frames}=payload;
+  const competition=recording.version==="arena-v2-match-v1";
+  const battle=competition?recording.battle:recording;
+  const id=battle.digest;
   const tactical=recording.version==="arena-tactical-replay-v1";
-  const entry={recording,frames,setup:tactical?recording.setup:recording.scenario.setup,events:recording.events};
+  const entry={recording,frames,digest:id,final:battle.final,setup:competition||tactical?battle.setup:recording.scenario.setup,
+    events:competition?payload.events:recording.events,metrics:payload.metrics};
   if(!history.has(id)){
     while(history.size>=6){
       const oldest=history.keys().next().value;history.delete(oldest);
       [...el("history").options].find(o=>o.value===oldest)?.remove();
     }
     history.set(id,entry);
-    el("history").append(option(id,tactical?"Experimental v5 · "+entry.setup.size+"v"+entry.setup.size:
+    el("history").append(option(id,competition?tacticalNames[recording.scenario.blue]+" vs "+tacticalNames[recording.scenario.red]+" · V2":
+      tactical?"Experimental v5 · "+entry.setup.size+"v"+entry.setup.size:
       recording.entrants.map(a=>names[a.id]??a.id).join(" vs ")+" · "+recording.scenario.seed));
   }
   selectRecord(history.get(id),id);
 }
 async function request(endpoint,input){
   el("run").disabled=true;
-  assign("status",endpoint==="match"?"Generating the full match headlessly…":"Reproducing and verifying the recording…");
+  assign("status",endpoint.endsWith("match")?"Generating the full match headlessly…":"Reproducing and verifying the recording…");
   try{
     const response=await fetch("/arena-local/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
     const result=await response.json();
@@ -64,7 +91,7 @@ async function request(endpoint,input){
 }
 el("match-form").addEventListener("submit",event=>{
   event.preventDefault();
-  request("match",{blue:el("blue").value,red:el("red").value,map:el("map").value,size:Number(el("size").value),seed:Number(el("seed").value)});
+  request(v2?"v2/match":"match",{blue:el("blue").value,red:el("red").value,map:el("map").value,size:Number(el("size").value),seed:Number(el("seed").value)});
 });
 el("import").onchange=async event=>{
   const file=event.target.files[0];if(!file)return;
@@ -76,7 +103,7 @@ el("import").onchange=async event=>{
 };
 el("export").onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(record.recording)],{type:"application/json"}));
-  const link=document.createElement("a");link.href=url;link.download="arena-"+record.recording.digest.slice(0,12)+".json";link.click();
+  const link=document.createElement("a");link.href=url;link.download="arena-"+record.digest.slice(0,12)+".json";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),500);
 };
 el("history").onchange=()=>selectRecord(history.get(el("history").value)??fixture,el("history").value);
@@ -160,6 +187,20 @@ function analysis(frame){
     const a=totals(frame,side);
     return side.toUpperCase()+" · "+a.personnel+" personnel · "+a.casualties+" casualties · "+(a.morale===null?"no fit units":Math.round(a.morale)+" mean morale");
   }).join("  |  "));
+  if(record.recording?.version==="arena-v2-match-v1"){
+    const {scenario,battle}=record.recording;
+    assign("decisions",["blue","red"].map(side=>{
+      const actor=(side==="blue")!==scenario.swapped?scenario.blue:scenario.red;
+      const stat=record.metrics?.[side];
+      return tacticalNames[actor]+(stat?" · "+stat.accepted+" accepted / "+stat.offered+" opportunities":"");
+    }).join(" | "));
+    el("orders").replaceChildren(...battle.commands.filter(command=>command.tick<=frame.tick).slice(-8).reverse().map(command=>{
+      const item=document.createElement("li");
+      item.textContent=(command.tick*stepSeconds).toFixed(1)+"s · "+command.side+" · "+command.action.type+" · formation "+(command.action.ids[0]+1);
+      return item;
+    }));
+    return;
+  }
   const entries=record.recording?.decisions;
   if(!entries){
     const tactical=record.recording?.version==="arena-tactical-replay-v1";
@@ -240,7 +281,7 @@ window.previewBattlefield=(state)=>{
 };
 // Offline promotional capture injects frames reproduced from a verified recording.
 // The viewer still reads snapshots and never advances the simulation.
-window.loadCinematicRecording=(recording,frames)=>processPayload({recording,frames});
+window.loadCinematicRecording=(recording,frames,events)=>processPayload({recording,frames,events});
 window.cinematicFrameAt=tick=>sample(record,tick);
 window.measureBattlefield=async state=>{
   window.previewBattlefield(state);
@@ -262,9 +303,26 @@ function table(head,rows){
   for(const row of rows){const tr=body.insertRow();for(const value of row)tr.insertCell().textContent=value;}
   return node;
 }
-fetch("/arena-local/benchmark").then(async response=>{
+fetch(v2?"/arena-local/v2/benchmark":"/arena-local/benchmark").then(async response=>{
   if(!response.ok)throw Error("No tournament output available.");
   const bench=await response.json();
+  if(v2){
+    el("group").replaceChildren(option("v2","V2 · Equal action budget"));
+    const note=document.createElement("p");
+    note.textContent=bench.matches.length+" development matches · provisional Elo · one order per decision";
+    el("standings").replaceChildren(note,table(["General","Wins","Draws","Losses","Elo","Accepted","Rejected","Mean decision"],
+      bench.table.map(row=>[tacticalNames[row.id],row.wins,row.draws,row.losses,Math.round(row.elo),row.accepted,row.rejected,
+        (row.policyMs/row.offered).toFixed(3)+" ms"])),
+    table(["Head-to-head",...bench.table.map(row=>tacticalNames[row.id])],bench.table.map(row=>
+      [tacticalNames[row.id],...bench.table.map(other=>{
+        const data=bench.matchup[row.id][other.id];
+        return data?data.wins+"/"+data.draws+"/"+data.losses:"—";
+      })])),
+      table(["Development seed","Map","Size","Blue","Red","Winner"],bench.matches.slice(-12).map(({scenario,winner})=>
+        [scenario.seed,scenario.map,scenario.size,tacticalNames[scenario.swapped?scenario.red:scenario.blue],
+          tacticalNames[scenario.swapped?scenario.blue:scenario.red],winner??"draw"])));
+    return;
+  }
   el("group").replaceChildren(...bench.groups.map(g=>option(g.id,g.id==="equal-budget-v1"?"V3 · Equal action budget":"V3 · Native reference")));
   el("group").onchange=()=>{
     const group=bench.groups.find(g=>g.id===el("group").value);
