@@ -1,4 +1,10 @@
 import { expect, test } from "@playwright/test";
+
+test("production Field Command ignores the experimental preview query", async ({ page }) => {
+  await page.goto("/field-command.html?quick=1&v2preview=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toHaveCount(0);
+});
 import { gunzipSync } from "node:zlib";
 
 test.use({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" });

@@ -1,0 +1,382 @@
+{
+  "archived": {
+    "showcase": {
+      "ticks": 180,
+      "metrics": {
+        "attempts": 2330,
+        "positionSteps": 2079,
+        "noMotionAttempts": 251,
+        "bunchedAttempts": 288,
+        "bypassSteps": 44,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 1,
+        "oppositeAimTurns": 209,
+        "orderReplacements": 3,
+        "targetSwitches": 0,
+        "arrivals": 8,
+        "minimumSeparation": 2.3503549517136793,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 108,
+        "stalledFormationTicks": 217,
+        "stationaryAimSwitches": 2
+      },
+      "control": {
+        "blue": 132,
+        "red": 63
+      },
+      "events": {
+        "charge_prepare": 3,
+        "charge_hit": 3,
+        "bayonet_hit": 0,
+        "volley": 10,
+        "cannon": 3,
+        "clash": 9
+      },
+      "formation2": {
+        "x": 64.25,
+        "y": 48.75,
+        "orders": 0
+      }
+    },
+    "isolated": {
+      "ticks": 115,
+      "metrics": {
+        "attempts": 177,
+        "positionSteps": 177,
+        "noMotionAttempts": 0,
+        "bunchedAttempts": 0,
+        "bypassSteps": 0,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 0,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 1,
+        "minimumSeparation": 28.202742232042635,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 0,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 3
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 0
+      },
+      "formation2": {}
+    },
+    "opposing": {
+      "ticks": 115,
+      "metrics": {
+        "attempts": 14,
+        "positionSteps": 14,
+        "noMotionAttempts": 0,
+        "bunchedAttempts": 2,
+        "bypassSteps": 1,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 1,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 0,
+        "minimumSeparation": 2.472001087907934,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 109,
+        "stalledFormationTicks": 0,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 0
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 10
+      },
+      "formation2": {}
+    },
+    "large": {
+      "ticks": 250,
+      "metrics": {
+        "attempts": 6520,
+        "positionSteps": 6224,
+        "noMotionAttempts": 294,
+        "bunchedAttempts": 1213,
+        "bypassSteps": 464,
+        "bypassSideFlips": 16,
+        "sharpCourseChanges": 72,
+        "oppositeAimTurns": 292,
+        "orderReplacements": 4,
+        "targetSwitches": 0,
+        "arrivals": 17,
+        "minimumSeparation": 2.350076955283164,
+        "directionReversals": 16,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 40,
+        "stalledFormationTicks": 220,
+        "stationaryAimSwitches": 7
+      },
+      "control": {
+        "blue": 158,
+        "red": 28
+      },
+      "events": {
+        "charge_prepare": 1,
+        "charge_hit": 1,
+        "bayonet_hit": 0,
+        "volley": 20,
+        "cannon": 4,
+        "clash": 10
+      },
+      "formation2": {
+        "x": 73.150993,
+        "y": 45.342621,
+        "orders": 1
+      }
+    },
+    "stationaryNeighbors": {
+      "ticks": 120,
+      "metrics": {
+        "attempts": 240,
+        "positionSteps": 168,
+        "noMotionAttempts": 72,
+        "bunchedAttempts": 110,
+        "bypassSteps": 38,
+        "bypassSideFlips": 36,
+        "sharpCourseChanges": 37,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 0,
+        "minimumSeparation": 2.350734348986504,
+        "directionReversals": 36,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 67,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 0
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 0
+      },
+      "formation2": {
+        "x": 20.684953,
+        "y": 30.70915,
+        "orders": 1
+      }
+    },
+    "largeMedianMsPerTick": 0.3548
+  },
+  "stable-v1": {
+    "showcase": {
+      "ticks": 180,
+      "metrics": {
+        "attempts": 2431,
+        "positionSteps": 2231,
+        "noMotionAttempts": 192,
+        "bunchedAttempts": 262,
+        "bypassSteps": 344,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 2,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 3,
+        "targetSwitches": 0,
+        "arrivals": 8,
+        "minimumSeparation": 2.3928600389813823,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 140,
+        "stationaryAimSwitches": 2
+      },
+      "control": {
+        "blue": 143,
+        "red": 60
+      },
+      "events": {
+        "charge_prepare": 3,
+        "charge_hit": 3,
+        "bayonet_hit": 0,
+        "volley": 9,
+        "cannon": 2,
+        "clash": 11
+      },
+      "formation2": {
+        "x": 64.067362,
+        "y": 48.775523,
+        "orders": 0
+      }
+    },
+    "isolated": {
+      "ticks": 115,
+      "metrics": {
+        "attempts": 181,
+        "positionSteps": 180,
+        "noMotionAttempts": 0,
+        "bunchedAttempts": 0,
+        "bypassSteps": 0,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 0,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 1,
+        "minimumSeparation": 28.655409005152816,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 0,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 2
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 0
+      },
+      "formation2": {}
+    },
+    "opposing": {
+      "ticks": 115,
+      "metrics": {
+        "attempts": 16,
+        "positionSteps": 16,
+        "noMotionAttempts": 0,
+        "bunchedAttempts": 2,
+        "bypassSteps": 0,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 0,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 0,
+        "minimumSeparation": 2.5219999999999985,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 0,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 0
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 10
+      },
+      "formation2": {}
+    },
+    "large": {
+      "ticks": 250,
+      "metrics": {
+        "attempts": 6717,
+        "positionSteps": 6324,
+        "noMotionAttempts": 380,
+        "bunchedAttempts": 925,
+        "bypassSteps": 994,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 7,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 2,
+        "targetSwitches": 0,
+        "arrivals": 13,
+        "minimumSeparation": 2.3501282168692406,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 156,
+        "stationaryAimSwitches": 6
+      },
+      "control": {
+        "blue": 194,
+        "red": 34
+      },
+      "events": {
+        "charge_prepare": 1,
+        "charge_hit": 1,
+        "bayonet_hit": 0,
+        "volley": 15,
+        "cannon": 2,
+        "clash": 12
+      },
+      "formation2": {
+        "x": 73.471509,
+        "y": 26.254967,
+        "orders": 1
+      }
+    },
+    "stationaryNeighbors": {
+      "ticks": 120,
+      "metrics": {
+        "attempts": 196,
+        "positionSteps": 181,
+        "noMotionAttempts": 14,
+        "bunchedAttempts": 9,
+        "bypassSteps": 28,
+        "bypassSideFlips": 0,
+        "sharpCourseChanges": 0,
+        "oppositeAimTurns": 0,
+        "orderReplacements": 0,
+        "targetSwitches": 0,
+        "arrivals": 1,
+        "minimumSeparation": 2.6512688108394458,
+        "directionReversals": 0,
+        "slotReassignments": 0,
+        "opposingPairTicksBelow252": 0,
+        "stalledFormationTicks": 5,
+        "stationaryAimSwitches": 0
+      },
+      "control": {
+        "blue": 0,
+        "red": 0
+      },
+      "events": {
+        "charge_prepare": 0,
+        "charge_hit": 0,
+        "bayonet_hit": 0,
+        "volley": 0,
+        "cannon": 0,
+        "clash": 0
+      },
+      "formation2": {
+        "x": 30.870078,
+        "y": 31.344295,
+        "orders": 0
+      }
+    },
+    "largeMedianMsPerTick": 0.3598
+  }
+}

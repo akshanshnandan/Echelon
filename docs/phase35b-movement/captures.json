@@ -1,0 +1,24 @@
+[
+  {
+    "revision": "stable-v1",
+    "name": "after",
+    "start": "0:09",
+    "end": "0:33",
+    "durationMs": 24003.20000001788,
+    "bytes": 18788752,
+    "width": 1920,
+    "height": 1080,
+    "sourceFrames": 1174
+  },
+  {
+    "revision": "archived",
+    "name": "before",
+    "start": "0:09",
+    "end": "0:33",
+    "durationMs": 24002.59999999404,
+    "bytes": 18001884,
+    "width": 1920,
+    "height": 1080,
+    "sourceFrames": 1071
+  }
+]

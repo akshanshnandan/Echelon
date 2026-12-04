@@ -1,0 +1,2031 @@
+{
+  "schemaVersion": 1,
+  "method": "development mirrored roster and faction pairs; 25v25 simulation only",
+  "sizes": [
+    4,
+    8,
+    15,
+    25
+  ],
+  "seeds": [
+    17,
+    29
+  ],
+  "doctrines": [
+    "aggressive",
+    "balanced",
+    "defensive"
+  ],
+  "maps": [
+    "crossroads",
+    "generated-forest"
+  ],
+  "groups": {
+    "4:baseline": {
+      "battles": 4,
+      "meanMsPerTick": 0.01931,
+      "score": 0,
+      "timeLimits": 0
+    },
+    "4:aggressive": {
+      "battles": 8,
+      "meanMsPerTick": 0.0268,
+      "score": 0.75,
+      "timeLimits": 0
+    },
+    "4:balanced": {
+      "battles": 8,
+      "meanMsPerTick": 0.01973,
+      "score": 1,
+      "timeLimits": 0
+    },
+    "4:defensive": {
+      "battles": 8,
+      "meanMsPerTick": 0.01877,
+      "score": 0.625,
+      "timeLimits": 1
+    },
+    "8:baseline": {
+      "battles": 4,
+      "meanMsPerTick": 0.02853,
+      "score": 1,
+      "timeLimits": 0
+    },
+    "8:aggressive": {
+      "battles": 8,
+      "meanMsPerTick": 0.03696,
+      "score": 0.75,
+      "timeLimits": 4
+    },
+    "8:balanced": {
+      "battles": 8,
+      "meanMsPerTick": 0.03489,
+      "score": 0.5,
+      "timeLimits": 5
+    },
+    "8:defensive": {
+      "battles": 8,
+      "meanMsPerTick": 0.03481,
+      "score": 0.5,
+      "timeLimits": 4
+    },
+    "15:baseline": {
+      "battles": 4,
+      "meanMsPerTick": 0.06169,
+      "score": 0,
+      "timeLimits": 4
+    },
+    "15:aggressive": {
+      "battles": 8,
+      "meanMsPerTick": 0.0939,
+      "score": 0.5,
+      "timeLimits": 3
+    },
+    "15:balanced": {
+      "battles": 8,
+      "meanMsPerTick": 0.09372,
+      "score": 0.875,
+      "timeLimits": 5
+    },
+    "15:defensive": {
+      "battles": 8,
+      "meanMsPerTick": 0.09479,
+      "score": 0.75,
+      "timeLimits": 5
+    },
+    "25:baseline": {
+      "battles": 0,
+      "meanMsPerTick": null,
+      "score": null,
+      "timeLimits": 0
+    },
+    "25:aggressive": {
+      "battles": 8,
+      "meanMsPerTick": 0.29779,
+      "score": 1,
+      "timeLimits": 0
+    },
+    "25:balanced": {
+      "battles": 8,
+      "meanMsPerTick": 0.25049,
+      "score": 0.875,
+      "timeLimits": 2
+    },
+    "25:defensive": {
+      "battles": 8,
+      "meanMsPerTick": 0.25774,
+      "score": 1,
+      "timeLimits": 2
+    }
+  },
+  "rows": [
+    {
+      "version": "v3",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 414,
+      "elapsedMs": 14.69,
+      "msPerTick": 0.03548
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 531,
+      "elapsedMs": 23.37,
+      "msPerTick": 0.04402
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 783,
+      "elapsedMs": 18,
+      "msPerTick": 0.02299
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 875,
+      "elapsedMs": 18.7,
+      "msPerTick": 0.02137
+    },
+    {
+      "version": "v3",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 414,
+      "elapsedMs": 6.67,
+      "msPerTick": 0.01612
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 466,
+      "elapsedMs": 14.49,
+      "msPerTick": 0.03109
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 676,
+      "elapsedMs": 14.58,
+      "msPerTick": 0.02157
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 675,
+      "elapsedMs": 12.83,
+      "msPerTick": 0.01901
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 588,
+      "elapsedMs": 14.33,
+      "msPerTick": 0.02438
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 803,
+      "elapsedMs": 14.88,
+      "msPerTick": 0.01853
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 819,
+      "elapsedMs": 14.63,
+      "msPerTick": 0.01786
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 712,
+      "elapsedMs": 17.69,
+      "msPerTick": 0.02485
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 723,
+      "elapsedMs": 14.67,
+      "msPerTick": 0.02029
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 723,
+      "elapsedMs": 13.96,
+      "msPerTick": 0.01932
+    },
+    {
+      "version": "v3",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 414,
+      "elapsedMs": 4.97,
+      "msPerTick": 0.01201
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 414,
+      "elapsedMs": 11.86,
+      "msPerTick": 0.02865
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 651,
+      "elapsedMs": 12.81,
+      "msPerTick": 0.01968
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 747,
+      "elapsedMs": 13.39,
+      "msPerTick": 0.01793
+    },
+    {
+      "version": "v3",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 414,
+      "elapsedMs": 5.65,
+      "msPerTick": 0.01365
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 521,
+      "elapsedMs": 10.46,
+      "msPerTick": 0.02008
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 684,
+      "elapsedMs": 12.95,
+      "msPerTick": 0.01893
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 780,
+      "elapsedMs": 14.3,
+      "msPerTick": 0.01833
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 0,
+      "ticks": 485,
+      "elapsedMs": 10.58,
+      "msPerTick": 0.02182
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 714,
+      "elapsedMs": 12.83,
+      "msPerTick": 0.01796
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 725,
+      "elapsedMs": 14.34,
+      "msPerTick": 0.01978
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 688,
+      "elapsedMs": 13.43,
+      "msPerTick": 0.01951
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 678,
+      "elapsedMs": 12.14,
+      "msPerTick": 0.0179
+    },
+    {
+      "version": "v5",
+      "size": 4,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 700,
+      "elapsedMs": 11.59,
+      "msPerTick": 0.01656
+    },
+    {
+      "version": "v3",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 565,
+      "elapsedMs": 17.77,
+      "msPerTick": 0.03145
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1050,
+      "elapsedMs": 38.5,
+      "msPerTick": 0.03666
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1050,
+      "elapsedMs": 40.89,
+      "msPerTick": 0.03894
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1050,
+      "elapsedMs": 39.1,
+      "msPerTick": 0.03724
+    },
+    {
+      "version": "v3",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 693,
+      "elapsedMs": 18.18,
+      "msPerTick": 0.02623
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 604,
+      "elapsedMs": 27.51,
+      "msPerTick": 0.04555
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 927,
+      "elapsedMs": 31.19,
+      "msPerTick": 0.03365
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 962,
+      "elapsedMs": 33.32,
+      "msPerTick": 0.03464
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1050,
+      "elapsedMs": 35.94,
+      "msPerTick": 0.03423
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 39.6,
+      "msPerTick": 0.03771
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 37.89,
+      "msPerTick": 0.03609
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 39.86,
+      "msPerTick": 0.03796
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 35.33,
+      "msPerTick": 0.03365
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 37.1,
+      "msPerTick": 0.03533
+    },
+    {
+      "version": "v3",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 565,
+      "elapsedMs": 16.91,
+      "msPerTick": 0.02993
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1025,
+      "elapsedMs": 37.15,
+      "msPerTick": 0.03624
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 33.78,
+      "msPerTick": 0.03217
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 34.48,
+      "msPerTick": 0.03284
+    },
+    {
+      "version": "v3",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 693,
+      "elapsedMs": 18.38,
+      "msPerTick": 0.02652
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1050,
+      "elapsedMs": 35.06,
+      "msPerTick": 0.03339
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 945,
+      "elapsedMs": 34.45,
+      "msPerTick": 0.03646
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 927,
+      "elapsedMs": 30.29,
+      "msPerTick": 0.03268
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 814,
+      "elapsedMs": 28.76,
+      "msPerTick": 0.03533
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1003,
+      "elapsedMs": 32.31,
+      "msPerTick": 0.03221
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1028,
+      "elapsedMs": 38.66,
+      "msPerTick": 0.03761
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 0,
+      "ticks": 954,
+      "elapsedMs": 34.68,
+      "msPerTick": 0.03635
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1050,
+      "elapsedMs": 36.03,
+      "msPerTick": 0.03432
+    },
+    {
+      "version": "v5",
+      "size": 8,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 0,
+      "ticks": 1015,
+      "elapsedMs": 32.57,
+      "msPerTick": 0.03209
+    },
+    {
+      "version": "v3",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 87.81,
+      "msPerTick": 0.06887
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 758,
+      "elapsedMs": 79.9,
+      "msPerTick": 0.10541
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1264,
+      "elapsedMs": 99.67,
+      "msPerTick": 0.07885
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1178,
+      "elapsedMs": 95.88,
+      "msPerTick": 0.08139
+    },
+    {
+      "version": "v3",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 69.9,
+      "msPerTick": 0.05483
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 108.74,
+      "msPerTick": 0.08529
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1233,
+      "elapsedMs": 100.95,
+      "msPerTick": 0.08187
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 95.3,
+      "msPerTick": 0.07475
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 705,
+      "elapsedMs": 75.02,
+      "msPerTick": 0.10641
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 113.77,
+      "msPerTick": 0.08923
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1219,
+      "elapsedMs": 102.57,
+      "msPerTick": 0.08414
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 107.75,
+      "msPerTick": 0.08451
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 118.3,
+      "msPerTick": 0.09278
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 136.31,
+      "msPerTick": 0.10691
+    },
+    {
+      "version": "v3",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 87.31,
+      "msPerTick": 0.06848
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 0,
+      "ticks": 1271,
+      "elapsedMs": 113.49,
+      "msPerTick": 0.0893
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 132.79,
+      "msPerTick": 0.10415
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 133.32,
+      "msPerTick": 0.10457
+    },
+    {
+      "version": "v3",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "baseline",
+      "factions": null,
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 69.58,
+      "msPerTick": 0.05457
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 110.43,
+      "msPerTick": 0.08661
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 119.94,
+      "msPerTick": 0.09407
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 101.05,
+      "msPerTick": 0.07925
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 979,
+      "elapsedMs": 88.08,
+      "msPerTick": 0.08997
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 705,
+      "elapsedMs": 68.53,
+      "msPerTick": 0.09721
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1185,
+      "elapsedMs": 121.44,
+      "msPerTick": 0.10248
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 0,
+      "ticks": 1223,
+      "elapsedMs": 126.8,
+      "msPerTick": 0.10368
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1275,
+      "elapsedMs": 142.28,
+      "msPerTick": 0.11159
+    },
+    {
+      "version": "v5",
+      "size": 15,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1275,
+      "elapsedMs": 159.18,
+      "msPerTick": 0.12484
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 813,
+      "elapsedMs": 244.76,
+      "msPerTick": 0.30106
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1435,
+      "elapsedMs": 318.16,
+      "msPerTick": 0.22172
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1461,
+      "elapsedMs": 341.62,
+      "msPerTick": 0.23383
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 750,
+      "elapsedMs": 238.29,
+      "msPerTick": 0.31772
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1451,
+      "elapsedMs": 376.84,
+      "msPerTick": 0.25971
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1452,
+      "elapsedMs": 423.17,
+      "msPerTick": 0.29144
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 932,
+      "elapsedMs": 299.59,
+      "msPerTick": 0.32145
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1469,
+      "elapsedMs": 406.44,
+      "msPerTick": 0.27668
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "britain"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1434,
+      "elapsedMs": 351.29,
+      "msPerTick": 0.24497
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 816,
+      "elapsedMs": 247.69,
+      "msPerTick": 0.30354
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1550,
+      "elapsedMs": 377.92,
+      "msPerTick": 0.24382
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 17,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "britain",
+        "france"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1550,
+      "elapsedMs": 407.29,
+      "msPerTick": 0.26277
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 818,
+      "elapsedMs": 251.22,
+      "msPerTick": 0.30711
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1525,
+      "elapsedMs": 359.95,
+      "msPerTick": 0.23603
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1445,
+      "elapsedMs": 393.12,
+      "msPerTick": 0.27205
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1524,
+      "elapsedMs": 362.5,
+      "msPerTick": 0.23786
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1462,
+      "elapsedMs": 347.39,
+      "msPerTick": 0.23761
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "crossroads",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1495,
+      "elapsedMs": 380.47,
+      "msPerTick": 0.25449
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "aggressive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 787,
+      "elapsedMs": 241.22,
+      "msPerTick": 0.3065
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "balanced",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1479,
+      "elapsedMs": 385.53,
+      "msPerTick": 0.26067
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": false,
+      "doctrine": "defensive",
+      "factions": [
+        "prussia",
+        "france"
+      ],
+      "winner": "blue",
+      "reason": "Crossroads secured",
+      "score": 1,
+      "ticks": 1464,
+      "elapsedMs": 404.12,
+      "msPerTick": 0.27604
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "aggressive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Army broken",
+      "score": 1,
+      "ticks": 1059,
+      "elapsedMs": 304.03,
+      "msPerTick": 0.28709
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "balanced",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "blue",
+      "reason": "Time limit",
+      "score": 0,
+      "ticks": 1550,
+      "elapsedMs": 414.97,
+      "msPerTick": 0.26772
+    },
+    {
+      "version": "v5",
+      "size": 25,
+      "seed": 29,
+      "map": "generated-forest",
+      "mirror": true,
+      "doctrine": "defensive",
+      "factions": [
+        "france",
+        "prussia"
+      ],
+      "winner": "red",
+      "reason": "Time limit",
+      "score": 1,
+      "ticks": 1550,
+      "elapsedMs": 350.77,
+      "msPerTick": 0.22631
+    }
+  ]
+}

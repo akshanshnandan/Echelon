@@ -9,6 +9,34 @@ test.beforeEach(async ({ page }, testInfo) => {
   }
 });
 
+test("local v5 preview exposes formation controls while the default battle remains v3", async ({ page }) => {
+  await page.goto("/field-command.html?quick=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toHaveCount(0);
+  await page.goto("/field-command.html?quick=1&v2preview=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await expect(page.getByText("Changing to column", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
+});
+
+test("distant column bayonet targeting prepares an approach without rejection", async ({ page }) => {
+  await page.goto("/field-command.html?quick=1&v2preview=1");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await page.getByLabel("Battle speed").selectOption("4");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByText("Column formation", { exact: false }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Bayonet", exact: true }).click();
+  await page.getByRole("region", { name: "Charge targets" }).getByRole("button", { name: /Approach/ }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "Approaching target" })).toBeVisible();
+  await expect(page.getByText("Approaching for bayonet charge", { exact: false }).first()).toBeVisible();
+});
+
 test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {
   await page.addInitScript(() => {
     const connect = AudioNode.prototype.connect;
@@ -197,7 +225,7 @@ test("uses touch selection, deployment and training at a phone viewport", async 
   await charge.tap();
   const friendly = await coordinate(page, 12, 25.6);
   await page.touchscreen.tap(friendly.x, friendly.y);
-  await expect(charge).toHaveAttribute("aria-pressed", "false");
+  await expect(charge).toHaveCount(0);
   await expect(page.getByRole("button", { name: /2\. Pikemen/ })).toHaveAttribute("aria-pressed", "true");
   await cavalry.tap();
   await charge.tap();
@@ -317,7 +345,7 @@ test("inspects enemy formations read-only and pans the minimap by keyboard", asy
   await page.mouse.click(enemy.x, enemy.y);
   await expect(page.locator(".battle-command-deck [data-army=red]")).toContainText("Enemy observation");
   await expect(page.getByRole("button", { name: "Order", exact: true })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Charge", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Charge", exact: true })).toHaveCount(0);
   const mini = page.getByRole("button", { name: /Minimap/ });
   const sight = mini.locator("svg rect").last();
   const original = await sight.getAttribute("x");
@@ -371,7 +399,7 @@ test("recruits an asymmetric v3 army and verifies charge and withdrawal playback
   await expect(charge).toHaveAttribute("aria-pressed", "true");
   await page.mouse.click(friendly.x, friendly.y);
   await expect(infantry).toHaveAttribute("aria-pressed", "true");
-  await expect(charge).toHaveAttribute("aria-pressed", "false");
+  await expect(charge).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveCount(0);
   await cavalry.click();
   await expect(inspection).toContainText("1 orders");

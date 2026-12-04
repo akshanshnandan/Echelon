@@ -3,6 +3,8 @@ import { rulesV2 } from "./rules-v2";
 import { type Size, type UnitKind } from "./catalog";
 import { centerOf, dimensions, type Point, type Unit } from "./field";
 import { patches, type MapId } from "./terrain";
+import type { GeneratedBattlefield } from "./battlefield-generator";
+import type { BattleMode } from "./rules-v5";
 import type { Camera } from "./map";
 
 export const branches: { name: string; units: UnitKind[] }[] = [
@@ -16,8 +18,8 @@ export function Portrait({ kind }: { kind: UnitKind }) {
   return <img className="regiment-portrait" width={252} height={336} src={`/regiments/${kind}.webp`} alt="" draggable={false} />;
 }
 
-export function FieldChart({ size, map, units, camera, viewport, onNavigate }: {
-  size: Size; map?: MapId; units?: readonly Unit[]; camera?: Camera; viewport?: { width: number; height: number };
+export function FieldChart({ size, map, generated, mode = "classic", units, camera, viewport, onNavigate }: {
+  size: Size; map?: MapId; generated?: GeneratedBattlefield; mode?: BattleMode; units?: readonly Unit[]; camera?: Camera; viewport?: { width: number; height: number };
   onNavigate?: (point: Point) => void;
 }) {
   const { width, height } = dimensions(size), center = centerOf(size);
@@ -30,9 +32,11 @@ export function FieldChart({ size, map, units, camera, viewport, onNavigate }: {
   const svg = useRef<SVGSVGElement>(null);
   const drawing = <svg ref={svg} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
     <rect width={width} height={height} fill="#716c50" />
-    {map && patches(size, map).map((piece, i) => <ellipse key={i} cx={piece.x} cy={piece.y} rx={piece.rx} ry={piece.ry}
+    {map && patches(size, map, generated).map((piece, i) => <ellipse key={i} cx={piece.x} cy={piece.y} rx={piece.rx} ry={piece.ry}
       fill={{ road: "#bc9b69", woods: "#354936", marsh: "#465957" }[piece.kind]} />)}
-    <circle cx={center.x} cy={center.y} r={10} fill="#ddc592" fillOpacity={.26} stroke="#fff4cb" strokeWidth={1.1} />
+    {mode === "classic" && <circle cx={center.x} cy={center.y} r={10} fill="#ddc592" fillOpacity={.26} stroke="#fff4cb" strokeWidth={1.1} />}
+    {mode === "multiple" && [-.22, 0, .22].map(offset => <circle key={offset} cx={center.x} cy={center.y + height * offset} r={8}
+      fill="#ddc592" fillOpacity={.26} stroke="#fff4cb" strokeWidth={1.1} />)}
     {units?.filter(unit => unit.alive).map(unit => <circle key={unit.id} cx={unit.x} cy={unit.y} r={1.75}
       fill={unit.side === "blue" ? "#85cfff" : "#ff9987"} stroke="#161b25" strokeWidth={.55} />)}
     {sight && <rect {...sight} fill="none" stroke="#fff0bd" strokeWidth={1.15} />}

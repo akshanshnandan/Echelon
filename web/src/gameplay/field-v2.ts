@@ -15,9 +15,9 @@ export class FieldV2 extends Field {
   protected override get slotSpacing() { return minimumGap; }
   readonly ground;
 
-  constructor(setup: Setup, flexible = false) {
+  constructor(setup: Setup, flexible = false, validator?: (setup: Setup) => boolean) {
     if (setup.map !== undefined && !Object.hasOwn(maps, setup.map)) throw new Error("Unknown battlefield");
-    super(setup, flexible ? validSetupV3 : undefined, flexible);
+    super(setup, validator ?? (flexible ? validSetupV3 : undefined), flexible);
     this.ground = patches(setup.size, setup.map ?? "crossroads");
   }
 
@@ -28,6 +28,12 @@ export class FieldV2 extends Field {
     if (terrain === "marsh" || terrain === "woods") unit.momentum = 0;
     const footing = terrain === "road" ? 1.15 : terrain === "marsh" ? 0.56 : terrain === "woods" ? (mounted(unit.kind) ? 0.64 : 0.83) : 1;
     const stride = Math.min(gap, pace * stepSeconds * footing);
+    return this.steerUnit(unit, goal, stride, occupied, terrain);
+  }
+
+  protected steerUnit(unit: Unit, goal: Point, stride: number, occupied: readonly Unit[],
+    terrain: ReturnType<typeof groundAt>) {
+    const gap = distance(unit, goal);
     const bearing = heading(unit, goal);
     const { width, height } = dimensions(this.setup.size);
     const neighbors = occupied.filter(other => other !== unit && distance(unit, other) < minimumGap + stride + 0.01);
@@ -53,6 +59,10 @@ export class FieldV2 extends Field {
   protected range(unit: Unit) {
     const spec = this.rules[unit.kind];
     return [unit.ammo && artillery(unit.kind) ? (unit.kind === "siege" ? 9 : 6) : 0, unit.ammo || !spec.ammo ? spec.range : 2.8];
+  }
+
+  protected pursue(_unit: Unit, _target: Unit, gap: number, maximum: number) {
+    return gap > maximum;
   }
 
   protected shot(source: Unit, enemies: readonly Unit[]): Shot | undefined {
@@ -167,7 +177,7 @@ export class FieldV2 extends Field {
       const origin = start[bodies.indexOf(target)];
       const [min, max] = this.range(unit);
       const gap = distance(unit, origin);
-      if (gap > max) this.advanceUnit(unit, origin, pace, bodies);
+      if (this.pursue(unit, target, gap, max)) this.advanceUnit(unit, origin, pace, bodies);
       else if (gap < min || (min > 0 && groundAt(this.ground, unit) === "woods")) {
         const angle = heading(origin, unit);
         this.advanceUnit(unit, { x: unit.x + 4 * Math.cos(angle), y: unit.y + 4 * Math.sin(angle) }, pace, bodies);

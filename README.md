@@ -50,6 +50,26 @@ npm --prefix web run build
 
 Open [localhost:8000](http://127.0.0.1:8000/) and choose **Play Battle** or **Quick Battle**. The web install uses [requirements-web.txt](requirements-web.txt) and needs no trained models.
 
+## Experimental V2 previews
+
+Field Command v5 adds tactical formations, seeded terrain, factions, and additional victory modes. It is under development; the public build continues to use Field Command v3. To run the optimized local preview after installing the web dependencies above:
+
+```powershell
+npm --prefix web run build:local-preview
+npm --prefix web run preview:local
+```
+
+Open `http://127.0.0.1:4181/field-command.html?v2preview=1&army=custom` for recruitment or `http://127.0.0.1:4181/field-command.html?v2preview=1&quick=1` for a quick battle. The preview requires a local hostname and the explicit query parameter. [V5 rules and replay contract](docs/field-v5-experimental-contract.md).
+
+The separate experimental Field Arena displays verified AI match recordings. From the repository root:
+
+```powershell
+npm ci --prefix web/experimental/battlefield
+node web/experimental/battlefield/serve.mjs
+```
+
+Open `http://127.0.0.1:5184/experimental/battlefield/`. This viewer is a local development preview; the **AI Arena** link on the public website remains the existing Command research experience. [Arena preview and limitations](docs/experimental-battlefield/README.md).
+
 ## Stack and documentation
 
 - **Game:** React, TypeScript, and Vite serve the interface. Field Command runs a deterministic simulation in the browser and renders with Canvas and Web Audio. Replay playback reads versioned recordings. [Field Command engine and interface](docs/field_command_v3_contract.md)

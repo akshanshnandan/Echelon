@@ -9,10 +9,10 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
 
 /** Versioned simulation: v1/v2 constructors and replay verification stay frozen. */
 export class FieldV3 extends FieldV2 {
-  readonly version = version3;
+  readonly version: string = version3;
 
-  constructor(setup: Setup) {
-    super(setup, true);
+  constructor(setup: Setup, validator?: (setup: Setup) => boolean) {
+    super(setup, true, validator);
     for (const unit of this.frame.units as UnitV3[]) {
       Object.assign(unit, { energy: 100, activity: "holding", chargeUntil: 0,
         chargeReady: 0, chargeTarget: null, withdrawalUntil: 0,

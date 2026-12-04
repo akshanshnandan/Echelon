@@ -4,6 +4,10 @@ import { FieldV2 } from "./field-v2";
 import { version2 } from "./rules-v2";
 import { version3 } from "./rules-v3";
 import { FieldV3 } from "./field-v3";
+import { FieldV4 } from "./field-v4";
+import { version4 } from "./rules-v4";
+import { FieldV5 } from "./field-v5";
+import { version5 } from "./rules-v5";
 
 export class Session {
   field: Field;
@@ -11,7 +15,8 @@ export class Session {
   remainder = 0;
 
   constructor(setup: Setup, private ruleset: Recording["version"] = version) {
-    this.field = ruleset === version3 ? new FieldV3(setup) : ruleset === version2 ? new FieldV2(setup) : new Field(setup);
+    this.field = ruleset === version5 ? new FieldV5(setup) : ruleset === version4 ? new FieldV4(setup) : ruleset === version3 ? new FieldV3(setup)
+      : ruleset === version2 ? new FieldV2(setup) : new Field(setup);
     this.frames = [snapshot(this.field.frame)];
   }
 
