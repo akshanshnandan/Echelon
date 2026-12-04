@@ -7,11 +7,12 @@ const base = process.env.ECHELON_DEMO_URL ?? "http://127.0.0.1:4190";
 const work = "../runs/multiplayer";
 const output = "../docs/phase37a";
 const raw = { dir: work, size: { width: 960, height: 800 } };
+const capture = !process.argv.includes("--no-video");
 await mkdir(work, { recursive: true });
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch();
-const [blue, red] = await Promise.all([browser.newContext({ viewport: raw.size, recordVideo: raw }),
-  browser.newContext({ viewport: raw.size, recordVideo: raw })]);
+const [blue, red] = await Promise.all([browser.newContext({ viewport: raw.size, ...(capture ? { recordVideo: raw } : {}) }),
+  browser.newContext({ viewport: raw.size, ...(capture ? { recordVideo: raw } : {}) })]);
 const [host, guest] = await Promise.all([blue.newPage(), red.newPage()]);
 const replayPath = work + "/demo-replay.json";
 const errors = [];
@@ -88,7 +89,7 @@ try {
   await browser.close();
 }
 
-execFileSync(process.env.FFMPEG_EXE ?? "ffmpeg", ["-y", "-loglevel", "error",
+if (capture) execFileSync(process.env.FFMPEG_EXE ?? "ffmpeg", ["-y", "-loglevel", "error",
   "-i", await host.video().path(), "-i", await guest.video().path(),
   "-filter_complex", "hstack=inputs=2", "-c:v", "libx264", "-preset", "fast", "-crf", "22",
   "-pix_fmt", "yuv420p", "-movflags", "+faststart", output + "/two-browser-match.mp4"], { stdio: "inherit" });

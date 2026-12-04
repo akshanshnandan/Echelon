@@ -1,0 +1,23 @@
+# Online participant and command boundary
+
+The match authority is `OnlineMatch` in `web/src/multiplayer/match.ts`. It creates one existing `FieldV5` simulation with the pinned `stable-v1` movement option. The server, never a browser, calls `step()` every 200 ms. No separate combat engine or Python rules port exists. This is a distinct `field-v5-online-v1` recording protocol because two human command streams replace the single-player scripted commander. Historical Field Command recordings keep their original engines and verification paths.
+
+## Roles and ownership
+
+`Rooms` in `web/src/multiplayer/rooms.ts` maps a secret seat token to `blue` or `red`. The invitation URL contains only the room code. A request cannot nominate its own side. The room handles ready state, settings, capacity, expiration, reconnect and authorization; the match handles simulation and legal commands. A future built-in or external AI controller must be assigned a seat by a trusted server-side adapter and submit through the **same** `OnlineMatch.submit(side, input)` boundary. It must not mutate `field.frame`, call `field.step()`, trust client-computed results, or use the browser's single-player commander loop.
+
+A future spectator receives a read-only snapshot without either seat credential. Spectator admission, delayed views, and information filtering are not implemented in this phase. The current match state is complete information for both players, as in Field Command. A future fog-of-war ruleset would need a versioned observation projection before AI or spectators consume it.
+
+## Current command contract
+
+The browser sends `POST /api/multiplayer/{CODE}/action` with `Authorization: Bearer {seatToken}` and JSON `{ "type": "command", "match": 1, "action": { ... } }`. `match` is the room's incrementing match ID; stale commands are rejected. The server resolves the side from the token, validates bounded JSON, ID uniqueness and ownership, target ownership, finite coordinates, allowed action fields, rate and command budgets, then asks the existing V5 engine to accept the action. A rejected action does not enter the online command stream or spend engine resources.
+
+Supported battle actions are `order` (including target, facing and queue), `charge`, `bayonet`, `withdraw`, `formation`, `cancel`, `rally`, `hold`, `advance`, `defend`, `skirmish`, and `entrench`. The complete TypeScript shape is `Command` in `web/src/multiplayer/protocol.ts`; eligibility comes from `OnlineMatch.decode` and the V5 engine. A future AI policy should first inspect an observation, then submit one of these exact actions. An AI adapter must not invent alternate coordinates, unit identifiers, or damage outcomes. Actions are accepted in the Node event loop's arrival order at the current authoritative tick; the recording stores `{ tick, side, action }` in that order.
+
+`GET /api/multiplayer/{CODE}/state` returns the authenticated seat's `RoomView`: room settings, public ready/connect status, its own `side`, the current `Frame`, and a recent bounded event window. The browser interpolates positions and facing between snapshots for display only. It never predicts combat. `GET /api/multiplayer/{CODE}/replay` becomes available after the result and returns the setup, both ordered command streams, final frame and SHA-256 event digest. `verifyOnline` reconstructs the battle from those commands and compares the final state and digest.
+
+## Transport and hosting choice
+
+This MVP uses authenticated same-origin HTTP commands and 5 Hz snapshot polling. This made reconnect a normal authenticated state fetch and required no new persistent connection semantics. [Render supports inbound WebSockets](https://render.com/docs/websocket), and its web services expose one public HTTP port via `PORT` ([port binding](https://render.com/docs/web-services#port-binding)). A later WebSocket transport can share that listener and replace polling without changing `OnlineMatch.submit`, the snapshot type, or the recording format. It must add keepalive pings, backoff reconnect, and resynchronization from an authoritative snapshot. Render does not guarantee reconnecting to the same instance, so scaling past one process requires shared room ownership and durable match state first.
+
+The feature branch's production-shaped server bundles the TypeScript authority into Node, listens on `PORT`, and proxies legacy frontend and Python API routes to FastAPI on loopback. This branch is **not deployed**. Staging should test TLS, process restarts, two remote clients, CPU and bandwidth before any production switch. The current in-memory rooms are lost on restart; reconnect only covers temporary network interruptions while the process survives.
