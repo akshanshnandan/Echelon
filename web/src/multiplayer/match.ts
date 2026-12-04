@@ -1,0 +1,86 @@
+import { createHash } from "node:crypto";
+import { FieldV5 } from "../gameplay/field-v5";
+import { battleLimitSeconds, dimensions, stepSeconds, type Setup, type Side } from "../gameplay/field";
+import { stableMovement } from "../gameplay/rules-v5";
+import type { Command, MatchRecording } from "./protocol";
+
+const object = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+const integer = (value: unknown): value is number => Number.isSafeInteger(value);
+const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+/** The same actor boundary is used by network seats and offline replay verification. */
+export class OnlineMatch {
+  readonly field: FieldV5;
+  private readonly commands: MatchRecording["commands"] = [];
+
+  constructor(setup: Setup) {
+    if (setup.movement !== stableMovement || ![4, 8, 15].includes(setup.size)) throw Error("Unsupported online rules");
+    this.field = new FieldV5(setup);
+    this.field.dispatch({ type: "begin" });
+  }
+
+  submit(side: Side, input: unknown) {
+    const action = this.decode(side, input);
+    if (!action || this.commands.length >= 4000 || !this.field.dispatch(action, side)) return false;
+    this.commands.push({ tick: this.field.frame.tick, side, action });
+    return true;
+  }
+
+  private decode(side: Side, input: unknown): Command | null {
+    if (!object(input) || (side !== "blue" && side !== "red")) return null;
+    const { type, ids } = input;
+    const field = this.field;
+    if (!Array.isArray(ids) || !ids.length || ids.length > field.setup.size ||
+        new Set(ids).size !== ids.length || ids.some(id => !integer(id) || field.unit(id)?.side !== side)) return null;
+    if (type === "rally" || type === "cancel" || type === "hold" || type === "skirmish" || type === "entrench")
+      return { type, ids: [...ids] };
+    if (type === "formation") {
+      const { formation } = input;
+      return formation === "line" || formation === "column" || formation === "square" ? { type, ids: [...ids], formation } : null;
+    }
+    const { target } = input;
+    if (target !== undefined && (!integer(target) || field.unit(target)?.side !== (side === "blue" ? "red" : "blue"))) return null;
+    if (type === "charge" || type === "bayonet") return integer(target) ? { type, ids: [...ids], target } : null;
+    if (type !== "order" && type !== "advance" && type !== "defend" && type !== "withdraw") return null;
+    const { point, facing, queue } = input;
+    const { width, height } = dimensions(field.setup.size);
+    if (!object(point) || !finite(point.x) || !finite(point.y) || point.x < 2 || point.x > width - 2 || point.y < 2 || point.y > height - 2)
+      return null;
+    const base = { ids: [...ids], point: { x: point.x, y: point.y } };
+    if (type !== "order") return { ...base, type };
+    if ((facing !== undefined && (!finite(facing) || Math.abs(facing) > Math.PI * 2)) ||
+        (queue !== undefined && typeof queue !== "boolean")) return null;
+    return { ...base, type, ...(integer(target) ? { target } : {}), ...(finite(facing) ? { facing } : {}),
+      ...(typeof queue === "boolean" ? { queue } : {}) };
+  }
+
+  step() { this.field.step(); }
+
+  recording(): MatchRecording {
+    if (!this.field.frame.result) throw Error("Match is still running");
+    const body = { version: "field-v5-online-v1" as const, setup: this.field.setup, commands: this.commands,
+      final: this.field.frame };
+    const digest = createHash("sha256").update(JSON.stringify({ ...body, events: this.field.events })).digest("hex");
+    return structuredClone({ ...body, digest });
+  }
+}
+
+export function verifyOnline(recording: MatchRecording) {
+  if (recording.version !== "field-v5-online-v1" || !Array.isArray(recording.commands) || recording.commands.length > 4000)
+    throw Error("Unsupported online recording");
+  const match = new OnlineMatch(recording.setup);
+  let index = 0;
+  const max = battleLimitSeconds(recording.setup.size) / stepSeconds;
+  while (match.field.frame.phase === "battle" && match.field.frame.tick < max) {
+    while (recording.commands[index]?.tick === match.field.frame.tick) {
+      const { side, action } = recording.commands[index++];
+      if (!match.submit(side, action)) throw Error("Recorded command rejected");
+    }
+    match.step();
+  }
+  const actual = match.recording();
+  if (index !== recording.commands.length || actual.digest !== recording.digest ||
+      JSON.stringify(actual.final) !== JSON.stringify(recording.final)) throw Error("Online replay mismatch");
+  return actual;
+}

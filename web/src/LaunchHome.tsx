@@ -21,6 +21,7 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy }: {
       <nav aria-label="Game menu">
         <a className="war-menu-primary" href="./field-command.html">Play Battle</a>
         <a href="./field-command.html?quick=1">Quick Battle</a>
+        <a href="./multiplayer.html">Private Multiplayer</a>
         <button onClick={onArena}>AI Arena</button>
         <button onClick={() => open("manual")}>Field Manual</button>
         <button onClick={onResearch}>Research</button>

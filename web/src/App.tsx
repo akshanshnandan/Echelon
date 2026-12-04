@@ -274,6 +274,7 @@ export default function App() {
         </button>
         <nav aria-label="Main navigation">
           <a href="./field-command.html">Field Command</a>
+          <a href="./multiplayer.html">Multiplayer</a>
           <button className={view === "replay" ? "nav-active" : ""} aria-current={view === "replay" ? "page" : undefined}
             onClick={() => setView("replay")}>Replays</button>
           <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}

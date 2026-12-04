@@ -61,15 +61,15 @@ export class FieldV4 extends FieldV3 {
     return true;
   }
 
-  override dispatch(action: Action): boolean {
+  override dispatch(action: Action, side: "blue" | "red" = "blue"): boolean {
     if (action.type === "formation" || action.type === "bayonet") {
       const accepted = action.type === "formation"
-        ? this.commandFormation("blue", action.ids, action.formation)
-        : this.commandBayonet("blue", action.ids, action.target);
+        ? this.commandFormation(side, action.ids, action.formation)
+        : this.commandBayonet(side, action.ids, action.target);
       if (accepted) this.actions.push({ tick: this.frame.tick, action: structuredClone(action) });
       return accepted;
     }
-    const accepted = super.dispatch(action);
+    const accepted = super.dispatch(action, side);
     if (accepted && (action.type === "order" || action.type === "cancel" || action.type === "withdraw"))
       for (const id of action.ids) {
         const unit = this.unit(id)!;
