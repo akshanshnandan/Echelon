@@ -7,7 +7,8 @@ import { infantryFormation } from "./rules-v4";
 import { turnToward } from "./rules-v4";
 import { engagementSector } from "./rules-v4";
 import { FieldV2 } from "./field-v2";
-import { version5, type ChargeApproach, type TacticalOrderV5, type UnitV5 } from "./rules-v5";
+import { stableMovement, version5, type ChargeApproach, type TacticalOrderV5, type UnitV5 } from "./rules-v5";
+import { FormationMovement } from "./formation-movement";
 import { validateBattlefield } from "./battlefield-generator";
 import { generateBattlefield } from "./battlefield-generator";
 import { specialRegiments, validFactions } from "./factions";
@@ -16,6 +17,24 @@ import { validSetupV5 } from "./rules-v3";
 /** Second experimental revision. V4 recordings continue to use FieldV4. */
 export class FieldV5 extends FieldV4 {
   override readonly version: string = version5;
+  private readonly movement = new FormationMovement();
+
+  protected override get stableMovement() { return this.setup.movement === stableMovement; }
+
+  protected override movementControlsFacing(unit: Unit) {
+    return this.stableMovement && this.movement.controlsFacing(unit, this.frame.tick);
+  }
+
+  protected override pursue(unit: Unit, target: Unit, gap: number, maximum: number) {
+    return this.stableMovement ? this.movement.pursue(unit as UnitV5, target, gap, maximum, this.frame.tick) :
+      super.pursue(unit, target, gap, maximum);
+  }
+
+  protected override steerUnit(unit: Unit, goal: { x: number; y: number }, stride: number, occupied: readonly Unit[],
+    terrain: ReturnType<typeof groundAt>) {
+    return this.stableMovement ? this.movement.step(unit as UnitV5, goal, stride, occupied, terrain, this.setup.size, this.frame.tick) :
+      super.steerUnit(unit, goal, stride, occupied, terrain);
+  }
 
   constructor(setup: Setup) {
     if ((setup.generated && !validateBattlefield(setup.size, setup.generated)) || !validFactions(setup))
@@ -185,7 +204,7 @@ export class FieldV5 extends FieldV4 {
   protected override advanceUnit(unit: Unit, goal: { x: number; y: number }, pace: number, occupied: readonly Unit[]) {
     const previous = unit.facing;
     const limit = mounted(unit.kind) ? .23 : (unit as UnitV5).formation === "column" ? .18 : .13;
-    if (!unit.routing && distance(unit, goal) < .025 && unit.orders[0]?.facing !== undefined) {
+    if (!this.stableMovement && !unit.routing && distance(unit, goal) < .025 && unit.orders[0]?.facing !== undefined) {
       unit.facing = turnToward(previous, unit.orders[0].facing, limit);
       return Math.abs(Math.atan2(Math.sin(unit.orders[0].facing - unit.facing),
         Math.cos(unit.orders[0].facing - unit.facing))) < .05;
@@ -194,7 +213,7 @@ export class FieldV5 extends FieldV4 {
     const factionPace = soldier.faction === "britain" ? .95 : soldier.faction === "france" &&
       soldier.bayonetUntil > this.frame.tick ? 1.07 : 1;
     const reached = super.advanceUnit(unit, goal, pace * factionPace, occupied);
-    if (!unit.routing) {
+    if (!this.stableMovement && !unit.routing) {
       const delta = Math.atan2(Math.sin(unit.facing - previous), Math.cos(unit.facing - previous));
       if (Math.abs(delta) > limit) unit.facing = turnToward(previous, unit.facing, limit);
     }

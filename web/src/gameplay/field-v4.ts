@@ -79,13 +79,16 @@ export class FieldV4 extends FieldV3 {
     return accepted;
   }
 
+  protected get stableMovement(): boolean { return false; }
+  protected movementControlsFacing(_unit: Unit): boolean { return false; }
+
   protected override advanceUnit(unit: Unit, goal: Point, pace: number, occupied: readonly Unit[]) {
     const v4 = unit as UnitV4;
     const desired = heading(unit, goal);
     const previous = unit.facing;
     const angle = Math.abs(Math.atan2(Math.sin(desired - previous), Math.cos(desired - previous)));
     const turnLimit = mounted(unit.kind) ? 0.23 : v4.formation === "column" ? 0.18 : 0.13;
-    if (!unit.routing && angle > 0.35) {
+    if (!this.stableMovement && !unit.routing && angle > 0.35) {
       unit.facing = turnToward(previous, desired, turnLimit);
       return false;
     }
@@ -93,7 +96,7 @@ export class FieldV4 extends FieldV3 {
     const formationPace = v4.pendingFormation ? 0.55 : v4.formation === "column" ? 1.28 : 1;
     const bayonetPace = v4.bayonetUntil > this.frame.tick ? 1.28 : 1;
     const reached = super.advanceUnit(unit, goal, pace * formationPace * bayonetPace, occupied);
-    if (distance(unit, goal) > 0.025) unit.facing = turnToward(previous, desired, turnLimit);
+    if (!this.stableMovement && distance(unit, goal) > 0.025) unit.facing = turnToward(previous, desired, turnLimit);
     return reached;
   }
 
@@ -116,6 +119,7 @@ export class FieldV4 extends FieldV3 {
       const bearing = heading(source, aim);
       const delta = Math.abs(Math.atan2(Math.sin(bearing - source.facing), Math.cos(bearing - source.facing)));
       if (delta > 0.5) {
+        if (this.movementControlsFacing(source)) return;
         source.facing = turnToward(source.facing, bearing, artillery(source.kind) ? 0.08 : 0.16);
         return;
       }
