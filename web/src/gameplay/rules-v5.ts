@@ -3,6 +3,7 @@ import type { FactionId, SpecialRegimentId } from "./factions";
 import type { Point } from "./field";
 
 export const version5 = "field-command-v5-experimental";
+export const coordinatedCommander = "coordinated-v1";
 export type BattleMode = "classic" | "multiple" | "elimination";
 export type TacticalStance = "hold" | "advance" | "defend" | "skirmish" | null;
 export type TacticalOrderV5 =

@@ -7,6 +7,7 @@ export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
 export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard";
   doctrine?: import("./rules-v4").TacticalDoctrine;
+  commander?: typeof import("./rules-v5").coordinatedCommander;
   generated?: import("./battlefield-generator").GeneratedBattlefield;
   mode?: import("./rules-v5").BattleMode;
   blueFaction?: import("./factions").FactionId; redFaction?: import("./factions").FactionId;

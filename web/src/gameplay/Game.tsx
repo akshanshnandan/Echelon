@@ -11,7 +11,7 @@ import { rulesV2, version2 } from "./rules-v2";
 import { legalArmyV3, validSetupForVersion, version3 } from "./rules-v3";
 import { doctrine } from "./commander-v2";
 import { version4, type TacticalDoctrine } from "./rules-v4";
-import { version5 } from "./rules-v5";
+import { coordinatedCommander, version5 } from "./rules-v5";
 import type { BattleMode } from "./rules-v5";
 import { archetypes, type Archetype } from "./battlefield-generator";
 import { automaticSpecial, factions, specialRegiments, validFactions, variantCost, type FactionId, type SpecialRegimentId } from "./factions";
@@ -81,8 +81,8 @@ export function Game() {
     return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1",
       preview: localPreview() };
   });
-  const [setup, setSetup] = useState(() => entry.challenge?.setup ??
-    (entry.preview ? { ...quick(4), doctrine: "balanced" as TacticalDoctrine } : quick(4)));
+  const [setup, setSetup] = useState<Setup>(() => entry.challenge?.setup ??
+    (entry.preview ? { ...quick(4), doctrine: "balanced" as TacticalDoctrine, commander: coordinatedCommander } : quick(4)));
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
   const [session, setSession] = useState<Session | undefined>(() => entry.quick ?
     new Session(setup, entry.preview ? version5 : version3) : undefined);
@@ -120,6 +120,8 @@ export function Game() {
   useEffect(() => { fieldPageView(); }, []);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
   const start = (config: Setup, source = "draft", ruleset: Recording["version"] = entry.preview ? version5 : version3) => {
+    if (ruleset === version5 && source !== "rematch" && config !== entry.challenge?.setup)
+      config = { ...config, commander: coordinatedCommander };
     if (ruleset === version4 || ruleset === version5) config = { ...config, doctrine: config.doctrine ?? setup.doctrine ?? "balanced" };
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
