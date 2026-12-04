@@ -6,6 +6,7 @@
 runs
 web/node_modules
 web/dist
+web/dist-online
 web/test-results
 web/playwright-report
 docs

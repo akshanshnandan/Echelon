@@ -1,0 +1,31 @@
+body { margin: 0; color: #f5e8ca; background: #111721; }
+.online { max-width: 1480px; padding: 0 clamp(14px, 4vw, 48px) 36px; margin: auto; font: 16px system-ui, sans-serif; }
+.online h1, .online h2 { font-family: Georgia, serif; color: #f5e8ca; }
+.online h1 { font-size: clamp(32px, 6vw, 58px); margin: 0 0 12px; }
+.online h2 { margin: 0 0 14px; font-size: 26px; }
+.online p { color: #c9c3b5; line-height: 1.5; }
+.online a { color: #e3c387; text-underline-offset: 4px; }
+.online label { display: grid; gap: 5px; margin-bottom: 12px; color: #f5e8ca; }
+.online input, .online select, .online button { border: 1px solid #b99b6690; border-radius: 2px; background: #232833; color: #f5e8ca; font: inherit; padding: 9px 12px; min-height: 42px; max-width: 100%; }
+.online button { cursor: pointer; }
+.online button:hover, .online button[aria-pressed=true] { border-color: #f3d697; background: #43382e; }
+.online button.gold { color: #191716; background: #dcc08b; font-weight: bold; }
+.online button:disabled { opacity: .5; cursor: default; }
+.online :focus-visible { outline: 2px solid #f3d697; outline-offset: 3px; }
+.online-mast, .online-room-bar, .online-battle-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 0; border-bottom: 1px solid #b99b6666; }
+.online-mast { color: #dbc69b; letter-spacing: .15em; font-size: 13px; }
+.online-mast a { font: bold 22px Georgia, serif; letter-spacing: .2em; text-decoration: none; }
+.online-room-bar > div, .online-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; }
+.online-landing { margin-top: 30px; padding: clamp(20px, 5vw, 62px); border: 1px solid #b99b6666; background: radial-gradient(ellipse at top right, #413928, #1b252e 57%); }
+.online-entry, .online-lobby { display: grid; grid-template-columns: 1fr 1.55fr; gap: 18px; }
+.online-entry > *, .online-panel, .online-result { padding: 18px; border: 1px solid #b99b6666; background: #18212c; }
+.online-message { min-height: 23px; }
+.online-slots, .online-roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin: 16px 0; }
+.online-roster small { display: block; margin-top: 3px; color: #d3cbb9; }
+.online-battle canvas { width: 100%; height: clamp(280px, 55vh, 720px); display: block; background: #283426; border: 1px solid #b99b6666; touch-action: manipulation; }
+.online-battle .online-buttons { margin-top: 10px; }
+.online .blue { color: #a9d7fa; }
+.online .red { color: #ffc6af; }
+.online-result { margin-top: 16px; }
+.online-result button { margin-right: 8px; }
+@media(max-width: 690px) { .online-entry, .online-lobby { grid-template-columns: 1fr; } }
