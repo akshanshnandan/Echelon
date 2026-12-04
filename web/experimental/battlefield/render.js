@@ -6,6 +6,15 @@ function parts(actor) {
   const metal="#383b38", skin="#ce9a75", wood="#745236";
   const shapes=[];
   const add=(x,y,z,w,d,h,color)=>shapes.push({x,y,z,w,d,h,color});
+  if(actor.fallen){
+    const fall=actor.fallProgress,side=actor.pose===1?-1:1;
+    add(-.3*fall,0,.28-.14*fall,.32+.44*fall,.3,.52-.34*fall,p.coat);
+    add(.13+.5*fall,side*.07,.97-.78*fall,.22,.23,.2,skin);
+    add(.14+.53*fall,side*.07,1.12-.95*fall,.24,.24,.16,metal);
+    for(const y of [-.14,.14])add(-.22-.38*fall,y,.25-.12*fall,.13+.32*fall,.12,.38-.26*fall,p.trim);
+    add(.12,side*.31,.3-.12*fall,.7,.045,.045,wood);
+    return shapes;
+  }
   if(kind==="field"||kind==="siege"){
     const s=kind==="siege"?1.35:1;
     add(-.18-actor.recoil,0,.59,s*1.55,.23,.22,metal);
@@ -26,15 +35,16 @@ function parts(actor) {
   }
   const coat=kind==="rifle"?"#455742":p.coat;
   for(const y of [-.095,.095])add(gait*y,y,.27+lift,.14,.13,.54,p.trim);
-  add(0,0,.66+lift,.31,.35,.43,coat);
+  const lean=(actor.attack??0)*.12-(actor.hit??0)*.13;
+  add(lean,0,.66+lift-(actor.hit??0)*.06,.31,.35,.43,coat);
   add(.16,0,.69+lift,.035,.33,.08,p.trim);
-  add(.05,0,.98+lift,.22,.23,.19,skin);
-  add(.05,0,1.13+lift,.25,.24,.16*p.hat,metal);
+  add(.05+lean,0,.98+lift-(actor.hit??0)*.1,.22,.23,.19,skin);
+  add(.05+lean,0,1.13+lift-(actor.hit??0)*.1,.25,.24,.16*p.hat,metal);
   if(kind==="elite"||kind==="heavy")add(.04,0,1.26+lift,.15,.09,.18,p.cuff);
   add(.1,.21,.72+lift,.32,.12,.13,p.cuff);
   if(kind==="archer")add(.25,.22,.84,.12,.12,.7,wood);
-  else if(kind!=="crew")add(actor.fire?.42:.27,.22,(kind==="pike"?1.06:.78)+lift,
-    kind==="pike"?1.24:.64,.055,.055,kind==="pike"?wood:metal);
+  else if(kind!=="crew")add(actor.fire?.42:.27+(actor.attack??0)*.24,.22,(kind==="pike"?1.06:.78)+lift,
+    kind==="pike"?1.24:.64+(actor.attack??0)*.26,.055,.055,kind==="pike"?wood:metal);
   if(actor.standard){
     add(0,-.31,1.1+lift,.045,.045,2.2,wood);
     add(0,-.53,1.91+lift,.045,.43,.33,p.flag);
@@ -135,18 +145,25 @@ function terrainTile(map) {
   terrainTiles.set(map,canvas);return canvas;
 }
 function smoke(ctx,e,scale, x,y){
-  const radius=(.5+e.age*3.2)*scale;
-  const glow=e.age<.18;
-  const g=ctx.createRadialGradient(x,y,0,x,y,radius);
-  g.addColorStop(0,glow?"#fff0ba":"rgba(216,214,190,"+(.54*(1-e.age))+")");
-  g.addColorStop(1,"#e0d4be00");
-  ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
-  if(!glow){
-    for(let i=0;i<3;i++){
-      const drift=(i-1)*radius*.48;
-      ctx.fillStyle=`rgba(214,218,205,${.09*(1-e.age)})`;
-      ctx.beginPath();ctx.ellipse(x+drift+e.age*scale*.4,y-radius*.15-i*radius*.16,
-        radius*(.34+i*.06),radius*.2,-.2,0,Math.PI*2);ctx.fill();
+  const dust=e.kind==="dust"||e.kind==="clash"||e.kind==="charge_hit";
+  const cannon=e.kind==="cannon";
+  const radius=(dust?.5:cannon?1.5:1.25)+(dust?1.3:cannon?5.3:4.2)*e.age;
+  const driftX=e.age*(cannon?1.7:1.1),driftY=-e.age*(dust?.3:1.7);
+  const alpha=(dust?.18:cannon?.66:.58)*Math.sin(Math.PI*Math.min(1,e.age*.65+.35))*(1-e.age);
+  if(alpha<=0)return;
+  x+=driftX*scale;y+=driftY*scale;
+  const r=radius*scale;
+  const g=ctx.createRadialGradient(x,y-r*.12,r*.04,x,y,r);
+  const color=dust?"177,153,109":cannon?"187,186,172":"214,212,194";
+  g.addColorStop(0,`rgba(${color},${alpha})`);
+  g.addColorStop(.58,`rgba(${color},${alpha*.55})`);
+  g.addColorStop(1,`rgba(${color},0)`);
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  if(!dust&&e.age>.06){
+    for(let i=0;i<2;i++){
+      const side=((e.id??0)+i)%2?1:-1;
+      ctx.fillStyle=`rgba(${color},${alpha*.17})`;
+      ctx.beginPath();ctx.ellipse(x+side*r*.3,y-r*(.25+i*.22),r*.42,r*.18,side*.2,0,Math.PI*2);ctx.fill();
     }
   }
 }
@@ -162,26 +179,30 @@ export function spriteRenderer(canvas){
     const [cx,cy]=screen(map.width/2,map.height/2);
     ctx.strokeStyle={blue:"#a8cfff",red:"#ffc3ae"}[frame.objective]??"#f1d180aa";
     ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,10*scale,10*scale*pitch,0,0,Math.PI*2);ctx.stroke();
-    for(const actor of visual.actors.slice().sort((a,b)=>a.y-b.y)){
+    for(const actor of visual.actors.slice().sort((a,b)=>a.fallen===b.fallen?a.y-b.y:a.fallen?-1:1)){
       const [sx,sy]=screen(actor.x,actor.y);
       if(sx < -50||sy < -50||sx > width+50||sy > height+50)continue;
       const direction=Math.round(actor.angle/(Math.PI/8));
       const gait=Math.round(actor.gait*2)/2;
-      const key=[actor.kind,actor.palette.coat,direction,gait,actor.standard,!!actor.fire,!!actor.recoil,pitch].join("/");
+      const animation=Math.round((actor.attack??0)*3)/3,hit=Math.round((actor.hit??0)*3)/3;
+      const fall=Math.round((actor.fallProgress??0)*3)/3;
+      const key=[actor.kind,actor.palette.coat,direction,gait,actor.standard,!!actor.fire,!!actor.recoil,
+        animation,hit,actor.fallen,actor.pose,fall,pitch].join("/");
       if(!atlas.has(key)){
         const tile=document.createElement("canvas");
         tile.width=tile.height=96;
         const tileCtx=tile.getContext("2d");
         const angle=direction*Math.PI/8;
-        for(const part of parts({...actor,gait}).sort((a,b)=>project(a.x,a.y,0,angle,1)[1]-project(b.x,b.y,0,angle,1)[1]))
+        for(const part of parts({...actor,gait,attack:animation,hit,fallProgress:fall}).sort((a,b)=>project(a.x,a.y,0,angle,1)[1]-project(b.x,b.y,0,angle,1)[1]))
           for(const face of boxFaces(part,angle,pitch,24,48,67))polygon(tileCtx,face.points,face.color,face.shade);
         atlas.set(key,tile);
         if(atlas.size>850)atlas.delete(atlas.keys().next().value);
       }
-      ctx.fillStyle="#23302569";ctx.beginPath();ctx.ellipse(sx+scale*.11,sy,scale*(actor.kind==="heavy"||actor.kind==="light"?.59:.29),scale*.19,0,0,Math.PI*2);ctx.fill();
-      ctx.drawImage(atlas.get(key),sx-2*scale,sy-67/24*scale+actor.gait*scale*.055,4*scale,4*scale);
+      ctx.fillStyle=actor.fallen?"#17211d48":"#23302569";
+      ctx.beginPath();ctx.ellipse(sx+scale*.11,sy,scale*(actor.fallen?.48:actor.kind==="heavy"||actor.kind==="light"?.59:.29),scale*.19,0,0,Math.PI*2);ctx.fill();
+      ctx.drawImage(atlas.get(key),sx-2*scale,sy-67/24*scale+(actor.fallen?0:actor.gait*scale*.055),4*scale,4*scale);
     }
-    for(const e of visual.effects){ const [sx,sy]=screen(e.x+e.age, e.y-e.age);smoke(ctx,e,scale,sx,sy); }
+    for(const e of visual.effects){ const [sx,sy]=screen(e.x,e.y);smoke(ctx,e,scale,sx,sy); }
   }
   return {draw};
 }
@@ -243,10 +264,11 @@ export function webglRenderer(canvas){
     effects.forEach((effect,index)=>{
       const e=visual.effects[index];effect.visible=!!e;
       if(!e)return;
-      effect.position.set(e.x+e.age,1+e.age,e.y-e.age);
-      effect.scale.setScalar(.22+2*e.age);
-      effect.material.opacity=clamp(1-e.age,0,1)*.33;
-      effect.material.color.set(e.age<.18?"#f8c270":"#d5cfb4");
+      const dust=e.kind==="dust"||e.kind==="clash"||e.kind==="charge_hit";
+      effect.position.set(e.x+e.age*(dust?.5:1.2),.4+e.age*(dust?.2:2),e.y-e.age*.3);
+      effect.scale.setScalar((dust?.3:.55)+e.age*(dust?1.4:e.kind==="cannon"?4:3));
+      effect.material.opacity=clamp(1-e.age,0,1)*(dust?.12:.27);
+      effect.material.color.set(dust?"#b39b77":e.kind==="cannon"?"#bcbbae":"#d5d1bf");
     });
     renderer.render(scene,camera3d);
   }

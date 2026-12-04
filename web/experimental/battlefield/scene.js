@@ -1,6 +1,7 @@
 import { catalog } from "../../src/gameplay/catalog";
 import { dimensions } from "../../src/gameplay/field";
 import { patches } from "../../src/gameplay/terrain";
+import { angleDelta, combatOffsets, phaseOffset, position, pulse, stableFacing } from "./motion.js";
 
 export const factions = {
   french: { name: "French", coat: "#31567b", cuff: "#b94e42", trim: "#e1d9bd", flag: "#326195", device: "diamond", hat: 1 },
@@ -18,12 +19,16 @@ export function sample(record,tick) {
   let lo=0, hi=frames.length-1;
   while(lo<hi) {const mid=Math.ceil((lo+hi)/2);if(frames[mid].tick<=tick)lo=mid;else hi=mid-1;}
   const from=frames[lo], to=frames[lo+1];
-  if (!to) return from;
+  if (!to) return {...from,units:from.units.map(unit=>({...unit,visualSpeed:0}))};
   const t=clamp((tick-from.tick)/(to.tick-from.tick),0,1);
   return {...from, units:from.units.map((u,i)=>{
     const next=to.units[i];
-    const angle=Math.atan2(Math.sin(next.facing-u.facing),Math.cos(next.facing-u.facing));
-    return {...u,x:mix(u.x,next.x,t),y:mix(u.y,next.y,t),facing:u.facing+angle*t};
+    const previous=frames[Math.max(0,lo-1)].units[i],following=frames[Math.min(frames.length-1,lo+2)].units[i];
+    const x=position(previous.x,u.x,next.x,following.x,t);
+    const y=position(previous.y,u.y,next.y,following.y,t);
+    const facing=stableFacing(frames,lo,i), endFacing=stableFacing(frames,lo+1,i);
+    return {...u,x:x.value,y:y.value,facing:facing+angleDelta(facing,endFacing)*t,
+      visualSpeed:Math.hypot(x.speed,y.speed)/Math.max(1,to.tick-from.tick)};
   })};
 }
 
@@ -38,38 +43,113 @@ export function formationSlots(kind, layout, count) {
   });
 }
 
-export function makeActors(frame, events, tick, zoom, fidelity, demo, faction) {
-  const march = new Set(["marching","charging","withdrawing","routing"]);
+const casualtyCache=new WeakMap();
+const eventFacingCache=new WeakMap();
+function eventFacing(record,event,fallback){
+  if(!record)return fallback;
+  if(!eventFacingCache.has(record))eventFacingCache.set(record,new Map());
+  const cache=eventFacingCache.get(record);
+  if(cache.has(event.id))return cache.get(event.id);
+  const frames=record.frames;
+  let lo=0,hi=frames.length-1;
+  while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].tick<=event.tick)lo=mid;else hi=mid-1;}
+  const facing=frames[lo].units.find(unit=>unit.id===event.unit)?.facing??fallback;
+  cache.set(event.id,facing);return facing;
+}
+export function casualties(record) {
+  if(casualtyCache.has(record))return casualtyCache.get(record);
+  const fallen=[];
+  const frames=record.frames;
+  for(const event of record.events){
+    if(!event.killed||event.killed<1||event.target===undefined||event.tick<frames[0].tick||fallen.length>=120)continue;
+    let lo=0,hi=frames.length-1;
+    while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].tick<=event.tick)lo=mid;else hi=mid-1;}
+    const target=frames[lo].units.find(unit=>unit.id===event.target);
+    if(!target)continue;
+    const slots=formationSlots(target.kind,target.formation??"line",24);
+    const total=Math.min(2,Math.ceil(event.killed/9),120-fallen.length);
+    for(let i=0;i<total;i++){
+      const index=(event.id*7+i*11)%slots.length,[dx,dy]=slots[index];
+      const c=Math.cos(target.facing),s=Math.sin(target.facing);
+      fallen.push({x:target.x+dx*c-dy*s,y:target.y+dx*s+dy*c,
+        angle:target.facing+((event.id+i)%2?.55:-.55),kind:target.kind,side:target.side,
+        tick:event.tick,pose:(event.id+i)%3,id:event.id*3+i});
+    }
+  }
+  casualtyCache.set(record,fallen);return fallen;
+}
+export function makeActors(frame, events, tick, zoom, fidelity, demo, faction, record) {
   const actors=[];
-  const flash = events.filter(e=>["volley","cannon","charge_hit"].includes(e.type) && tick-e.tick>=0 && tick-e.tick<8);
+  const delayed=new Map();
+  const unitAt=(id,delay)=>{
+    if(!record||!delay)return frame.units.find(unit=>unit.id===id);
+    if(!delayed.has(delay))delayed.set(delay,sample(record,Math.max(record.frames[0].tick,tick-delay)));
+    return delayed.get(delay).units.find(unit=>unit.id===id);
+  };
+  const recent=events.filter(e=>tick-e.tick>=0&&tick-e.tick<28);
+  const impacts=recent.filter(e=>["volley","cannon","arrows","clash","charge_hit"].includes(e.type)&&tick-e.tick<3);
+  const offsets=combatOffsets(frame.units);
   for(const unit of frame.units) {
     if(!unit.alive) continue;
     const max=catalog[unit.kind]?.people??120;
     const cap = fidelity==="low" ? 6 : zoom<1.35 ? 8 : zoom<2.6 ? 15 : 24;
     const count=Math.max(1,Math.ceil(cap*unit.alive/max));
-    const moving=march.has(unit.activity);
-    const layout=unit.formation ?? (moving && !unit.routing ? "column" : "line");
+    const speed=demo&&unit.activity==="marching"?1:clamp((unit.visualSpeed??0)/.45,0,1);
+    // v3 has no formation state. Inferred line/column switching on activity made
+    // every brief stop rearrange the entire visual regiment.
+    const layout=unit.formation??"line";
     const palette=factions[demo ? faction : unit.side==="blue"?"french":"british"];
     const crew=unit.kind==="field"||unit.kind==="siege";
-    if(crew) actors.push({x:unit.x,y:unit.y,angle:unit.facing,kind:unit.kind,palette,gait:0,standard:false,
-      recoil: flash.some(e=>e.unit===unit.id&&tick-e.tick<2)? .35:0});
-    const slots=formationSlots(unit.kind,layout,crew?Math.min(5,count):count);
-    const previous=formationSlots(unit.kind,unit.previousFormation??(layout==="column"?"line":"column"),slots.length);
-    const blend=unit.transition??clamp((tick-(unit.lastMove??-20)+1)*.35,0,1);
-    slots.forEach(([x,y,angle],i)=>{
+    const offset=offsets.get(unit.id)??{x:0,y:0};
+    const attack=impacts.find(e=>e.unit===unit.id),reaction=impacts.find(e=>e.target===unit.id&&((e.killed??0)+(e.wounded??0)>0));
+    if(crew) actors.push({x:unit.x+offset.x,y:unit.y+offset.y,angle:unit.facing,kind:unit.kind,palette,gait:0,standard:false,
+      recoil:attack&&attack.type==="cannon"?pulse(tick-attack.tick,2)*.35:0});
+    const slots=formationSlots(unit.kind,layout,crew?Math.min(5,cap):cap);
+    const previous=unit.previousFormation?formationSlots(unit.kind,unit.previousFormation,slots.length):null;
+    const blend=unit.transition??1;
+    slots.slice(0,count).forEach(([x,y,angle],i)=>{
+      const row=layout==="column"?Math.floor(i/2):Math.floor(i/(unit.kind==="light"||unit.kind==="heavy"?4:6));
+      const delay=crew?0:Math.min(.4,row*.12);
+      const pose=unitAt(unit.id,delay)??unit;
       if (crew) x-=1.35;
-      if (!crew && (unit.previousFormation || moving && tick-(unit.lastMove??-20)>1)) {
+      if (!crew && previous) {
         x=mix(previous[i][0],x,blend);
         y=mix(previous[i][1],y,blend);
       }
-      if (unit.routing) { x+=(Math.sin(i*2.7)*1.15); y+=(Math.cos(i*3)*1.3); }
-      const c=Math.cos(unit.facing), s=Math.sin(unit.facing);
-      actors.push({ x:unit.x+x*c-y*s, y:unit.y+x*s+y*c, angle:unit.facing+angle,
-        kind:crew?"crew":unit.kind,palette,gait:moving?Math.sin(tick*(unit.activity==="charging"?1.9:1.1)+i*.8):0,
-        fire:flash.some(e=>e.unit===unit.id&&tick-e.tick<2), standard:i===0&&!crew&&cap>6 });
+      if (unit.routing) { x+=Math.sin(i*2.7)*.55; y+=Math.cos(i*3)*.55; }
+      const c=Math.cos(pose.facing), s=Math.sin(pose.facing);
+      const strike=attack&&i<Math.min(3,count)&&["clash","charge_hit"].includes(attack.type)?pulse(tick-attack.tick,2):0;
+      const hit=reaction&&i<Math.min(3,count)?pulse(tick-reaction.tick,2):0;
+      const lunge=strike*.42;
+      const actorSpeed=demo?speed:clamp((pose.visualSpeed??0)/.45,0,1);
+      actors.push({ x:pose.x+offset.x+x*c-y*s+lunge*c, y:pose.y+offset.y+x*s+y*c+lunge*s,
+        angle:pose.facing+angle,kind:crew?"crew":unit.kind,palette,
+        gait:actorSpeed*Math.sin((tick-delay)*(unit.activity==="charging"?2.1:1.15)+phaseOffset(unit.id,i)),
+        attack:strike,hit,fire:attack&&["volley","cannon","arrows"].includes(attack.type)&&tick-attack.tick<1.3,
+        standard:i===0&&!crew&&cap>6 });
     });
+    if(events.length&&speed>.3&&unit.kind!=="field"&&unit.kind!=="siege"){
+      const age=((tick+unit.id)%4)/4;
+      recent.push({type:"dust",point:{x:unit.x-unit.visualSpeed*Math.cos(unit.facing),y:unit.y-unit.visualSpeed*Math.sin(unit.facing)},
+        dustAge:age,id:unit.id});
+    }
   }
-  return { actors, effects:flash.filter(e=>e.point).map(e=>({...e.point,age:(tick-e.tick)/8,kind:e.type})) };
+  if(record)for(const fallen of casualties(record)){
+    if(fallen.tick>tick)continue;
+    actors.push({...fallen,palette:factions[fallen.side==="blue"?"french":"british"],
+      fallen:true,fallProgress:clamp((tick-fallen.tick)/2,0,1),gait:0});
+  }
+  const effects=recent.filter(e=>e.point&&["volley","cannon","charge_hit","clash","dust"].includes(e.type))
+    .flatMap(e=>{
+      const age=e.type==="dust"?e.dustAge:(tick-e.tick)/(e.type==="cannon"?28:20);
+      if(e.type!=="volley")return [{...e.point,age,kind:e.type,id:e.id}];
+      const source=frame.units.find(unit=>unit.id===e.unit);
+      const angle=eventFacing(record,e,source?.facing??0),c=Math.cos(angle),s=Math.sin(angle);
+      return [-1,0,1].map((slot,i)=>({x:e.point.x+1.5*c-1.6*slot*s,
+        y:e.point.y+1.5*s+1.6*slot*c,age,kind:e.type,id:e.id*3+i}));
+    })
+    .filter(e=>e.age>=0&&e.age<1).slice(-48);
+  return { actors, effects };
 }
 
 export function study(layout,tick,large=0) {

@@ -2,6 +2,8 @@
 
 **Phase 35C showcase:** [23-second 1080p / 60 FPS Arena film](captures/arena-cinematic-v2.mp4) and [capture method, source recording and audio provenance](CINEMATIC.md). The older `arena-preview.mp4` below is an archived 6 FPS capture and should not be used for promotion.
 
+**Battlefield animation review:** [unedited gameplay captures, visual changes and performance](ANIMATION.md).
+
 The local preview plays recorded Field Command v3 battles. Match generation runs the TypeScript simulation headlessly in a local Node process. The browser receives the recording after the battle completes and renders the frames without running combat. The playable website, original renderer and Python Command v4 research remain independent.
 
 ## Run locally

@@ -202,7 +202,8 @@ function draw(now){
       if(canvas.width!==width)canvas.width=width;
       if(canvas.height!==height)canvas.height=height;
       const fidelity=el("fidelity").value;
-      const visual=makeActors(frame,scene==="battle"&&el("effects").checked?record.events:[],tick,zoom,fidelity,scene!=="battle",el("faction").value);
+      const visual=makeActors(frame,scene==="battle"&&el("effects").checked?record.events:[],tick,zoom,fidelity,
+        scene!=="battle",el("faction").value,scene==="battle"?record:undefined);
       renderers[mode()].draw(map,frame,visual,{...camera,scale:Math.min(width/map.width,height/map.height)*zoom,pitch});
     }
   }
