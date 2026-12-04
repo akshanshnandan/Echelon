@@ -20,13 +20,16 @@ const server = await createServer({
 try {
   if (values.verify) {
     const expected = JSON.parse(await readFile(values.verify, "utf8"));
-    const { reproduceMatch } = await server.ssrLoadModule("/src/field-arena/runner.ts");
-    const actual = reproduceMatch(expected, !!values.frames);
+    const tactical = expected.version === "arena-tactical-replay-v1";
+    const actual = tactical
+      ? await server.ssrLoadModule("/src/field-arena/tactical-replay.ts").then(module => module.reproduceTactical(expected))
+      : await server.ssrLoadModule("/src/field-arena/runner.ts").then(module => module.reproduceMatch(expected, !!values.frames));
+    const recording = tactical ? actual.recording : actual;
     if (values.frames) await writeFile(values.frames, JSON.stringify({
-      version: "field-arena-frames-v1", digest: actual.digest, setup: actual.scenario.setup,
-      frames: actual.frames, events: actual.events,
+      version: "field-arena-frames-v1", digest: recording.digest, setup: tactical ? recording.setup : recording.scenario.setup,
+      frames: actual.frames, events: recording.events,
     }));
-    process.stdout.write(`Verified ${actual.digest}\n`);
+    process.stdout.write(`Verified ${recording.digest}\n`);
   } else {
     const { tournament, markdown } = await server.ssrLoadModule("/src/field-arena/tournament.ts");
     const directory = resolve(values.out);

@@ -167,6 +167,15 @@ function smoke(ctx,e,scale, x,y){
     }
   }
 }
+const objectiveColor=side=>({blue:"#a8cfff",red:"#ffc3ae"}[side]??"#f1d180");
+function objectives(map,frame){
+  if(map.mode==="elimination")return [];
+  if(map.mode==="multiple")return [.28,.5,.72].map((portion,index)=>({
+    y:map.height*portion,radius:8,owner:frame.objectives?.[index],
+  }));
+  return [{y:map.height/2,radius:10,owner:frame.objective}];
+}
+
 export function spriteRenderer(canvas){
   const ctx=canvas.getContext("2d");
   const atlas=new Map();
@@ -176,9 +185,11 @@ export function spriteRenderer(canvas){
     ctx.fillStyle="#21292a";ctx.fillRect(0,0,width,height);
     const [left,top]=screen(0,0);
     ctx.drawImage(terrainTile(map),left,top,map.width*scale,map.height*scale*pitch);
-    const [cx,cy]=screen(map.width/2,map.height/2);
-    ctx.strokeStyle={blue:"#a8cfff",red:"#ffc3ae"}[frame.objective]??"#f1d180aa";
-    ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,10*scale,10*scale*pitch,0,0,Math.PI*2);ctx.stroke();
+    for(const point of objectives(map,frame)){
+      const [cx,cy]=screen(map.width/2,point.y);
+      ctx.strokeStyle=objectiveColor(point.owner);
+      ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,point.radius*scale,point.radius*scale*pitch,0,0,Math.PI*2);ctx.stroke();
+    }
     for(const actor of visual.actors.slice().sort((a,b)=>a.fallen===b.fallen?a.y-b.y:a.fallen?-1:1)){
       const [sx,sy]=screen(actor.x,actor.y);
       if(sx < -50||sy < -50||sx > width+50||sy > height+50)continue;
@@ -222,8 +233,10 @@ export function webglRenderer(canvas){
   const textures=new WeakMap();
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial());
   ground.rotation.x=-Math.PI/2;scene.add(ground);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(9.85,10,64),new THREE.MeshBasicMaterial({color:"#f1d180",side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;scene.add(ring);
+  const rings=Array.from({length:3},()=>{
+    const ring=new THREE.Mesh(new THREE.RingGeometry(9.85,10,64),new THREE.MeshBasicMaterial({color:"#f1d180",side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;scene.add(ring);return ring;
+  });
   const effects=Array.from({length:64},()=>{
     const effect=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));
     scene.add(effect);return effect;
@@ -241,8 +254,14 @@ export function webglRenderer(canvas){
     }
     ground.position.set(map.width/2,-.03,map.height/2);
     ground.scale.set(map.width,map.height,1);
-    ring.position.set(map.width/2,0,map.height/2);
-    ring.material.color.set({blue:"#a8cfff",red:"#ffc3ae"}[frame.objective]??"#f1d180");
+    const points=objectives(map,frame);
+    rings.forEach((ring,index)=>{
+      const point=points[index];ring.visible=!!point;
+      if(!point)return;
+      ring.position.set(map.width/2,0,point.y);
+      ring.scale.setScalar(point.radius/10);
+      ring.material.color.set(objectiveColor(point.owner));
+    });
     const {scale,pitch,x,y}=camera;
     camera3d.left=-width/(scale*2);camera3d.right=-camera3d.left;
     camera3d.top=height/(scale*2);camera3d.bottom=-camera3d.top;

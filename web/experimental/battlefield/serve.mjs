@@ -5,12 +5,14 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const report = new URL("../../../docs/experimental-battlefield/benchmark.json", import.meta.url);
 const publish = process.argv.includes("--benchmark");
+const port = Number(process.env.ECHELON_ARENA_PORT ?? 5184);
+const origin = `http://127.0.0.1:${port}`;
 let busy=false;
 const server = await createServer({ root, configFile:false, cacheDir:"node_modules/.vite-arena",
   optimizeDeps:{noDiscovery:true,include:[]},
   plugins:publish?[]:[{name:"local-arena",configureServer(vite){vite.middlewares.use(handleArena);}}],
   server:{
-  host:"127.0.0.1",port:5184,strictPort:true,middlewareMode:publish,watch:publish?null:undefined,ws:false,
+  host:"127.0.0.1",port,strictPort:true,middlewareMode:publish,watch:publish?null:undefined,ws:false,
 }});
 const load = name => server.ssrLoadModule("/src/field-arena/"+name+".ts");
 if(publish){
@@ -23,7 +25,7 @@ if(publish){
   }finally{await server.close();}
 }else{
   await server.listen();
-  console.log("http://127.0.0.1:5184/experimental/battlefield/");
+  console.log(origin+"/experimental/battlefield/");
 }
 
 function thin(match){
@@ -38,7 +40,7 @@ async function handleArena(req,res,next){
       try{res.end(await readFile(report));}catch{res.statusCode=404;res.end(JSON.stringify({error:"Benchmark has not been generated"}));}
       return;
     }
-    if(req.method!=="POST"||req.headers.origin!=="http://127.0.0.1:5184"){
+    if(req.method!=="POST"||req.headers.origin!==origin){
       res.statusCode=403;res.end(JSON.stringify({error:"Local Arena requests only"}));return;
     }
     if(busy){res.statusCode=429;res.end(JSON.stringify({error:"An Arena match is already running"}));return;}
@@ -54,7 +56,10 @@ async function handleArena(req,res,next){
       const {playMatch,reproduceMatch}=await load("runner");
       if(path.endsWith("/verify")){
         // Capture frames from trusted replay simulation, never from submitted data.
-        res.end(JSON.stringify(thin(reproduceMatch({...data,frames:[]},true))));
+        if(data.version==="arena-tactical-replay-v1"){
+          const {reproduceTactical}=await load("tactical-replay");
+          res.end(JSON.stringify(reproduceTactical(data)));
+        }else res.end(JSON.stringify(thin(reproduceMatch({...data,frames:[]},true))));
       }else{
         const {developmentGrid}=await load("scenarios");
         const {builtin}=await load("agents");

@@ -3,11 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { duration, fps, moment } from "./cinematic-timeline.mjs";
+import { integrated, mediaDirectory, renderDirectory, sourceFile } from "./cinematic-files.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
-const source = resolve(root, "docs/experimental-battlefield/captures/arena-cinematic-source.json");
-const work = resolve(root, "runs/field-arena/phase35c-render");
-const stills = resolve(root, "docs/experimental-battlefield/captures");
+const source = resolve(root, sourceFile);
+const work = resolve(root, renderDirectory);
+const stills = resolve(root, mediaDirectory);
+const unedited = process.argv.includes("--unedited");
+if (unedited && !integrated) throw new Error("Unedited capture requires ECHELON_INTEGRATED_TRAILER=1");
 const sampleOnly = process.argv.includes("--sample");
 await mkdir(work, { recursive: true });
 await mkdir(stills, { recursive: true });
@@ -20,12 +23,16 @@ if (reproduced.digest !== recording.digest || reproduced.frames.at(-1)?.tick !==
   throw new Error("Recording verification and complete snapshot reproduction disagree");
 process.stdout.write(`${verification}; ${reproduced.frames.length} full snapshots\n`);
 
-const server = spawn(process.execPath, ["web/experimental/battlefield/serve.mjs"], { cwd: root, stdio: "ignore" });
+const port = integrated ? "4391" : "5184";
+const preview = `http://127.0.0.1:${port}/experimental/battlefield/`;
+const server = spawn(process.execPath, ["web/experimental/battlefield/serve.mjs"],
+  { cwd: root, env: { ...process.env, ECHELON_ARENA_PORT: port }, stdio: "ignore" });
 let browser;
 try {
   let ready = false;
   for (let attempt = 0; attempt < 80; attempt++) {
-    try { ready = (await fetch("http://127.0.0.1:5184/experimental/battlefield/")).ok; } catch { /* startup */ }
+    if(server.exitCode!==null)throw new Error("Arena server exited during startup");
+    try { ready = (await fetch(preview)).ok; } catch { /* startup */ }
     if (ready) break;
     await new Promise(resolveWait => setTimeout(resolveWait, 250));
   }
@@ -34,13 +41,13 @@ try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("http://127.0.0.1:5184/experimental/battlefield/");
+  await page.goto(preview);
   await page.waitForFunction(() => !!window.loadCinematicRecording);
   await page.addStyleTag({ content: `body{margin:0!important} .theater{position:fixed!important;inset:0!important;
     width:1920px!important;height:1080px!important;max-width:none!important;aspect-ratio:auto!important;
     border:0!important;outline:0!important} .theater canvas{width:1920px!important;height:1080px!important}` });
   await page.evaluate(payload => window.loadCinematicRecording(payload.recording, payload.frames),
-    { recording, frames: reproduced.frames });
+    { recording, frames: integrated ? reproduced.frames.slice(0,260) : reproduced.frames });
   await page.evaluate(() => {
     const output = document.createElement("canvas");
     output.width = 1920; output.height = 1080;
@@ -48,20 +55,37 @@ try {
   });
 
   async function render(time, png = false) {
-    const state = moment(time);
-    const data = await page.evaluate(({ time, state, png }) => {
+    const state = unedited ? {tick:128+time*5, x:77, y:54, zoom:1.85} : moment(time);
+    const data = await page.evaluate(({ time, state, png, integrated, unedited }) => {
       window.previewBattlefield({ tick: state.tick, x: state.x, y: state.y, zoom: state.zoom,
         pitch: .66, renderer: "sprites", fidelity: "high", effects: true, cinema: true, lockedCamera: true });
       const output = window.cinematicOutput;
       const ctx = output.getContext("2d", { alpha: false });
       ctx.drawImage(document.querySelector("#sprites"), 0, 0, 1920, 1080);
+      if(unedited)return output.toDataURL("image/jpeg",.91).split(",")[1];
       const vignette = ctx.createRadialGradient(960, 500, 240, 960, 520, 1120);
-      vignette.addColorStop(0, "#10192300"); vignette.addColorStop(1, "#0a1119ac");
+      vignette.addColorStop(0, "#10192300"); vignette.addColorStop(1, integrated?"#0a111978":"#0a1119ac");
       ctx.fillStyle = vignette; ctx.fillRect(0, 0, 1920, 1080);
       const shade = ctx.createLinearGradient(0, 0, 0, 1080);
       shade.addColorStop(0, "#0b111fc0"); shade.addColorStop(.22, "#0b111f00");
       shade.addColorStop(.76, "#0b111f00"); shade.addColorStop(1, "#0b111fc4");
       ctx.fillStyle = shade; ctx.fillRect(0, 0, 1920, 1080);
+      if(integrated){
+        ctx.textBaseline="middle";
+        if(time<2.6){
+          ctx.fillStyle="#e3caa0";ctx.font="700 21px Georgia";
+          ctx.fillText("ECHELON  /  V2 GAMEPLAY PREVIEW",64,64);
+        }
+        if(time>=20.5){
+          const alpha=Math.min(1,(time-20.5)/.65);
+          ctx.fillStyle="rgba(11,17,25,"+(.71*alpha)+")";ctx.fillRect(0,0,1920,1080);
+          ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";
+          ctx.fillStyle="#f3e5c9";ctx.font="700 112px Georgia";ctx.fillText("ECHELON",960,485);
+          ctx.fillStyle="#decba5";ctx.font="600 26px Arial";ctx.fillText("V2 IN DEVELOPMENT",960,596);
+          ctx.font="22px Arial";ctx.fillText("playechelon.org",960,646);ctx.restore();
+        }
+        return output.toDataURL(png?"image/png":"image/jpeg",png?undefined:.91).split(",")[1];
+      }
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#e9d4a5"; ctx.font = "700 23px Georgia";
       ctx.fillText("ECHELON  /  ARENA", 64, 68);
@@ -102,11 +126,12 @@ try {
         ctx.restore();
       }
       return output.toDataURL(png ? "image/png" : "image/jpeg", png ? undefined : .93).split(",")[1];
-    }, { time, state, png });
+    }, { time, state, png, integrated, unedited });
     return Buffer.from(data, "base64");
   }
   const selectedTime = process.argv.find(value => value.startsWith("--time="));
-  const samples = selectedTime ? [Number(selectedTime.slice(7))] : [1.5, 5.4, 9.5, 15.8, 18.3, 21.5];
+  const samples = selectedTime ? [Number(selectedTime.slice(7))] : integrated ?
+    [0.7, 1.6, 4.8, 8.4, 10.8, 14.0, 16.4, 19.3, 22.1] : [1.5, 5.4, 9.5, 15.8, 18.3, 21.5];
   if (sampleOnly) {
     for (const time of samples) {
       const filename = resolve(work, `sample-${String(time).replace(".", "-")}.png`);
@@ -114,19 +139,25 @@ try {
       process.stdout.write(`Sample ${filename}\n`);
     }
   } else {
-    const frameDir = resolve(work, "frames");
+    const frameDir = resolve(work, unedited ? "unedited" : "frames");
     await mkdir(frameDir, { recursive: true });
     const start = Number(process.argv.find(value => value.startsWith("--start="))?.slice(8) ?? 0);
-    const limit = Number(process.argv.find(value => value.startsWith("--limit="))?.slice(8) ?? duration * fps);
-    for (let index = start; index < Math.min(duration * fps, start + limit); index++) {
-      const time = index / fps;
+    const frameRate = unedited ? 30 : fps;
+    const frameCount = unedited ? 18 * frameRate : duration * fps;
+    const limit = Number(process.argv.find(value => value.startsWith("--limit="))?.slice(8) ?? frameCount);
+    for (let index = start; index < Math.min(frameCount, start + limit); index++) {
+      const time = index / frameRate;
       const filename = resolve(frameDir, `${String(index).padStart(5, "0")}.jpg`);
       await writeFile(filename, await render(time));
-      if (index % 30 === 0) process.stdout.write(`Rendered ${index}/${duration * fps} genuine frames\n`);
+      if (index % 60 === 0) process.stdout.write(`Rendered ${index}/${frameCount} genuine frames\n`);
     }
-    if (start + limit >= duration * fps) for (const [name, time] of [["arena-armies.png", 1.5],
-      ["arena-engagement.png", 9.5], ["arena-crossroads.png", 16.5]])
+    if (!unedited && start + limit >= frameCount) for (const [name, time] of integrated ?
+      [["armies-at-the-crossing.png",4.95],["cavalry-impact.png",1.15],["line-engagement.png",15.6]] :
+      [["arena-armies.png",1.5],["arena-engagement.png",9.5],["arena-crossroads.png",16.5]])
       await writeFile(resolve(stills, name), await render(time, true));
+    if(unedited && start===0 && limit>=frameCount) execFileSync(process.env.FFMPEG_EXE??"ffmpeg",
+      ["-y","-v","error","-framerate","30","-i",resolve(frameDir,"%05d.jpg"),"-c:v","libx264","-preset","fast",
+        "-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",resolve(stills,"integrated-gameplay.mp4")],{stdio:"inherit"});
   }
   if (pageErrors.length) throw new Error(pageErrors.join("\n"));
 } finally {

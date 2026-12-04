@@ -1,6 +1,14 @@
+import { integrated } from "./cinematic-files.mjs";
+
 export const duration = 23;
 export const fps = 60;
-export const shots = [
+export const shots = integrated ? [
+  { start: 0, end: 3.1, first: 95, last: 113, camera: [75, 66, 2.62], endCamera: [77, 68, 2.52] },
+  { start: 3.1, end: 7.2, first: 128, last: 153, camera: [74, 53, 1.80], endCamera: [76, 53, 1.91] },
+  { start: 7.2, end: 12.2, first: 164, last: 190, camera: [74, 41, 2.81], endCamera: [79, 39, 3.02] },
+  { start: 12.2, end: 17.4, first: 190, last: 218, camera: [83, 65, 2.83], endCamera: [86, 64, 2.96] },
+  { start: 17.4, end: duration, first: 220, last: 249, camera: [79, 54, 1.93], endCamera: [77, 53, 1.75] },
+] : [
   { start: 0, end: 3, first: 0, last: 70, camera: [76, 53, 1.16], endCamera: [76, 53, 1.24] },
   { start: 3, end: 7, first: 90, last: 185, camera: [79, 52, 1.76], endCamera: [86, 53, 1.92] },
   { start: 7, end: 13, first: 195, last: 320, camera: [87, 53, 2.42], endCamera: [91, 53, 2.58] },

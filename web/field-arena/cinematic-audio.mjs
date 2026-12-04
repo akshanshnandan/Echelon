@@ -1,10 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { duration, eventTime, moment } from "./cinematic-timeline.mjs";
+import { sourceFile, renderDirectory } from "./cinematic-files.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
-const match = JSON.parse(await readFile(resolve(root, "docs/experimental-battlefield/captures/arena-cinematic-source.json"), "utf8"));
-const output = resolve(root, "runs/field-arena/phase35c-render/arena-cinematic.wav");
+const match = JSON.parse(await readFile(resolve(root, sourceFile), "utf8"));
+const output = resolve(root, renderDirectory, "arena-cinematic.wav");
 const rate = 48000, count = duration * rate;
 const left = new Float32Array(count), right = new Float32Array(count);
 const tau = Math.PI * 2;

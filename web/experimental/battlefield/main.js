@@ -38,14 +38,16 @@ function selectRecord(value,id){
 }
 function processPayload(payload){
   const {recording,frames}=payload, id=recording.digest;
-  const entry={recording,frames,setup:recording.scenario.setup,events:recording.events};
+  const tactical=recording.version==="arena-tactical-replay-v1";
+  const entry={recording,frames,setup:tactical?recording.setup:recording.scenario.setup,events:recording.events};
   if(!history.has(id)){
     while(history.size>=6){
       const oldest=history.keys().next().value;history.delete(oldest);
       [...el("history").options].find(o=>o.value===oldest)?.remove();
     }
     history.set(id,entry);
-    el("history").append(option(id,recording.entrants.map(a=>names[a.id]??a.id).join(" vs ")+" · "+recording.scenario.seed));
+    el("history").append(option(id,tactical?"Experimental v5 · "+entry.setup.size+"v"+entry.setup.size:
+      recording.entrants.map(a=>names[a.id]??a.id).join(" vs ")+" · "+recording.scenario.seed));
   }
   selectRecord(history.get(id),id);
 }
@@ -159,7 +161,17 @@ function analysis(frame){
     return side.toUpperCase()+" · "+a.personnel+" personnel · "+a.casualties+" casualties · "+(a.morale===null?"no fit units":Math.round(a.morale)+" mean morale");
   }).join("  |  "));
   const entries=record.recording?.decisions;
-  if(!entries){assign("decisions","Generate or import a complete match to inspect recorded orders.");el("orders").replaceChildren();return;}
+  if(!entries){
+    const tactical=record.recording?.version==="arena-tactical-replay-v1";
+    assign("decisions",tactical?"Experimental v5 · stable movement · scripted player commands versus coordinated commander":
+      "Generate or import a complete match to inspect recorded orders.");
+    if(!tactical){el("orders").replaceChildren();return;}
+    el("orders").replaceChildren(...record.events.filter(event=>event.tick<=frame.tick&&event.unit!==undefined&&
+      ["formation_ready","charge_prepare","charge_hit","bayonet_hit","route","volley","cannon"].includes(event.type)).slice(-8).reverse()
+      .map(event=>{const row=document.createElement("li");row.textContent=(event.tick*stepSeconds).toFixed(1)+"s · "+
+        event.type.replaceAll("_"," ")+" · formation "+(event.unit+1);return row;}));
+    return;
+  }
   const {entrants,counts,decisionMs}=record.recording;
   assign("decisions",["blue","red"].map((side,i)=>{
     const label=names[entrants[record.recording.scenario.mirrored?1-i:i].id];
@@ -197,7 +209,8 @@ function draw(now){
     const pitch=Number(el("view").value);
     if(mode()==="original"){
       paint(canvas,record.setup.size,{zoom,x:map.width/2-camera.x,y:map.height/2-camera.y},frame,tick,
-        scene==="battle"&&el("effects").checked?record.events:[],{selected:[],clean:true},record.setup.map);
+        scene==="battle"&&el("effects").checked?record.events:[],{selected:[],clean:true, mode:record.setup.mode},
+        record.setup.map,record.setup.generated);
     }else{
       if(canvas.width!==width)canvas.width=width;
       if(canvas.height!==height)canvas.height=height;

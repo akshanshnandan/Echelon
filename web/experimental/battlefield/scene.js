@@ -1,6 +1,7 @@
 import { catalog } from "../../src/gameplay/catalog";
 import { dimensions } from "../../src/gameplay/field";
 import { patches } from "../../src/gameplay/terrain";
+import { generateBattlefield } from "../../src/gameplay/battlefield-generator";
 import { angleDelta, combatOffsets, phaseOffset, position, pulse, stableFacing } from "./motion.js";
 
 export const factions = {
@@ -13,7 +14,10 @@ export const labels = { line:"Line infantry", elite:"Elite infantry", rifle:"Rif
   light:"Light cavalry", heavy:"Heavy cavalry", field:"Field artillery", siege:"Heavy artillery" };
 const mix = (a,b,f) => a+(b-a)*f;
 export const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
-export const resolveMap = setup => ({ ...dimensions(setup.size), features: patches(setup.size, setup.map ?? "crossroads") });
+export const resolveMap = setup => ({ ...dimensions(setup.size), mode:setup.mode,
+  features:setup.generated?generateBattlefield(setup.size,setup.generated):patches(setup.size,setup.map??"crossroads") });
+const paletteFor = unit => factions[{france:"french",britain:"british",prussia:"prussian"}[unit.faction] ??
+  (unit.side==="blue"?"french":"british")];
 export function sample(record,tick) {
   const frames = record.frames;
   let lo=0, hi=frames.length-1;
@@ -27,7 +31,10 @@ export function sample(record,tick) {
     const x=position(previous.x,u.x,next.x,following.x,t);
     const y=position(previous.y,u.y,next.y,following.y,t);
     const facing=stableFacing(frames,lo,i), endFacing=stableFacing(frames,lo+1,i);
-    return {...u,x:x.value,y:y.value,facing:facing+angleDelta(facing,endFacing)*t,
+    const duration=(u.pendingFormation==="square"||u.formation==="square"?14:8)-(u.faction==="prussia"?2:0);
+    const transition=u.pendingFormation?{formation:u.pendingFormation,previousFormation:u.formation,
+      transition:clamp(1-(u.formationUntil-tick)/duration,0,1)}:{};
+    return {...u,...transition,x:x.value,y:y.value,facing:facing+angleDelta(facing,endFacing)*t,
       visualSpeed:Math.hypot(x.speed,y.speed)/Math.max(1,to.tick-from.tick)};
   })};
 }
@@ -72,7 +79,7 @@ export function casualties(record) {
       const index=(event.id*7+i*11)%slots.length,[dx,dy]=slots[index];
       const c=Math.cos(target.facing),s=Math.sin(target.facing);
       fallen.push({x:target.x+dx*c-dy*s,y:target.y+dx*s+dy*c,
-        angle:target.facing+((event.id+i)%2?.55:-.55),kind:target.kind,side:target.side,
+        angle:target.facing+((event.id+i)%2?.55:-.55),kind:target.kind,side:target.side,faction:target.faction,
         tick:event.tick,pose:(event.id+i)%3,id:event.id*3+i});
     }
   }
@@ -87,7 +94,7 @@ export function makeActors(frame, events, tick, zoom, fidelity, demo, faction, r
     return delayed.get(delay).units.find(unit=>unit.id===id);
   };
   const recent=events.filter(e=>tick-e.tick>=0&&tick-e.tick<28);
-  const impacts=recent.filter(e=>["volley","cannon","arrows","clash","charge_hit"].includes(e.type)&&tick-e.tick<3);
+  const impacts=recent.filter(e=>["volley","cannon","arrows","clash","charge_hit","bayonet_hit"].includes(e.type)&&tick-e.tick<3);
   const offsets=combatOffsets(frame.units);
   for(const unit of frame.units) {
     if(!unit.alive) continue;
@@ -98,7 +105,7 @@ export function makeActors(frame, events, tick, zoom, fidelity, demo, faction, r
     // v3 has no formation state. Inferred line/column switching on activity made
     // every brief stop rearrange the entire visual regiment.
     const layout=unit.formation??"line";
-    const palette=factions[demo ? faction : unit.side==="blue"?"french":"british"];
+    const palette=demo?factions[faction]:paletteFor(unit);
     const crew=unit.kind==="field"||unit.kind==="siege";
     const offset=offsets.get(unit.id)??{x:0,y:0};
     const attack=impacts.find(e=>e.unit===unit.id),reaction=impacts.find(e=>e.target===unit.id&&((e.killed??0)+(e.wounded??0)>0));
@@ -118,7 +125,7 @@ export function makeActors(frame, events, tick, zoom, fidelity, demo, faction, r
       }
       if (unit.routing) { x+=Math.sin(i*2.7)*.55; y+=Math.cos(i*3)*.55; }
       const c=Math.cos(pose.facing), s=Math.sin(pose.facing);
-      const strike=attack&&i<Math.min(3,count)&&["clash","charge_hit"].includes(attack.type)?pulse(tick-attack.tick,2):0;
+      const strike=attack&&i<Math.min(3,count)&&["clash","charge_hit","bayonet_hit"].includes(attack.type)?pulse(tick-attack.tick,2):0;
       const hit=reaction&&i<Math.min(3,count)?pulse(tick-reaction.tick,2):0;
       const lunge=strike*.42;
       const actorSpeed=demo?speed:clamp((pose.visualSpeed??0)/.45,0,1);
@@ -136,7 +143,7 @@ export function makeActors(frame, events, tick, zoom, fidelity, demo, faction, r
   }
   if(record)for(const fallen of casualties(record)){
     if(fallen.tick>tick)continue;
-    actors.push({...fallen,palette:factions[fallen.side==="blue"?"french":"british"],
+    actors.push({...fallen,palette:paletteFor(fallen),
       fallen:true,fallProgress:clamp((tick-fallen.tick)/2,0,1),gait:0});
   }
   const effects=recent.filter(e=>e.point&&["volley","cannon","charge_hit","clash","dust"].includes(e.type))
