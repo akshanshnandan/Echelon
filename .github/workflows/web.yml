@@ -1,7 +1,7 @@
 name: Browser edition
 on:
   push:
-    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena, feat/online-multiplayer]
+    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena, feat/online-multiplayer, integration/v2-unified-review]
   pull_request:
     paths:
       - 'echelon/**'
