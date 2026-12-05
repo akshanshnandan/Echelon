@@ -5,7 +5,9 @@
 **/*.pyc
 runs
 web/node_modules
+web/experimental/battlefield/node_modules
 web/dist
+web/dist-local-preview
 web/dist-online
 web/test-results
 web/playwright-report

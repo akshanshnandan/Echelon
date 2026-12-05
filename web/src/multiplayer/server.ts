@@ -12,10 +12,12 @@ if (replayPath) {
 } else {
   const rooms = new Rooms();
   const pump = setInterval(() => rooms.pump(), 40);
+  const pythonPort = process.env.ECHELON_PYTHON_PORT && /^\d{2,5}$/.test(process.env.ECHELON_PYTHON_PORT)
+    ? Number(process.env.ECHELON_PYTHON_PORT) : 8000;
   const python = process.env.ECHELON_START_PYTHON === "1" ? spawn("python",
-    ["-m", "uvicorn", "echelon.web_api:app", "--host", "127.0.0.1", "--port", "8000", "--workers", "1"],
+    ["-m", "uvicorn", "echelon.web_api:app", "--host", "127.0.0.1", "--port", String(pythonPort), "--workers", "1"],
     { stdio: "inherit" }) : undefined;
-  const upstream = python ? "http://127.0.0.1:8000" : process.env.ECHELON_WEB_UPSTREAM;
+  const upstream = python ? `http://127.0.0.1:${pythonPort}` : process.env.ECHELON_WEB_UPSTREAM;
   const windows = new Map<string, { start: number; count: number }>();
   const clean = setInterval(() => {
     for (const [key, budget] of windows) if (Date.now() - budget.start >= 60_000) windows.delete(key);
@@ -105,7 +107,8 @@ if (replayPath) {
     req.pipe(relay);
   });
   const port = Number(process.env.PORT ?? 8790);
-  server.listen(port, python ? "0.0.0.0" : "127.0.0.1", () => console.log("Multiplayer listening on " + port));
+  server.listen(port, process.env.ECHELON_LOCAL_PREVIEW === "1" ? "127.0.0.1" : python ? "0.0.0.0" : "127.0.0.1",
+    () => console.log("Multiplayer listening on " + port));
   const stop = () => {
     clearInterval(pump); clearInterval(clean);
     server.close(); server.closeAllConnections(); python?.kill("SIGTERM");

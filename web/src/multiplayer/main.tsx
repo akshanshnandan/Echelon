@@ -6,11 +6,21 @@ import { closest, mapView, paint, zoomCamera } from "../gameplay/map";
 import { sample } from "../gameplay/recording";
 import { maps } from "../gameplay/terrain";
 import type { Command, Credentials, RoomView } from "./protocol";
+import { analyticsConsent, configureAnalytics, track } from "../analytics";
+import { getConfig } from "../api";
 import "../headquarters.css";
 import "./online.css";
 
 const storage = "echelon-online-seat";
 const initialCode = new URLSearchParams(location.search).get("room")?.toUpperCase() ?? "";
+let analyticsReady: Promise<void> | undefined;
+function onlineTrack(event: Parameters<typeof track>[0], properties: Parameters<typeof track>[1] = {}) {
+  if (analyticsConsent() !== "on") return;
+  analyticsReady ??= getConfig().then(config => {
+    if (config.analytics) configureAnalytics(config.analytics);
+  }).catch(() => { analyticsReady = undefined; });
+  void analyticsReady.then(() => track(event, properties));
+}
 function savedSeat(): Credentials | null {
   try {
     const seat = JSON.parse(sessionStorage.getItem(storage) ?? "null");
@@ -38,6 +48,19 @@ function Online() {
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
   const generation = useRef(0);
+  const completed = useRef(new Set<number>());
+
+  useEffect(() => {
+    onlineTrack("page_view", { page: "multiplayer" });
+  }, []);
+  useEffect(() => {
+    const current = room;
+    const match = current?.match;
+    if (!current || !match?.frame.result || completed.current.has(match.id)) return;
+    completed.current.add(match.id);
+    onlineTrack("multiplayer_match_completed", { battle_size: current.settings.size,
+      map: current.settings.map, winner: match.frame.result.winner ?? "draw" });
+  }, [room]);
 
   function connect(seat: Credentials | null) {
     generation.current++;
@@ -78,7 +101,10 @@ function Online() {
 
   async function enter(action: "create" | "join") {
     setBusy(true); setNotice("");
-    try { connect(await api<Credentials>(action, null, action === "create" ? {} : { code: joinCode.trim().toUpperCase() })); }
+    try {
+      connect(await api<Credentials>(action, null, action === "create" ? {} : { code: joinCode.trim().toUpperCase() }));
+      if (action === "create") onlineTrack("multiplayer_room_created");
+    }
     catch (error) { setNotice((error as Error).message); }
     finally { setBusy(false); }
   }
@@ -89,6 +115,9 @@ function Online() {
     try {
       const state = await api<RoomView>(credentials.code + "/action", credentials, body);
       if (revision === generation.current) setRoom(state);
+      if ((body as {type?: string}).type === "start") onlineTrack("multiplayer_match_started", {
+        battle_size: state.settings.size, map: state.settings.map,
+      });
     } catch (error) { if (revision === generation.current) setNotice((error as Error).message); }
   }
   async function download() {

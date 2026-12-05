@@ -52,6 +52,8 @@
 .war-menu nav :is(button,a):is(:hover,:focus-visible) { background: #373342; border-color: var(--hq-brass); }
 .war-menu nav .war-menu-primary { background: var(--hq-burgundy); border-color: #cfaa6d; }
 .war-menu nav :is(button,a):active { transform: translateY(1px) scale(.98); }
+.war-menu nav small { display: block; margin-top: .12rem; color: var(--hq-muted); font: 500 .72rem/1.15 system-ui,sans-serif; }
+.war-menu nav :is(button,a):focus-visible { outline: 2px solid var(--hq-brass); outline-offset: 2px; }
 .war-trailer { position: absolute; bottom: 2rem; right: 2.25rem; display: flex; gap: .6rem; }
 .war-trailer span { font: 600 .85rem system-ui,sans-serif; color: var(--hq-muted); }
 .war-menu-footer { justify-content: center; }
@@ -66,12 +68,15 @@
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
 .legacy-access button { padding: .5rem .8rem; border: 1px solid var(--hq-rule); border-radius: 2px; background: #20242d; color: var(--hq-parchment); box-shadow: var(--hq-engraved); }
 @media (max-width: 650px) {
-  .war-menu { align-content: start; justify-items: center; min-height: 100svh; padding: 2rem 1.1rem 1rem; }
+  .war-menu { align-content: start; justify-items: center; min-height: 100svh; padding: 1.35rem 1.1rem 1rem; }
   .war-menu-scene {
     background: linear-gradient(0deg,#121721 12%,#141925eb 61%,#10152280 100%),
       url("/launch/field-command.jpg") 55% top / auto 70% no-repeat;
   }
   .war-menu-plate { margin-bottom: 1rem; }
+  .war-menu-plate > p { margin-bottom: .9rem; }
+  .war-menu nav { gap: .3rem; }
+  .war-menu nav :is(button,a) { min-height: 44px; font-size: 1.1rem; }
   .war-trailer { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {

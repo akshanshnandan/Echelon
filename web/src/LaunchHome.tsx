@@ -15,6 +15,8 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
   const [signupStatus, setSignupStatus] = useState("");
   const [signupBusy, setSignupBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const localV2 = import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1" &&
+    ["localhost", "127.0.0.1"].includes(location.hostname);
   function open(next: NonNullable<typeof panel>) {
     setPanel(next);
     dialog.current?.showModal();
@@ -53,13 +55,15 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
       <h1>Echelon</h1>
       <p>Historical real-time tactics</p>
       <nav aria-label="Game menu">
-        <a className="war-menu-primary" href="./field-command.html">Play Battle</a>
-        <a href="./field-command.html?quick=1">Quick Battle</a>
-        <a href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Private Multiplayer</a>
+        <a className="war-menu-primary" href={localV2 ? "./field-command.html?v2preview=1&quick=1" : "./field-command.html?quick=1"}>Play against AI</a>
+        <a href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Build an army</a>
+        <a href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Play with a friend <small>Private room playtest</small></a>
         {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
-        <button onClick={onArena}>AI Arena</button>
+        {localV2 ? <a href="http://127.0.0.1:5184/experimental/battlefield/?arena=v2" onClick={() => void track("arena_interest")}>Watch AI generals compete <small>Local V2 preview</small></a> :
+          <button onClick={() => { void track("arena_interest"); onArena(); }}>Watch AI generals compete <small>Research Arena</small></button>}
+        <a href="https://github.com/akshanshnandan/Echelon/blob/integration/v2-unified-review/docs/phase38b/SDK.md" target="_blank" rel="noreferrer">Build your own AI general <small>Developer guide ↗</small></a>
         <button onClick={() => open("manual")}>Field Manual</button>
-        <button onClick={onResearch}>Research</button>
+        <button onClick={onResearch}>Learn about Echelon</button>
         <button onClick={onReplays}>Replays</button>
         <button onClick={() => open("settings")}>Settings</button>
       </nav>

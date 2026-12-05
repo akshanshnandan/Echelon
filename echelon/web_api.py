@@ -29,7 +29,7 @@ from . import playtest_signup
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "web" / "dist"
+DIST = ROOT / "web" / ("dist-local-preview" if os.environ.get("ECHELON_LOCAL_PREVIEW") == "1" else "dist")
 SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_SESSIONS", "256")))
 COMMAND_ONNX_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_COMMAND_ONNX_SESSIONS", "8")))
 ARENA_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_ARENA_SESSIONS", "12")))

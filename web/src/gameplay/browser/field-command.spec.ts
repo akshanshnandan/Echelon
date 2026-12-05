@@ -470,6 +470,7 @@ test("recruits an asymmetric v3 army and verifies charge and withdrawal playback
 for (const mobile of [false, true]) {
   test(`first-time recruitment and briefing on ${mobile ? "mobile" : "desktop"}`, { tag: "@beginner" },
     async ({ browser, baseURL }, testInfo) => {
+      test.setTimeout(90_000); // This flow advances a full battle with the browser clock.
       const context = await browser.newContext({ baseURL, viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
         hasTouch: mobile, isMobile: mobile });
       const page = await context.newPage();

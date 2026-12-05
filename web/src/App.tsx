@@ -61,6 +61,7 @@ export default function App() {
   const [rating, setRating] = useState(3);
   const [category, setCategory] = useState("gameplay");
   const visited = useRef<View | null>(null);
+  const returnChecked = useRef(false);
   const battleStarted = useRef(new Map<string, number>());
   const [selected, setSelected] = useState<string | null>(null);
   const [mode, setMode] = useState<OrderKind>("ADVANCE");
@@ -85,6 +86,13 @@ export default function App() {
     void track("page_view", {page:view});
     if (view === "play") void track("play_opened");
   }, [config, view]);
+  useEffect(() => {
+    if (!config || consent !== "on" || returnChecked.current) return;
+    returnChecked.current = true;
+    const previous = localStorage.getItem("echelon-last-consented-visit");
+    if (previous && Date.now() - Number(previous) > 24 * 60 * 60 * 1000) void track("returning_player");
+    localStorage.setItem("echelon-last-consented-visit", String(Date.now()));
+  }, [config, consent]);
 
   function chooseAnalytics(enabled: boolean) {
     if (enabled && analyticsBlocked()) return;

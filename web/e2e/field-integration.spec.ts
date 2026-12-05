@@ -13,12 +13,12 @@ test("links the production Field Command entry from home, setup and replays", as
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/");
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", "https://playechelon.org/launch/echelon-og.jpg");
-  await page.getByRole("link", { name: "Quick Battle", exact: true }).click();
+  await page.getByRole("link", { name: "Play against AI", exact: true }).click();
   await page.getByRole("button", { name: "Continue to deployment" }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
   await page.goBack();
-  await page.getByRole("link", { name: "Play Battle" }).click();
-  await expect(page.getByRole("heading", { name: "Select a battle" })).toBeVisible();
+  await page.getByRole("link", { name: "Build an army" }).click();
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/field-command.html");
   await page.getByRole("link", { name: "Research Laboratory" }).click();
   await expect(page).toHaveURL(/view=lab/);

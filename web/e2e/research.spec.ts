@@ -13,7 +13,7 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   const requested:string[]=[];
   page.on("request",(request)=>{if(request.url().includes("/research/")) requested.push(new URL(request.url()).pathname);});
   await page.goto("/");
-  await page.getByRole("button",{name:"AI Arena",exact:true}).click();
+  await page.getByRole("button",{name:/Watch AI generals compete/}).click();
   await expect(page.getByRole("heading",{name:"Live AI Arena"})).toBeVisible();
   expect(requested).toEqual([]);
   await page.getByRole("button",{name:"Recorded battles"}).click();
@@ -74,7 +74,7 @@ test("Laboratory fetches each research dataset only when its view opens", async 
 
 test("research laboratory loads real artifacts and archived Arena battle", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "AI Arena", exact: true }).click();
+  await page.getByRole("button", { name: /Watch AI generals compete/ }).click();
   await expect(page.getByRole("heading", { name: "Can AI learn to command an army?" })).toBeVisible();
   await expect(page.getByText(/Field Command v3 is the game you play/)).toBeVisible();
   await page.getByRole("button", { name: "Recorded battles" }).click();
@@ -104,7 +104,7 @@ test("research laboratory loads real artifacts and archived Arena battle", async
 
 test("live Arena runs a server-authoritative scripted match and downloads its verified recording", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"AI Arena",exact:true}).click();
+  await page.getByRole("button",{name:/Watch AI generals compete/}).click();
   await expect(page.getByRole("heading",{name:"Live AI Arena"})).toBeVisible();
   await page.getByLabel("Arena map").selectOption("ridge_forest");
   await page.getByLabel("Arena seed").fill("23");
@@ -127,7 +127,7 @@ test("opt-in learned generals compete live and produce a verified recording", as
   const config=await (await request.get("/api/config")).json() as {arena_agents?:string[]};
   test.skip(!config.arena_agents?.includes("ppo_fixed_seed1_50k"),"Optional ONNX runtime is disabled");
   await page.goto("/");
-  await page.getByRole("button",{name:"AI Arena",exact:true}).click();
+  await page.getByRole("button",{name:/Watch AI generals compete/}).click();
   await page.getByLabel("Blue Arena general").selectOption("ppo_fixed_seed1_50k");
   await page.getByLabel("Red Arena general").selectOption("ppo_mixed_seed1_50k");
   await expect(page.getByRole("option",{name:"8 vs 8"})).toBeDisabled();
