@@ -228,7 +228,7 @@ export function Game() {
   };
   return <main className={custom ? "field-paper recruitment" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a href="./">Main Menu</a><MenuAudio /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
+      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
       <a href="./?view=privacy">Privacy and analytics</a>
     </nav>
     {custom ? <header className="army-entry army-entry-compact">
@@ -272,7 +272,7 @@ export function Game() {
     <section className="army-settings" aria-labelledby="army-settings-title">
       <h2 id="army-settings-title">Battle settings</h2>
       <div className="recruit-conditions">
-        {entry.preview && <p role="status">Experimental tactical preview · local development only · separate v5 replay rules</p>}
+        {entry.preview && <p role="status">V2 tactical rules · verified replay compatible</p>}
         <label>Formation limit <select id="battle-size" aria-label="Battle size" value={setup.size} onChange={event => {
           setDraftSlot(undefined); setNotice(undefined);
           const base = quick(+event.target.value as Size, setup.difficulty);

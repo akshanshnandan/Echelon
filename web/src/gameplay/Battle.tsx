@@ -64,6 +64,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const observation = useRef<number | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   const manual = useRef<HTMLDialogElement>(null);
+  const homeConfirm = useRef<HTMLDialogElement>(null);
   const briefing = useRef<HTMLDialogElement>(null);
   const briefingTitle = useRef<HTMLHeadingElement>(null);
   const [skipBriefing, setSkipBriefing] = useState(() => localStorage.getItem("field-briefing-dismissed") === "true");
@@ -484,6 +485,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
 
   return <main className="field-battle" data-clean={presentation.clean || undefined}>
     <header className="field-hud">
+      <button className="field-home-brand" onClick={() => { if (running.current) setRunning(false); homeConfirm.current?.showModal(); }} aria-label="Echelon home">Echelon</button>
       <button onClick={() => { if (running.current) setRunning(false); setMenu(!menu); }} aria-expanded={menu}>Menu</button>
       <div className="field-title">
         <strong>{generated ? generatedLabel(generated) : maps[map ?? "crossroads"]}</strong>
@@ -513,8 +515,13 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       </select>
     </header>
     <section className="field-stage">
+      <dialog ref={homeConfirm} className="war-dialog field-exit-dialog" aria-labelledby="field-exit-title">
+        <h2 id="field-exit-title">Leave the battlefield?</h2>
+        <p>Your current battle will end when you return to the main menu.</p>
+        <div className="field-exit-actions"><button onClick={() => homeConfirm.current?.close()}>Stay in battle</button><a href="./">Return to Echelon</a></div>
+      </dialog>
       {menu && <aside className="field-menu-panel" aria-label="Battle menu">
-        <button onClick={onExit}>{exitLabel}</button><a href="./">Main Menu</a>
+        <button onClick={onExit}>{exitLabel}</button><button onClick={() => homeConfirm.current?.showModal()}>Main Menu</button>
         <button onClick={() => manual.current?.showModal()}>Field Manual</button>
       <button aria-pressed={!sound.muted} onClick={() => audioSettings(sound.volume, !sound.muted)}>{sound.muted ? "Unmute" : "Mute"}</button>
       <button aria-pressed={sound.music} onClick={() => { audio.enable(); audio.setMusic(!sound.music); setSound({ ...sound, music: audio.music }); }}>Music</button>
