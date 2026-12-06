@@ -42,7 +42,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const replay = !!recording;
   const stream = recording ?? session!.recording;
   const canvas = useRef<HTMLCanvasElement>(null);
-  const camera = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
+  const camera = useRef<Camera>(typeof window !== "undefined" && window.innerWidth <= 620 && window.innerHeight > window.innerWidth
+    ? { x: dimensions(stream.setup.size).width * .2, y: 0, zoom: 1.8 }
+    : { x: 0, y: 0, zoom: 1 });
   const cursor = useRef(new EventCursor());
   const selected = useRef<number[]>([]);
   const groups = useRef(new Map<string, number[]>(Array.from({ length: Math.ceil(stream.setup.blue.length / 5) }, (_, index) =>
@@ -491,7 +493,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <strong>{generated ? generatedLabel(generated) : maps[map ?? "crossroads"]}</strong>
         <small><span>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Battle" : "Paused"}</span> · <span className="field-clock">{clock(current.tick)}</span></small>
       </div>
-      {experimental && <span className="field-experimental-badge">V2 tactical preview · experimental rules</span>}
+      {experimental && <span className="field-experimental-badge" title="Experimental tactical rules are active">V2</span>}
       <div className="field-control" aria-label={battleMode === "elimination" ? "Army strength" : "Objective control"}
         title={battleMode === "elimination" ? "Break the opposing army or have more fit troops at the time limit." :
           `Only uncontested time inside ${battleMode === "multiple" ? "the three strategic points" : "the central circle"} counts. Hold for ${goal} seconds in total to win.`}>
@@ -632,7 +634,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <aside className={`field-log ${eventLog ? "" : "field-log-brief"}`} aria-label="Battle events">
           <b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result", "charge", "charge_hit", "charge_prepare", "charge_cancel", "charge_failed", "withdraw", "formation", "formation_ready", "bayonet", "bayonet_hit", "entrench", "earthwork_ready", "earthwork_abandoned", "hold", "advance", "defend", "skirmish"].includes(event.type)).slice(eventLog ? -8 : -3).reverse().map(event =>
           <div key={event.id}>{clock(event.tick)} · {event.unit === undefined ? "Battle" : catalog[current.units[event.unit].kind].name} · {dispatchLabel[event.type] ?? event.type}</div>)}</aside>}
-      <nav className="field-camera" aria-label="Camera">
+      <div className="battle-minimap-frame"><FieldChart size={size} map={map} generated={generated} mode={stream.setup.mode} units={current.units} camera={camera.current} viewport={frameViewport} onNavigate={navigate} /></div>
+      <details className="field-camera" aria-label="View options">
+        <summary>View</summary><nav aria-label="Camera">
         <button aria-pressed={pan} onClick={() => { setPan(!pan); setOrderMode(undefined); setMessage(""); }}>Pan</button>
         <button aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
         <button aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
@@ -640,7 +644,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <button aria-pressed={presentation.cinematic} onClick={() => present({ cinematic: !presentation.cinematic })}>Cinematic</button>
         <button aria-pressed={presentation.reduced} onClick={() => present({ reduced: !presentation.reduced })}>Reduced effects</button>
         <button onClick={() => present({ clean: true })}>Hide HUD</button>
-      </nav>
+        </nav>
+      </details>
       {presentation.clean && <button className="field-show-hud" onClick={() => present({ clean: false })}>Show HUD</button>}
     </section>
     {replay ? <footer className="field-dock">
@@ -653,7 +658,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         : <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} />}
       <section className="battle-roster-section" aria-label="Formation orders">
         <div className="field-orderbar">
-          <button onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
+          <button className="battle-select-all" onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
           <button title={canOrder ? "Move or assign an attack (O)" : "Select a friendly formation that can still fight."} aria-label="Order" aria-pressed={orderMode === "move"}
             disabled={!canOrder} onClick={() => selectOrder("move")}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
           {approachEnabled && <>
@@ -687,18 +692,20 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             <button title={retreatReason || "Choose a withdrawal destination (R)"} aria-pressed={orderMode === "withdraw"} aria-keyshortcuts="R" disabled={!!retreatReason}
               onClick={() => selectOrder("withdraw")}><CommandIcon command="withdraw" />Retreat</button>
           </>}
-          {experimental && selectedUnits.some(unit => infantryFormation(unit)) && <div className="field-formation-controls" role="group" aria-label="Infantry formation">
+          {experimental && selectedUnits.some(unit => infantryFormation(unit)) && <details className="field-tactics field-formation-controls" aria-label="Infantry formation"><summary>Formation</summary><div className="field-tactics-menu">
             {(["line", "column", "square"] as Formation[]).map(formation => <button key={formation}
               title={`Change selected infantry to ${formation} formation`}
               disabled={phase !== "battle" || !selectedUnits.length || selectedUnits.some(unit => !active(unit) || !infantryFormation(unit) ||
                 !!(unit as UnitV4).pendingFormation || (unit as UnitV4).formation === formation)}
               onClick={() => issue({ type: "formation", ids: selected.current, formation })}>{formation[0].toUpperCase() + formation.slice(1)}</button>)}
-          </div>}
+          </div></details>}
+          <details className="field-tactics battle-more-orders"><summary>More orders</summary><div className="field-tactics-menu">
           <button title="Queue the next order (Shift)" aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
           <button title={picked.some(unit => unit.orders.length) ? "Cancel queued orders" : "Select a formation with a pending order."} disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
             onClick={() => issue({ type: "cancel", ids: selected.current })}><CommandIcon command="stop" />Stop</button>
           <button title="Select a routed formation clear of enemies. Each formation can rally once." disabled={!picked.some(unit => mayRally(unit, current))}
             onClick={() => issue({ type: "rally", ids: selected.current })}><CommandIcon command="rally" />Rally</button>
+          </div></details>
         </div>
         {approachEnabled && size >= 8 && <div className="field-groups" role="group" aria-label="Regiment divisions">
           <button aria-pressed={!groupView} onClick={() => setGroupView(undefined)}>All regiments</button>
@@ -712,7 +719,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             onInspect={observe} onPick={shift => selected.current.includes(unit.id) && shift
               ? choose(selected.current.filter(id => id !== unit.id)) : choose([unit.id], shift)} />)}</div>
       </section>
-      <FieldChart size={size} map={map} generated={generated} mode={stream.setup.mode} units={current.units} camera={camera.current} viewport={frameViewport} onNavigate={navigate} />
     </footer>}
   </main>;
 }

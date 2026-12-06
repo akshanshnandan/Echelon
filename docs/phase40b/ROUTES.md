@@ -1,14 +1,14 @@
 # Phase 40B route inventory
 
-This inventory records implementation status, not planned appearance. The current checkpoint is the promotional video and historical home/menu foundation.
+This inventory records implementation status, not planned appearance.
 
 | Surface | Entry | Phase 40B status |
 | --- | --- | --- |
 | Main menu | `/` | Historical menu, procedural parchment controls, genuine verified battle background; desktop/mobile captures in this directory |
-| Quick Battle | `/field-command.html?quick=1` | Existing direct-to-battle flow retained; gameplay HUD not yet redesigned |
+| Quick Battle | `/field-command.html?quick=1` | Direct-to-battle flow with compact command table |
 | Custom Battle and recruitment | `/field-command.html?v2preview=1&army=custom` | Battlefield, recruitment ledger, and review stages implemented for V2; map thumbnails use authoritative terrain geometry and still need richer illustration; [desktop and mobile captures](recruitment/) |
 | Legacy custom battle | `/field-command.html?army=custom` | Existing single-page recruitment behavior preserved for replay and challenge compatibility; historical material migration remains incomplete |
-| Battle HUD and large battle | `/field-command.html` | Existing Phase 40 layout; compact command table pending |
+| Battle HUD and large battle | `/field-command.html` | 50px top bar, 148px command table, minimap over field, compact portrait roster and grouped orders; terrain, soldiers, notices, and large battle graphics still pending; [headed captures](battle/) |
 | Private multiplayer | `/multiplayer.html` | Existing Phase 40 lobby and battle; war-council redesign pending |
 | AI Arena, tournament, standings, history | `/experimental/battlefield/?arena=v2` | Existing V2 experience; tournament redesign pending |
 | AI Overview, model information | Main site laboratory and research tabs | Intelligence-dossier redesign pending |

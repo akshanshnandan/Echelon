@@ -94,17 +94,18 @@ export function BattleRegiment({ unit, index, active, frame, size, map, onPick, 
     onFocus={() => onInspect(unit.id)} onBlur={() => onInspect()} onMouseEnter={() => onInspect(unit.id)}
     onMouseLeave={() => onInspect()} onClick={event => onPick(event.shiftKey)}
     title={`${info.spec.name} · ${info.spec.role} · ${unit.alive} fit · ${Math.round(unit.morale)} morale · ${unit.ammo} ammo · ${info.activity}`}>
-    <Portrait kind={unit.kind} /><span>{index + 1}. {info.spec.name}</span><small>{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} ammo` : ""}`}</small>
+    <Portrait kind={unit.kind} /><span className="regiment-card-name">{index + 1}. {info.spec.name}</span><small className="regiment-card-count">{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} shots` : ""}`}</small>
     <progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
     <progress className="regiment-morale" aria-label="Morale" value={info.reading.morale} max={info.spec.morale} />
-    {info.charge && <small title={info.charge}>{info.charge}</small>}
-    {(ruleset === version4 || ruleset === version5) && <small>{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
+    {info.charge && <small className="regiment-card-detail" title={info.charge}>{info.charge}</small>}
+    {(ruleset === version4 || ruleset === version5) && <small className="regiment-card-detail">{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
       `${(unit as UnitV4).formation} formation`}</small>}
-    {ruleset === version5 && (unit as UnitV5).chargeApproach && <small>Preparing {(unit as UnitV5).chargeApproach} charge</small>}
-    {ruleset === version5 && (unit as UnitV5).stance && <small>{(unit as UnitV5).stance} order</small>}
-    {ruleset === version5 && (unit as UnitV5).entrenched && <small>Earthworks ready</small>}
-    {info.withdrawing && <small>Withdrawing</small>}
+    {ruleset === version5 && (unit as UnitV5).chargeApproach && <small className="regiment-card-detail">Preparing {(unit as UnitV5).chargeApproach} charge</small>}
+    {ruleset === version5 && (unit as UnitV5).stance && <small className="regiment-card-detail">{(unit as UnitV5).stance} order</small>}
+    {ruleset === version5 && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}
+    {info.withdrawing && <small className="regiment-card-detail">Withdrawing</small>}
     {info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
+    <span className="regiment-card-sr">{info.activity}</span>
   </button>;
 }
 

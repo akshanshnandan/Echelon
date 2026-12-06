@@ -14,11 +14,12 @@ test.skip(!!process.env.FIELD_BASE_URL, "The production build intentionally disa
 
 test("local v5 preview exposes formation controls while the default battle remains v3", async ({ page }) => {
   await page.goto("/field-command.html?quick=1");
-  await expect(page.getByText("V2 tactical preview", { exact: false })).toHaveCount(0);
+  await expect(page.locator(".field-experimental-badge")).toHaveCount(0);
   await page.goto("/field-command.html?quick=1&v2preview=1");
-  await expect(page.getByText("V2 tactical preview", { exact: false })).toBeVisible();
+  await expect(page.locator(".field-experimental-badge")).toHaveText("V2");
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.locator(".field-formation-controls summary").click();
   await page.getByRole("button", { name: "Column", exact: true }).click();
   await expect(page.getByText("Changing to column", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
@@ -29,6 +30,7 @@ test("distant column bayonet targeting prepares an approach without rejection", 
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.locator(".field-formation-controls summary").click();
   await page.getByRole("button", { name: "Column", exact: true }).click();
   await page.getByLabel("Battle speed").selectOption("4");
   await page.getByRole("button", { name: "Play", exact: true }).click();
@@ -59,9 +61,11 @@ test("cinematic controls restore the HUD and the audio bus falls quiet on pause"
     } as typeof AudioNode.prototype.connect;
   });
   await page.goto("/field-command.html?quick=1");
+  await page.locator(".field-camera summary").click();
   await page.getByRole("button", { name: "Reduced effects" }).click();
   await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
+  await page.locator(".field-camera summary").click();
   await expect(page.getByRole("button", { name: "Reduced effects" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Cinematic", exact: true }).click();
   await page.getByRole("button", { name: "Hide HUD" }).click();
@@ -124,6 +128,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /1\. Line infantry/ }).click();
   await expect(page.getByText(/2 orders/)).toBeVisible();
+  await page.locator(".battle-more-orders summary").click();
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByText(/0 orders/)).toBeVisible();
   await page.mouse.click(destination.x, destination.y, { button: "right" });
@@ -209,6 +214,8 @@ test("uses touch selection, deployment and training at a phone viewport", async 
   await page.goto(new URL("/field-command.html", baseURL).href);
   await page.getByRole("button", { name: "Field Training" }).tap();
   await page.getByRole("button", { name: "Continue to deployment" }).tap();
+  await page.locator(".field-camera summary").tap();
+  await page.getByRole("button", { name: "Fit", exact: true }).tap();
   expect(await page.locator(".field-roster button").first().evaluate(button => {
     const label = button.querySelector("span:not([aria-hidden])")!;
     return label.getBoundingClientRect().right <= button.getBoundingClientRect().right;

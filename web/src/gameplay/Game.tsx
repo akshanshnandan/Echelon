@@ -21,6 +21,7 @@ import "../headquarters.css";
 import { MenuAudio } from "../MenuAudio";
 import "./field.css";
 import "./player.css";
+import "./battle40b.css";
 import "./battle-selection.css";
 import "./recruitment40b.css";
 import { branches, FieldChart, Portrait } from "./PlayerManual";

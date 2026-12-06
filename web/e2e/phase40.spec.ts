@@ -17,6 +17,22 @@ test("Mobile battlefield keeps guidance reachable", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Battle briefing" })).toBeVisible();
 });
 
+test("compact battle table keeps the field dominant and commands reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  await page.goto("/field-command.html?v2preview=1&quick=1");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  const stageHeight = await page.locator(".field-stage").evaluate(element => element.getBoundingClientRect().height);
+  expect(stageHeight).toBeGreaterThan(1080 * .78);
+  await expect(page.getByRole("button", { name: /Minimap/ })).toBeVisible();
+  await page.getByRole("button", { name: "Select all" }).click();
+  await expect(page.getByRole("button", { name: "Order" })).toBeEnabled();
+  await page.locator(".field-camera summary").click();
+  await expect(page.getByRole("button", { name: "Fit", exact: true })).toBeVisible();
+  await page.getByText("More orders", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Queue" })).toBeVisible();
+});
+
 test("Custom Battle keeps battlefield and army choices through review", async ({ page }) => {
   await page.goto("/field-command.html?v2preview=1&army=custom");
   await page.getByRole("button", { name: /Orchard Vale/ }).click();

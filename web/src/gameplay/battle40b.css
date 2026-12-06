@@ -1,0 +1,87 @@
+/* Phase 40B: battlefield first command table. Rules and order handlers remain in Battle.tsx. */
+.field-battle { color: var(--command-paper-light); background: var(--command-ink); }
+.field-battle .field-hud {
+  display: flex; flex-wrap: nowrap; height: 50px; min-height: 50px; gap: .5rem;
+  padding: .2rem .7rem; background: #28221c; border-bottom: 1px solid var(--command-brass);
+}
+.field-hud .field-home-brand { flex: none; font-size: 1.38rem; }
+.field-hud > button:not(.field-home-brand), .field-hud select { flex: none; min-height: 34px; padding: .22rem .55rem; }
+.field-hud .field-title { flex: 0 1 16rem; min-width: 7rem; padding-left: .55rem; }
+.field-hud .field-title strong { font-size: 1.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field-hud .field-title small { font-size: .7rem; }
+.field-hud .field-control { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .7rem; min-width: 0; height: 38px; padding: .2rem .5rem; border: 0; background: transparent; }
+.field-hud .field-control > small { white-space: nowrap; }
+.field-hud .field-control-race { gap: .4rem; }
+.field-hud .field-control-side { min-width: 4.7rem; font-size: .67rem; }
+.field-hud .field-experimental-badge { padding: .1rem .25rem; font-size: .63rem; border-color: #736143; }
+.field-hud .field-primary { margin-left: 0; }
+.field-battle .field-hud > button:not(.field-home-brand), .field-battle .field-hud select {
+  border-color: #9b8153; background: var(--paper-texture) center / 256px 128px, var(--command-paper);
+  color: var(--command-text); box-shadow: inset 0 1px #fff2c99c, inset 0 -2px #76573575;
+}
+.field-battle .field-hud > button.field-primary { background: var(--paper-texture) center / 256px 128px, var(--command-paper-light); border-color: var(--command-brass-bright); }
+.field-battle .field-dock.battle-command-deck {
+  display: grid; grid-template-columns: minmax(9rem,12rem) minmax(0,1fr); align-items: stretch;
+  height: 148px; min-height: 148px; gap: .55rem; padding: .42rem .65rem;
+  background: #28221c; border-top: 2px solid var(--command-brass);
+}
+.battle-command-deck > .regiment-inspection { min-height: 0; max-height: 133px; overflow-y: auto; padding: .4rem .5rem; border: 1px solid #6f5b3e; background: #352b20; }
+.battle-command-deck .regiment-inspection strong { font-size: 1rem; }
+.battle-command-deck .regiment-inspection :is(span,small) { font-size: .69rem; line-height: 1.15; }
+.battle-roster-section { display: grid; grid-template-rows: 40px minmax(0,1fr); min-height: 0; }
+.battle-roster-section .field-orderbar { flex-wrap: nowrap; justify-content: flex-start; gap: .3rem; overflow: visible; margin: 0; }
+.battle-roster-section .field-orderbar > button, .battle-roster-section .field-orderbar summary {
+  min-height: 32px; padding: .22rem .5rem; white-space: nowrap; border: 1px solid #967e58;
+  background: var(--paper-texture) center / 256px 128px, var(--command-paper);
+  color: var(--command-text); font: 700 .92rem/1 var(--command-display);
+  box-shadow: inset 0 1px #fff3cf9c, inset 0 -2px #72553577;
+}
+.battle-roster-section .field-orderbar > button:not(:disabled):hover, .battle-roster-section .field-orderbar summary:hover { filter: brightness(1.08); }
+.battle-roster-section .field-orderbar > button[aria-pressed=true] { border-color: var(--command-burgundy); box-shadow: inset 0 0 0 2px #763d3580; }
+.battle-roster-section .field-orderbar > button:disabled { opacity: .5; }
+.battle-roster-section .field-orderbar .command-icon { display: inline-block; width: .9rem; height: .9rem; }
+.field-tactics-menu { bottom: calc(100% + .25rem); background: #35291d; border-color: var(--command-brass); }
+.field-tactics-menu button { color: var(--command-paper-light); background: #403124; }
+.field-formation-controls { padding: 0; border: 0; }
+.battle-roster-section .field-roster { min-height: 0; justify-content: flex-start; align-items: stretch; gap: .3rem; padding: .1rem 0 .15rem; overflow-x: auto; overflow-y: hidden; scrollbar-color: var(--command-brass) #211d19; }
+.field-roster .battle-regiment { display: grid; grid-template-columns: 1fr; grid-template-rows: 53px 17px 17px 3px 3px 3px; gap: 0; width: 6.5rem; min-width: 6.5rem; height: 101px; min-height: 0; padding: .13rem; border: 1px solid #8c7856; background: #3b3023; color: var(--command-paper-light); box-shadow: inset 0 1px #e7d4ac24; }
+.field-roster .battle-regiment[aria-pressed=true] { background: #5b392f; border-color: var(--command-brass-bright); box-shadow: inset 0 0 0 2px var(--command-brass-bright); }
+.field-roster .battle-regiment img { width: 100%; height: 53px; object-fit: cover; object-position: center 22%; }
+.field-roster .battle-regiment :is(span,small) { font-size: .68rem; line-height: 1; padding: .14rem .12rem; }
+.field-roster .battle-regiment .regiment-card-name { font-family: var(--command-display); font-size: .81rem; font-weight: 700; }
+.field-roster .battle-regiment .regiment-card-detail { display: none; }
+.field-roster .battle-regiment .regiment-card-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.field-roster .battle-regiment progress { display: block; height: 3px; margin: 0; }
+.field-battle .battle-minimap-frame { position: absolute; z-index: 2; top: .5rem; right: .5rem; width: 132px; padding: 4px; border: 1px solid #ab9063; background: #292016; box-shadow: 0 6px 18px #0c0a08a6; }
+.battle-minimap-frame .field-minimap { display: block; width: 100%; max-width: none; border: 1px solid #685637; box-shadow: none; }
+.field-camera { position: absolute; z-index: 3; right: .5rem; bottom: .5rem; display: block; padding: 0; border: 0; background: transparent; }
+.field-camera summary { list-style: none; cursor: pointer; padding: .3rem .65rem; border: 1px solid #a68a60; background: var(--paper-texture) center / 256px 128px, var(--command-paper); color: var(--command-text); }
+.field-camera summary::-webkit-details-marker { display: none; }
+.field-camera nav { position: absolute; right: 0; bottom: calc(100% + .3rem); display: grid; grid-template-columns: repeat(2,auto); gap: .2rem; padding: .35rem; min-width: 12rem; background: #30261b; border: 1px solid #a68a60; }
+.field-camera nav button { min-height: 34px; padding: .3rem; white-space: nowrap; }
+.field-log-brief { top: auto; right: 7rem; bottom: .5rem; max-width: min(18rem,35vw); padding: .35rem .5rem; background: var(--paper-texture) center / 256px 128px, var(--command-paper); color: var(--command-text); border: 1px solid #8a734f; }
+.field-log-brief b { color: var(--command-burgundy); }
+@media (max-width: 900px) {
+  .field-hud .field-control-race { display: none; }
+  .field-hud .field-title { flex-basis: 11rem; }
+  .battle-roster-section .field-orderbar { overflow-x: auto; overflow-y: hidden; }
+  .battle-roster-section .field-orderbar > * { flex: none; }
+}
+@media (max-width: 620px) {
+  .field-battle .field-hud { display: grid; grid-template-columns: auto auto minmax(0,1fr) auto auto; height: 75px; min-height: 75px; gap: .1rem .25rem; padding: .2rem .35rem; }
+  .field-hud .field-home-brand { font-size: 1.05rem; }
+  .field-hud .field-title { min-width: 0; padding-left: .25rem; }
+  .field-hud .field-title strong { font-size: .9rem; }
+  .field-hud .field-control { grid-row: 2; grid-column: 1 / 5; justify-content: start; height: 26px; padding: 0 .25rem; }
+  .field-hud select { grid-row: 2; grid-column: 5; max-width: 4rem; min-height: 25px; }
+  .field-hud .field-help { display: grid; grid-row: 1; grid-column: 4; }
+  .field-hud .field-primary { grid-row: 1; grid-column: 5; }
+  .field-hud .field-experimental-badge { display: none; }
+  .field-battle .field-dock.battle-command-deck { display: grid; grid-template-columns: minmax(0,1fr); height: 130px; min-height: 130px; padding: .2rem .35rem; }
+  .battle-command-deck > .regiment-inspection { display: none; }
+  .battle-roster-section { grid-column: 1; grid-row: 1; grid-template-rows: 36px minmax(0,1fr); }
+  .field-roster .battle-regiment { width: 5.65rem; min-width: 5.65rem; height: 86px; grid-template-rows: 40px 16px 15px 3px 3px 3px; }
+  .field-roster .battle-regiment img { height: 40px; }
+  .field-battle .battle-minimap-frame { width: 92px; }
+  .field-log-brief { display: none; }
+}
