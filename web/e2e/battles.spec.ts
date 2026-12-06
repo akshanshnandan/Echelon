@@ -123,6 +123,7 @@ test("a Red human drafts and completes an Expanded browser battle", async ({
 test("replay viewer steps through bundled snapshots", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Replays" }).click();
+  await page.getByText("Watch a sample battle").click();
   await page.getByRole("button", { name: "Open Classic sample" }).click();
   await expect(page.getByText(/0 \/ .* ORDERS/)).toBeVisible();
   await page.getByRole("button", { name: "Next action" }).click();
@@ -133,6 +134,7 @@ test("replay viewer steps through bundled snapshots", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Pause replay" }),
   ).toBeVisible();
+  await page.getByText("Watch a sample battle").click();
   await page.getByRole("button", { name: "Open Expanded sample" }).click();
   await expect(page.getByText(/0 \/ .* ORDERS/)).toBeVisible();
 });

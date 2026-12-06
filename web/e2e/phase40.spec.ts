@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+
+test.skip(process.env.ECHELON_UNIFIED_PREVIEW_TEST !== "1", "Runs against the unified preview server");
+
+test("Echelon home navigation and active battle confirmation", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Play against AI" })).toBeVisible();
+  await page.getByRole("link", { name: "Build an army" }).click();
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
+  await page.getByRole("link", { name: "Echelon home" }).click();
+  await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();
+  await page.goto("/field-command.html?v2preview=1&quick=1");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: "Echelon home" }).click();
+  await expect(page.getByRole("heading", { name: "Leave the battlefield?" })).toBeVisible();
+  await page.getByRole("button", { name: "Stay in battle" }).click();
+  await expect(page.getByRole("heading", { name: "Leave the battlefield?" })).toBeHidden();
+  await page.getByRole("button", { name: "Echelon home" }).click();
+  await page.getByRole("link", { name: "Return to Echelon" }).click();
+  await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();
+});
+
+test("mobile army composer and Arena stay within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/field-command.html?v2preview=1&army=custom");
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto("/experimental/battlefield/?arena=v2");
+  await expect(page.getByRole("heading", { name: "The V2 Arena" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("link", { name: "Echelon home" }).click();
+  await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();
+});

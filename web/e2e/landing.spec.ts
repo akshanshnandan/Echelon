@@ -14,7 +14,7 @@ test("homepage shows gameplay and routes to Arena and research", async ({page}) 
   expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
   await page.getByRole("button", {name:/Watch AI generals compete/}).click();
   await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
-  await page.getByRole("button", {name:"Research", exact:true}).click();
+  await page.getByRole("button", {name:"Learn", exact:true}).click();
   await expect(page.getByRole("heading", {name:"Can AI learn to command an army?"})).toBeVisible();
   const study = page.locator("section.research-view").filter({
     has: page.getByRole("heading", {name:"Can AI learn from the result alone?"}),

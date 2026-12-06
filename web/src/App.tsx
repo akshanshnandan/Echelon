@@ -515,7 +515,9 @@ export default function App() {
           <div className="replay-toolbar">
             <a className="secondary-button" href="./field-command.html#replay-upload">Open Field Command replay</a>
             <button className="replay-upload-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
-            <details className="replay-samples"><summary>Watch a sample battle</summary><div>
+            <details className="replay-samples"><summary>Watch a sample battle</summary><div onClick={event => {
+              if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
+            }}>
             <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
             <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>

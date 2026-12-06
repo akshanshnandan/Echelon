@@ -31,6 +31,7 @@ test("Command drag selection, pan, zoom, and right-click orders", async ({page})
 test("Command replay sample, scrubbing, and malformed upload", async ({page}) => {
   await page.goto("/");
   await page.getByRole("button",{name:"Replays"}).click();
+  await page.getByText("Watch a sample battle").click();
   await page.getByRole("button",{name:"Open Command sample"}).click();
   await expect(page.getByLabel("Command replay timeline")).toBeVisible();
   await page.getByRole("button",{name:"Play Command replay"}).click();
