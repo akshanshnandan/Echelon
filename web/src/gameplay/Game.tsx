@@ -22,6 +22,7 @@ import { MenuAudio } from "../MenuAudio";
 import "./field.css";
 import "./player.css";
 import "./battle-selection.css";
+import "./recruitment40b.css";
 import { branches, FieldChart, Portrait } from "./PlayerManual";
 
 const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
@@ -97,6 +98,7 @@ export function Game() {
   const [draftSlot, setDraftSlot] = useState<number>();
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [custom, setCustom] = useState(() => !!entry.challenge || new URLSearchParams(location.search).get("army") === "custom");
+  const [customStage, setCustomStage] = useState<"field" | "recruit" | "review">("field");
   const [category, setCategory] = useState(0);
   const [ratedSessions] = useState(() => new WeakSet<Session>());
   const [, refreshRating] = useState(0);
@@ -267,10 +269,35 @@ export function Game() {
       </section>
     </>}
     {entry.invalid && <p role="alert">This Field Command challenge is invalid. Choose a new battle below.</p>}
-    <div id="custom-army" className="custom-army" hidden={!custom}>
+    <div id="custom-army" className="custom-army" data-stage={entry.preview ? customStage : undefined} hidden={!custom}>
+    {custom && entry.preview && <nav className="recruit-steps" aria-label="Custom Battle stages">
+      <button className="parchment-button" aria-current={customStage === "field" ? "step" : undefined} onClick={() => setCustomStage("field")}>Battlefield</button>
+      <button className="parchment-button" aria-current={customStage === "recruit" ? "step" : undefined} onClick={() => setCustomStage("recruit")}>Recruit</button>
+      <button className="parchment-button" aria-current={customStage === "review" ? "step" : undefined} onClick={() => setCustomStage("review")}>Review &amp; deploy</button>
+    </nav>}
     <div className="army-builder">
     <section className="army-settings" aria-labelledby="army-settings-title">
-      <h2 id="army-settings-title">Battle settings</h2>
+      <h2 id="army-settings-title">Choose the battlefield</h2>
+      <div className="battlefield-choices" role="group" aria-label="Battlefield">
+        {Object.entries(maps).map(([id, name]) => <button className="battlefield-choice" key={id}
+          type="button" aria-pressed={!setup.generated && (setup.map ?? "crossroads") === id}
+          onClick={() => setSetup({ ...setup, map: id as Setup["map"], generated: undefined })}>
+          <FieldChart size={setup.size} map={id as Setup["map"]} mode={setup.mode} />
+          <strong>{name}</strong><span>{id === "crossroads" ? "Open crossing, woods on the flanks" : "Orchards and broken ground"}</span>
+          <small>Classic objective, strategic points, or elimination</small>
+        </button>)}
+        {entry.preview && <button className="battlefield-choice" type="button" aria-pressed={!!setup.generated}
+          onClick={() => setSetup({ ...setup, map: "crossroads", generated: { seed: 1, archetype: "countryside" } })}>
+          <FieldChart size={setup.size} map="crossroads" generated={setup.generated ?? { seed: 1, archetype: "countryside" }} mode={setup.mode} />
+          <strong>Generated field</strong><span>Seeded countryside terrain</span><small>Custom conditions available</small>
+        </button>}
+      </div>
+      {entry.preview && <div className="faction-banners" role="group" aria-label="Your faction">
+        {Object.entries(factions).map(([id, faction]) => <button type="button" key={id} aria-pressed={(setup.blueFaction ?? "neutral") === id}
+          onClick={() => setSetup({ ...setup, blueFaction: id as FactionId, blueSpecial: [] })}>
+          <b style={{ borderColor: faction.color }}>{faction.sign}</b><span><strong>{faction.name}</strong><small>{faction.identity}</small></span>
+        </button>)}
+      </div>}
       <div className="recruit-conditions">
         {entry.preview && <p role="status">V2 tactical rules · verified replay compatible</p>}
         <label>Formation limit <select id="battle-size" aria-label="Battle size" value={setup.size} onChange={event => {
@@ -283,6 +310,7 @@ export function Game() {
         }}>{sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
+        <details className="recruit-advanced" open={!entry.preview ? true : undefined}><summary>Advanced options</summary><div>
         {entry.preview && <label>Opponent doctrine <select aria-label="Opponent doctrine" value={setup.doctrine ?? "balanced"}
           onChange={event => setSetup({ ...setup, doctrine: event.target.value as TacticalDoctrine })}>
           {(["aggressive", "balanced", "defensive"] as const).map(item => <option key={item} value={item}>{item}</option>)}
@@ -330,6 +358,7 @@ export function Game() {
           <button type="button" onClick={() => setSetup({ ...setup, generated: { ...setup.generated!,
             seed: Math.floor(Math.random() * 0x100000000) } })}>Regenerate map</button>
         </>}
+        </div></details>
         <span><strong>{setup.budget}</strong> crowns budget</span>
         <small>{doctrine[setup.difficulty]}</small>
       </div>
@@ -337,6 +366,7 @@ export function Game() {
         <FieldChart size={setup.size} map={ruleset === version ? undefined : setup.map ?? "crossroads"} generated={setup.generated} mode={setup.mode} />
       </details>
       {entry.challenge && setup === entry.challenge.setup && <p>Shared challenge &middot; Field Command {ruleset.split("-").at(-1)}. Editing the setup starts a new v3 battle.</p>}
+      {entry.preview && <button className="parchment-button parchment-button-primary recruit-next" onClick={() => setCustomStage("recruit")}>Continue to recruitment</button>}
     </section>
     <section className="recruit-catalog" aria-labelledby="recruit-catalog-title">
       <div className="recruit-catalog-heading"><h2 id="recruit-catalog-title">Available regiments</h2>
@@ -401,6 +431,7 @@ export function Game() {
     </section>
     </div>
     <section id="army-review" className="recruit-roster" aria-label="Army roster">
+      {customStage === "review" && <p className="review-battle-brief">{setup.generated ? "Generated battlefield" : maps[setup.map ?? "crossroads"]} · {setup.size} formations per side · {setup.difficulty} opponent · {setup.mode ?? "classic"} victory</p>}
       <div className="recruit-roster-header"><h2>Review your army</h2><div className="recruit-presets">
         {Object.keys(presets).map(preset => <button key={preset} onClick={() => {setDraftSlot(undefined); const blue = draft(preset, setup.size, setup.budget);
           setSetup({ ...setup, blue, blueSpecial: automaticSpecial(blue, setup.blueFaction ?? "neutral", setup.budget) });}}>{preset}</button>)}
@@ -425,8 +456,10 @@ export function Game() {
       })}</div>
       <div className="recruit-roster-footer">
         <span aria-live="polite"><b>{setup.blue.length}/{setup.size}</b> formations &middot; <b>{personnel}</b> personnel &middot; <b>{setup.budget - spend}</b> crowns left &middot; <b>{count}/{cap}</b> artillery</span>
+        {entry.preview && customStage === "recruit" && <button className="parchment-button parchment-button-primary" onClick={() => setCustomStage("review")}>Review army</button>}
+        {entry.preview && customStage === "review" && <button className="parchment-button" onClick={() => setCustomStage("recruit")}>Back to recruitment</button>}
         <button id="deploy-army" className="field-primary" data-hq-cue="deploy" disabled={!legalSetup} onClick={() =>
-          start(setup, "draft", ruleset)}>Deploy Army</button>
+          start(setup, "draft", ruleset)} hidden={entry.preview && customStage !== "review"}>Deploy Army</button>
       </div>
       {!legalSetup && <small>{setup.blue.length === 0 ? "Recruit at least one formation." :
         "Keep both armies within the crown budget and artillery limit."}</small>}

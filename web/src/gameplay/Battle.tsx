@@ -503,7 +503,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <progress aria-label={`${side} objective control`} max={goal / stepSeconds} value={current.control[side]} />
         </div>)}</div>}
       </div>
-      <button className="field-help" onClick={openBriefing}>Help</button>
+      <button className="field-help" aria-label="Help" onClick={openBriefing}>Help</button>
       {!replay && phase === "deploy" ? <button className="field-primary" title="Lock in your deployment and start the battle clock" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
         : <button className="field-primary" onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
       <select aria-label="Battle speed" value={pace.current} onChange={event => {

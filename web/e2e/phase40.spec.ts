@@ -9,6 +9,25 @@ test("Quick Battle skips recruitment", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toHaveCount(0);
 });
 
+test("Mobile battlefield keeps guidance reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Battle briefing" })).toBeVisible();
+});
+
+test("Custom Battle keeps battlefield and army choices through review", async ({ page }) => {
+  await page.goto("/field-command.html?v2preview=1&army=custom");
+  await page.getByRole("button", { name: /Orchard Vale/ }).click();
+  await page.getByRole("button", { name: /France Offensive maneuver/ }).click();
+  await page.getByRole("button", { name: "Continue to recruitment" }).click();
+  await expect(page.getByRole("heading", { name: "Available regiments" })).toBeVisible();
+  await page.getByRole("button", { name: "Review army", exact: true }).click();
+  await expect(page.getByText(/Orchard Vale · 4 formations per side/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Deploy Army" })).toBeEnabled();
+});
+
 test("Echelon home navigation and active battle confirmation", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   await page.goto("/");

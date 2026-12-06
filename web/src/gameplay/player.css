@@ -230,6 +230,16 @@ html,body { background: #111721; color: var(--hq-parchment); }
   .battle-command-deck > .field-minimap { bottom: calc(100% + .35rem); }
   .field-camera { bottom: .35rem; }
 }
+@media (max-width: 780px) {
+  .field-hud .field-help { display: grid; place-items: center; grid-row: 1; grid-column: 4; min-width: 2rem; min-height: 2rem; padding: 0; font-size: 0; }
+  .field-hud .field-help::after { content: "?"; font: 700 1rem var(--command-display); }
+  .field-hud .field-primary { grid-row: 1; grid-column: 5; }
+  .field-hud .field-control { grid-row: 2; grid-column: 1 / 5; }
+  .field-hud select { display: block; grid-row: 2; grid-column: 5; }
+}
+@media (max-width: 480px) {
+  .field-hud { grid-template-columns: auto auto minmax(0,1fr) 2rem auto; }
+}
 @media (prefers-reduced-motion: reduce) { .recruit-card { transition: none; transform: none; } }
 .recruit-start, .recruit-limits { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: .35rem 0; }
 .recruit-limits { padding: .35rem .6rem; border: 1px solid var(--hq-rule); background: #20242d; }
