@@ -15,8 +15,9 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
   const [signupStatus, setSignupStatus] = useState("");
   const [signupBusy, setSignupBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const localV2 = import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1" &&
-    ["localhost", "127.0.0.1"].includes(location.hostname);
+  const unifiedV2 = import.meta.env.VITE_UNIFIED_PREVIEW === "1";
+  const localV2 = unifiedV2 || (import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1" &&
+    ["localhost", "127.0.0.1"].includes(location.hostname));
   function open(next: NonNullable<typeof panel>) {
     setPanel(next);
     dialog.current?.showModal();
@@ -59,7 +60,7 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
         <a href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Build an army</a>
         <a href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Play with a friend <small>Private room playtest</small></a>
         {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
-        {localV2 ? <a href="http://127.0.0.1:5184/experimental/battlefield/?arena=v2" onClick={() => void track("arena_interest")}>Watch AI generals compete <small>Local V2 preview</small></a> :
+        {localV2 ? <a href={unifiedV2 ? "/experimental/battlefield/?arena=v2" : "http://127.0.0.1:5184/experimental/battlefield/?arena=v2"} onClick={() => void track("arena_interest")}>Watch AI generals compete <small>V2 Arena preview</small></a> :
           <button onClick={() => { void track("arena_interest"); onArena(); }}>Watch AI generals compete <small>Research Arena</small></button>}
         <a href="https://github.com/akshanshnandan/Echelon/blob/integration/v2-unified-review/docs/phase38b/SDK.md" target="_blank" rel="noreferrer">Build your own AI general <small>Developer guide ↗</small></a>
         <button onClick={() => open("manual")}>Field Manual</button>

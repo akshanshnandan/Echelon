@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "build:online": "vite build --config vite.online.config.ts",
+    "build:unified-preview": "tsc -b && vite build --mode unified-preview --outDir dist-unified-preview",
     "online": "node dist-online/server.js",
     "build:local-preview": "tsc -b && vite build --mode local-preview --outDir dist-local-preview",
     "preview:local": "vite preview --outDir dist-local-preview --host 127.0.0.1 --port 4181 --strictPort",

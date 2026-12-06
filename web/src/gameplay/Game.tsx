@@ -61,8 +61,9 @@ function shared(): { setup: Setup; version: Recording["version"] } | null {
 }
 
 function localPreview() {
-  return (import.meta.env.DEV || import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1") &&
-    ["localhost", "127.0.0.1"].includes(location.hostname) &&
+  return (import.meta.env.VITE_UNIFIED_PREVIEW === "1" ||
+    ((import.meta.env.DEV || import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1") &&
+    ["localhost", "127.0.0.1"].includes(location.hostname))) &&
     new URLSearchParams(location.search).get("v2preview") === "1";
 }
 

@@ -8,6 +8,7 @@ const el=id=>document.getElementById(id);
 const option=(value,label)=>new Option(label,value);
 const assign=(id,text)=>{el(id).textContent=text;};
 const v2=new URLSearchParams(location.search).get("arena")==="v2";
+const hosted=import.meta.env.VITE_UNIFIED_PREVIEW==="1";
 const tacticalNames={balanced:"Balanced",aggressive:"Aggressive",defensive:"Defensive",maneuver:"Maneuver"};
 const names={tactical:"Tactical utility",strategist:"Objective strategy",formation:"Formation coordination",
   planner:"Bounded lookahead",hybrid:"Hybrid planning",scripted:"Native scripted commander",utility:"Legacy utility",random:"Legacy random",objective:"Legacy objective"};
@@ -17,12 +18,17 @@ for(const id of ["blue","red"]){
 }
 el("blue").value="formation";el("red").value="hybrid";
 if(v2){
+  if(hosted){
+    el("arena-version").remove();
+    el("size").querySelector('option[value="15"]').disabled=true;
+    el("size").value="4";
+    el("seed").value="1000";
+  }
   for(const id of ["blue","red"])el(id).replaceChildren(...Object.entries(tacticalNames).map(([key,name])=>option(key,name)));
   el("red").value="maneuver";
   el("map").append(option("countryside","Generated countryside · three points"));
-  el("arena-version").href="?arena=v3";
-  assign("arena-version","Open V3 Arena");
-  assign("arena-heading","FIELD COMMAND V2 · LOCAL COMPETITION");
+  if(!hosted){el("arena-version").href="?arena=v3";assign("arena-version","Open V3 Arena");}
+  assign("arena-heading",hosted?"FIELD COMMAND V2 · ONLINE PREVIEW":"FIELD COMMAND V2 · LOCAL COMPETITION");
   document.querySelector("main h1").textContent="The V2 Arena";
   document.querySelector(".intro p").textContent="Choose two handcrafted generals, then watch the recorded tactical battle.";
   const showcase=document.createElement("button");
@@ -46,6 +52,21 @@ if(v2){
   };
   el("match-form").append(candidates);
   loadLearningResults();
+  if(hosted)loadOnlineHistory();
+}
+async function loadOnlineHistory(){
+  let panel=document.getElementById("online-history");
+  if(!panel){panel=document.createElement("section");panel.id="online-history";panel.className="panel";
+    el("tournament").after(panel);}
+  try{
+    const response=await fetch("/arena-local/v2/history");
+    if(!response.ok)throw Error();
+    const matches=await response.json();
+    const title=document.createElement("h2");title.textContent="Recent online matches";
+    const note=document.createElement("p");note.textContent="Current server session · generated with built-in generals · recordings can be exported after playback.";
+    panel.replaceChildren(title,note,...(matches.length?[table(["Seed","Map","Size","Blue","Red","Winner","Digest"],matches.map(match=>
+      [match.seed,match.map,match.size,tacticalNames[match.blue],tacticalNames[match.red],match.winner??"draw",match.digest.slice(0,12)]))]:[document.createTextNode("No online matches yet.")]));
+  }catch{panel.textContent="Recent match history is temporarily unavailable.";}
 }
 const history=new Map();
 const mode=()=>el("renderer").value;
@@ -99,6 +120,7 @@ async function request(endpoint,input){
     const result=await response.json();
     if(!response.ok)throw new Error(result.error);
     processPayload(result);
+    if(hosted&&endpoint.endsWith("match"))void loadOnlineHistory();
   }catch(error){assign("status",error.message);}
   finally{el("run").disabled=false;}
 }

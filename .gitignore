@@ -241,6 +241,7 @@ web/node_modules/
 web/dist/
 web/dist-online/
 web/dist-local-preview/
+web/dist-unified-preview/
 web/test-results/
 web/playwright-report/
 web/*.tsbuildinfo
