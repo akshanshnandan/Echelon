@@ -8,7 +8,7 @@ This inventory records implementation status, not planned appearance.
 | Quick Battle | `/field-command.html?quick=1` | Direct-to-battle flow with compact command table |
 | Custom Battle and recruitment | `/field-command.html?v2preview=1&army=custom` | Battlefield, recruitment ledger, and review stages implemented for V2; map thumbnails use authoritative terrain geometry and still need richer illustration; [desktop and mobile captures](recruitment/) |
 | Legacy custom battle | `/field-command.html?army=custom` | Existing single-page recruitment behavior preserved for replay and challenge compatibility; historical material migration remains incomplete |
-| Battle HUD and large battle | `/field-command.html` | 50px top bar, 148px command table, minimap over field, compact portrait roster and grouped orders; terrain, soldiers, notices, and large battle graphics still pending; [headed captures](battle/) |
+| Battle HUD and large battle | `/field-command.html` | 50px top bar, 148px command table, minimap over field, compact portrait roster and grouped orders; first deterministic terrain detail pass captured in [terrain](terrain/); soldiers, notices, and large battle graphics still pending; [HUD captures](battle/) |
 | Private multiplayer | `/multiplayer.html` | Existing Phase 40 lobby and battle; war-council redesign pending |
 | AI Arena, tournament, standings, history | `/experimental/battlefield/?arena=v2` | Existing V2 experience; tournament redesign pending |
 | AI Overview, model information | Main site laboratory and research tabs | Intelligence-dossier redesign pending |

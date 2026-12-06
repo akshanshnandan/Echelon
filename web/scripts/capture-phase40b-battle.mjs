@@ -2,7 +2,7 @@ import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const output = resolve(import.meta.dirname, "../../docs/phase40b/battle");
+const output = resolve(import.meta.dirname, `../../docs/phase40b/${process.env.ECHELON_CAPTURE_DIR ?? "battle"}`);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: process.env.ECHELON_HEADED !== "1" });
 try {

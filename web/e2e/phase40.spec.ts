@@ -33,6 +33,15 @@ test("compact battle table keeps the field dominant and commands reachable", asy
   await expect(page.getByRole("button", { name: "Queue" })).toBeVisible();
 });
 
+test("terrain detail is stable across replayable loads", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  await page.goto("/field-command.html?v2preview=1&quick=1");
+  const first = await page.getByLabel("Crossroads battlefield").screenshot();
+  await page.reload();
+  const second = await page.getByLabel("Crossroads battlefield").screenshot();
+  expect(first.equals(second)).toBe(true);
+});
+
 test("Custom Battle keeps battlefield and army choices through review", async ({ page }) => {
   await page.goto("/field-command.html?v2preview=1&army=custom");
   await page.getByRole("button", { name: /Orchard Vale/ }).click();

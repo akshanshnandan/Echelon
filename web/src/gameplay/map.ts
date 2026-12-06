@@ -84,23 +84,66 @@ function terrain(size: Size, map?: MapId, generated?: GeneratedBattlefield) {
     context.save();
     context.beginPath();
     context.ellipse(patch.x, patch.y, patch.rx, patch.ry, 0, 0, Math.PI * 2);
-    context.fillStyle = { road: "#a28d62", marsh: "#475e58", woods: "#3a5237" }[patch.kind];
+    context.fillStyle = { road: "#a49370", marsh: "#5a6861", woods: "#59654f" }[patch.kind];
     context.fill();
     context.clip();
-    for (let i = 0; i < (patch.kind === "woods" ? 70 : 100); i++) {
-      const x = patch.x + (random() * 2 - 1) * patch.rx;
-      const y = patch.y + (random() * 2 - 1) * patch.ry;
-      if (patch.kind === "woods") {
-        context.beginPath();
-        context.ellipse(x, y, 0.3 + random() * 0.65, 0.65, 0, 0, Math.PI * 2);
-        context.fillStyle = random() > 0.5 ? "#526743" : "#263e2e";
-        context.fill();
-      } else {
-        context.fillStyle = patch.kind === "road" ? "#dac29544" : "#9ab8a355";
-        context.fillRect(x, y, 0.7, 0.08);
+    // The muted outer ellipse marks the exact gameplay patch. All decorative
+    // contours stay inside it, so woodland and road effects are never implied
+    // outside the authoritative terrain geometry.
+    const points = Array.from({ length: 40 }, (_, index) => {
+      const theta = index * Math.PI * 2 / 40;
+      const radius = .64 + random() * .31;
+      return { x: patch.x + Math.cos(theta) * patch.rx * radius,
+        y: patch.y + Math.sin(theta) * patch.ry * radius };
+    });
+    context.beginPath();
+    context.moveTo((points[39].x + points[0].x) / 2, (points[39].y + points[0].y) / 2);
+    for (let index = 0; index < points.length; index++) {
+      const next = points[(index + 1) % points.length];
+      context.quadraticCurveTo(points[index].x, points[index].y, (points[index].x + next.x) / 2, (points[index].y + next.y) / 2);
+    }
+    context.closePath();
+    context.fillStyle = { road: "#b5a078", marsh: "#405a55", woods: "#304936" }[patch.kind];
+    context.shadowColor = "#1b281e77";
+    context.shadowBlur = patch.kind === "woods" ? 1.2 : .5;
+    context.fill();
+    context.shadowBlur = 0;
+    if (patch.kind === "woods") {
+      for (let i = 0; i < 85; i++) {
+        const theta = random() * Math.PI * 2, radius = Math.sqrt(random()) * .88;
+        const x = patch.x + Math.cos(theta) * patch.rx * radius;
+        const y = patch.y + Math.sin(theta) * patch.ry * radius;
+        const crown = .32 + random() * .68;
+        context.fillStyle = "#182e2699";
+        context.beginPath(); context.ellipse(x + .2, y + .25, crown * 1.2, crown * .72, 0, 0, Math.PI * 2); context.fill();
+        context.fillStyle = ["#3f5d3d", "#526c44", "#66764a", "#283f31"][i % 4];
+        context.beginPath(); context.ellipse(x, y, crown, crown * (.7 + random() * .35), random() * .6, 0, Math.PI * 2); context.fill();
+        context.fillStyle = "#9aab6870";
+        context.fillRect(x - crown * .28, y - crown * .4, crown * .35, .09);
+      }
+    } else if (patch.kind === "marsh") {
+      for (let i = 0; i < 90; i++) {
+        const x = patch.x + (random() * 2 - 1) * patch.rx;
+        const y = patch.y + (random() * 2 - 1) * patch.ry;
+        context.fillStyle = i % 3 ? "#a8b79b66" : "#243e3d99";
+        context.fillRect(x, y, .25 + random() * .8, .06 + random() * .09);
+      }
+    } else {
+      for (let i = 0; i < 120; i++) {
+        const x = patch.x + (random() * 2 - 1) * patch.rx;
+        const y = patch.y + (random() * 2 - 1) * patch.ry;
+        context.fillStyle = i % 4 ? "#d0bb8d38" : "#6357403d";
+        context.fillRect(x, y, .2 + random() * .85, .07);
       }
     }
     context.restore();
+    context.beginPath();
+    context.ellipse(patch.x, patch.y, patch.rx, patch.ry, 0, 0, Math.PI * 2);
+    context.lineWidth = .12;
+    context.setLineDash([.5, .7]);
+    context.strokeStyle = patch.kind === "road" ? "#d1b98591" : "#b0b89386";
+    context.stroke();
+    context.setLineDash([]);
   }
   if (!map) for (const [x, y] of [[0.14, 0.14], [0.84, 0.81], [0.15, 0.9], [0.83, 0.12]]) {
     for (let i = 0; i < 44; i++) {
