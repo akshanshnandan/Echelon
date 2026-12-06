@@ -23,6 +23,10 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Replays", exact: true }).click();
   await shot("replays");
+  if (phase === "after") {
+    await page.goto(base + "/field-command.html?v2preview=1");
+    await shot("single-player-setup");
+  }
   await page.goto(base + "/field-command.html?v2preview=1&army=custom");
   await page.getByRole("heading", { name: "Recruit an army" }).waitFor();
   await shot("army-builder");
@@ -48,6 +52,10 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/");
   await shot("home-mobile");
+  if (phase === "after") {
+    await page.goto(base + "/field-command.html?v2preview=1");
+    await shot("single-player-setup-mobile");
+  }
   await page.goto(base + "/field-command.html?v2preview=1&army=custom");
   await shot("army-builder-mobile");
   await page.goto(base + "/field-command.html?v2preview=1&quick=1");
@@ -55,5 +63,15 @@ try {
   await shot("battle-hud-mobile");
   await page.goto(base + "/experimental/battlefield/?arena=v2");
   await shot("arena-mobile");
+  if (phase === "after") {
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(base + "/multiplayer.html");
+    await page.getByRole("button", { name: "Create private room" }).click();
+    await page.getByRole("heading", { name: "Battle room" }).waitFor();
+    await shot("multiplayer-lobby-mobile");
+    await page.goto(base + "/");
+    await page.getByRole("button", { name: "Replays", exact: true }).click();
+    await shot("replays-mobile");
+  }
 } finally { await browser.close(); }
 console.log(output);
