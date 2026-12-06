@@ -8,7 +8,7 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
   onArena: () => void; onResearch: () => void; onReplays: () => void; onPrivacy: () => void;
   playtestSignup: boolean;
 }) {
-  const [panel, setPanel] = useState<"manual" | "settings" | "trailer" | "playtest">();
+  const [panel, setPanel] = useState<"manual" | "settings" | "trailer" | "playtest" | "about">();
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [consent, setConsent] = useState(false);
@@ -53,32 +53,34 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
     <div className="war-menu-scene" aria-hidden="true" />
     <section className="war-menu-plate" aria-label="Echelon main menu">
       <img src="/favicon.svg" width={57} height={57} alt="" />
-      <span className="war-eyebrow">The field is yours to command</span>
       <h1>Echelon</h1>
-      <p className="war-menu-intro">Lead your formations. Hold the field. Outthink human rivals and AI generals in a historical real-time tactics game.</p>
+      <p className="war-menu-intro">Historical real-time tactics</p>
       <nav aria-label="Game menu">
         <div className="war-menu-primary-actions">
-        <a className="war-menu-primary" href={localV2 ? "./field-command.html?v2preview=1&quick=1" : "./field-command.html?quick=1"}>Play against AI</a>
-        <a href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Play with a friend <small>Private room playtest</small></a>
-        {localV2 ? <a href={unifiedV2 ? "/experimental/battlefield/?arena=v2" : "http://127.0.0.1:5184/experimental/battlefield/?arena=v2"} onClick={() => void track("arena_interest")}>Watch AI generals compete <small>V2 Arena preview</small></a> :
-          <button onClick={() => { void track("arena_interest"); onArena(); }}>Watch AI generals compete <small>Research Arena</small></button>}
+        <a className="parchment-button parchment-button-primary war-menu-primary" href={localV2 ? "./field-command.html?v2preview=1&quick=1" : "./field-command.html?quick=1"}>Quick Battle</a>
+        <a className="parchment-button" href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Custom Battle</a>
+        <a className="parchment-button" href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Multiplayer</a>
+        {localV2 ? <a className="parchment-button" href="./experimental/battlefield/?arena=v2" onClick={() => void track("arena_interest")}>AI Arena</a> :
+          <button className="parchment-button" onClick={() => { void track("arena_interest"); onArena(); }}>AI Arena</button>}
         </div>
         <div className="war-menu-secondary-actions" aria-label="Explore Echelon">
-        <a href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Build an army</a>
         <button onClick={() => open("manual")}>Field Manual</button>
         <button onClick={onReplays}>Replays</button>
-        <button onClick={onResearch}>Learn about Echelon</button>
         <button onClick={() => open("settings")}>Settings</button>
-        <a href="https://github.com/akshanshnandan/Echelon/blob/integration/v2-unified-review/docs/phase38b/SDK.md" target="_blank" rel="noreferrer">Build your own AI general <small>Developer guide ↗</small></a>
+        <button onClick={onResearch}>AI Research</button>
+        <button onClick={() => open("about")}>About Echelon</button>
+        <a href="https://github.com/akshanshnandan/Echelon/blob/feat/phase40b-directed-redesign/docs/phase38c/SDK.md" target="_blank" rel="noreferrer">Developer Guide ↗</a>
+        <a href="https://github.com/akshanshnandan/Echelon" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <button onClick={() => open("trailer")}>Watch Trailer</button>
         {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
         </div>
       </nav>
     </section>
-    <button className="war-trailer" onClick={() => open("trailer")}>Watch trailer <span>0:35</span></button>
-    <dialog className={`war-dialog${panel === "settings" ? " war-dialog-settings" : ""}`} ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : panel === "playtest" ? "V2 playtest signup" : "Settings"}
+    <dialog className={`war-dialog${panel === "settings" ? " war-dialog-settings" : ""}`} ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : panel === "playtest" ? "V2 playtest signup" : panel === "about" ? "About Echelon" : "Settings"}
       onClose={() => { dialog.current?.querySelector("video")?.pause(); setPanel(undefined); }}>
       <button className="war-dialog-close" onClick={() => dialog.current?.close()}>Close</button>
       {panel === "manual" && <FieldBook />}
+      {panel === "about" && <><h2>About Echelon</h2><p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p><p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p></>}
       {panel === "settings" && <><h2>Settings</h2><p>Set the sound for your command table. Privacy choices are always yours.</p><MenuAudio listen={false} />
         <button onClick={() => { dialog.current?.close(); onPrivacy(); }}>Privacy and analytics</button></>}
       {panel === "playtest" && <section className="war-playtest">

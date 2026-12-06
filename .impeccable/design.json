@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T19:21:53+00:00",
-  "title": "Design System: Echelon",
+  "generatedAt": "2026-12-06T16:20:00+00:00",
+  "title": "Echelon historical command design",
   "extensions": {
     "motion": [
       {
         "name": "menu-response",
-        "value": "150ms ease-out",
-        "purpose": "Respond to menu navigation; disabled under reduced motion."
+        "value": "160ms ease-out",
+        "purpose": "Tactile parchment response; disabled under reduced motion."
       }
     ],
     "breakpoints": [
@@ -21,22 +21,27 @@
       }
     ]
   },
-  "components": [],
+  "components": [
+    { "name": "parchment-button", "purpose": "Standard player-facing text action with procedural paper and ink" },
+    { "name": "parchment-notice", "purpose": "Military dispatch or brief status" },
+    { "name": "historical-dialog", "purpose": "Paper document in an engraved frame" }
+  ],
   "narrative": {
-    "northStar": "Campaign headquarters",
-    "overview": "A field map supports an engraved game menu. Illustrated regiment sheets lead into a compact command deck and parchment field book.",
+    "northStar": "A historical military command table surrounding a genuine battle",
+    "overview": "Parchment orders and regiment illustrations support a battlefield-first game. Wood, iron and brass frame information without becoming dashboard cards.",
     "keyCharacteristics": [
-      "Map plate and inset briefing",
-      "Tabular intelligence and after-action reports",
-      "Engraved control feedback"
+      "Original procedural parchment and dark ink controls",
+      "Compact battlefield command instruments",
+      "Measured intelligence dossiers and after-action reports"
     ],
     "rules": [],
     "dos": [
       "Use actual battlefield imagery",
-      "Keep deploy beside the roster",
+      "Keep the battlefield visually dominant",
       "Preserve chart and status color semantics"
     ],
     "donts": [
+      "Use navy dashboard panels or flat gold web buttons",
       "Use ornament to conceal a control",
       "Play interface audio before opt-in"
     ]

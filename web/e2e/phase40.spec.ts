@@ -2,11 +2,19 @@ import { expect, test } from "@playwright/test";
 
 test.skip(process.env.ECHELON_UNIFIED_PREVIEW_TEST !== "1", "Runs against the unified preview server");
 
+test("Quick Battle skips recruitment", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Quick Battle" }).click();
+  await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toHaveCount(0);
+});
+
 test("Echelon home navigation and active battle confirmation", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Play against AI" })).toBeVisible();
-  await page.getByRole("link", { name: "Build an army" }).click();
+  await expect(page.getByRole("link", { name: "Quick Battle" })).toBeVisible();
+  await expect(page.locator(".war-menu-primary-actions :is(a,button)")).toHaveCount(4);
+  await page.getByRole("link", { name: "Custom Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.getByRole("link", { name: "Echelon home" }).click();
   await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();

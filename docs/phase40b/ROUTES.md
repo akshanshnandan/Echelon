@@ -1,0 +1,22 @@
+# Phase 40B route inventory
+
+This inventory records implementation status, not planned appearance. The current checkpoint is the promotional video and historical home/menu foundation.
+
+| Surface | Entry | Phase 40B status |
+| --- | --- | --- |
+| Main menu | `/` | Historical menu, procedural parchment controls, genuine verified battle background; desktop/mobile captures in this directory |
+| Quick Battle | `/field-command.html?quick=1` | Existing direct-to-battle flow retained; gameplay HUD not yet redesigned |
+| Custom Battle and recruitment | `/field-command.html?army=custom` | Existing Phase 40 layout; three-stage ledger pending |
+| Battle HUD and large battle | `/field-command.html` | Existing Phase 40 layout; compact command table pending |
+| Private multiplayer | `/multiplayer.html` | Existing Phase 40 lobby and battle; war-council redesign pending |
+| AI Arena, tournament, standings, history | `/experimental/battlefield/?arena=v2` | Existing V2 experience; tournament redesign pending |
+| AI Overview, model information | Main site laboratory and research tabs | Intelligence-dossier redesign pending |
+| Research Lab and historical laboratory | `/?view=lab` and Research tabs | Research-headquarters redesign pending |
+| Replay archive and viewer | `/?view=replay` | Product-wide material migration pending |
+| Field Manual | Home dialog and Field Command dialog | Product-wide material migration pending |
+| Settings, privacy, analytics | Home dialog and main-site views | Product-wide material migration pending |
+| About Echelon | Home dialog | Added with truthful game and replay description |
+| Developer guide, SDK | External GitHub links | Marked as external; first-party hosted guide pending |
+| Errors, loading, empty states | Across entries | Product-wide material migration pending |
+
+The Phase 40 baseline captures are in [`docs/phase40/before`](../phase40/before/) and [`docs/phase40/after`](../phase40/after/). Phase 40B homepage captures are [`home-desktop.png`](home-desktop.png) and [`home-mobile.png`](home-mobile.png).
