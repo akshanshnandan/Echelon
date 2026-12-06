@@ -20,7 +20,7 @@ el("blue").value="formation";el("red").value="hybrid";
 if(v2){
   if(hosted){
     el("arena-version").remove();
-    el("size").querySelector('option[value="15"]').disabled=true;
+    [...el("size").options].find(option=>option.value==="15").disabled=true;
     el("size").value="4";
     el("seed").value="1000";
   }

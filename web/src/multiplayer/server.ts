@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { gzipSync } from "node:zlib";
+import { Worker } from "node:worker_threads";
 import { Rooms, RoomError } from "./rooms";
 import { verifyOnline } from "./match";
-import { playV2, reproduceV2 } from "../arena-v2/runner";
-import { onlineRecordingView } from "../arena-v2/recording-view";
-import { hostedScenario, thinFrames } from "../arena-v2/hosted";
+import type { ArenaReplay, Scenario } from "../arena-v2/runner";
+import { hostedScenario } from "../arena-v2/hosted";
+import type { MatchRecording } from "./protocol";
 
 const replayPath = process.argv[2];
 if (replayPath) {
@@ -27,6 +28,27 @@ if (replayPath) {
   const arenaHistory: { digest: string; seed: number; size: number; map: string; blue: string; red: string; winner: string | null }[] = [];
   let arenaBusy = false;
   let arenaLastRun = 0;
+  const arenaRuns: number[] = [];
+  function runArena<T>(job: { kind: "match"; scenario: Scenario } |
+      { kind: "verify-arena"; recording: ArenaReplay } | { kind: "verify-online"; recording: MatchRecording }) {
+    return new Promise<T>((resolveJob, rejectJob) => {
+      const worker = new Worker(new URL("./arena-worker.js", import.meta.url),
+        { resourceLimits: { maxOldGenerationSizeMb: 160, maxYoungGenerationSizeMb: 32 } });
+      let done = false;
+      const settle = (error?: Error, result?: T) => {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        void worker.terminate();
+        if (error) rejectJob(error); else resolveJob(result as T);
+      };
+      const timer = setTimeout(() => settle(new RoomError(503, "Arena worker timed out")), 45_000);
+      worker.once("message", (message: { ok: boolean; error?: string; result?: T }) =>
+        message.ok ? settle(undefined, message.result) : settle(new RoomError(400, message.error ?? "Arena request failed")));
+      worker.once("error", () => settle(new RoomError(503, "Arena worker unavailable")));
+      worker.once("exit", code => { if (code !== 0) settle(new RoomError(503, "Arena worker stopped")); });
+      worker.postMessage(job);
+    });
+  }
   const clean = setInterval(() => {
     for (const [key, budget] of windows) if (Date.now() - budget.start >= 60_000) windows.delete(key);
   }, 60_000).unref();
@@ -98,13 +120,13 @@ if (replayPath) {
     if (!arenaEnabled) throw new RoomError(404, "Arena preview unavailable");
     const ip = req.socket.remoteAddress ?? "unknown";
     const now = Date.now();
-    const key = ip + ":arena";
+    const key = ip + (req.method === "POST" ? ":arena-heavy" : ":arena-read");
     let budget = windows.get(key);
     if (!budget || now - budget.start >= 60_000) {
       if (!budget && windows.size >= 4096) throw new RoomError(503, "Request capacity reached");
       budget = { start: now, count: 0 }; windows.set(key, budget);
     }
-    if (++budget.count > 12) throw new RoomError(429, "Arena request limit reached");
+    if (++budget.count > (req.method === "POST" ? 4 : 60)) throw new RoomError(429, "Arena request limit reached");
     const documents: Record<string, string> = {
       "/arena-local/v2/benchmark": "docs/phase38a/benchmark.json",
       "/arena-local/v2/showcase": "docs/phase38a/showcase.json",
@@ -139,28 +161,28 @@ if (replayPath) {
       try { input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         if (!input || Array.isArray(input) || typeof input !== "object") throw Error();
       } catch { throw new RoomError(400, "Invalid Arena request"); }
+      while (arenaRuns.length && now - arenaRuns[0] >= 60_000) arenaRuns.shift();
+      if (arenaRuns.length >= 4) throw new RoomError(429, "Arena capacity reached; try again shortly");
+      arenaRuns.push(now);
       if (path.endsWith("/match")) {
         const { seed, size, map, blue, red } = input;
-        let scenario: Parameters<typeof playV2>[0];
+        let scenario: Scenario;
         try { scenario = hostedScenario(input); }
         catch { throw new RoomError(400, "Unsupported preview match setup"); }
         arenaLastRun = Date.now();
-        const result = playV2(scenario, true);
-        verifyOnline(result.recording.battle);
-        const { recording, frames, ...rest } = result;
+        const result = await runArena<{ recording: ArenaReplay; frames: unknown[]; events: unknown[]; metrics: unknown; elapsedMs: number }>
+          ({ kind: "match", scenario });
+        const { recording } = result;
         arenaHistory.unshift({ digest: recording.battle.digest, seed: seed as number, size: size as number,
           map: map as string, blue: blue as string, red: red as string, winner: recording.battle.final.result?.winner ?? null });
         arenaHistory.splice(20);
-        return json(res, 200, { ...rest, recording,
-          frames: thinFrames(frames) });
+        return json(res, 200, result);
       }
       if (input.version === "arena-v2-match-v1") {
-        const result = reproduceV2(input as Parameters<typeof reproduceV2>[0]);
-        return json(res, 200, { ...result, frames: thinFrames(result.frames) });
+        return json(res, 200, await runArena({ kind: "verify-arena", recording: input as ArenaReplay }));
       }
       if (input.version === "field-v5-online-v1") {
-        const result = onlineRecordingView(input as Parameters<typeof onlineRecordingView>[0]);
-        return json(res, 200, { ...result, frames: thinFrames(result.frames) });
+        return json(res, 200, await runArena({ kind: "verify-online", recording: input as MatchRecording }));
       }
       throw new RoomError(400, "Unsupported recording version");
     } finally { arenaBusy = false; }

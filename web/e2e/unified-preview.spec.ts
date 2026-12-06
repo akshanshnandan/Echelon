@@ -1,0 +1,70 @@
+import { expect, test } from "@playwright/test";
+
+test.skip(process.env.ECHELON_UNIFIED_PREVIEW_TEST !== "1", "Runs against the unified preview server");
+
+test("unified preview routes V2 play, recruitment and Arena on one origin", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Play against AI" })).toHaveAttribute("href", /v2preview=1&quick=1/);
+  await expect(page.getByRole("link", { name: "Build an army" })).toHaveAttribute("href", /v2preview=1&army=custom/);
+  await expect(page.getByRole("link", { name: /Watch AI generals compete/ })).toHaveAttribute("href", /experimental\/battlefield/);
+  await page.getByRole("link", { name: "Build an army" }).click();
+  await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
+  await page.goto("/field-command.html?v2preview=1&quick=1");
+  await expect(page.getByText("V2 tactical preview", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await expect(page.getByText("Changing to column", { exact: false }).first()).toBeVisible();
+  await page.goto("/experimental/battlefield/?arena=v2");
+  await expect(page.getByRole("heading", { name: "The V2 Arena" })).toBeVisible();
+  await expect(page.locator("#standings")).toContainText("Balanced");
+  await expect(page.locator("#online-history")).toContainText("Recent online matches");
+  await page.locator("#run").click();
+  await expect(page.locator("#status")).toContainText("Verified battle replay", { timeout: 30_000 });
+  await expect(page.locator("#online-history")).toContainText("1000");
+  await page.locator("#scrub").evaluate((element: HTMLInputElement) => {
+    element.value = String(Math.min(400, Number(element.max) - 1));
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#pause")).toHaveText("Play");
+  if (process.env.ECHELON_CAPTURE_PREVIEW === "1")
+    await page.screenshot({ path: "../docs/phase39b/unified-arena.png", fullPage: false });
+  expect(errors).toEqual([]);
+});
+
+test("private room survives a guest reload in a second browser context", async ({ browser, page }) => {
+  await page.goto("/multiplayer.html");
+  await page.getByRole("button", { name: "Create private room" }).click();
+  await expect(page.getByRole("heading", { name: "Battle room" })).toBeVisible();
+  const invite = await page.getByRole("link", { name: "Invitation link" }).getAttribute("href");
+  expect(invite).toBeTruthy();
+  const guestContext = await browser.newContext();
+  try {
+    const guest = await guestContext.newPage();
+    await guest.goto(invite!);
+    await guest.getByRole("button", { name: "Join room" }).click();
+    await expect(guest.getByRole("heading", { name: "Battle room" })).toBeVisible();
+    await page.getByRole("button", { name: "Ready to fight" }).click();
+    await guest.getByRole("button", { name: "Ready to fight" }).click();
+    await expect(page.getByRole("button", { name: "Start match" })).toBeEnabled();
+    await page.getByRole("button", { name: "Start match" }).click();
+    await expect(guest.locator(".online-battle")).toBeVisible();
+    await guest.reload();
+    await expect(guest.locator(".online-battle")).toBeVisible();
+  } finally { await guestContext.close(); }
+});
+
+test("mobile preview stays within its viewport", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto("/experimental/battlefield/?arena=v2");
+  await expect(page.getByRole("heading", { name: "The V2 Arena" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(errors).toEqual([]);
+});
