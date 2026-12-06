@@ -1,3 +1,4 @@
+@import "./command-ui.css";
 @font-face {
   font-family: "Cormorant Garamond";
   src: url("/fonts/cormorant-garamond-700-latin.woff2") format("woff2");

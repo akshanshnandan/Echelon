@@ -53,20 +53,25 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
     <div className="war-menu-scene" aria-hidden="true" />
     <section className="war-menu-plate" aria-label="Echelon main menu">
       <img src="/favicon.svg" width={57} height={57} alt="" />
+      <span className="war-eyebrow">The field is yours to command</span>
       <h1>Echelon</h1>
-      <p>Historical real-time tactics</p>
+      <p className="war-menu-intro">Lead your formations. Hold the field. Outthink human rivals and AI generals in a historical real-time tactics game.</p>
       <nav aria-label="Game menu">
+        <div className="war-menu-primary-actions">
         <a className="war-menu-primary" href={localV2 ? "./field-command.html?v2preview=1&quick=1" : "./field-command.html?quick=1"}>Play against AI</a>
-        <a href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Build an army</a>
         <a href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Play with a friend <small>Private room playtest</small></a>
-        {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
         {localV2 ? <a href={unifiedV2 ? "/experimental/battlefield/?arena=v2" : "http://127.0.0.1:5184/experimental/battlefield/?arena=v2"} onClick={() => void track("arena_interest")}>Watch AI generals compete <small>V2 Arena preview</small></a> :
           <button onClick={() => { void track("arena_interest"); onArena(); }}>Watch AI generals compete <small>Research Arena</small></button>}
-        <a href="https://github.com/akshanshnandan/Echelon/blob/integration/v2-unified-review/docs/phase38b/SDK.md" target="_blank" rel="noreferrer">Build your own AI general <small>Developer guide ↗</small></a>
+        </div>
+        <div className="war-menu-secondary-actions" aria-label="Explore Echelon">
+        <a href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Build an army</a>
         <button onClick={() => open("manual")}>Field Manual</button>
-        <button onClick={onResearch}>Learn about Echelon</button>
         <button onClick={onReplays}>Replays</button>
+        <button onClick={onResearch}>Learn about Echelon</button>
         <button onClick={() => open("settings")}>Settings</button>
+        <a href="https://github.com/akshanshnandan/Echelon/blob/integration/v2-unified-review/docs/phase38b/SDK.md" target="_blank" rel="noreferrer">Build your own AI general <small>Developer guide ↗</small></a>
+        {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
+        </div>
       </nav>
     </section>
     <button className="war-trailer" onClick={() => open("trailer")}>Watch trailer <span>0:35</span></button>
