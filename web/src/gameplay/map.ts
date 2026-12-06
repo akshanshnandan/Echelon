@@ -49,7 +49,7 @@ function terrain(size: Size, map?: MapId, generated?: GeneratedBattlefield) {
   context.scale(density, density);
   let seed = 342;
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  context.fillStyle = "#676b4d";
+  context.fillStyle = "#5c634d";
   context.fillRect(0, 0, width, height);
   for (let i = 0; i < 260; i++) {
     const x = random() * width, y = random() * height, radius = 3 + random() * 18;
@@ -195,7 +195,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     const life = reduced ? 4 : event.type === "cannon" ? 36 : smoke ? 22 : 14;
     if (age < 0 || age >= life) continue;
     ctx.fillStyle = smoke ? "#e5dbc3" : "#b49c73";
-    ctx.globalAlpha = (1 - age / life) ** 2 * (smoke ? .32 : .24);
+    ctx.globalAlpha = (1 - age / life) ** 2 * (smoke ? .4 : .3);
     ctx.beginPath();
     for (let puff = 0; puff < (reduced ? 1 : smoke ? 5 : 3); puff++) {
       const x = event.point.x + age * (.09 + puff * .018) + (noise(event.id * 6 + puff) - .5) * 2.4;
@@ -221,17 +221,21 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   if (frame.objectives?.length === 3) {
     for (const [index, owner] of frame.objectives.entries()) {
       const y = center.y + height * (index - 1) * .22;
+      ctx.fillStyle = owner === "blue" ? "#b8deef19" : owner === "red" ? "#ffc0a719" : "#f4e3ae13";
+      ctx.beginPath(); ctx.arc(center.x, y, 8, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(center.x, y, 8, 0, Math.PI * 2);
       ctx.strokeStyle = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
-      ctx.lineWidth = .18; ctx.setLineDash([.45, .45]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = .26; ctx.setLineDash([.65, .35]); ctx.stroke(); ctx.setLineDash([]);
       if (!clean) { ctx.font = "bold 1.5px Georgia"; ctx.textAlign = "center"; ctx.fillStyle = ctx.strokeStyle;
         ctx.fillText(`POINT ${index + 1}`, center.x, y - 8.8); }
     }
   } else if (frame.objectives === undefined) {
+  ctx.fillStyle = frame.objective === "blue" ? "#b8deef18" : frame.objective === "red" ? "#ffc0a718" : "#f4e3ae11";
+  ctx.beginPath(); ctx.arc(center.x, center.y, 10, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath();
   ctx.arc(center.x, center.y, 10, 0, Math.PI * 2);
   ctx.strokeStyle = shade;
-  ctx.lineWidth = 0.14;
+  ctx.lineWidth = 0.25;
   ctx.setLineDash([0.35, 0.45]);
   ctx.stroke();
   ctx.setLineDash([]);
@@ -261,16 +265,23 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     }
     const picked = selected.includes(unit.id);
     if (picked) {
-      ctx.strokeStyle = "#f6dfad99";
-      ctx.lineWidth = 0.13;
+      ctx.save();
+      ctx.fillStyle = "#f7dfa329";
+      ctx.strokeStyle = "#fff0bc";
+      ctx.lineWidth = .19;
+      ctx.beginPath(); ctx.ellipse(unit.x, unit.y, 2.7, 3.35, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = "#ffedb9de";
+      ctx.lineWidth = 0.19;
       ctx.setLineDash([0.45, 0.35]);
       let origin: Point = unit;
       for (const [index, order] of (liveOrders?.[unit.id]?.orders ?? unit.orders).entries()) {
         const target = order.target === undefined ? order.point : frame.units[order.target] ?? order.point;
         line(origin, target);
         ctx.beginPath();
-        ctx.arc(target.x, target.y, index ? 0.27 : 0.43, 0, Math.PI * 2);
+        ctx.arc(target.x, target.y, index ? 0.32 : 0.62, 0, Math.PI * 2);
         ctx.stroke();
+        if (!index) { ctx.beginPath(); ctx.arc(target.x, target.y, .16, 0, Math.PI * 2); ctx.fillStyle = "#fff0bc"; ctx.fill(); }
         origin = target;
       }
       ctx.setLineDash([]);

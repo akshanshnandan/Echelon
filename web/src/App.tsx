@@ -281,14 +281,16 @@ export default function App() {
           {brand()}
         </button>
         <nav aria-label="Main navigation">
-          <a href="./field-command.html">Field Command</a>
+          <a href="./field-command.html">Play</a>
           <a href="./multiplayer.html">Multiplayer</a>
+          <a href="./field-command.html?v2preview=1&army=custom">Build</a>
           <button className={view === "replay" ? "nav-active" : ""} aria-current={view === "replay" ? "page" : undefined}
             onClick={() => setView("replay")}>Replays</button>
-          <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
-            onClick={() => openLab("arena")}>AI Arena</button>
+          {import.meta.env.VITE_UNIFIED_PREVIEW === "1" ? <a href="./experimental/battlefield/?arena=v2">AI Arena</a> :
+            <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
+              onClick={() => openLab("arena")}>AI Arena</button>}
           <button className={view === "lab" && labStart !== "arena" ? "nav-active" : ""}
-            onClick={() => openLab("experiments")}>Research</button>
+            onClick={() => openLab("experiments")}>Learn</button>
         </nav>
         <a
           className="header-github"
@@ -512,6 +514,8 @@ export default function App() {
           </div>
           <div className="replay-toolbar">
             <a className="secondary-button" href="./field-command.html#replay-upload">Open Field Command replay</a>
+            <button className="replay-upload-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
+            <details className="replay-samples"><summary>Watch a sample battle</summary><div>
             <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
             <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>
@@ -520,9 +524,7 @@ export default function App() {
             <button onClick={() => void loadSample("expanded")}>
               Open Expanded sample
             </button>
-            <button onClick={() => file.current?.click()}>
-              Upload JSON replay
-            </button>
+            </div></details>
             <input
               ref={file}
               type="file"

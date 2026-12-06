@@ -133,7 +133,7 @@ function Online() {
   const invitation = new URL("multiplayer.html", location.href);
   if (room) invitation.searchParams.set("room", room.code);
   return <main className="online">
-    <header className="online-mast"><a href="./">ECHELON</a><span>FIELD COMMAND · ONLINE</span></header>
+    <header className="online-mast"><a href="./" aria-label="Echelon home">ECHELON</a><nav aria-label="Echelon navigation"><a href="./field-command.html?v2preview=1&quick=1">Play</a><a href="./field-command.html?v2preview=1&army=custom">Build</a><a href="./experimental/battlefield/?arena=v2">AI Arena</a><a href="./?view=replay">Replays</a></nav><span>PRIVATE MULTIPLAYER</span></header>
     {!room && <section className="online-landing">
       <h1>Private Multiplayer</h1><p>Invite a friend and command opposing armies in real time.</p>
       {!credentials ? <div className="online-entry">
@@ -176,8 +176,8 @@ function Lobby({ room, act }: { room: RoomView; act: (body: unknown) => Promise<
   return <div className="online-lobby">
     <section className="online-panel">
       <h1>Battle room</h1>
-      {(["blue", "red"] as const).map(color => <p className={color} key={color}>{color === "blue" ? "Blue · Host" : "Red · Guest"} · {
-        seats[color] ? seats[color].connected ? seats[color].ready ? "Ready" : "Recruiting" : "Disconnected" : "Waiting for player"}</p>)}
+      <div className="online-seats" aria-label="Player readiness">{(["blue", "red"] as const).map(color => <p className={color} key={color}>{color === "blue" ? "Blue · Host" : "Red · Guest"} · {
+        seats[color] ? seats[color].connected ? seats[color].ready ? "Ready" : "Recruiting" : "Disconnected" : "Waiting for player"}</p>)}</div>
       <label>Battlefield<select disabled={side !== "blue"} value={settings.map}
         onChange={event => void act({ type: "settings", size: settings.size, map: event.target.value })}>
         {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
