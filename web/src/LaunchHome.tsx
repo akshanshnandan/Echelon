@@ -75,11 +75,11 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
       </nav>
     </section>
     <button className="war-trailer" onClick={() => open("trailer")}>Watch trailer <span>0:35</span></button>
-    <dialog className="war-dialog" ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : panel === "playtest" ? "V2 playtest signup" : "Settings"}
+    <dialog className={`war-dialog${panel === "settings" ? " war-dialog-settings" : ""}`} ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : panel === "playtest" ? "V2 playtest signup" : "Settings"}
       onClose={() => { dialog.current?.querySelector("video")?.pause(); setPanel(undefined); }}>
       <button className="war-dialog-close" onClick={() => dialog.current?.close()}>Close</button>
       {panel === "manual" && <FieldBook />}
-      {panel === "settings" && <><h2>Settings</h2><MenuAudio listen={false} />
+      {panel === "settings" && <><h2>Settings</h2><p>Set the sound for your command table. Privacy choices are always yours.</p><MenuAudio listen={false} />
         <button onClick={() => { dialog.current?.close(); onPrivacy(); }}>Privacy and analytics</button></>}
       {panel === "playtest" && <section className="war-playtest">
         <h2>V2 playtest</h2>

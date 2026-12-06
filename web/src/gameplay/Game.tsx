@@ -300,7 +300,7 @@ export function Game() {
             {Object.entries(factions).map(([id, faction]) => <option key={id} value={id}>{faction.name}</option>)}
           </select></label>
           <small className="faction-identity" style={{ color: factions[setup.blueFaction ?? "neutral"].color }}>
-            {factions[setup.blueFaction ?? "neutral"].sign} · {factions[setup.blueFaction ?? "neutral"].identity}
+            {factions[setup.blueFaction ?? "neutral"].sign} · {factions[setup.blueFaction ?? "neutral"].identity}{" "}
             {factions[setup.blueFaction ?? "neutral"].advantage}; {factions[setup.blueFaction ?? "neutral"].drawback}.
           </small>
         </>}

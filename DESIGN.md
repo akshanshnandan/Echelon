@@ -25,6 +25,8 @@ rounded:
 
 Echelon opens on a full-screen field plate with an engraved vertical menu. Recruitment uses a battle briefing, an illustrated regiment catalogue, and a persistent muster line. The field itself takes precedence during a battle and the command deck groups selected-unit information, orders, live regiment cards, and the minimap.
 
+Phase 40 formalizes this as a campaign command table. `web/src/command-ui.css` owns the cross-route color, type, focus, panel, and button primitives. Field Command, multiplayer, the main site, and Arena retain route-specific composition but use the same material and interaction vocabulary.
+
 ## Colors
 
 Deep navy and charcoal recede behind warm parchment ink. Antique brass defines rules, controls, and focus. Burgundy highlights the active regiment and primary menu action. Blue and red remain separate army signs on the field.
@@ -48,6 +50,8 @@ Use crisp frame edges and signal flags. Keep true terrain geometry on previews, 
 ## Components
 
 Menu plates, regiment portraits, slot selectors, order controls and tactical charts. Keep disabled orders honest, keyboard focus visible, and cue audio opt-in.
+
+Primary actions use warm brass, secondary actions use raised ink, and tertiary actions use text on a quiet rule. Active/selected states use a brass frame; disabled controls lose emphasis while retaining legible labels. Panels have a fine brass rule and restrained inset light. Inputs, tabs, dropdowns, dialogs, and playback controls use a minimum 44px touch target where practical. On narrow screens, settings stack, command orders scroll horizontally, and the battle objective stays visible.
 
 ## Do's and Don'ts
 

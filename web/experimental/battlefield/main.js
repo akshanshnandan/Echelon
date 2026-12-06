@@ -42,7 +42,7 @@ if(v2){
   };
   el("match-form").append(showcase);
   const candidates=document.createElement("button");
-  candidates.type="button";candidates.textContent="Watch trained candidate policy";
+  candidates.type="button";candidates.textContent="Watch trained general (recorded)";
   candidates.onclick=async()=>{
     try{
       const response=await fetch("/arena-local/v2/candidate-showcase");
@@ -85,7 +85,7 @@ function selectRecord(value,id){
   el("units").replaceChildren(...record.frames[0].units.map(u=>option(u.id,u.side+" · "+labels[u.kind]+" "+(u.id+1))));
   el("units").value=selected;
   el("export").disabled=!record.recording;
-  assign("status",record.recording?"Verified battle replay · "+record.digest.slice(0,12):"Archived V3 excerpt · generate a match to start");
+  assign("status",record.recording?"Verified battle replay · "+record.digest.slice(0,12):v2?"Choose generals and generate a match, or watch a verified showcase.":"Archived V3 excerpt · generate a match to start");
   const ending=record.final?.result;
   assign("result",ending? (ending.winner ? ending.winner.toUpperCase()+" wins" : "Draw")+" · "+ending.reason : "Recorded battle excerpt");
   drawGraph();

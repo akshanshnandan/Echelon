@@ -97,13 +97,13 @@
 .war-menu nav .war-menu-primary-actions :is(a,button) { display: block; min-height: 60px; padding: .7rem 1rem; text-align: left;
   background: linear-gradient(100deg,#323c47,#222c37); border: 1px solid #a58b60; color: var(--command-paper); font: 700 1.48rem/1 var(--command-display); }
 .war-menu nav .war-menu-primary-actions :is(a,button):hover { background: #42434a; }
-.war-menu-primary-actions .war-menu-primary { background: linear-gradient(105deg,#976f4b,#614a38); border-color: #e4c58d; color: #fff1d3; }
+.war-menu nav .war-menu-primary-actions .war-menu-primary { background: linear-gradient(105deg,#976f4b,#614a38); border-color: #e4c58d; color: #fff1d3; }
 .war-menu-primary-actions small { margin-top: .25rem; font: 600 .69rem/1.2 var(--command-body); letter-spacing: .06em; text-transform: uppercase; color: #d9d0bd; }
 .war-menu-secondary-actions { display: flex; flex-wrap: wrap; gap: .25rem .65rem; padding-top: .75rem; border-top: 1px solid #a58b6066; }
 .war-menu nav .war-menu-secondary-actions :is(a,button) { min-height: 35px; width: auto; padding: .3rem .38rem; background: transparent; border: 0; box-shadow: none;
   color: #d5c7aa; font: 600 .82rem/1.2 var(--command-body); text-decoration: none; }
 .war-menu nav .war-menu-secondary-actions :is(a,button):hover { color: #fff0c8; background: #ffffff12; }
-.war-menu-secondary-actions small { display: none; }
+.war-menu nav .war-menu-secondary-actions small { display: none; }
 .war-trailer { right: clamp(1rem, 5vw, 5rem); bottom: 2rem; font-size: 1.05rem; }
 @media (max-width: 650px) {
   .war-menu { align-content: start; padding: .7rem; }

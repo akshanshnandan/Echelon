@@ -40,6 +40,11 @@ try {
   await page.locator("#status").getByText(/Verified battle replay/).waitFor({ timeout: 60000 });
   await page.locator("#scrub").evaluate(element => { element.value = "400"; element.dispatchEvent(new Event("input", { bubbles: true })); });
   await shot("arena");
+  if (phase === "after") {
+    await page.locator("#zoom-in").click();
+    await page.locator("#zoom-in").click();
+    await page.locator(".theater").screenshot({ path: resolve(output, "promo-arena.png"), animations: "disabled" });
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/");
   await shot("home-mobile");
