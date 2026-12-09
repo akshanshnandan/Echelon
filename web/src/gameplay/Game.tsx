@@ -31,6 +31,9 @@ import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
 import { completeArmy, pushHistory, recruitBlock, regimentGuide, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
 import { casualties, clock, keyMoments, survival } from "./battle-hud";
 import { regimentName } from "./BattleHud";
+import { createBattleSession, opponentInfo, opponentPolicies, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "../live-ai/play";
+import { OpponentPicker } from "../live-ai/OpponentPicker";
+import { findPolicy } from "../live-ai/registry";
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
 const quick = (size: Size, difficulty: Difficulty = "Cadet"): Setup => ({
@@ -86,9 +89,11 @@ export function Game() {
   });
   const [setup, setSetup] = useState<Setup>(() => entry.challenge?.setup ??
     (entry.preview ? { ...quick(entry.quickSize), doctrine: "balanced", commander: coordinatedCommander, movement: stableMovement } : quick(4)));
+  // Learned opponent (local preview only): ?opponent=<policy id> or the picker; null means the scripted general.
+  const [opponentPolicy, setOpponentPolicy] = useState<string | null>(() => entry.preview ? policyFromQuery(location.search) : null);
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
   const [session, setSession] = useState<Session | undefined>(() => entry.quick ?
-    new Session(setup, entry.preview ? version5 : version3) : undefined);
+    createBattleSession(setup, entry.preview ? version5 : version3, opponentPolicy) : undefined);
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
@@ -132,7 +137,7 @@ export function Game() {
     if (ruleset === version4 || ruleset === version5) config = { ...config, doctrine: config.doctrine ?? setup.doctrine ?? "balanced" };
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
-    setSetup(config); setDraftSlot(undefined); setNotice(undefined); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
+    setSetup(config); setDraftSlot(undefined); setNotice(undefined); setSession(createBattleSession(config, ruleset, entry.preview ? opponentPolicy : null, { tutorial: source === "tutorial" })); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
   };
   if ((view === "battle" && session) || (view === "replay" && (imported || session))) return <Battle key={view}
     session={view === "battle" ? session : undefined} recording={view === "replay" ? imported ?? session?.recording : undefined}
@@ -164,12 +169,15 @@ export function Game() {
     const outcome = result?.winner === "blue" ? "victory" : result?.winner === "red" ? "defeat" : "draw";
     const moments = keyMoments(session.field.events, session.field.frame.units, unit => regimentName(unit, session.recording.version), result);
     const objectiveBattle = summary.setup.mode !== "elimination";
+    const learned = opponentInfo(session);
     return <main className="field-paper field-report after-action" data-outcome={outcome}>
       <header className="after-action-banner">
         <p className="command-eyebrow">{maps[summary.version === version ? "crossroads" : summary.setup.map ?? "crossroads"]} · After-action report</p>
         <h1>{outcome === "victory" ? "Victory" : outcome === "defeat" ? "Defeat" : "Draw"}</h1>
         <p className="after-action-reason">{reason}</p>
         <p className="after-action-meta">{clock(summary.duration / stepSeconds)} of battle · {summary.setup.size} regiments per side</p>
+        {learned && <p className="after-action-meta" data-learned-opponent={learned.id}>Opponent: {learned.label}{learned.fallbackFromTick !== null
+          ? ` (the scripted general took over at ${clock(learned.fallbackFromTick)})` : ""}</p>}
       </header>
       <nav className="after-action-actions" aria-label="Next battle">
         <button className="parchment-button parchment-button-primary parchment-button-large" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
@@ -195,7 +203,7 @@ export function Game() {
       </section>}
       <div className="after-action-records">
         <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
-        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => { save("field-command-replay.json", session.recording); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
+        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => { save("field-command-replay.json", replayFor(session)); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
         <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => void share()}>Share Challenge</button>
         {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
       </div>
@@ -212,6 +220,8 @@ export function Game() {
   }
 
   const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : entry.preview ? version5 : version3;
+  const learnedPolicy = entry.preview && opponentPolicy ? findPolicy(opponentPolicy) : undefined;
+  const learnedReason = learnedPolicy ? unavailableReason(learnedPolicy, setup, ruleset) : null;
   const catalog = ruleset === version ? catalogV1 : rulesV2;
   const costAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
     ruleset === version5 ? variantCost(army[index], specials?.[index]) : catalog[army[index]].cost;
@@ -386,6 +396,8 @@ export function Game() {
           {difficulties.map(item => <button key={item} type="button" aria-pressed={setup.difficulty === item}
             onClick={() => setSetup({ ...setup, difficulty: item })}>{item}</button>)}
         </div><small>{doctrine[setup.difficulty]}</small></fieldset>
+        {entry.preview && <OpponentPicker className="muster-choice" policies={opponentPolicies} selectedId={opponentPolicy}
+          onSelect={setOpponentPolicy} disabledReason={learnedReason} />}
         {entry.preview && <fieldset className="muster-choice"><legend>Victory condition</legend><div className="muster-segments">
           {([["classic", "Objective"], ["multiple", "Three points"], ["elimination", "Elimination"]] as const).map(([mode, label]) =>
             <button key={mode} type="button" aria-pressed={(setup.mode ?? "classic") === mode}
@@ -530,7 +542,8 @@ export function Game() {
           <figcaption><dl>
             <div><dt>Battlefield</dt><dd>{mapName}</dd></div>
             <div><dt>Victory</dt><dd>{victory}</dd></div>
-            <div><dt>Opponent</dt><dd>{setup.difficulty} general. {doctrine[setup.difficulty]}</dd></div>
+            <div><dt>Opponent</dt><dd>{learnedPolicy && !learnedReason ? `${learnedPolicy.label}. ${learnedPolicy.description}`
+              : `${setup.difficulty} general. ${doctrine[setup.difficulty]}`}</dd></div>
             <div><dt>Deployment</dt><dd>You deploy in the blue zone on the left; the enemy deploys on the right.</dd></div>
           </dl></figcaption>
         </figure>
@@ -577,7 +590,8 @@ export function Game() {
           const file = event.target.files?.[0]; event.target.value = "";
           if (!file) return;
           try { if (file.size > 24_000_000) throw new Error("Recording is too large.");
-            setImported(readRecording(await file.text())); setUploadError(""); setView("replay");
+            const text = await file.text();
+            setImported(entry.preview ? readAnyRecording(text).recording : readRecording(text)); setUploadError(""); setView("replay");
           } catch (error) { setUploadError(error instanceof Error ? error.message : "Unable to open recording."); }
         }}/></label>{uploadError && <p role="alert">{uploadError}</p>}
       </details>
