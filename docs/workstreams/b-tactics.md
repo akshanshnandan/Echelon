@@ -32,7 +32,7 @@ about human play.
 | System | Where | Status in v5 | Evidence / note |
 | --- | --- | --- | --- |
 | Formations (line/column/square) | `field-v4.ts` `commandFormation`, `rules-v4.ts` | Present. 8 ticks to change, 14 involving square; Prussia −2 ticks. Column ×1.28 pace, ×0.78 own fire, ×1.14 incoming; square immobile, ×0.55 own fire. | Column takes 46 vs 41 losses from a frontal heavy-cavalry charge; square 21. |
-| Morale | `field-v2.ts` `resolve` | Drops only from hits: `2 + losses×78/people + shock`. Wavering (≤40) is an event with no mechanical effect; rout at ≤24. Recovery only in hold/defend stance with no orders and no enemy within 14 (+0.05/tick). | 13.1 routs per 8v8 battle (of 16 formations). |
+| Morale | `field-v2.ts` `resolve` | Drops only from hits: `2 + losses×78/people + shock`. Wavering (≤40) is an event with no mechanical effect; rout at ≤24. Recovery only in hold/defend stance with no orders and no enemy within 14 (+0.05/tick). | 8v8: 11.7 route events per battle (211 in 18 battles, of 16 formations each); 15v15: 21.3 (64 in 3, of 30). |
 | Fatigue / energy | `field-v3.ts` | Present: move −0.18, charge-move −0.65, fought −0.35 per tick; damage ×(0.72…1) and pace scale with energy. | Energy 10 vs 100: −9 % damage output in an even duel (70 vs 77 enemy losses), −26 % march distance (13.0 vs 17.5 units in 10 s). Small in firefights. |
 | Cohesion | — | **Absent** as a separate stat. Formation spacing is cosmetic/movement only. | — |
 | Flanking | `rules-v4.ts` `engagementSector`, `field-v4.ts` `shot` | Front/flank/rear ×1 / 1.18 / 1.35 damage, +0/+2/+4 morale shock; squares always count as front. | Works only when the target is **pinned**: rout at 35.2 s (two frontal lines) → 28.2 s (one on the flank) → 21.2 s (one in the rear). An unpinned target pivots to face within 1.6 s (flank) / 3.6 s (rear): +4 % / +17 % damage only. 86 % of all commander-batch losses are frontal. |
@@ -40,7 +40,7 @@ about human play.
 | Terrain modifiers | `terrain.ts`, `field-v2.ts` | Road 1.15 / marsh 0.56 / woods 0.83 pace (cavalry 0.64 in rough); woods cover ×0.72 vs ranged; artillery cannot fire from woods; no elevation or line of sight. | — |
 | Ranged fire | `field-v2.ts` `shot` | Range, cooldown and ammunition per kind; line/elite ×0.74 when moving. | Silent stationary target, per minute: line 72 losses (9 volleys), elite 99, archers 70, rifles 80. |
 | Artillery | `field-v2.ts` `range`/`shot` | Min range 6 (field) / 9 (siege), must be stationary 6/10 ticks, ×1.25 vs squares, 0.55 fatality. | Field gun 105 losses/min vs line, 120 vs column or square. **11 % of formations inflict 36 % of all battle losses** (3.3× their share); infantry is 51 % of formations and 32 % of losses. |
-| Retreat / rout / regroup | `field-v2.ts`, `field.ts` `rally`, `field-v3.ts` withdraw | Routing units run to their own edge at ×1.35. Manual `rally` only, once per formation ever, only with no enemy within 13; sets morale 45. Withdraw = 16 ticks of ×0.9 outgoing / ×1.18 incoming. | A routed formation left alone for 120 s is **still routing** at the map edge. 0 rallies in 21 commander battles; 275 of 275 routed formations stayed routed. |
+| Retreat / rout / regroup | `field-v2.ts`, `field.ts` `rally`, `field-v3.ts` withdraw | Routing units run to their own edge at ×1.35. Manual `rally` only, once per formation ever, only with no enemy within 13; sets morale 45. Withdraw = 16 ticks of ×0.9 outgoing / ×1.18 incoming. | A routed formation left alone for 120 s is **still routing** at the map edge (controlled test; the rule evidence). In the batch 275 of 275 routed formations stayed routed, but that measures the AI: no scripted commander (`commander*.ts`) ever dispatches `rally` (finding for ai-generals). |
 | Ammunition | `catalog.ts` | Finite, no resupply; at 0 ammo melee at power 5, range 2.8. | 14 % of ranged formations are empty at battle end. |
 | Objectives | `field.ts` `finishTick`, `field-v5.ts` | Classic: centre circle r=10, cumulative hold 85/110/135 s; multiple: 3 points; elimination. | 8v8 classic: 5/9 battles reach the time limit. Elimination: 7/9 decided by a broken army in 98–172 s. |
 | Faction differences | `factions.ts`, `field-v5.ts` | France (+7 % pace during bayonet, bayonet fatigue), Britain (−5 % pace, +8 % stationary fire), Prussia (−5 % fire, −2 tick formation change); Guard/Rifles/Landwehr variants. | Small, symmetric modifiers. **Bug:** rifles advertise range 21 but fire no further than archers (17) — `specialRegiments.rifles.range` is never read. |
@@ -69,8 +69,10 @@ Items 1–5 need **no rule change** (Workstream B step 3/4). Items 6–10 would 
 only ship as a new versioned ruleset (§7).
 
 1. **Mixed selections silently reject every special order.** With "Select all" on any stock preset,
-   21/21 special orders (square, column, bayonet, charge, skirmish, earthworks, rally) are rejected
-   outright although 1–6 formations were individually eligible for each. Validation is
+   18/18 all-or-nothing special orders (square, column, bayonet, charge, skirmish, earthworks) are
+   rejected outright although 1–6 formations were individually eligible for each. (`rally` is not
+   all-or-nothing — it acts on the safe routed subset — and was refused only because nobody was
+   routing.) Validation is
    all-or-nothing in the engine; neither client applies an order to the eligible subset or says
    which formation blocked it. *Fix (no rule change):* a pure order-feedback module that returns
    per-formation reason codes and the eligible subset; clients issue to the eligible subset and
@@ -89,9 +91,10 @@ only ship as a new versioned ruleset (§7).
    alone: 16.4 s for the test march; with one infantry formation selected: 33.0 s (2.0×). This is
    deliberate cohesion, but invisible. *Fix:* preview label ("marching at infantry pace") now; an
    optional "independent pace" modifier would be a client choice of separate orders.
-6. **Rout is effectively final.** Every routed formation in the batch stayed out (275/275), a
-   formation left alone for 120 s never regroups, and a rally works once. With ~13 routs per
-   16-formation battle, most units fight one engagement. Manual rally helps attentive humans but
+6. **Rout is effectively final.** A formation left alone for 120 s never regroups and a rally works
+   once (controlled runs). The scripted commander never issues `rally`, so in AI battles every routed
+   formation stays out (275/275); with ~12 route events per 16-formation battle, most units fight one
+   engagement. Manual rally helps attentive humans but
    punishes multitasking. *Candidate v6:* automatic regroup once a routed unit is clear of enemies
    for a period, at reduced morale, at most once — compared against v5 by controlled runs.
 7. **Artillery out-earns its cost.** 11 % of formations, 36 % of losses (field gun cost 130 vs line

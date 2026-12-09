@@ -43,7 +43,10 @@ const losses = (unit: UnitV5) => unit.killed + unit.wounded;
 const firstEvent = (instance: FieldV5, predicate: (event: FieldV5["events"][number]) => boolean) =>
   instance.events.find(predicate)?.tick ?? null;
 
-/** Red line infantry at the map centre facing west. Open ground is asserted by the caller. */
+/**
+ * Red line infantry at the map centre facing west. The anchor lies on road ground (the result
+ * records `ground`); every sector uses the same anchor, so the comparison is like for like.
+ */
 const anchor = { x: 54, y: 32, facing: Math.PI };
 
 /** 1. Fire from one sector against a target that is free to turn and reply. */

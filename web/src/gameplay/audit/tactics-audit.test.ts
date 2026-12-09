@@ -27,7 +27,8 @@ describe("workstream B controlled gameplay audit (v5, no rule changes)", () => {
     // Rifle infantry advertise range 21 but fire no further than ordinary archers.
     expect(audit.effectiveRange.map(result => result.maximumFiringGap)).toEqual([17, 17]);
 
-    // Every select-all special order is rejected outright for the stock presets.
+    // Every select-all special order is refused for the stock presets: the six all-or-nothing orders
+    // although some formations were eligible, and rally because nobody is routing at the start.
     expect(audit.selectAll.flatMap(preset => preset.results).every(result => !result.selectAllAccepted)).toBe(true);
     expect(audit.groupPace.cavalryWithInfantrySeconds).toBeGreaterThan(audit.groupPace.cavalryAloneSeconds * 1.5);
 
