@@ -27,7 +27,14 @@ describe("multiplayer views hide enemy intent", () => {
     const own = rooms.view(red.code, red.token).match!.frame;
     expect(own.units.filter(unit => unit.side === "red" && unit.alive).every(unit => unit.orders.length > 0)).toBe(true);
     expect((own.units.find(unit => unit.id === cavalry.id) as UnitV5).chargeApproachTarget).toBe(far.id);
-    const seen = rooms.view(blue.code, blue.token).match!.frame;
+    const prepare = (events: { type: string; unit?: number }[]) => events.find(event => event.type === "charge_prepare" && event.unit === cavalry.id);
+    expect(prepare(rooms.view(red.code, red.token).match!.events)).toMatchObject({ target: far.id });
+    const seenMatch = rooms.view(blue.code, blue.token).match!;
+    // The enemy may see that a regiment is preparing a charge, but not whom it will charge.
+    expect(prepare(seenMatch.events)).toBeDefined();
+    expect(seenMatch.events.filter(event => event.type === "charge_prepare" && event.unit !== undefined && redIds.includes(event.unit))
+      .every(event => event.target === undefined)).toBe(true);
+    const seen = seenMatch.frame;
     expect(seen.units.filter(unit => unit.side === "red").every(unit => unit.orders.length === 0)).toBe(true);
     expect((seen.units.find(unit => unit.id === cavalry.id) as UnitV5).chargeApproachTarget).toBeNull();
     // Positions, strength and visible activity are shared; the server itself still holds the true orders.
