@@ -21,26 +21,39 @@
 /* ---------- The campaign table ---------- */
 .recruitment.muster { width: 100%; max-width: none; min-height: 100svh; margin: 0;
   padding: 0 max(1rem, calc((100vw - 92rem) / 2)) 2.5rem; color: var(--command-paper-light);
-  background: radial-gradient(ellipse at 50% -10%, #4a3b2b 0, transparent 60%), linear-gradient(#2b241d, #1f1a15); }
+  /* Polished campaign table: dark wood lit from above, falling into shadow at the edges. */
+  background: radial-gradient(ellipse 70% 55% at 50% 0, #8a5a3240, transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 50%, #0a0604d9),
+    var(--texture-wood) 0 0 / 640px, #21150f; }
 .muster-header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .9rem 0 .8rem; padding: 0; border: 0; }
 .recruitment .muster-header h1 { margin: 0 auto 0 0; font: 700 clamp(2.2rem, 4.2vw, 3.4rem)/1 var(--font-display);
   color: var(--command-paper-light); text-shadow: 0 2px 10px #0c0907; }
 .muster-header-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.muster-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 15rem)); gap: .6rem; margin-bottom: 1rem;
-  padding-bottom: .9rem; border-bottom: 1px solid #9b815380; }
+.muster-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 15rem)); gap: .6rem; margin-bottom: 1.2rem;
+  padding-bottom: 1rem; border-bottom: 1px solid #c8a05c55; box-shadow: 0 1px #0008; }
 .muster-steps .muster-step { justify-content: flex-start; width: 100%; }
 .muster-step-number { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid #6f5634;
   border-radius: 50%; font: 700 .95rem/1 var(--font-body); }
-.muster-step[aria-current="step"] .muster-step-number { background: var(--command-burgundy); border-color: #4c231d; color: var(--command-paper-light); }
+/* The current stage is marked like the selected header item: crimson leather in the brass rim. */
+.muster .muster-step[aria-current="step"] {
+  --plate-face: radial-gradient(ellipse 70% 90% at 50% 35%, #a5302355, transparent 70%), var(--texture-crimson) center / 320px, var(--command-burgundy);
+  color: var(--command-gold-light); text-shadow: 0 1px 0 #2a0705, 0 2px 3px #000a; }
+.muster .muster-step[aria-current="step"]::after { border: 1px solid #e3bf7680; box-shadow: inset 0 0 14px #1a0504b3; }
+.muster-step[aria-current="step"] .muster-step-number { background: #2a0705; border-color: var(--command-gold-light); color: var(--command-gold-light); }
 /* A shared challenge is a dispatch pinned above every stage. */
 .muster .muster-challenge-note { margin: 0 0 1rem; padding: .55rem .9rem; border-left: 3px solid var(--command-burgundy);
   background: #191b1bcc; color: var(--command-paper-light); font: 500 .95rem/1.4 var(--font-body); }
 
 /* A parchment sheet laid on the table. */
-.muster-panel { position: relative; padding: clamp(1rem, 2.2vw, 1.8rem); color: var(--command-text);
-  background: linear-gradient(#d6bf918c, #d6bf918c), var(--paper-fibres) 0 0 / 240px 120px, var(--paper-texture) center / 256px 128px, var(--command-paper);
-  border: 1px solid #826841; box-shadow: inset 0 0 40px #6d4c2e2e, 0 12px 30px #0b08066e; }
+.muster-panel { position: relative; isolation: isolate; padding: clamp(1rem, 2.2vw, 1.8rem); color: var(--command-text);
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment) center / 512px, var(--command-paper);
+  border: 1px solid #2a1a0d;
+  box-shadow: inset 0 0 0 1px #c8a05c66, inset 0 0 0 4px #2a1a0d1f, inset 0 0 70px #6b4a2470, 0 16px 36px #000000b8; }
+/* Brass corner fittings hold the sheet to the table (same fittings as HistoricalPanel). */
+.muster-panel::before { content: ""; position: absolute; inset: -5px; z-index: 2; pointer-events: none; --corner-size: 22px;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat; }
 /* Disclosure marks: summaries are flex rows, so draw the marker ourselves. */
 .muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details) > summary { list-style: none; gap: .4rem; }
 .muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details) > summary::-webkit-details-marker { display: none; }
@@ -122,20 +135,27 @@
   border-bottom: 0; border-radius: 2px 2px 0 0; font: 700 1.15rem/1 var(--font-display); }
 .muster .recruit-tabs button[aria-selected="true"] { background: var(--paper-fibres) 0 0 / 240px 120px, var(--command-paper-light);
   border-color: #6f5634; box-shadow: inset 0 -3px var(--command-burgundy); }
-.recruit-tabs small { min-width: 1.4rem; padding: .1rem .35rem; border-radius: 1rem; background: #382c211f; font: 700 .75rem/1.2 var(--font-body); text-align: center; }
+.recruit-tabs small { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .2rem; border-radius: 50%; background: #382c211f; font: 700 .75rem/1 var(--font-body); }
 .recruit-tabs [aria-selected="true"] small { background: var(--command-burgundy); color: var(--command-paper-light); }
 
-.muster-units:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: .9rem; }
-.muster-unit { display: flex; flex-direction: column; overflow: hidden; background: var(--paper-fibres) 0 0 / 240px 120px, var(--command-paper-light);
-  border: 1px solid #8b714b; box-shadow: 0 3px 9px #3426194d; transition: transform .15s ease-out, box-shadow .15s ease-out; }
-.muster-unit:hover, .muster-unit:focus-within { transform: translateY(-2px); box-shadow: 0 8px 18px #3426196b; border-color: #6f5634; }
+.muster-units:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 1rem; }
+/* RegimentCard material: light parchment in a thin brass rim, portrait set behind a brass rule. */
+.muster-unit { display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment-light) center / 384px, var(--command-paper-light);
+  border: 2px solid #a68143; border-image: var(--brass-rim) 1;
+  box-shadow: 0 0 0 1px #2a1a0d, inset 0 0 30px #6b4a2440, 0 6px 14px #1a0f0880; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+.muster-unit:hover, .muster-unit:focus-within { transform: translateY(-2px); box-shadow: 0 0 0 1px #2a1a0d, inset 0 0 30px #6b4a2440, 0 12px 22px #1a0f08a0; }
 .muster-unit figure { position: relative; margin: 0; }
-.muster-unit .regiment-portrait { aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: 50% 16%; border-bottom: 2px solid #6f5634; }
+.muster-unit .regiment-portrait { aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: 50% 16%; border-bottom: 3px solid #a68143;
+  box-shadow: 0 1px #2a1a0d; }
 .muster-unit figcaption { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: .35rem; padding: .25rem .6rem .25rem .5rem;
   background: #1f1a15d9; color: var(--command-paper-light); font: 700 .74rem/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
-.muster-cost { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9a5146, var(--command-burgundy) 60%, #55261f); color: #f6e6c2;
-  box-shadow: 0 2px 5px #0008, inset 0 0 0 2px #4c231d, inset 0 0 0 4px #9a514680; font: 700 1.05rem/1 var(--font-body); }
+/* The cost is pressed into a crimson wax seal: an uneven disc with a stamped inner ring. */
+.muster-cost { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 3.1rem; height: 3.1rem;
+  border-radius: 48% 52% 47% 53% / 53% 46% 54% 47%;
+  background: radial-gradient(circle at 34% 28%, #c0574a 0, #8e2a20 32%, #6a1812 62%, #3e0b08 100%); color: #f3dcb0;
+  box-shadow: 0 3px 6px #000a, 1px 1px 0 #2a0705, inset 0 0 0 4px #7a1d15, inset 0 0 0 5px #d0786655, inset 0 -3px 6px #2a0705aa;
+  font: 700 1.05rem/1 var(--font-display); font-variant-numeric: lining-nums; text-shadow: 0 -1px #2a0705, 0 1px #d0786655; }
 .muster-unit-body { display: flex; flex: 1; flex-direction: column; gap: .45rem; padding: .7rem .75rem .75rem; }
 .recruitment .muster-unit h3 { margin: 0; font: 700 1.35rem/1.05 var(--font-display); }
 .muster-unit-role { margin: 0; color: var(--command-muted); font: 600 .86rem/1.3 var(--font-body); }
@@ -146,17 +166,23 @@
 .muster-unit .muster-recruit-button { width: 100%; margin-top: auto; }
 .muster-unit[data-blocked] .regiment-portrait { filter: grayscale(.65) brightness(.85); }
 .muster-unit[data-blocked] .muster-cost { filter: grayscale(.4); }
+/* A recruit button that cannot act keeps its material and simply fades, like the other parchment states. */
+.muster-unit .muster-recruit-button:disabled { filter: saturate(.7) brightness(.96); opacity: .78; }
 .muster-unit details { font: .82rem/1.4 var(--font-body); }
 .muster-unit summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; color: var(--command-muted); font-weight: 700; }
 .muster-unit details p { margin: .3rem 0 0; }
 .muster-unit[data-special] { border-color: var(--command-brass); box-shadow: inset 0 0 0 2px #9b815366, 0 3px 9px #3426194d; }
 
 /* The army ledger: a wood board with brass fittings, always beside the catalog. */
-.muster-ledger { position: sticky; top: 1rem; display: grid; gap: .8rem; max-height: calc(100dvh - 2rem); overflow: auto; padding: 1rem;
-  background: linear-gradient(#332a21, #261f19); color: var(--command-paper-light); border: 1px solid var(--command-brass);
-  box-shadow: inset 0 1px #d6b66e33, inset 0 0 0 4px #1d1813, inset 0 0 0 5px #9b815355, 0 12px 28px #0b0806a0; scrollbar-color: #9b8153 #261f19; }
+.muster-ledger { --corner-size: 20px; position: sticky; top: 1rem; display: grid; gap: .8rem; max-height: calc(100dvh - 2rem); overflow: auto;
+  padding: 1.1rem 1.1rem 1.2rem; color: var(--command-paper-light); border: 2px solid #a68143; border-image: var(--brass-rim) 1;
+  /* Corner fittings are background layers so they stay put while the board scrolls. */
+  background: var(--corner-tl) top 3px left 3px / var(--corner-size) no-repeat, var(--corner-tr) top 3px right 3px / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom 3px left 3px / var(--corner-size) no-repeat, var(--corner-br) bottom 3px right 3px / var(--corner-size) no-repeat,
+    radial-gradient(ellipse 90% 60% at 50% 0, #8a5a3238, transparent 70%), var(--texture-wood) 0 0 / 512px, #1f140d;
+  box-shadow: 0 0 0 1px #140c07, inset 0 0 0 1px #2a1a0d, inset 0 0 40px #000a, 0 16px 34px #000000b8; scrollbar-color: #9b8153 #1f140d; }
 .muster-ledger-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.recruitment .muster-ledger h2 { margin: 0; font: 700 1.7rem/1 var(--font-display); color: var(--command-paper-light); }
+.recruitment .muster-ledger h2 { margin: 0; font: 700 1.7rem/1 var(--font-display); color: var(--command-gold-light); text-shadow: 0 2px 4px #000; }
 .muster-banner { display: grid; place-items: center; width: 2rem; height: 2.4rem; border: 3px double; clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
   font: 700 .9rem var(--font-display); }
 .muster-treasury p { margin: 0; font: 600 .9rem var(--font-body); }
@@ -167,7 +193,7 @@
 .muster-ledger .recruit-limits { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; padding: 0; list-style: none; font: .86rem var(--font-body); color: #d9c7a1; }
 .muster-ledger .recruit-limits b { color: var(--command-paper-light); }
 .muster-slots { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-.muster-slot { position: relative; display: flex; min-height: 48px; border: 1px solid #6f5a38; background: #1d1813; }
+.muster-slot { position: relative; display: flex; min-height: 48px; border: 1px solid #6f5a38; background: #120b07b8; box-shadow: inset 0 1px 3px #000c; }
 .muster-slot > button:first-child { display: grid; flex: 1; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .55rem;
   min-height: 46px; padding: .2rem 2.2rem .2rem .2rem; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left;
   font: 600 .9rem/1.2 var(--font-body); }
@@ -182,9 +208,11 @@
 .muster .muster-slot .recruit-remove:hover { background: var(--command-burgundy); border-color: var(--command-brass-bright); }
 .muster-slot-empty { align-items: center; padding: 0 .8rem; border-style: dashed; background: transparent; color: #a8977a; font: italic .86rem var(--font-body); }
 .muster-ledger-tools, .muster-presets { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.muster-ledger-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.muster-ledger-tools > button { padding-inline: .3rem; font-size: .92rem; white-space: nowrap; }
-.muster-presets > span { width: 100%; color: #cdbb94; font: 700 .72rem/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.muster-ledger-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); }
+.muster-ledger-tools > button { min-width: 0; padding-inline: .25rem; font-size: .84rem; letter-spacing: .02em; white-space: nowrap; }
+.muster-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.muster-presets > button { min-width: 0; padding-inline: .25rem; font-size: .84rem; letter-spacing: .02em; }
+.muster-presets > span { grid-column: 1 / -1; width: 100%; color: #cdbb94; font: 700 .72rem/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
 .muster-ledger .muster-stage-actions { margin-top: 0; padding-top: .8rem; border-top: 1px solid #9b815366; }
 .muster-ledger .muster-stage-actions > button { width: 100%; }
 .muster-ledger .muster-block { color: #f2b9a6; }
@@ -212,7 +240,8 @@
 
 /* ---------- Tools under the table ---------- */
 .recruit-tools { display: flex; flex-wrap: wrap; align-items: start; gap: .45rem .65rem; margin-top: 1.2rem; }
-.recruit-tools details { margin: 0; padding: .3rem .7rem; border: 1px solid #6f5a38; background: #221c17e8; color: var(--command-paper-light); }
+.recruit-tools details { margin: 0; padding: .3rem .8rem; border: 1px solid #a6814380; color: var(--command-paper-light);
+  background: var(--texture-wood) 0 0 / 512px, #1f140d; box-shadow: 0 0 0 1px #140c07, inset 0 0 20px #000a, 0 6px 14px #0008; }
 .recruit-tools details[open] { flex-basis: 100%; padding-bottom: .7rem; }
 .recruit-tools summary { min-height: 36px; padding: 0; display: flex; align-items: center; cursor: pointer; font: 700 1rem var(--font-display); color: var(--command-paper-light); }
 .recruit-tools .field-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-top: .4rem; }
@@ -225,7 +254,8 @@
   .muster-recruit:not([hidden]) { display: block; }
   .muster-ledger { position: static; max-height: none; margin-top: 1rem; }
   .mobile-army-summary { position: sticky; top: 0; z-index: 3; display: block; margin: .4rem -.2rem; padding: .45rem .6rem;
-    background: #28221cf2; color: var(--command-paper-light); font: 600 .86rem/1.3 var(--font-body); }
+    background: var(--texture-wood) 0 0 / 512px, #1f140d; border-block: 1px solid #a6814399; box-shadow: 0 4px 10px #000a;
+    color: var(--command-paper-light); font: 600 .86rem/1.3 var(--font-body); }
   .mobile-army-summary a { color: var(--command-brass-bright); }
   .muster-review-grid { grid-template-columns: minmax(0, 1fr); }
   .muster-review-field { order: -1; }

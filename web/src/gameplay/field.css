@@ -12,10 +12,12 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
-button, select, input:not([type="range"]) { background: #2d3428; border: 1px solid var(--rule); border-radius: 3px; padding: 0.45rem 0.65rem; }
+/* Bare-element defaults only: :where() keeps them at zero specificity so the shared parchment/brass
+   components (command-ui.css) keep their own faces on hover, press and disable. */
+:where(button, select, input:not([type="range"])) { background: #2d3428; border: 1px solid var(--rule); border-radius: 3px; padding: 0.45rem 0.65rem; }
 button { cursor: pointer; }
-button:disabled { cursor: default; opacity: 0.53; }
-button:not(:disabled):hover, button[aria-pressed="true"] { border-color: #e9ce94; background: #454831; }
+:where(button:disabled) { cursor: default; opacity: 0.53; }
+:where(button:not(:disabled):hover, button[aria-pressed="true"]) { border-color: #e9ce94; background: #454831; }
 :focus-visible { outline: 2px solid #efd5a0; outline-offset: 2px; }
 input[type="range"] { accent-color: var(--gold); }
 .field-primary { background: var(--gold); color: #2a2617; border-color: #e6c781; font-weight: 700; }

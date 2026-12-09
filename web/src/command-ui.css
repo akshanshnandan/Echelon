@@ -140,7 +140,7 @@ button:disabled { cursor: not-allowed; }
 .command-button:focus-visible, .parchment-button:focus-visible { outline: 3px solid var(--command-gold-light); outline-offset: 3px; }
 .command-button:disabled, .parchment-button:disabled, .parchment-button[aria-disabled="true"] {
   /* Weathered paper and faded ink, still legible (about 4:1 on the dimmed paper). */
-  --paper-tone: var(--command-paper-weathered); color: #4a3f33; text-shadow: none; filter: saturate(.35) brightness(.9);
+  --paper-tone: var(--command-paper-weathered); color: #4f4234; text-shadow: none; filter: saturate(.6) brightness(.93);
   box-shadow: 0 0 0 1px #140c07; opacity: 1;
 }
 /* Primary: crimson leather framed in brass, gilt lettering. */
