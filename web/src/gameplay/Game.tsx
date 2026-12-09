@@ -4,7 +4,7 @@ import { artillery, catalog as catalogV1, budgetFor, draft, legalArmy, presets, 
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
 import { BattleRating } from "./BattleRating";
-import { version, type Difficulty, type Setup } from "./field";
+import { stepSeconds, version, type Difficulty, type Setup } from "./field";
 import { readRecording, report, type Recording } from "./recording";
 import { Session } from "./session";
 import { rulesV2, version2 } from "./rules-v2";
@@ -23,12 +23,14 @@ import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import "./field.css";
 import "./player.css";
-import "./battle40b.css";
+import "./battle.css";
 import "./battle-selection.css";
 import "./recruitment.css";
 import { branches, Portrait } from "./PlayerManual";
 import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
 import { completeArmy, pushHistory, recruitBlock, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
+import { casualties, clock, keyMoments, survival } from "./battle-hud";
+import { regimentName } from "./BattleHud";
 
 const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
   line: { role: "Hold the front line", strength: "Fires volleys at approaching troops.", weakness: "Archers can shoot from farther away." },
@@ -85,11 +87,16 @@ function save(name: string, data: unknown, indent?: number) {
 export function Game() {
   const [entry] = useState(() => {
     const challenge = shared(), query = new URLSearchParams(location.search);
+    const preview = localPreview();
+    // Local preview only: ?quick=1&size=15|25 opens a larger prepared battle so the
+    // battle HUD can be exercised at scale. 25v25 stays experimental (rules-v3).
+    const requested = Number(query.get("size"));
+    const quickSize: Size = preview && (requested === 8 || requested === 15 || requested === 25) ? requested : 4;
     return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1",
-      preview: localPreview() };
+      preview, quickSize };
   });
   const [setup, setSetup] = useState<Setup>(() => entry.challenge?.setup ??
-    (entry.preview ? { ...quick(4), doctrine: "balanced", commander: coordinatedCommander, movement: stableMovement } : quick(4)));
+    (entry.preview ? { ...quick(entry.quickSize), doctrine: "balanced", commander: coordinatedCommander, movement: stableMovement } : quick(4)));
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
   const [session, setSession] = useState<Session | undefined>(() => entry.quick ?
     new Session(setup, entry.preview ? version5 : version3) : undefined);
@@ -165,33 +172,52 @@ export function Game() {
       setLink(url.href);
       try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); }
     };
-    return <main className="field-paper field-report dispatch-report">
-      <header><p>{maps[summary.version === version ? "crossroads" : summary.setup.map ?? "crossroads"]} · After-action report</p><h1>{summary.result?.winner === "blue" ? "Victory" : summary.result?.winner === "red" ? "Defeat" : "Draw"}</h1>
-        <p>{reason} · {summary.duration}s</p></header>
-      <div className="field-actions">
-        <button className="field-primary" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
-        <a href="./">Return to Menu</a>
-        <button onClick={() => { setCustom(true); setView("draft"); }}>Edit Army</button><button onClick={() => setView("replay")}>Watch Replay</button>
-        <button onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
-        <button onClick={() => { save("field-command-replay.json", session.recording); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
-        <button onClick={() => void share()}>Share Challenge</button>
-      </div>
-      {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
-      <div className="field-summary">{summary.armies.map(army => <section key={army.side} className={`field-report-army ${army.side}`}>
+    const outcome = result?.winner === "blue" ? "victory" : result?.winner === "red" ? "defeat" : "draw";
+    const moments = keyMoments(session.field.events, session.field.frame.units, unit => regimentName(unit, session.recording.version), result);
+    const objectiveBattle = summary.setup.mode !== "elimination";
+    return <main className="field-paper field-report after-action" data-outcome={outcome}>
+      <header className="after-action-banner">
+        <p className="command-eyebrow">{maps[summary.version === version ? "crossroads" : summary.setup.map ?? "crossroads"]} · After-action report</p>
+        <h1>{outcome === "victory" ? "Victory" : outcome === "defeat" ? "Defeat" : "Draw"}</h1>
+        <p className="after-action-reason">{reason}</p>
+        <p className="after-action-meta">{clock(summary.duration / stepSeconds)} of battle · {summary.setup.size} regiments per side</p>
+      </header>
+      <nav className="after-action-actions" aria-label="Next battle">
+        <button className="parchment-button parchment-button-primary parchment-button-large" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
+        <button className="parchment-button" onClick={() => { setCustom(true); setView("draft"); }}>Change army</button>
+        <button className="parchment-button" onClick={() => setView("replay")}>Watch Replay</button>
+        <a className="parchment-button parchment-button-secondary" href="./">Home</a>
+      </nav>
+      <div className="field-summary">{summary.armies.map(army => <article key={army.side} className={`field-report-army ${army.side}`} data-side={army.side}>
         <h2>{army.side === "blue" ? "Your army" : "Opposing army"}</h2>
+        <p className="after-action-survival"><b>{survival(army)}%</b> still fit to fight · {casualties(army)} casualties</p>
         <div className="field-personnel" role="img" aria-label={`${army.survivors} fit, ${army.wounded} wounded, ${army.killed} killed`}>
           <span style={{ flex: army.survivors }} /><span style={{ flex: army.wounded }} /><span style={{ flex: army.killed }} />
         </div>
-        <dl>{Object.entries(army).filter(([key]) => key !== "side" && key !== "inflicted").map(([key, value]) =>
-          <div key={key}><dt>{({ controlSeconds: "Objective control (s)", enemyKilled: "Enemy killed", enemyWounded: "Enemy wounded", survivors: "Fit survivors" } as Record<string, string>)[key] ?? key}</dt><dd>{value}</dd></div>)}</dl>
-      </section>)}</div>
+        <dl>{([["Started", army.starting], ["Fit survivors", army.survivors], ["Killed", army.killed], ["Wounded", army.wounded],
+          ["Enemy killed", army.enemyKilled], ["Enemy wounded", army.enemyWounded], ["Regiments routed", army.routed], ["Regiments destroyed", army.destroyed],
+          ...(objectiveBattle ? [["Objective control (s)", army.controlSeconds]] : [])] as [string, number][]).map(([term, value]) =>
+          <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
+      </article>)}</div>
+      {moments.moments.length > 0 && <section className="after-action-moments" aria-labelledby="after-action-moments-title">
+        <h2 id="after-action-moments-title">Key moments</h2>
+        <ol>{moments.moments.map(moment => <li key={moment.id} data-tone={moment.tone}><time>{moment.time}</time> {moment.text}</li>)}</ol>
+        {moments.more > 0 && <p className="after-action-more">{moments.more} more events in the full ledger and replay.</p>}
+      </section>}
+      <div className="after-action-records">
+        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
+        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => { save("field-command-replay.json", session.recording); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
+        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => void share()}>Share Challenge</button>
+        {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
+      </div>
+      <details className="after-action-ledger"><summary>Full regiment ledger</summary>
       <div className="field-table"><table><caption>Formation performance</caption><thead><tr>
         {["Formation", "Start", "Killed", "Wounded", "Fit", "Enemy killed", "Enemy wounded", "Shots", "Routes", "Rallies", "Status"].map(label => <th key={label}>{label}</th>)}
       </tr></thead><tbody>{summary.formations.map(unit => <tr key={unit.id}>
         <th scope="row"><Portrait kind={session.field.frame.units[unit.id].kind} />{unit.side} &middot; {unit.unit}</th><td>{unit.starting}</td><td>{unit.killed}</td><td>{unit.wounded}</td><td>{unit.survivors}</td>
         <td>{unit.inflictedKilled}</td><td>{unit.inflictedWounded}</td><td>{unit.ammunition}</td><td>{unit.routes}</td><td>{unit.rallies}</td>
         <td>{unit.destroyed ? "Destroyed" : unit.routing ? "Routing" : "In formation"}</td>
-      </tr>)}</tbody></table></div>
+      </tr>)}</tbody></table></div></details>
       <BattleRating sent={ratedSessions.has(session)} onSent={() => { ratedSessions.add(session); refreshRating(n => n + 1); }} />
     </main>;
   }

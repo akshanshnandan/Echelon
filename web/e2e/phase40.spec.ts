@@ -35,11 +35,24 @@ test("compact battle table keeps the field dominant and commands reachable", asy
 
 test("terrain detail is stable across replayable loads", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+  // Compare the canvas pixels themselves: an element screenshot would also pick up HUD overlays
+  // (guidance, parchment buttons) whose drop-shadow antialiasing is not pixel-identical between loads.
+  const pixels = async () => {
+    const canvas = page.getByLabel("Crossroads battlefield");
+    let previous = "";
+    await expect.poll(async () => {
+      const current = await canvas.evaluate(element => (element as HTMLCanvasElement).toDataURL());
+      const settled = current === previous && current.length > 1000;
+      previous = current;
+      return settled;
+    }).toBe(true);
+    return previous;
+  };
   await page.goto("/field-command.html?v2preview=1&quick=1");
-  const first = await page.getByLabel("Crossroads battlefield").screenshot();
+  const first = await pixels();
   await page.reload();
-  const second = await page.getByLabel("Crossroads battlefield").screenshot();
-  expect(first.equals(second)).toBe(true);
+  const second = await pixels();
+  expect(first === second).toBe(true);
 });
 
 test("Custom Battle keeps battlefield and army choices through review", async ({ page }) => {

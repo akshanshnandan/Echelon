@@ -1,0 +1,394 @@
+/*
+ * Battle (M5): the one stylesheet for the Field Command battle screen and its after-action report.
+ * The battlefield fills the screen; a thin wooden top bar and a short command table frame it.
+ * Text buttons use the shared .parchment-button and small tactical controls use .brass-icon-button
+ * (command-ui.css). This file only lays them out and resets the legacy global button skin from
+ * field.css, which would otherwise paint a flat rectangle behind the paper.
+ */
+
+/* ---------- Shared resets ---------- */
+:is(.field-battle, .field-report) :is(button, a, summary).parchment-button,
+:is(.field-battle, .field-report) :is(button, a, summary).parchment-button:is(:hover, [aria-pressed="true"], :disabled) {
+  border: 0; border-radius: 0; background: none;
+}
+.field-battle button.brass-icon-button:not(:disabled):hover, .field-battle button.brass-icon-button[aria-pressed="true"] {
+  background: radial-gradient(circle at 35% 28%, #ffffff1f, transparent 55%), linear-gradient(180deg, #4a4339, #2a2723);
+}
+.field-battle summary.parchment-button { list-style: none; }
+.field-battle summary.parchment-button::-webkit-details-marker { display: none; }
+.field-battle details[open] > summary.parchment-button::after { border: 2px solid var(--command-burgundy); }
+.command-icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+/* ---------- Screen grid: top bar, battlefield, command table ---------- */
+.field-battle {
+  --battle-bar: 48px; --battle-deck: 148px;
+  height: 100dvh; display: grid; grid-template: var(--battle-bar) minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden; color: var(--command-paper-light); background: var(--command-ink);
+}
+.field-battle[data-clean] { grid-template-rows: minmax(0, 1fr); }
+.field-battle[data-clean] :is(.field-hud, .field-dock, .field-stage > aside, .field-notices, .battle-minimap-frame) { display: none; }
+.field-battle a { color: var(--command-brass-bright); }
+
+/* ---------- Top bar ---------- */
+.field-battle .field-hud {
+  position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: .75rem; height: var(--battle-bar); padding: 0 max(.7rem, env(safe-area-inset-right));
+  background: linear-gradient(180deg, #342b22, var(--command-panel) 60%, #211b16);
+  border-bottom: 2px solid var(--command-brass); box-shadow: inset 0 1px #d6b66e30, 0 3px 10px #0a0807b0;
+}
+.field-hud-left, .field-hud-right, .field-hud-centre { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.field-hud-right { justify-content: flex-end; }
+.field-hud-centre { gap: 1.1rem; }
+.field-battle .field-home-brand {
+  flex: none; padding: 0 .35rem; border: 0; background: none; color: var(--command-brass-bright);
+  font: 700 1.45rem/1 var(--font-display); letter-spacing: .025em;
+}
+.field-battle .field-home-brand:hover { color: var(--command-paper-light); background: none; }
+.field-hud .parchment-button-small { min-height: 34px; padding: .3rem .8rem; font-size: 1.12rem; }
+.field-hud .field-help { width: 34px; height: 34px; font: 700 1.15rem/1 var(--font-display); }
+.field-title { display: grid; min-width: 0; line-height: 1.15; text-align: center; }
+.field-title strong { overflow: hidden; color: var(--command-paper-light); font: 700 1.15rem/1.1 var(--font-display); white-space: nowrap; text-overflow: ellipsis; }
+.field-title small { color: #cdb98f; font-size: 12px; letter-spacing: .03em; }
+.field-clock { font-variant-numeric: tabular-nums; }
+.field-control { display: flex; align-items: center; gap: .65rem; color: #d9c7a0; }
+.field-control > small { font-size: 12px; white-space: nowrap; }
+.field-control b { color: var(--command-paper-light); }
+.field-control-race { display: flex; gap: .55rem; }
+.field-control-side { display: grid; gap: 2px; min-width: 5.4rem; font-size: 12px; font-variant-numeric: tabular-nums; }
+.field-control-side.blue { color: #a9c7df; }
+.field-control-side.red { color: #e3a493; }
+.field-battle progress { appearance: none; display: block; width: 100%; height: 6px; margin: 0; border: 1px solid #0a080780; background: #18130f; }
+.field-battle progress::-webkit-progress-bar { background: #18130f; }
+.field-battle progress::-webkit-progress-value { background: currentColor; }
+.field-battle progress::-moz-progress-bar { background: currentColor; }
+.field-hud select {
+  height: 34px; padding: 0 .35rem; border: 1px solid #8a6f48; border-radius: 0; color: var(--command-text);
+  background: var(--paper-texture) center / 256px 128px, var(--command-paper-weathered); font: 700 13px var(--font-body);
+}
+.field-hud select:hover { border-color: var(--command-brass-bright); }
+
+/* View menu: opens below the top bar. */
+.field-camera { position: relative; }
+.field-camera nav {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; display: grid; grid-template-columns: repeat(2, auto);
+  gap: .35rem; min-width: 14rem; padding: .55rem; background: var(--command-panel); border: 1px solid var(--command-brass);
+  box-shadow: 0 14px 30px #0a0807c0;
+}
+.field-camera nav .brass-icon-button { width: 100%; height: 34px; font: 700 1.2rem/1 var(--font-display); }
+.field-camera nav .parchment-button-small { min-height: 34px; font-size: .98rem; white-space: nowrap; }
+
+/* ---------- Battlefield stage and its overlays ---------- */
+.field-stage { position: relative; overflow: hidden; background: #1b1a15; }
+.field-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.field-stage canvas:focus { outline: none; }
+.field-battle canvas:focus-visible { outline: 2px solid var(--command-brass-bright); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .field-battle canvas { cursor: url("/cursors/select.png") 16 16, crosshair; }
+  .field-battle canvas[data-command="move"] { cursor: url("/cursors/move.png") 16 16, move; }
+  .field-battle canvas[data-command="target"] { cursor: url("/cursors/target.png") 16 16, crosshair; }
+}
+.field-stage > aside, .battle-minimap-frame { position: absolute; z-index: 2; }
+.field-lesson, .field-message, .field-log, .field-observation, .field-mixer {
+  padding: .5rem .65rem; color: var(--command-paper-light); background: #28221cf0; border: 1px solid var(--command-brass);
+  box-shadow: 0 6px 18px #0a0807a0;
+}
+.field-lesson { top: .6rem; left: .6rem; max-width: min(30rem, 70%); pointer-events: none; line-height: 1.35; }
+.field-lesson b { display: block; color: var(--command-brass-bright); font: 700 1.05rem var(--font-display); }
+.field-lesson button { margin: .35rem 0 0 .4rem; pointer-events: auto; }
+.field-message { bottom: .6rem; left: .6rem; max-width: min(30rem, 60%); }
+.field-observation { top: .6rem; right: .6rem; padding: 0; pointer-events: none; }
+.field-mixer { top: .6rem; right: .6rem; z-index: 5; display: grid; gap: .3rem; }
+.field-mixer label { display: flex; justify-content: space-between; gap: .5rem; text-transform: capitalize; }
+.field-log { top: .6rem; right: .6rem; z-index: 4; display: grid; gap: .15rem; max-width: min(24rem, 45vw); font-size: 13px; }
+.field-log b { color: var(--command-brass-bright); font: 700 1.05rem var(--font-display); }
+.field-show-hud { position: absolute; right: .6rem; bottom: .6rem; z-index: 3; }
+
+/* Battle menu: an antique dropdown under the Menu button. */
+.field-menu-panel {
+  top: .4rem; left: .6rem; z-index: 7; display: grid; gap: .35rem; width: 15rem; padding: .6rem;
+  background: var(--command-panel); border: 1px solid var(--command-brass); box-shadow: 0 16px 34px #0a0807c8;
+}
+.field-menu-panel .parchment-button { width: 100%; justify-content: flex-start; }
+.field-experimental-badge { margin: .2rem 0 0; padding: .35rem .45rem; color: #f0d79f; border: 1px solid #7d6849; font-size: 12px; letter-spacing: .04em; }
+
+/* Temporary battle notices: paper slips at the top of the field, never a permanent panel. */
+.field-notices { position: absolute; top: .6rem; left: 50%; z-index: 3; display: grid; justify-items: center; gap: .3rem;
+  width: min(30rem, 70%); transform: translateX(-50%); pointer-events: none; }
+.field-notices p {
+  margin: 0; padding: .3rem .85rem; color: var(--command-text); border-left: 4px solid var(--command-brass);
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--paper-texture) center / 256px 128px, var(--command-paper-light);
+  box-shadow: 0 4px 12px #0a0807a8; font: 700 1rem/1.2 var(--font-display); animation: battle-notice .25s ease-out;
+}
+.field-notices p[data-tone="good"] { border-left-color: #4f7a52; }
+.field-notices p[data-tone="bad"] { border-left-color: var(--command-burgundy); }
+@keyframes battle-notice { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Charge target picker. */
+.field-target-list {
+  left: 50%; bottom: .6rem; z-index: 3; display: flex; align-items: center; gap: .4rem; max-width: min(64vw, 60rem);
+  padding: .45rem; overflow-x: auto; transform: translateX(-50%); background: #28221cf2; border: 1px solid var(--command-brass);
+}
+.field-target-list strong { flex: none; margin: 0 .3rem; color: var(--command-brass-bright); font: 700 1rem var(--font-display); }
+.field-target-list button { flex: none; white-space: nowrap; }
+
+/* Minimap: a framed chart in the corner of the field, collapsible. */
+.battle-minimap-frame {
+  right: .6rem; bottom: .6rem; display: grid; width: 148px; padding: 5px 5px 0; background: linear-gradient(#3a3025, #241d17);
+  border: 1px solid var(--command-brass); box-shadow: inset 0 0 0 1px #0d0b09, 0 8px 20px #0a0807b8;
+}
+.battle-minimap-frame .field-minimap { display: block; width: 100%; max-width: none; padding: 0; border: 1px solid #6a5537; background: #292b2d; cursor: crosshair; }
+.battle-minimap-frame .field-minimap:hover { background: #292b2d; }
+.field-battle .battle-minimap-toggle {
+  min-height: 24px; padding: .1rem .4rem; border: 0; border-radius: 0; color: #e3cf9f; background: none;
+  font: 600 12px/1 var(--font-body); letter-spacing: .05em; text-transform: uppercase;
+}
+.field-battle .battle-minimap-toggle:hover { color: var(--command-paper-light); background: none; }
+.battle-minimap-frame[data-collapsed] { width: auto; padding: 0 2px; }
+
+/* ---------- Command table ---------- */
+.field-battle .field-dock {
+  display: flex; align-items: center; gap: .55rem; padding: .45rem max(.7rem, env(safe-area-inset-right));
+  background: linear-gradient(180deg, #2f271f, var(--command-panel) 30%, #1f1a15); border-top: 2px solid var(--command-brass);
+  box-shadow: inset 0 1px #d6b66e30, 0 -3px 10px #0a0807b0;
+}
+.field-dock > input { flex: 1; min-width: 7rem; accent-color: var(--command-brass-bright); }
+.field-battle .field-dock.battle-command-deck {
+  display: grid; grid-template-columns: clamp(15rem, 21vw, 27rem) minmax(0, 1fr); align-items: stretch;
+  height: var(--battle-deck); gap: .65rem; padding-block: .4rem;
+}
+
+/* Regiment inspection (left of the table). */
+.regiment-inspection {
+  display: grid; align-content: start; gap: .1rem .6rem; min-width: 0; padding: .4rem .55rem; color: var(--command-paper-light);
+  background: #1f1a15; border: 1px solid #6f5b3e; font-size: 12px; line-height: 1.25;
+}
+.regiment-inspection[data-army="red"] { border-color: #b96a57; }
+.regiment-inspection strong { color: var(--command-brass-bright); font: 700 1.1rem/1.1 var(--font-display); }
+.regiment-inspection small { color: #cdb98f; font-size: 12px; }
+.regiment-inspection span { font-size: 12px; }
+.regiment-inspection progress { height: 4px; color: #8abfde; }
+.battle-command-deck > .regiment-inspection { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-y: auto; scrollbar-color: var(--command-brass) #1f1a15; }
+.battle-command-deck > .regiment-inspection > :is(strong, small:first-of-type) { grid-column: 1 / -1; }
+.field-dock > .regiment-inspection { max-width: 26rem; }
+
+/* Orders and the roster. */
+.battle-roster-section { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .3rem; min-width: 0; min-height: 0; }
+.field-orderbar { display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; min-width: 0; }
+.field-orderbar .parchment-button-small { min-height: 34px; padding: .3rem .75rem; font-size: 1.12rem; white-space: nowrap; }
+.field-groups { display: flex; gap: .2rem; padding: 0 .35rem; border-inline: 1px solid #6f5b3e; }
+.field-groups .brass-icon-button { width: auto; min-width: 30px; height: 30px; padding: 0 .4rem; font: 700 1rem/1 var(--font-display); }
+.field-tactics { position: relative; }
+.field-tactics-menu {
+  position: absolute; left: 0; bottom: calc(100% + .4rem); z-index: 8; display: grid; gap: .3rem; min-width: 11rem; padding: .5rem;
+  background: var(--command-panel); border: 1px solid var(--command-brass); box-shadow: 0 -10px 26px #0a0807b8;
+}
+.field-tactics-menu .parchment-button { justify-content: flex-start; width: 100%; }
+.field-roster {
+  display: flex; align-items: stretch; gap: .35rem; min-height: 0; padding: 2px 2px 4px; overflow-x: auto; overflow-y: hidden;
+  scrollbar-color: var(--command-brass) #1f1a15; scrollbar-width: thin;
+}
+
+/* Regiment cards: portrait first, class icon, division and status chip on the portrait. */
+.field-roster .battle-regiment {
+  position: relative; flex: 0 0 6.6rem; display: flex; flex-direction: column; gap: 2px; width: 6.6rem; min-width: 0; height: 100%;
+  padding: 3px; overflow: hidden; color: var(--command-paper-light); text-align: left; white-space: nowrap;
+  background: linear-gradient(#3b3125, #2a231b); border: 1px solid #7d6849; border-radius: 2px;
+  box-shadow: inset 0 1px #e7d4ac22; transition: transform .12s ease-out, box-shadow .12s ease-out;
+}
+.field-roster .battle-regiment:is(:hover, [data-hovered]):not(:disabled) {
+  background: linear-gradient(#45392b, #2f271e); border-color: var(--command-brass-bright);
+}
+.field-roster .battle-regiment[aria-pressed="true"] {
+  background: linear-gradient(#5a3a2c, #3b281f); border-color: var(--command-brass-bright);
+  box-shadow: inset 0 0 0 2px var(--command-brass-bright), 0 0 12px #d6b66e55; transform: translateY(-2px);
+}
+.field-roster .battle-regiment:disabled { opacity: .45; filter: grayscale(.9); }
+.field-roster .battle-regiment[data-tone="danger"]:not(:disabled) { border-color: #c45c48; }
+.regiment-card-art { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; border: 1px solid #1a1511; }
+.regiment-card-art .regiment-portrait { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.regiment-card-class {
+  position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 18px; height: 18px; color: #f4e2b4;
+  background: #1f1a15d9; border: 1px solid var(--command-brass); border-radius: 50%;
+}
+.regiment-card-class .class-icon { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+.regiment-card-group {
+  position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 3px; color: var(--command-text); text-align: center;
+  background: var(--command-paper); border: 1px solid #6f5634; font: 700 11px/14px var(--font-body);
+}
+.regiment-card-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px;
+  font-style: normal; pointer-events: none;
+}
+.regiment-card-state {
+  min-width: 0; padding: 0 4px; overflow: hidden; color: #f2e5c6; text-overflow: ellipsis; border-left: 3px solid #9b8153;
+  background: #15110ee6; font: 700 9.5px/13px var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+}
+.regiment-card-strength { flex: none; padding: 0 4px; color: var(--command-paper-light); background: #15110ee6; font: 700 11px/13px var(--font-body); font-variant-numeric: tabular-nums; }
+.regiment-card-state[data-tone="moving"] { border-left-color: #7ea6c4; }
+.regiment-card-state[data-tone="engaged"] { border-left-color: #e0a14f; color: #ffd9a0; }
+.regiment-card-state[data-tone="warning"] { border-left-color: #e2c051; color: #f7e3a2; }
+.regiment-card-state[data-tone="danger"] { border-left-color: #d0533e; color: #ffc0b2; background: #4a1a14; }
+.regiment-card-state[data-tone="muted"] { border-left-color: #6d6558; color: #cfc6b4; }
+.battle-regiment .regiment-card-name { flex: none; overflow: hidden; font: 700 .95rem/1.1 var(--font-display); text-overflow: ellipsis; }
+.battle-regiment .regiment-card-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Fixed-height bar stack so every portrait in the row lines up, whichever bars a regiment has. */
+.battle-regiment .regiment-card-bars { flex: none; display: flex; flex-direction: column; gap: 1px; height: 15px; overflow: hidden; }
+.battle-regiment progress { flex: none; width: 100%; height: 3px; }
+.battle-regiment .regiment-fitness { color: #8fbf83; }
+.battle-regiment .regiment-morale { color: #d6b66e; }
+.battle-regiment .regiment-ammo { color: #a3b3bf; }
+.battle-regiment .regiment-reload { color: #8abfde; }
+.battle-regiment .regiment-card-detail { display: none; }
+.regiment-card-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Large armies: compact portrait cards, the name stays available to assistive technology. */
+.field-roster[data-size="25"] .battle-regiment { flex-basis: 3.7rem; width: 3.7rem; }
+.field-roster[data-size="25"] .regiment-card-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Narrow cards: the status chip collapses to its colour mark; the full status stays in the title and accessible name. */
+.field-roster[data-size="25"] .regiment-card-state { flex: none; width: 0; height: 13px; padding: 0; font-size: 0; border-left-width: 5px; }
+
+/* Short screens keep at least 78% of the height for the battlefield. */
+@media (max-height: 800px) {
+  .field-battle { --battle-bar: 44px; --battle-deck: 112px; }
+  .field-hud .parchment-button-small, .field-hud select, .field-orderbar .parchment-button-small { min-height: 30px; height: auto; }
+  .field-hud select { height: 30px; }
+  .field-hud .field-help { width: 30px; height: 30px; }
+  .field-battle .field-dock.battle-command-deck { padding-block: .3rem; }
+  .battle-roster-section { gap: .2rem; }
+  .field-groups .brass-icon-button { height: 28px; min-width: 28px; }
+  /* The table is too short for portrait cards: lay each card out sideways, portrait left, name and bars right. */
+  .field-roster .battle-regiment {
+    display: grid; grid-template: minmax(0, 1fr) auto / 2.9rem minmax(0, 1fr); gap: 2px 5px; flex-basis: 9rem; width: 9rem;
+  }
+  .field-roster .regiment-card-art { grid-area: 1 / 1 / 3 / 2; }
+  .field-roster .regiment-card-name { grid-area: 1 / 2; align-self: center; display: -webkit-box; font-size: .92rem; line-height: 1.05;
+    white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .field-roster .regiment-card-bars { grid-area: 2 / 2; }
+  .field-roster .regiment-card-class { width: 15px; height: 15px; }
+  .field-roster .regiment-card-class .class-icon { width: 10px; height: 10px; }
+  .field-roster .regiment-card-group { min-width: 13px; padding: 0 2px; font-size: 10px; line-height: 12px; }
+  .field-roster .regiment-card-state { flex: none; width: 0; height: 13px; padding: 0; font-size: 0; border-left-width: 5px; }
+  .field-roster[data-size="25"] .battle-regiment { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); flex-basis: 3.7rem; width: 3.7rem; }
+  .field-roster[data-size="25"] .regiment-card-art { grid-area: 1 / 1; }
+  .field-roster[data-size="25"] .regiment-card-bars { grid-area: 2 / 1; }
+  .battle-minimap-frame { width: 132px; }
+}
+
+@media (max-width: 1100px) {
+  .field-control-race { display: none; }
+  .field-battle .field-dock.battle-command-deck { grid-template-columns: 13rem minmax(0, 1fr); }
+  .battle-command-deck > .regiment-inspection { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .field-orderbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+  .field-orderbar > * { flex: none; }
+  /* The order bar scrolls sideways here, which would clip a dropdown: open order menus as a sheet above the table. */
+  .field-tactics[open] > .field-tactics-menu { position: fixed; left: .5rem; right: .5rem; bottom: calc(var(--battle-deck) + .4rem);
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); max-height: 45vh; overflow-y: auto; }
+}
+
+/* Phones: a two-row top bar, no inspection panel and a slightly shorter table. */
+@media (max-width: 620px) {
+  .field-battle { --battle-bar: 78px; --battle-deck: 130px; }
+  .field-battle .field-hud { grid-template: auto auto / auto minmax(0, 1fr); gap: .2rem .35rem; padding: .25rem .4rem; }
+  .field-hud-left { grid-area: 1 / 1; gap: .3rem; }
+  .field-hud-right { grid-area: 1 / 2; gap: .3rem; }
+  .field-hud-centre { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; gap: .5rem; }
+  .field-battle .field-home-brand { padding: 0 .1rem; font-size: 1.1rem; }
+  .field-hud .parchment-button-small { min-height: 32px; padding: .25rem .5rem; font-size: .95rem; }
+  .field-hud select { height: 32px; max-width: 3.6rem; }
+  .field-hud .field-help { width: 32px; height: 32px; }
+  .field-title { text-align: left; }
+  .field-title strong { font-size: .98rem; }
+  .field-battle .field-dock.battle-command-deck { grid-template-columns: minmax(0, 1fr); padding: .3rem .4rem; }
+  .battle-command-deck > .regiment-inspection { display: none; }
+  .field-roster .battle-regiment { flex-basis: 5.4rem; width: 5.4rem; }
+  .field-roster[data-size="25"] .battle-regiment, .field-roster[data-size="15"] .battle-regiment { flex-basis: 4rem; width: 4rem; }
+  .field-roster .regiment-card-state { flex: none; width: 0; height: 13px; padding: 0; font-size: 0; border-left-width: 5px; }
+  .battle-minimap-frame { width: 96px; }
+  .field-notices { width: calc(100% - 1.2rem); }
+  .field-notices p { font-size: .9rem; }
+  .field-target-list { left: .5rem; right: .5rem; max-width: none; transform: none; }
+  .field-lesson, .field-message { max-width: calc(100% - 1.2rem); }
+}
+@media (max-width: 380px) {
+  .field-hud select { display: none; }
+}
+/* Landscape phones: the short-screen sizes plus a single-row top bar. */
+@media (max-height: 460px) {
+  .field-battle { --battle-bar: 40px; --battle-deck: 104px; }
+  .field-battle .field-hud { grid-template: auto / minmax(0, 1fr) auto minmax(0, 1fr); padding-block: 0; }
+  .field-hud-left, .field-hud-right, .field-hud-centre { grid-area: auto; }
+  .field-control { display: none; }
+  .battle-command-deck > .regiment-inspection { display: none; }
+  .field-battle .field-dock.battle-command-deck { grid-template-columns: minmax(0, 1fr); }
+  .battle-minimap-frame { width: 104px; }
+}
+
+/* ---------- Dialogs opened from the battle ---------- */
+.field-exit-dialog { max-width: min(28rem, calc(100vw - 2rem)); }
+.field-exit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.2rem; }
+.battle-briefing-dialog { max-width: min(42rem, calc(100vw - 1.5rem)); }
+.battle-briefing-dialog h2 { margin-bottom: .35rem; }
+.battle-briefing-dialog h2:focus { outline: none; }
+.battle-briefing-dialog p { margin: .55rem 0; line-height: 1.4; }
+.briefing-plan { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; align-items: center; gap: .9rem; }
+.briefing-plan figure { margin: 0; font-size: .85rem; text-align: center; }
+.briefing-blue { color: #234c69; }
+.briefing-red { color: #792a24; }
+.briefing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-top: .8rem; }
+@media (max-width: 510px) {
+  .briefing-plan { display: block; }
+  .briefing-plan figure { float: right; width: 7.5rem; margin: 0 0 .25rem .6rem; }
+  .briefing-actions label { flex-basis: 100%; }
+}
+
+/* ---------- After-action report ---------- */
+.after-action { width: min(100% - 1.5rem, 62rem); }
+.after-action .after-action-banner { padding: 1.4rem 1rem 1.1rem; text-align: center; border: 3px double var(--command-brass);
+  background: radial-gradient(ellipse at 50% 0, #4a3b2a, var(--command-panel) 70%); }
+.after-action-banner h1 { margin: .15rem 0; font-size: clamp(3rem, 8vw, 5.5rem); letter-spacing: .02em; }
+.after-action[data-outcome="victory"] .after-action-banner h1 { color: var(--command-brass-bright); }
+.after-action[data-outcome="defeat"] .after-action-banner h1 { color: #d98c7b; }
+.after-action .after-action-banner .after-action-reason { max-width: 40rem; margin-inline: auto; color: var(--command-paper-light); font-size: 1.05rem; }
+.after-action .after-action-banner .after-action-meta { color: #bca883; font-size: 13px; letter-spacing: .04em; }
+.after-action-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1.1rem 0 1.3rem; }
+.after-action .field-summary { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.field-report-army { padding: 1rem 1.1rem; background: #241e18; border: 1px solid #6f5b3e; border-top: 3px solid var(--command-brass); }
+.field-report-army.blue { border-top-color: var(--command-friendly); }
+.field-report-army.red { border-top-color: var(--command-opposing); }
+.field-report-army h2 { margin: 0 0 .25rem; font-size: 1.6rem; }
+.after-action-survival { margin: 0 0 .5rem; color: #d7c5a0; }
+.after-action-survival b { color: var(--command-paper-light); font: 700 1.8rem/1 var(--font-display); }
+.field-personnel { display: flex; height: .45rem; margin: 0 0 .7rem; overflow: hidden; }
+.field-personnel span:nth-child(1) { background: #8fbf83; }
+.field-personnel span:nth-child(2) { background: #e2bd72; }
+.field-personnel span:nth-child(3) { background: #c8705c; }
+.field-summary dl { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem 1.2rem; margin: 0; }
+.field-summary dl div { display: flex; justify-content: space-between; gap: .5rem; padding: .15rem 0; border-bottom: 1px solid #6f5b3e55; }
+.field-summary dt { color: #cdb98f; }
+.field-summary dd { margin: 0; font-variant-numeric: tabular-nums; }
+.after-action-moments { margin-top: 1.1rem; padding: 1rem 1.1rem; color: var(--command-text);
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--paper-texture) center / 256px 128px, var(--command-paper); border: 1px solid #826841; }
+.field-paper .after-action-moments h2 { margin: 0 0 .4rem; color: var(--command-text); font-size: 1.5rem; }
+.after-action-moments ol { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.after-action-moments li { display: flex; gap: .7rem; padding-left: .5rem; border-left: 3px solid var(--command-brass); }
+.after-action-moments li[data-tone="good"] { border-left-color: #4f7a52; }
+.after-action-moments li[data-tone="bad"] { border-left-color: var(--command-burgundy); }
+.after-action-moments time { min-width: 2.6rem; color: var(--command-muted); font-variant-numeric: tabular-nums; }
+.after-action-more { margin: .45rem 0 0; color: var(--command-muted); font-size: 13px; }
+.after-action-records { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.1rem; }
+.after-action-records label { display: flex; flex: 1 1 18rem; align-items: center; gap: .5rem; }
+.after-action-records input { flex: 1; min-width: 0; }
+.after-action-ledger { margin-top: 1rem; }
+.after-action-ledger summary { padding: .5rem 0; color: var(--command-brass-bright); cursor: pointer; font: 700 1.15rem var(--font-display); }
+.after-action .field-table table { background: #241e18; }
+.after-action th img { display: inline-block; width: 2rem; height: 1.6rem; margin-right: .45rem; vertical-align: middle; object-fit: cover; }
+.field-rating { margin-top: 1.2rem; padding-top: .7rem; border-top: 1px solid var(--command-rule); }
+.field-rating fieldset { margin: 0 0 .3rem; padding: 0; border: 0; }
+.field-rating legend { margin-bottom: .35rem; color: var(--command-brass-bright); }
+.field-rating-choice { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .6rem; border: 1px solid var(--command-rule); cursor: pointer; }
+.field-rating-choice:has(:checked) { background: #3a3025; border-color: var(--command-brass-bright); }
+@media (max-width: 640px) {
+  .after-action .field-summary, .field-summary dl { grid-template-columns: 1fr; }
+  .field-report-army { padding: .75rem; }
+}

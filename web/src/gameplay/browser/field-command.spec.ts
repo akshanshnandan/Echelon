@@ -31,9 +31,13 @@ test.skip(!!process.env.FIELD_BASE_URL, "The production build intentionally disa
 
 test("local v5 preview exposes formation controls while the default battle remains v3", async ({ page }) => {
   await page.goto("/field-command.html?quick=1");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.locator(".field-menu-panel")).toBeVisible();
   await expect(page.locator(".field-experimental-badge")).toHaveCount(0);
   await page.goto("/field-command.html?quick=1&v2preview=1");
-  await expect(page.locator(".field-experimental-badge")).toHaveText("V2");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.locator(".field-experimental-badge")).toHaveText(/Experimental tactical rules/);
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
   await page.locator(".field-formation-controls summary").click();
@@ -181,7 +185,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Report" }).click();
   await expect(page.getByText("Thanks for rating this battle.")).toBeVisible();
-  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByRole("button", { name: "Change army" }).click();
   await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(replayFile);
   await expect(page.getByLabel("Replay position")).toBeVisible();
@@ -343,7 +347,7 @@ for (const version of ["v1", "v2"]) test(`opens a ${version} challenge and verif
   const file = await (await saved).path();
   const recording = JSON.parse(await readFile(file, "utf8"));
   expect(recording.version).toBe(`field-command-${version}`);
-  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByRole("button", { name: "Change army" }).click();
   await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();
@@ -494,7 +498,7 @@ test("recruits an asymmetric v3 army and verifies charge and withdrawal playback
   await expect(page.locator(".field-dock .regiment-inspection")).toContainText(/energy.*Charging/);
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Report" }).click();
-  await page.getByRole("button", { name: "Edit Army" }).click();
+  await page.getByRole("button", { name: "Change army" }).click();
   await page.getByText("Replay import", { exact: true }).click();
   await page.getByLabel("Open Replay").setInputFiles(file);
   await expect(page.getByLabel("Replay position")).toBeVisible();

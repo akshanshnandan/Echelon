@@ -24,7 +24,7 @@ export function BattleRating({ sent, onSent }: { sent: boolean; onSent: () => vo
             <input type="radio" name="field-battle-rating" checked={rating === value} value={value}
               aria-label={`Rate ${value} out of 5`} onChange={() => setRating(value)} />{value}
           </label>)}
-          <button disabled={!rating} onClick={() => void submit()}>{status === "sending" ? "Sending…" : "Send rating"}</button>
+          <button className="parchment-button parchment-button-small parchment-button-secondary" disabled={!rating} onClick={() => void submit()}>{status === "sending" ? "Sending…" : "Send rating"}</button>
         </div>
       </fieldset>
       <small>Optional. Sends your score and the gameplay category.</small>

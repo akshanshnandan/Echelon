@@ -77,7 +77,20 @@ All in `web/src/gameplay/recruitment.css`, scoped under `.muster`. Components ar
 | `.muster-review` | Order of battle: your army, the battlefield with victory and deployment notes, the enemy army, and exactly one Deploy Army button. |
 | `.muster-challenge-note` | A shared-challenge dispatch shown above every stage. |
 
-M4 removed `recruitment40b.css` and every recruitment rule from `player.css` (now 159 lines: field chart, battle and report only), and rewrote `battle-selection.css` to use the shared parchment buttons instead of its own button rules.
+M4 removed `recruitment40b.css` and every recruitment rule from `player.css`, and rewrote `battle-selection.css` to use the shared parchment buttons instead of its own button rules.
+
+### Battle HUD and after-action report
+
+All in `web/src/gameplay/battle.css`, scoped under `.field-battle` and `.field-report`. M5 deleted `battle40b.css`, cut `player.css` to its broad `:where()` defaults (11 lines) and cut `field.css` to page globals, paper panels, hints, tables and presets. Pure HUD logic (clock, regiment status, temporary notices, key moments, casualties, survival) is in `web/src/gameplay/battle-hud.ts`.
+
+| Class | What it is |
+| --- | --- |
+| `.field-hud` | Top bar, 48 px (44 px on short screens). Left: wordmark and Menu. Centre: battle name, clock and objective progress. Right: Help (brass icon), Play/Pause, speed, View. Experimental-rules notes live inside Menu, not on the bar. |
+| `.battle-command-deck` | Bottom table, 148 px (112 px under 800 px tall). Holds the regiment inspection, the order bar and the roster. The battlefield keeps at least 78% of the screen at 1920×1080 and 1280×720. |
+| `.battle-regiment` | Regiment card: portrait, class icon, division number, a status chip with tone (`data-tone`: moving, engaged, warning, danger, muted) and strength on the portrait, then name and fixed-height bars for fit men, morale, ammunition and (Commander) reload. Hover and selection use brass. Wide cards are portrait-shaped; on short screens they turn sideways (portrait left); at 25 regiments, and on phones, the status chip collapses to its colour mark. The full status is always in the card's title and accessible name. |
+| `.field-notices` | Temporary notices at the top of the field (`aria-live="polite"`). They replace the permanent dispatch panel; the full log stays under Menu → Log. |
+| `.battle-minimap-frame` | Brass-framed minimap at the lower right. Click to recentre; Hide map / Show map collapses it. |
+| `.after-action` | After-action report: outcome banner, Rematch / Change army / Watch Replay / Home, one ledger per army, key moments, downloads and share link, and the full regiment ledger folded under a disclosure. |
 
 **Simple and Commander Mode.** Read the preference with `useInterfaceMode()` from `web/src/interfaceMode.ts`. The mode controls presentation only. Simple Mode moves advanced controls into an accessible menu; it never removes them. Never pass the mode to the simulation, validators, replays or the multiplayer server.
 

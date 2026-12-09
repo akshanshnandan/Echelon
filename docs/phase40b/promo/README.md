@@ -142,6 +142,17 @@ The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The
 
 > Recruiting an army in Echelon is now a muster, not a form. Pick the battlefield, recruit regiments by card, see exactly why one is blocked, then review both armies and deploy. Real before/after screenshots. playechelon.org
 
+## M5 checkpoint: battle HUD
+
+- **File:** [echelon-m5-battle-hud.mp4](echelon-m5-battle-hud.mp4). 21.00 s, 1920 × 1080, 30 FPS, H.264 High (yuv420p), AAC LC stereo at 48 kHz.
+- **SHA-256:** `0d4287c0fa16990132be176e4b639b2b39503acb0d8ebe3716d8fc209ed660b0`
+- **Built by:** `ECHELON_BEFORE_AFTER=m5 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m5-battle-hud.mp4`
+- **Source frames:** before: `docs/phase40b/battle/before-m5/` (captured from the M4 commit); after: `docs/phase40b/battle/`, captured by `web/scripts/capture-phase40b-battle.mjs` from real quick battles on the dev server. The after-action report comes from a real 4v4 battle played to its end on a sped-up clock. No mock-ups.
+
+**X caption (234 characters)**
+
+> Echelon's battle screen is rebuilt: the field gets 82% of the screen, regiment cards show strength, morale and ammo at a glance, notices fade instead of piling up, and every battle ends with a real after-action report. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

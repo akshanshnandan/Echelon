@@ -8,6 +8,15 @@ import { version4, type UnitV4 } from "./rules-v4";
 import { version5, type UnitV5 } from "./rules-v5";
 import { factions, specialRegiments } from "./factions";
 import { Portrait } from "./PlayerManual";
+import { ClassIcon } from "./RecruitmentParts";
+import { unitClass } from "./recruitment";
+import { regimentState } from "./battle-hud";
+
+/** The regiment name the player sees, including V2 special regiments. */
+export function regimentName(unit: Unit, ruleset: FieldVersion) {
+  const special = ruleset === version5 ? (unit as UnitV5).special : null;
+  return special ? specialRegiments[special].name : (ruleset === version ? rulesV1 : rulesV2)[unit.kind].name;
+}
 
 export function observedRange(unit: Unit, size: Size, map: MapId | undefined, reading: UnitInspection) {
   const { minimumRange: minimum, maximumRange: maximum } = reading;
@@ -85,18 +94,28 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset, sim
   </div>;
 }
 
-export function BattleRegiment({ unit, index, active, frame, size, map, onPick, onInspect, ruleset, simple }: {
-  unit: Unit; index: number; active: boolean; frame: Frame; size: Size; map?: MapId;
+export function BattleRegiment({ unit, index, active, hovered, group, frame, size, map, onPick, onInspect, ruleset, simple }: {
+  unit: Unit; index: number; active: boolean; hovered?: boolean; group?: string; frame: Frame; size: Size; map?: MapId;
   onPick: (shift: boolean) => void; onInspect: (id?: number) => void; ruleset: FieldVersion; simple?: boolean;
 }) {
   const info = unitReading(unit, frame, size, map, ruleset);
+  const state = regimentState(unit, frame, info.reading.chargeActive ? "charging" : info.withdrawing ? "withdrawing" : info.reading.activity);
+  const kind = unitClass[unit.kind];
   return <button className="battle-regiment" disabled={!unit.alive} aria-pressed={active} data-routing={unit.routing || undefined}
+    data-hovered={hovered || undefined} data-tone={state.tone}
     onFocus={() => onInspect(unit.id)} onBlur={() => onInspect()} onMouseEnter={() => onInspect(unit.id)}
     onMouseLeave={() => onInspect()} onClick={event => onPick(event.shiftKey)}
-    title={`${info.spec.name} · ${info.spec.role} · ${unit.alive} fit · ${Math.round(unit.morale)} morale · ${unit.ammo} ammo · ${info.activity}`}>
-    <Portrait kind={unit.kind} /><span className="regiment-card-name">{index + 1}. {info.spec.name}</span><small className="regiment-card-count">{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} shots` : ""}`}</small>
-    <progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
+    title={`${info.spec.name} · ${info.spec.role} · ${unit.alive} fit · ${Math.round(unit.morale)} morale${info.spec.ammo ? ` · ${unit.ammo} shots` : ""} · ${state.label}${group ? ` · Division ${group}` : ""}`}>
+    <span className="regiment-card-art" aria-hidden="true"><Portrait kind={unit.kind} />
+      <i className="regiment-card-class" title={kind}><ClassIcon name={kind} /></i>
+      {group && <b className="regiment-card-group">{group}</b>}
+      <em className="regiment-card-overlay"><small className="regiment-card-state" data-tone={state.tone}>{state.label}</small>
+        <small className="regiment-card-strength">{unit.alive}</small></em></span>
+    <span className="regiment-card-name">{index + 1}. {info.spec.name}</span><small className="regiment-card-count">{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} shots` : ""}`}</small>
+    <span className="regiment-card-bars"><progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
     <progress className="regiment-morale" aria-label="Morale" value={info.reading.morale} max={info.spec.morale} />
+    {info.spec.ammo > 0 && <progress className="regiment-ammo" aria-label="Ammunition" value={unit.ammo} max={info.spec.ammo} />}
+    {!simple && info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}</span>
     {!simple && <>{info.charge && <small className="regiment-card-detail" title={info.charge}>{info.charge}</small>}
     {(ruleset === version4 || ruleset === version5) && <small className="regiment-card-detail">{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
       `${(unit as UnitV4).formation} formation`}</small>}
@@ -104,7 +123,6 @@ export function BattleRegiment({ unit, index, active, frame, size, map, onPick, 
     {ruleset === version5 && (unit as UnitV5).stance && <small className="regiment-card-detail">{(unit as UnitV5).stance} order</small>}
     {ruleset === version5 && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}</>}
     {info.withdrawing && <small className="regiment-card-detail">Withdrawing</small>}
-    {!simple && info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
     <span className="regiment-card-sr">{info.activity}</span>
   </button>;
 }

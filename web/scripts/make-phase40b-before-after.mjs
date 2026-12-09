@@ -54,6 +54,15 @@ const SETS = {
     closeTitle: "Muster your army",
     closeText: "Pick the field, recruit by card, review both armies, deploy",
   },
+  m5: {
+    pairs: [
+      ["Battle HUD", "docs/phase40b/battle/before-m5/battle-commander-15-1920.png", "docs/phase40b/battle/battle-commander-15-1920.png"],
+      ["Command table", "docs/phase40b/battle/before-m5/detail-command-table.png", "docs/phase40b/battle/detail-command-table.png"],
+      ["After the battle", "docs/phase40b/battle/battle-simple-15-1920.png", "docs/phase40b/battle/after-action-1440.png", "Battle", "Report"],
+    ],
+    closeTitle: "Command the field",
+    closeText: "Regiment cards, quiet notices, a real after-action report",
+  },
 };
 const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;
 export const PAIRS = SET.pairs;

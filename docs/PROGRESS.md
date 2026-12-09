@@ -10,12 +10,12 @@ Living status document for the player-first rebuild and grand strategy initiativ
 
 | # | Milestone | Status | Commit |
 | --- | --- | --- | --- |
-| M0 | Recover AI Overview WIP, stabilise tests, enable CI | Done (this checkpoint) | see Git log |
-| M1 | Promotional video review and two extra short videos | Done | see Git log |
-| M2 | Reference analysis, design system consolidation, navigation, homepage | Done | see Git log |
+| M0 | Recover AI Overview WIP, stabilise tests, enable CI | Done | `ff74986` |
+| M1 | Promotional video review and two extra short videos | Done | `63470f5` |
+| M2 | Reference analysis, design system consolidation, navigation, homepage | Done | `c88bdd7` |
 | M3 | Simple Mode and Commander Mode | Done | `03363d2` |
-| M4 | Recruitment and deployment | Done | see Git log |
-| M5 | Battle HUD and after-action report | Partly done in 40B (compact HUD) | |
+| M4 | Recruitment and deployment | Done | `b869de7` |
+| M5 | Battle HUD and after-action report | Done | see Git log |
 | M6 | Battlefield graphics, soldiers, benchmark | Partly done in 40B (terrain detailing) | |
 | M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | AI Overview done in M0 | |
 | M8 | Player-first usability review | Planned | |
@@ -130,3 +130,36 @@ Screenshots are in [phase40b/recruitment/](phase40b/recruitment/), with the M3 s
 **Known limitations**
 - Battlefield previews still draw terrain as clean ellipses; richer, irregular terrain is M6 work and must stay inside the authoritative shapes.
 - Unit portraits are shared per regiment type; faction-specific uniforms are not drawn yet.
+
+## M5 · Battle HUD and after-action report
+
+Screenshots and measurements: [phase40b/battle/README.md](phase40b/battle/README.md). The M4 state is kept in `phase40b/battle/before-m5/`. Regenerate with `node web/scripts/capture-phase40b-battle.mjs` against a Vite dev server.
+
+**Done**
+- **Top bar (50 px):** three groups. Left: the Echelon wordmark (home) and Menu. Centre: battlefield name, clock or Paused, the objective and both sides' hold timers. Right: help, Play/Pause, speed and View. The V2 rules badge and other developer flags are gone from the bar.
+- **Command table (148 px at 1080p):** the battlefield keeps 82% of a 1920×1080 screen and 78% of 1280×720. The selected regiment panel is on the left; the order deck and regiment cards are on the right.
+- **Regiment cards:** portrait, class icon, group number, a state chip (Holding, Moving, Firing, Charging, Routing and so on, colour-coded), strength, and fixed-height bars for fitness, morale and ammunition (plus reload in Commander Mode). The selected card has a brass frame. Cards stay one height whatever the regiment type. At 25v25 the cards narrow and the state chip becomes a coloured mark; on screens 800 px tall or less the cards switch to a horizontal layout.
+- **Groups:** All plus one button per division, inline with the order deck.
+- **Minimap:** antique frame, click to recentre, **Hide map** / **Show map**.
+- **Notices:** short battle notices (a regiment routing, the objective changing hands) appear briefly over the field in a polite live region and then fade. The full dispatch log moved to **Menu → Log**.
+- **After-action report:** Victory / Defeat / Draw banner with the reason and battle length; Rematch, Change army, Watch Replay and Home; a ledger for each army (started, killed, wounded, fit survivors, enemy losses, regiments routed and destroyed, objective time); key moments from the battle (routs, destroyed regiments, the result); downloads and challenge sharing; the full regiment-by-regiment table under **Full regiment ledger**.
+- **Fixes:** the Commander panel no longer overflows the page; the report's Home link was unreadable (ink on dark wood) because a `.field-paper a` rule outranked the parchment button. The rating button is now a parchment button.
+- **No rule changes.** The HUD reads simulation state only; commands, replays and the engine are untouched.
+- **CSS consolidation:** `battle40b.css` deleted. One route stylesheet, `gameplay/battle.css`, owns the HUD and the report; `field.css` and `player.css` lost the rules it replaces (`player.css` is now 11 lines).
+- **Tests:**
+  - New `battle-hud.test.ts` (9): clock formatting, the most urgent regiment state, moving versus holding, notices worded from the player's side and limited to recent events, key moments (opening, decisive events, outcome, capped for long battles), and casualty and survival sums.
+  - `field-command.spec.ts` updated for the Menu log, the report's Change army action and the new labels.
+  - `phase40.spec.ts` "terrain detail is stable" now compares the canvas pixels (`toDataURL`) instead of an element screenshot. The old comparison failed every run because the shadow of the Dismiss parchment button overlapping the canvas antialiases differently between page loads. Terrain detail itself was unchanged.
+- **Video:** [echelon-m5-battle-hud.mp4](phase40b/promo/echelon-m5-battle-hud.mp4) (21.0 s, 1080p, H.264/AAC), built from the real before/after captures. Caption and provenance are in [promo/README.md](phase40b/promo/README.md).
+
+**Verification**
+- `tsc` clean. Vitest 159/159 (32 files). pytest 194 passed, 1 skipped.
+- Production build, unified preview build and online build all succeed.
+- Production e2e: 35 passed, 13 skipped (unified-only or opt-in). Unified preview e2e (`phase40`, `unified-preview`, `interface-mode`): 15/15.
+- Legacy suite against the production build: `field-integration` 3/3; `playwright.field.config.ts` 14 passed, 2 skipped. Legacy dev-server checks: 2/2.
+
+**Known limitations**
+- At 1280×720 the Commander regiment panel scrolls inside its slot.
+- The dark margins beside the battlefield at 1920×1080 and above and below it on portrait phones are still empty (M6).
+- Soldiers are still small rectangles and woods still sit in visible ovals (M6).
+- The multiplayer battle screen has its own HUD and does not read the interface mode (M7).
