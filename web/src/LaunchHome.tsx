@@ -5,6 +5,7 @@ import { FieldBook } from "./gameplay/PlayerManual";
 import { track } from "./analytics";
 import { Crest, OrnamentRule } from "./imperial/Crest";
 import { CommandTable, CrimsonDrape } from "./imperial/Scenery";
+import { currentHero } from "./imperial/heroArt";
 import { ImperialHeader } from "./imperial/ImperialHeader";
 import { EngravedIconButton, ImperialButton, ImperialDialog, ParchmentButton } from "./imperial/components";
 import { customBattleHref, fieldTrainingHref, imperialHref, isUnifiedPreview, quickBattleHref } from "./imperial/routes";
@@ -24,6 +25,7 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
   const [signupBusy, setSignupBusy] = useState(false);
   const v2Routes = isUnifiedPreview();
   const close = () => setPanel(undefined);
+  const [hero] = useState(() => currentHero());
 
   async function signup(event: React.FormEvent) {
     event.preventDefault();
@@ -61,15 +63,15 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
     };
   }
 
-  return <div className="imp-home">
+  return <div className="imp-home" data-hero={hero.id}>
     <div className="imp-home__art" aria-hidden="true">
       <picture>
-        <source media="(max-width: 700px) and (orientation: portrait)" srcSet="/imperial/hero-wagram-portrait.webp" />
-        <img src="/imperial/hero-wagram-1920.webp" srcSet="/imperial/hero-wagram-1280.webp 1280w, /imperial/hero-wagram-1920.webp 1920w"
+        <source media="(max-width: 700px) and (orientation: portrait)" srcSet={hero.portrait} />
+        <img src={hero.src1920} srcSet={`${hero.src1280} 1280w, ${hero.src1920} 1920w`}
           sizes="100vw" width={1920} height={1080} alt="" decoding="async" fetchPriority="high" />
       </picture>
-      <CrimsonDrape className="imp-home__drape" />
-      <CommandTable className="imp-home__table" />
+      {!hero.bakedDrape && <CrimsonDrape className="imp-home__drape" />}
+      {!hero.bakedTable && <CommandTable className="imp-home__table" />}
     </div>
 
     <ImperialHeader variant="home" controls={<EngravedIconButton icon="manual" label="Field Manual" onClick={() => setPanel("manual")} />} />
@@ -86,7 +88,7 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
         <ParchmentButton icon="regiments" href={imperialHref("multiplayer")} onClick={() => void track("multiplayer_interest")}>Multiplayer</ParchmentButton>
         <ParchmentButton icon="laurel" href={imperialHref("arena", v2Routes)}
           onClick={v2Routes ? () => void track("arena_interest") : inApp(() => { void track("arena_interest"); onArena(); })}>AI Arena</ParchmentButton>
-        <ParchmentButton icon="scroll" href={imperialHref("replays")} onClick={inApp(onReplays)}>Replays</ParchmentButton>
+        <ParchmentButton icon="clapper" href={imperialHref("replays")} onClick={inApp(onReplays)}>Replays</ParchmentButton>
         <ParchmentButton icon="cog" href={imperialHref("settings")} onClick={inApp(onSettings)}>Settings</ParchmentButton>
       </nav>
       {notice && <div className="imp-home__notice">{notice}</div>}
@@ -126,7 +128,7 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
     <ImperialDialog open={panel === "about"} onClose={close} title="About Echelon">
       <p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p>
       <p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p>
-      <p>The homepage painting is Horace Vernet's <i>Napoleon at Wagram</i> (1836, public domain), used as concept art, not gameplay.</p>
+      <p>{hero.credit}</p>
       <p>Echelon is open source. <a className="imp-link" href={github} target="_blank" rel="noreferrer">Source code on GitHub</a> · <a className="imp-link" href={`${github}/blob/main/docs/phase38c/SDK.md`} target="_blank" rel="noreferrer">Developer guide for AI generals</a></p>
     </ImperialDialog>
 

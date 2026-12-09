@@ -10,6 +10,16 @@ The large originals are not committed. `web/scripts/build-imperial-art.py` crops
 ("golden hour") and web-optimises them (WebP) into this folder; run it with the originals in
 `<source>/paintings/originals/` (see the script docstring).
 
+## Homepage hero (default): owner-supplied concept art
+
+`hero/owner-1920.webp`, `hero/owner-1280.webp` and `hero/owner-portrait.webp` are the default homepage
+painting (`web/src/imperial/heroArt.ts`, `DEFAULT_HERO = "owner"`). They come from the homepage concept art
+the project owner supplied and approved. Every piece of UI baked into that image (logo, menu, header bar)
+was removed, and the page draws real HTML components on top. See
+[`hero/PROVENANCE-owner.md`](hero/PROVENANCE-owner.md) for the full processing log
+(`web/scripts/build-hero-owner.py`). The About dialog labels it as concept art, not gameplay. The Vernet
+painting below is the alternate (`/?hero=wagram`).
+
 ## Paintings (public domain)
 
 | Output | Source painting | Artist (died) | Date | Treatment | Commons |

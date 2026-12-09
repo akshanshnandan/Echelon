@@ -27,19 +27,36 @@ export function CrimsonDrape({ className }: { className?: string }) {
     <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}f)`} />
     <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}d)`} />
     <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}s)`} />
-    {/* Gold galloon along the leading edge, then the fringe. */}
+    {/* Soft highlights on the crest of each fold give the velvet its weight. */}
+    <g fill="none" strokeLinecap="round">
+      {[14, 30, 47, 66, 83, 101, 117].map((x, index) => <path key={x}
+        d={`M${x} 0c${index % 2 ? -3 : 3} 160 ${index % 2 ? 5 : -4} 330 ${index % 2 ? 1 : 3} 520s${index % 2 ? -6 : 6} 300 ${index % 2 ? 2 : -2} 480`}
+        stroke="#c2412f" strokeOpacity={index % 3 ? .16 : .24} strokeWidth={index % 2 ? 5 : 8} />)}
+      {[22, 56, 92, 124].map(x => <path key={x} d={`M${x} 0c2 170-3 340 1 520s-4 300 0 480`} stroke="#1c0504" strokeOpacity=".45" strokeWidth="6" />)}
+    </g>
+    {/* Gold galloon along the leading edge, then the bullion fringe. */}
     <path d="M132 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke={`url(#${id}g)`} strokeWidth="5" />
-    <path d="M136 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke="#e7c77d" strokeWidth="7"
-      strokeDasharray="1.4 2.6" opacity=".8" />
+    <path d="M138 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke="#3a2408" strokeWidth="12"
+      strokeDasharray="2 2" opacity=".55" />
+    <path d="M138 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke={`url(#${id}g)`} strokeWidth="11"
+      strokeDasharray="1.6 2.4" />
+    <path d="M137 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke="#f6dfa0" strokeWidth="2" opacity=".6" />
+    {/* Heavy pelmet across the top with a gold border. */}
+    <path d="M0 0h160v70c-20 14-44 18-80 18S16 84 0 74z" fill={`url(#${id}f)`} />
+    <path d="M0 0h160v70c-20 14-44 18-80 18S16 84 0 74z" fill={`url(#${id}s)`} opacity=".8" />
+    <path d="M0 74c16 10 44 14 80 14s60-4 80-18" fill="none" stroke={`url(#${id}g)`} strokeWidth="5" />
+    <path d="M0 80c16 10 44 14 80 14s60-4 80-18" fill="none" stroke="#e7c77d" strokeWidth="8" strokeDasharray="1.4 2.2" opacity=".85" />
     {/* Tie-back cord and tassel. */}
-    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke={`url(#${id}g)`} strokeWidth="5" strokeLinecap="round" />
-    <path d="M0 606c40 18 80 22 112 8" fill="none" stroke="#3b2a12" strokeWidth="1.2" strokeDasharray="3 4" opacity=".7" />
+    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke="#2a1a08" strokeWidth="9" strokeLinecap="round" opacity=".6" />
+    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke={`url(#${id}g)`} strokeWidth="7" strokeLinecap="round" />
+    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke="#3b2a12" strokeWidth="7" strokeDasharray="2 5" opacity=".55" />
     <g transform="translate(110 612)">
-      <circle r="9" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth="1" />
-      <path d="M-7 8h14l4 16H-11z" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth=".8" />
-      <path d="M-12 24h24l5 74h-34z" fill={`url(#${id}g)`} />
-      <path d="M-10 26v70M-6 26v72M-2 26v72M2 26v72M6 26v72M10 26v70" stroke="#6b4b1f" strokeWidth="1" opacity=".7" />
-      <path d="M-14 28h28" stroke="#f3dc9f" strokeWidth="2" />
+      <circle r="12" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth="1" />
+      <path d="M-9 10h18l5 20H-14z" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth=".8" />
+      <path d="M-16 30h32l7 104h-46z" fill={`url(#${id}g)`} />
+      <path d="M-14 33v98M-9 33v100M-4 33v100M1 33v100M6 33v100M11 33v100M15 33v98" stroke="#6b4b1f" strokeWidth="1.2" opacity=".75" />
+      <path d="M-18 34h36M-17 44h34" stroke="#f3dc9f" strokeWidth="2.2" />
+      <path d="M-23 134h46" stroke="#4a3412" strokeWidth="2" opacity=".7" />
     </g>
   </svg>;
 }
@@ -55,6 +72,9 @@ export function CommandTable({ className }: { className?: string }) {
         <path d="M0 6c90-4 170 5 260 1s120-3 160 0M0 18c120 4 200-5 300 0s90 3 120-1M0 31c70-3 150 4 230 0s130 2 190-2"
           fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="1.1" />
         <path d="M0 12c90-3 180 4 270 0s110-2 150 1" fill="none" stroke="#a06a3c" strokeOpacity=".14" strokeWidth="1" />
+      </pattern>
+      <pattern id={`${id}wood`} width="512" height="512" patternUnits="userSpaceOnUse" patternTransform="scale(1 .5) skewY(3)">
+        <image href="/imperial/textures/dark-wood.webp" width="512" height="512" />
       </pattern>
       <pattern id={`${id}paper`} width="512" height="512" patternUnits="userSpaceOnUse">
         <image href="/imperial/textures/parchment.webp" width="512" height="512" />
@@ -78,9 +98,17 @@ export function CommandTable({ className }: { className?: string }) {
     </defs>
     {/* Table top seen in perspective, with its front edge. */}
     <g mask={`url(#${id}fade)`}>
-      <path d="M0 120L1000 178V260H0z" fill={`url(#${id}w)`} />
-      <path d="M0 120L1000 178V260H0z" fill={`url(#${id}grain)`} />
-      <path d="M0 120L1000 178" stroke="#a37744" strokeOpacity=".45" strokeWidth="1.5" />
+      <path d="M0 120L1000 178V236H0z" fill={`url(#${id}wood)`} />
+      <path d="M0 120L1000 178V236H0z" fill={`url(#${id}w)`} opacity=".72" />
+      <path d="M0 120L1000 178V236H0z" fill={`url(#${id}grain)`} />
+      {/* Polished highlight raking across the top, then the bevelled front edge and apron. */}
+      <path d="M0 132L1000 188" stroke="#d9a76a" strokeOpacity=".18" strokeWidth="10" />
+      <path d="M0 120L1000 178" stroke="#c79a5c" strokeOpacity=".55" strokeWidth="1.6" />
+      <path d="M0 236H1000V244H0z" fill="#7a4f2c" />
+      <path d="M0 236H1000" stroke="#e0b67a" strokeOpacity=".6" strokeWidth="1.4" />
+      <path d="M0 244H1000V260H0z" fill={`url(#${id}wood)`} />
+      <path d="M0 244H1000V260H0z" fill="#0b0603" opacity=".6" />
+      <path d="M0 247H1000" stroke="#c8a05c" strokeOpacity=".5" strokeWidth="1.5" />
     </g>
     {/* Campaign map. */}
     <g transform="translate(250 96) rotate(3)">
@@ -95,12 +123,22 @@ export function CommandTable({ className }: { className?: string }) {
         <ellipse cx="330" cy="74" rx="18" ry="6" strokeWidth="1" />
         <path d="M420 120c20-10 40-30 70-34" strokeWidth="3" stroke="#3f5a6a" strokeOpacity=".4" />
       </g>
-      <g opacity=".7">
-        <rect x="180" y="96" width="22" height="7" fill="#701d18" transform="rotate(-8 191 99)" />
-        <rect x="212" y="88" width="22" height="7" fill="#701d18" transform="rotate(-8 223 91)" />
-        <rect x="372" y="48" width="22" height="7" fill="#26365f" transform="rotate(4 383 51)" />
-        <rect x="404" y="58" width="22" height="7" fill="#26365f" transform="rotate(4 415 61)" />
-        <path d="M262 84l18-6M266 92l18-6" stroke="#701d18" strokeWidth="2" />
+      {/* Painted wooden regiment blocks standing on the map (top face, front face, shadow). */}
+      {([[180, 96, "#8a2a20", "#4e130e"], [214, 86, "#8a2a20", "#4e130e"], [246, 100, "#8a2a20", "#4e130e"],
+        [372, 46, "#344a7a", "#1b2745"], [406, 58, "#344a7a", "#1b2745"]] as const).map(([x, y, top, side]) =>
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <ellipse cx="14" cy="14" rx="17" ry="4" fill="#000" opacity=".35" />
+          <path d="M0 4h26v8H0z" fill={side} />
+          <path d="M2 0h26l-2 4H0z" fill={top} />
+          <path d="M2 0h26" stroke="#f0c890" strokeOpacity=".5" strokeWidth=".8" />
+        </g>)}
+      <path d="M262 84l18-6M266 92l18-6" stroke="#701d18" strokeWidth="2" opacity=".7" />
+      {/* Brass map weight holding the far corner. */}
+      <g transform="translate(520 10)">
+        <ellipse cx="0" cy="14" rx="16" ry="5" fill="#000" opacity=".4" />
+        <path d="M-12 0h24v12h-24z" fill={`url(#${id}brass)`} />
+        <ellipse cx="0" cy="0" rx="12" ry="4" fill="#f0d48e" />
+        <ellipse cx="0" cy="12" rx="12" ry="4" fill="#7a5622" />
       </g>
       {/* Compass rose. */}
       <g transform="translate(488 40)" fill="#5a3d22" opacity=".6">

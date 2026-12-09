@@ -6,7 +6,7 @@ import type { ReactElement, SVGProps } from "react";
 
 export type IconName =
   | "sabres" | "book" | "regiments" | "laurel" | "scroll" | "cog" | "telescope" | "manual"
-  | "horn" | "horn-off" | "close" | "chevron" | "map" | "flag" | "seal" | "home";
+  | "horn" | "horn-off" | "close" | "chevron" | "map" | "flag" | "seal" | "home" | "clapper";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -17,7 +17,7 @@ function leaves(side: 1 | -1) {
     const left = 12 + 8.2 * Math.cos(angle), y = 12.6 - 8.2 * Math.sin(angle);
     const x = side === 1 ? left : 24 - left;
     const rotation = side * (180 - degrees);
-    return <ellipse key={`${side}${index}`} cx={x.toFixed(2)} cy={y.toFixed(2)} rx="1.15" ry="2.35"
+    return <ellipse key={`${side}${index}`} cx={x.toFixed(2)} cy={y.toFixed(2)} rx="1.45" ry="2.7"
       transform={`rotate(${rotation} ${x.toFixed(2)} ${y.toFixed(2)})`} fill="currentColor" />;
   });
 }
@@ -57,10 +57,19 @@ const drawings: Record<IconName, ReactElement> = {
     <path d="M6.6 19.6c0-3.9 2.3-6.4 5.4-6.4s5.4 2.5 5.4 6.4z" fill="currentColor" />
   </>,
   laurel: <>
+    {/* Victor's cup inside an open laurel wreath. */}
     {leaves(1)}{leaves(-1)}
-    <path d="M9 5.6h6v2.6a3 3 0 0 1-6 0z" fill="currentColor" />
-    <path d="M12 11.2v3.2M9.6 15.2h4.8" {...stroke} />
-    <path d="M9 6.4H7.6a1.6 1.6 0 0 0 1.6 2.4M15 6.4h1.4a1.6 1.6 0 0 1-1.6 2.4" {...stroke} strokeWidth="1.1" />
+    <path d="M8.3 4.6h7.4v3.6a3.7 3.7 0 0 1-7.4 0z" fill="currentColor" />
+    <path d="M8.3 5.6H6.6a2 2 0 0 0 2.2 3.2M15.7 5.6h1.7a2 2 0 0 1-2.2 3.2" {...stroke} strokeWidth="1.3" />
+    <path d="M11 11.6h2l.5 2.8h-3z" fill="currentColor" />
+    <path d="M8.8 14.6h6.4v1.9H8.8z" fill="currentColor" />
+  </>,
+  clapper: <>
+    {/* Film clapperboard: the replay archive. */}
+    <path d="M3 9.6h18v9.8a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 19.4z" fill="currentColor" />
+    <path d="M2.6 8.2L19.9 3.6l.8 3-17.3 4.6z" fill="currentColor" />
+    <path d="M6.4 6.9l2.4 2.2M10.6 5.8l2.4 2.2M14.8 4.7l2.4 2.2" stroke="var(--icon-cutout, #d8bc88)" strokeWidth="1.3" strokeLinecap="round" />
+    <path d="M10.2 12.4l4.8 2.8-4.8 2.8z" fill="var(--icon-cutout, #d8bc88)" />
   </>,
   scroll: <>
     <path d="M6.4 4.4h11.2a2.2 2.2 0 0 1 0 4.4H17v8.8a2.2 2.2 0 0 1-2.2 2.2H4.6a2.2 2.2 0 0 1 0-4.4h1.8z" fill="currentColor" />

@@ -24,7 +24,7 @@ export function SettingsPage({ analytics, onPrivacy }: { analytics: AnalyticsSet
     { id: "sound", label: "Sound" },
     { id: "privacy", label: "Privacy" },
   ];
-  return <div className="imp-page imp-settings" style={{ "--page-art": "url(/imperial/hero-wagram-1280.webp)" } as CSSProperties}>
+  return <div className="imp-page imp-settings" style={{ "--page-art": "url(/imperial/campaign-borodino-1920.webp)" } as CSSProperties}>
     <main className="imp-page__main">
       <PageHeading title="Settings">
         <p>Preferences are kept in this browser. They never change how a battle is decided.</p>

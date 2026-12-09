@@ -112,7 +112,7 @@
 .imp-header {
   position: relative; z-index: 30;
   display: flex; align-items: stretch; gap: clamp(12px, 2vw, 32px);
-  min-height: 58px; padding: 0 clamp(12px, 2vw, 28px);
+  min-height: 76px; padding: 0 clamp(12px, 2vw, 32px);
   background: var(--texture-wood) 0 0 / 512px, linear-gradient(180deg, #2b1c13, #150d08);
   color: var(--command-paper-light);
   box-shadow: inset 0 1px 0 #c8a05c2e, inset 0 -1px 0 #000, 0 2px 0 #8d6c37, 0 3px 0 #2a1a0d, 0 12px 26px #000000a8;
@@ -123,7 +123,7 @@
   color: var(--command-gold); text-decoration: none; align-self: center;
 }
 .imp-wordmark__text {
-  font: 700 23px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase;
+  font: 700 30px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase;
   background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 1px 0 #000);
 }
@@ -139,25 +139,25 @@
   content: ""; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: #c8a05c33;
 }
 .imp-header__nav a {
-  position: relative; display: flex; align-items: center; padding: 0 clamp(10px, 1.1vw, 20px);
-  color: #e6d0a1; font: 600 15.5px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase;
-  text-decoration: none; white-space: nowrap; text-shadow: 0 1px 0 #000;
+  position: relative; display: flex; align-items: center; margin: 12px 0; padding: 0 clamp(10px, 1.05vw, 20px);
+  color: #ecd8ac; font: 500 20px/1 var(--font-body); letter-spacing: .02em;
+  text-decoration: none; white-space: nowrap; text-shadow: 0 1px 0 #000, 0 0 6px #000a;
   transition: color .14s ease-out;
 }
 .imp-header__nav a:hover { color: #fff1c9; }
 .imp-header__nav a:hover::after {
-  content: ""; position: absolute; left: 28%; right: 28%; bottom: 11px; height: 1px; background: var(--command-brass);
+  content: ""; position: absolute; left: 24%; right: 24%; bottom: 7px; height: 1px; background: var(--command-brass);
 }
 .imp-header__nav a[aria-current="page"] {
   color: var(--command-gold-light);
   background: var(--texture-crimson) center / 320px, linear-gradient(180deg, #7d211b, #4d130f);
-  box-shadow: inset 1px 0 0 #c8a05c99, inset -1px 0 0 #c8a05c99, inset 0 -3px 0 var(--command-brass), inset 0 0 14px #1a0504a0;
+  box-shadow: inset 0 0 0 1px #c8a05cb0, inset 0 0 0 2px #2a0705, inset 0 0 14px #1a0504a0, 0 2px 6px #000a;
 }
 .imp-header__nav a:focus-visible { outline: 2px solid var(--command-gold-light); outline-offset: -4px; }
 .imp-header__controls { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 .imp-header__menu-toggle { display: none; }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .imp-header--interior .imp-header__menu-toggle {
     display: inline-flex; align-items: center; gap: 8px; align-self: center; order: 3; min-height: 42px; padding: 0 14px;
     border: 1px solid #a68143; border-radius: 3px; background: #1a100a; color: var(--command-gold-light);
@@ -177,11 +177,12 @@
   .imp-header[data-menu-open] .imp-header__nav { display: block; }
   .imp-header__nav ul { flex-direction: column; width: 100%; padding: 6px 0; }
   .imp-header__nav li + li::before { display: none; }
-  .imp-header__nav a { min-height: 48px; padding: 0 24px; }
+  .imp-header__nav a { min-height: 48px; margin: 0; padding: 0 24px; }
   .imp-header__nav a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--command-brass), inset 0 0 14px #1a0504a0; }
 }
 @media (max-width: 460px) {
-  .imp-wordmark__text { font-size: 18px; letter-spacing: .1em; }
+  .imp-header { min-height: 64px; }
+  .imp-wordmark__text { font-size: 22px; letter-spacing: .08em; }
   .imp-header__menu-toggle span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* Pages with header controls (recruitment) keep the crest only so the controls and menu stay on screen. */
   .imp-header--interior:has(.imp-header__controls > *) .imp-wordmark__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -419,7 +420,7 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
     linear-gradient(0deg, #0b0604 0%, #0b0604b3 12%, transparent 34%),
     linear-gradient(180deg, #0b0604cc 0%, transparent 16%);
 }
-.imp-home__drape { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(56px, 6.2vw, 128px); height: 100%; filter: drop-shadow(8px 0 14px #000c); }
+.imp-home__drape { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(72px, 8vw, 168px); height: 100%; filter: drop-shadow(10px 0 18px #000d); }
 .imp-home__table { position: absolute; z-index: 1; left: 0; bottom: 0; width: min(58vw, 1100px); height: auto; pointer-events: none; filter: drop-shadow(0 -6px 18px #000a); }
 .imp-home .imp-header { grid-row: 1; }
 .imp-home__main {
@@ -427,7 +428,7 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   padding: clamp(1rem, 3.2vh, 2.6rem) 0 clamp(7rem, 20vh, 13rem) clamp(4.5rem, 8.6vw, 10.5rem);
 }
 .imp-home__brand { display: grid; justify-items: center; width: clamp(19rem, 25vw, 29rem); margin-bottom: clamp(1rem, 3vh, 2rem); }
-.imp-home__crest { width: clamp(4.5rem, 6.4vw, 7.5rem); height: auto; margin-bottom: -.3rem; filter: drop-shadow(0 6px 10px #000c); }
+.imp-home__crest { width: clamp(4.5rem, 6.4vw, 7.5rem); height: auto; margin-bottom: clamp(.3rem, .9vh, .6rem); filter: drop-shadow(0 6px 10px #000c); }
 .imp-logo {
   margin: 0; font: 700 clamp(3.4rem, 5.6vw, 6.6rem)/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase;
   background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -444,7 +445,7 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   max-width: 40rem; padding: .4rem clamp(1rem, 2vw, 2rem) .6rem;
 }
 .imp-home__links :is(a, button) {
-  min-height: 2rem; padding: .2rem .1rem; border: 0; background: none; color: #d9c39acc; cursor: pointer;
+  display: inline-flex; align-items: center; min-height: 2rem; margin: 0; padding: .2rem .1rem; border: 0; background: none; color: #d9c39acc; cursor: pointer;
   font: 400 1rem/1.2 var(--font-body); text-decoration: none; text-shadow: 0 1px 2px #000;
 }
 .imp-home__links :is(a, button):hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
@@ -458,8 +459,8 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 
 /* Play choice */
 .imp-play-choice { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
-.imp-play-choice li { display: grid; grid-template-columns: minmax(13rem, 15rem) 1fr; align-items: center; gap: 1.1rem; }
-.imp-play-choice .imp-btn { width: 100%; }
+.imp-play-choice li { display: grid; grid-template-columns: minmax(17rem, 18.5rem) 1fr; align-items: center; gap: 1.3rem; }
+.imp-play-choice .imp-btn { width: 100%; white-space: nowrap; }
 .imp-play-choice p { margin: 0; font: 400 1.12rem/1.4 var(--font-body); }
 .imp-play-choice small { display: block; color: var(--command-muted); font-style: italic; }
 
@@ -502,6 +503,7 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   .imp-home__table { width: 70vw; }
 }
 @media (max-height: 820px) and (min-width: 701px) {
+  .imp-home__main { padding-bottom: clamp(3.5rem, 10vh, 5rem); }
   .imp-home__table { width: min(46vw, 760px); }
   .imp-home__crest { width: clamp(3.6rem, 5vw, 5.5rem); }
 }
@@ -512,8 +514,11 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
     background: linear-gradient(180deg, #0b0604d9 0%, #0b060440 30%, #0b0604b3 55%, #0b0604f2 75%, #0b0604 100%);
   }
   .imp-home__drape, .imp-home__table { display: none; }
-  .imp-home__main { align-items: center; padding: 1.4rem 1rem 1.5rem; }
+  .imp-home__main { align-items: center; justify-content: center; gap: clamp(.5rem, 3vh, 2rem); padding: 1.4rem 1rem 1.5rem; }
   .imp-home__brand, .imp-home__menu { width: min(100%, 24rem); }
+  .imp-home__menu { gap: clamp(.55rem, 1.8vh, 1.05rem); }
+  .imp-home__menu .imp-btn--parchment { --btn-height: clamp(3rem, 6.6vh, 3.7rem); }
+  .imp-home__menu .imp-btn--hero { --btn-height: clamp(3.6rem, 8vh, 4.6rem); }
   .imp-home__links { position: relative; grid-row: 3; justify-content: center; max-width: none; margin: 0; }
   .imp-play-choice li { grid-template-columns: 1fr; gap: .4rem; }
 }
