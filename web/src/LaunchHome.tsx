@@ -1,28 +1,30 @@
-import { useRef, useState } from "react";
+// Echelon homepage: the imperial war-room title screen. Built from shared Imperial components;
+// the painting, drape and command table are separate decorative layers, never a flattened mockup.
+import { useState, type ReactNode } from "react";
 import { FieldBook } from "./gameplay/PlayerManual";
-import { MenuAudio } from "./MenuAudio";
-import { InterfaceModeSetting } from "./InterfaceModeSetting";
 import { track } from "./analytics";
-import "./launch.css";
+import { Crest, OrnamentRule } from "./imperial/Crest";
+import { CommandTable, CrimsonDrape } from "./imperial/Scenery";
+import { ImperialHeader } from "./imperial/ImperialHeader";
+import { EngravedIconButton, ImperialButton, ImperialDialog, ParchmentButton } from "./imperial/components";
+import { customBattleHref, fieldTrainingHref, imperialHref, isUnifiedPreview, quickBattleHref } from "./imperial/routes";
 
-export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtestSignup }: {
-  onArena: () => void; onResearch: () => void; onReplays: () => void; onPrivacy: () => void;
-  playtestSignup: boolean;
+type Panel = "play" | "manual" | "trailer" | "playtest" | "about";
+const github = "https://github.com/akshanshnandan/Echelon";
+
+export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPrivacy, onFeedback, playtestSignup, notice }: {
+  onArena: () => void; onReplays: () => void; onSettings: () => void; onCampaign: () => void;
+  onPrivacy: () => void; onFeedback: () => void; playtestSignup: boolean; notice?: ReactNode;
 }) {
-  const [panel, setPanel] = useState<"manual" | "settings" | "trailer" | "playtest" | "about">();
+  const [panel, setPanel] = useState<Panel>();
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [consent, setConsent] = useState(false);
   const [signupStatus, setSignupStatus] = useState("");
   const [signupBusy, setSignupBusy] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const unifiedV2 = import.meta.env.VITE_UNIFIED_PREVIEW === "1";
-  const localV2 = unifiedV2 || (import.meta.env.VITE_LOCAL_EXPERIMENTAL === "1" &&
-    ["localhost", "127.0.0.1"].includes(location.hostname));
-  function open(next: NonNullable<typeof panel>) {
-    setPanel(next);
-    dialog.current?.showModal();
-  }
+  const v2Routes = isUnifiedPreview();
+  const close = () => setPanel(undefined);
+
   async function signup(event: React.FormEvent) {
     event.preventDefault();
     setSignupBusy(true); setSignupStatus("");
@@ -50,61 +52,111 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
       setSignupStatus("Your playtest email was removed.");
     } catch (error) { setSignupStatus((error as Error).message); }
   }
-  return <div className="war-menu">
-    <div className="war-menu-scene" aria-hidden="true" />
-    <section className="war-menu-plate" aria-label="Echelon main menu">
-      <img src="/favicon.svg" width={57} height={57} alt="" />
-      <h1>Echelon</h1>
-      <p className="war-menu-intro">Historical real-time tactics</p>
-      <nav aria-label="Game menu">
-        <div className="war-menu-primary-actions">
-        <a className="parchment-button parchment-button-primary war-menu-primary" href={localV2 ? "./field-command.html?v2preview=1&quick=1" : "./field-command.html?quick=1"}>Quick Battle</a>
-        <a className="parchment-button" href={localV2 ? "./field-command.html?v2preview=1&army=custom" : "./field-command.html?army=custom"}>Custom Battle</a>
-        <a className="parchment-button" href="./multiplayer.html" onClick={() => void track("multiplayer_interest")}>Multiplayer</a>
-        {localV2 ? <a className="parchment-button" href="./experimental/battlefield/?arena=v2" onClick={() => void track("arena_interest")}>AI Arena</a> :
-          <button className="parchment-button" onClick={() => { void track("arena_interest"); onArena(); }}>AI Arena</button>}
-        </div>
-        <div className="war-menu-secondary-actions" aria-label="Explore Echelon">
-        <button onClick={() => open("manual")}>Field Manual</button>
-        <button onClick={onReplays}>Replays</button>
-        <button onClick={onResearch}>AI Research</button>
-        <button onClick={() => open("trailer")}>Watch Trailer</button>
-        <button onClick={() => open("settings")}>Settings</button>
-        <button onClick={() => open("about")}>About Echelon</button>
-        <a href="https://github.com/akshanshnandan/Echelon" target="_blank" rel="noreferrer">GitHub ↗</a>
-        {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
-        </div>
+
+  /** Same-page destinations stay in the single-page app; plain clicks only. */
+  function inApp(action: () => void) {
+    return (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault(); action();
+    };
+  }
+
+  return <div className="imp-home">
+    <div className="imp-home__art" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 700px) and (orientation: portrait)" srcSet="/imperial/hero-wagram-portrait.webp" />
+        <img src="/imperial/hero-wagram-1920.webp" srcSet="/imperial/hero-wagram-1280.webp 1280w, /imperial/hero-wagram-1920.webp 1920w"
+          sizes="100vw" width={1920} height={1080} alt="" decoding="async" fetchPriority="high" />
+      </picture>
+      <CrimsonDrape className="imp-home__drape" />
+      <CommandTable className="imp-home__table" />
+    </div>
+
+    <ImperialHeader variant="home" controls={<EngravedIconButton icon="manual" label="Field Manual" onClick={() => setPanel("manual")} />} />
+
+    <main className="imp-home__main">
+      <div className="imp-home__brand">
+        <Crest className="imp-home__crest" size={120} />
+        <h1 className="imp-logo">Echelon</h1>
+        <OrnamentRule className="imp-home__rule" />
+      </div>
+      <nav className="imp-home__menu" aria-label="Main menu">
+        <ImperialButton size="hero" icon="sabres" aria-haspopup="dialog" onClick={() => setPanel("play")}>Play</ImperialButton>
+        <ParchmentButton icon="book" href={imperialHref("campaign")} onClick={inApp(onCampaign)}>Campaign</ParchmentButton>
+        <ParchmentButton icon="regiments" href={imperialHref("multiplayer")} onClick={() => void track("multiplayer_interest")}>Multiplayer</ParchmentButton>
+        <ParchmentButton icon="laurel" href={imperialHref("arena", v2Routes)}
+          onClick={v2Routes ? () => void track("arena_interest") : inApp(() => { void track("arena_interest"); onArena(); })}>AI Arena</ParchmentButton>
+        <ParchmentButton icon="scroll" href={imperialHref("replays")} onClick={inApp(onReplays)}>Replays</ParchmentButton>
+        <ParchmentButton icon="cog" href={imperialHref("settings")} onClick={inApp(onSettings)}>Settings</ParchmentButton>
       </nav>
-    </section>
-    <dialog className={`war-dialog${panel === "settings" ? " war-dialog-settings" : ""}`} ref={dialog} aria-label={panel === "manual" ? "Field Manual" : panel === "trailer" ? "Gameplay trailer" : panel === "playtest" ? "V2 playtest signup" : panel === "about" ? "About Echelon" : "Settings"}
-      onClose={() => { dialog.current?.querySelector("video")?.pause(); setPanel(undefined); }}>
-      <button className="war-dialog-close" onClick={() => dialog.current?.close()}>Close</button>
+      {notice && <div className="imp-home__notice">{notice}</div>}
+    </main>
+
+    <nav className="imp-home__links" aria-label="More from Echelon">
+      <button type="button" onClick={() => setPanel("trailer")}>Watch trailer</button>
+      <a href={imperialHref("research")}>AI research</a>
+      <button type="button" onClick={() => setPanel("about")}>About</button>
+      <a href={github} target="_blank" rel="noreferrer">Source on GitHub</a>
+      {playtestSignup && <button type="button" onClick={() => { void track("multiplayer_interest"); setPanel("playtest"); }}>V2 playtest signup</button>}
+      <button type="button" onClick={onPrivacy}>Privacy</button>
+      <button type="button" onClick={onFeedback}>Feedback</button>
+    </nav>
+
+    <ImperialDialog open={panel === "play"} onClose={close} title="Choose your battle">
+      <ul className="imp-play-choice">
+        <li>
+          <ImperialButton href={quickBattleHref(v2Routes)} icon="sabres">Quick Battle</ImperialButton>
+          <p>Start at once with a prepared army. No recruitment.</p>
+        </li>
+        <li>
+          <ParchmentButton href={customBattleHref(v2Routes)} icon="flag">Custom Battle</ParchmentButton>
+          <p>Recruit your own regiments, then choose the field and opponent.</p>
+        </li>
+        <li>
+          <ParchmentButton href={fieldTrainingHref(v2Routes)} icon="telescope">Field Training</ParchmentButton>
+          <p>A guided first battle that teaches orders step by step.<small>Optional.</small></p>
+        </li>
+      </ul>
+    </ImperialDialog>
+
+    <ImperialDialog open={panel === "manual"} onClose={close} title="Field Manual" wide>
       {panel === "manual" && <FieldBook />}
-      {panel === "about" && <><h2>About Echelon</h2><p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p><p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p>
-        <p className="war-about-links">Echelon is open source. <a className="ink-link" href="https://github.com/akshanshnandan/Echelon" target="_blank" rel="noreferrer">Source code on GitHub</a> · <a className="ink-link" href="https://github.com/akshanshnandan/Echelon/blob/feat/phase40b-directed-redesign/docs/phase38c/SDK.md" target="_blank" rel="noreferrer">Developer guide for AI generals</a></p></>}
-      {panel === "settings" && <><h2>Settings</h2><p>Set the sound and interface for your command table. Privacy choices are always yours.</p><InterfaceModeSetting /><MenuAudio listen={false} />
-        <button onClick={() => { dialog.current?.close(); onPrivacy(); }}>Privacy and analytics</button></>}
-      {panel === "playtest" && <section className="war-playtest">
-        <h2>V2 playtest</h2>
+    </ImperialDialog>
+
+    <ImperialDialog open={panel === "about"} onClose={close} title="About Echelon">
+      <p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p>
+      <p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p>
+      <p>The homepage painting is Horace Vernet's <i>Napoleon at Wagram</i> (1836, public domain), used as concept art, not gameplay.</p>
+      <p>Echelon is open source. <a className="imp-link" href={github} target="_blank" rel="noreferrer">Source code on GitHub</a> · <a className="imp-link" href={`${github}/blob/main/docs/phase38c/SDK.md`} target="_blank" rel="noreferrer">Developer guide for AI generals</a></p>
+    </ImperialDialog>
+
+    <ImperialDialog open={panel === "trailer"} onClose={close} title="Gameplay trailer" wide>
+      {panel === "trailer" && <video className="imp-video" controls autoPlay playsInline width={1920} height={1080}
+        poster="/launch/field-command.jpg" aria-label="Field Command gameplay trailer">
+        <source src="/launch/echelon-trailer.mp4" type="video/mp4" />
+        <track kind="captions" src="/launch/echelon-trailer.vtt" srcLang="en" label="English" />
+      </video>}
+    </ImperialDialog>
+
+    <ImperialDialog open={panel === "playtest"} onClose={close} title="V2 playtest">
+      <section className="imp-playtest">
         <p>Echelon V2 is in development. Join the optional email list for private playtest invitations. Signing up does not create an account or grant immediate access.</p>
         <form onSubmit={event => void signup(event)}>
-          <label className="war-playtest-trap" aria-hidden="true">Leave blank<input name="website"
+          <label className="imp-visually-hidden" aria-hidden="true">Leave blank<input name="website"
             tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></label>
-          <label className="war-playtest-email">Email address<input type="email" autoComplete="email" value={email} maxLength={254}
-            onChange={event => setEmail(event.target.value)} required /></label>
-          <label className="war-playtest-consent"><input type="checkbox" checked={consent}
+          <label className="imp-field">
+            <span className="imp-field__label">Email address</span>
+            <input className="imp-input" type="email" autoComplete="email" value={email} maxLength={254}
+              onChange={event => setEmail(event.target.value)} required />
+          </label>
+          <label className="imp-check"><input type="checkbox" checked={consent}
             onChange={event => setConsent(event.target.checked)} required /> I agree to receive Echelon V2 playtest emails.</label>
-          <button disabled={signupBusy || !consent}>Request invitation</button>
+          <ImperialButton type="submit" size="compact" disabled={signupBusy || !consent}>Request invitation</ImperialButton>
         </form>
-        <p className="war-playtest-privacy">We store your email and consent date privately for playtest invitations. Entries older than 90 days are removed when the contact store is next accessed. We do not publish your email or include it in analytics. You can remove a new signup from this browser below. Optional site analytics remain a separate choice.</p>
-        <button disabled={!localStorage.getItem("echelon-playtest-removal")} onClick={() => void removeSignup()}>Remove my signup</button>
+        <p className="imp-fine-print">We store your email and consent date privately for playtest invitations. Entries older than 90 days are removed when the contact store is next accessed. We do not publish your email or include it in analytics. You can remove a new signup from this browser below. Optional site analytics remain a separate choice.</p>
+        <ParchmentButton size="compact" disabled={!localStorage.getItem("echelon-playtest-removal")} onClick={() => void removeSignup()}>Remove my signup</ParchmentButton>
         <p role="status">{signupStatus}</p>
-      </section>}
-      {panel === "trailer" && <video controls autoPlay playsInline width={1920} height={1080}
-        poster="/launch/field-command.jpg" aria-label="Field Command gameplay trailer">
-          <source src="/launch/echelon-trailer.mp4" type="video/mp4" />
-          <track kind="captions" src="/launch/echelon-trailer.vtt" srcLang="en" label="English" />
-        </video>}
-    </dialog>
+      </section>
+    </ImperialDialog>
   </div>;
 }

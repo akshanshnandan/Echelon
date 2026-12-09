@@ -1,5 +1,5 @@
 import { shareOrigin } from "../shareOrigin";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { artillery, catalog as catalogV1, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
@@ -18,7 +18,7 @@ import { automaticSpecial, factions, specialRegiments, validFactions, variantCos
 import { maps, type MapId } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
-import { MenuAudio } from "../MenuAudio";
+import { ImperialHeader } from "../imperial/ImperialHeader";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import "./field.css";
@@ -82,6 +82,8 @@ export function Game() {
     const requested = Number(query.get("size"));
     const quickSize: Size = preview && (requested === 8 || requested === 15 || requested === 25) ? requested : 4;
     return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1",
+      // ?training=1 (the homepage Play choice) opens the optional guided Field Training battle.
+      training: !query.has("challenge") && query.get("quick") !== "1" && query.get("training") === "1",
       preview, quickSize };
   });
   const [setup, setSetup] = useState<Setup>(() => entry.challenge?.setup ??
@@ -126,6 +128,13 @@ export function Game() {
   useEffect(() => () => audio.close(), [audio]);
   useEffect(() => { fieldPageView(); }, []);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
+  const trainingStarted = useRef(false);
+  useEffect(() => {
+    if (!entry.training || trainingStarted.current) return;
+    trainingStarted.current = true;
+    start(quick(4), "tutorial");
+    // Runs once for the ?training=1 entry; `start` is stable enough for a single mount call.
+  }, [entry.training]);
   const start = (config: Setup, source = "draft", ruleset: Recording["version"] = entry.preview ? version5 : version3) => {
     if (ruleset === version5 && source !== "rematch" && config !== entry.challenge?.setup)
       config = { ...config, commander: coordinatedCommander, movement: stableMovement };
@@ -301,19 +310,12 @@ export function Game() {
   </ol>;
   const blueFaction = factions[setup.blueFaction ?? "neutral"], redFaction = factions[setup.redFaction ?? "neutral"];
   const smallButton = "parchment-button parchment-button-small";
-  return <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
-    <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a>
-      {/* The same five destinations, in the same order, as the site header on every other page. */}
-      <span className="recruit-site-links">
-        <a href={entry.preview ? "./field-command.html?v2preview=1" : "./field-command.html"} aria-current="page">Play</a>
-        <a href="./multiplayer.html">Multiplayer</a>
-        <a href={entry.preview ? "./experimental/battlefield/?arena=v2" : "./?view=lab&tab=arena"}>AI Arena</a>
-        <a href="./?view=replays">Replays</a>
-        <a href="./?view=lab&tab=overview">Research</a>
-      </span>
-      <MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />
-    </nav>
+  return <>
+    {/* The one global header, identical to every other interior page. */}
+    <ImperialHeader active="play"
+      leaveMessage={custom && history.length > 0 ? "Your recruited army has not been saved. Leave recruitment?" : null}
+      controls={<InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />} />
+    <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
     {custom ? <header className="muster-header">
       <h1>Recruit an army</h1>
       <div className="muster-header-actions">
@@ -583,6 +585,7 @@ export function Game() {
       </details>
     </section>
     <p className="recruit-legal"><a href="./?view=privacy">Privacy and analytics</a></p>
-  </main>;
+  </main>
+  </>;
 }
 

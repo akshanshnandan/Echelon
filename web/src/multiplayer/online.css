@@ -15,13 +15,7 @@ button:disabled { cursor: default; }
 /* ---------- Landing: a war-room table with two dispatches ---------- */
 .online { min-height: 100svh; padding: 0 clamp(14px, 4vw, 48px) 36px; color: var(--command-paper); font: 16px var(--font-body);
   background: radial-gradient(ellipse at 50% 0, #3a2f2440, transparent 60%), var(--command-ink); }
-.online-mast { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; max-width: 1480px; min-height: 64px; margin: auto;
-  padding: 14px 0; border-bottom: 1px solid var(--command-brass); }
-.online-mast > a.site-wordmark { color: var(--command-paper-light); }
-.online-mast > a.site-wordmark:hover { color: var(--command-brass-bright); }
-.online-mast nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; }
-.online-mast nav a { color: var(--command-paper); font: 600 1.1rem/1.2 var(--font-display); text-decoration: none; }
-.online-mast nav a:hover, .online-mast nav a[aria-current=page] { color: var(--command-brass-bright); }
+/* Site navigation is the shared ImperialHeader, rendered above this page (imperial/imperial.css). */
 
 .online-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.25rem, 4vw, 3.5rem); align-items: center;
   max-width: 1480px; margin: clamp(16px, 4vw, 40px) auto 0; padding: clamp(20px, 5vw, 64px); border: 1px solid var(--command-brass);
@@ -119,7 +113,6 @@ button:disabled { cursor: default; }
   .online-field .battlefield-choice { grid-template-columns: 7rem minmax(0, 1fr); }
   .online-field .battlefield-choice .terrain-tags { display: none; }
   .online-field .muster-choice { max-width: none; }
-  .online-mast nav { flex-basis: 100%; gap: .2rem 1rem; }
   .online-landing { padding: 1rem; }
   .online-battle .field-hud-right .online-side-chip { display: none; }
 }

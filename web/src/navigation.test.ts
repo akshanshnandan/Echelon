@@ -3,7 +3,7 @@ import { locationFromSearch, sameLocation, searchFor } from "./navigation";
 
 describe("site navigation URLs", () => {
   it("round-trips every screen through the query string", () => {
-    for (const view of ["home", "play", "replay", "lab"] as const) {
+    for (const view of ["home", "play", "replay", "lab", "campaign", "settings"] as const) {
       for (const tab of ["arena", "experiments", "overview"] as const) {
         const parsed = locationFromSearch(searchFor(view, tab));
         expect(parsed.view).toBe(view);
@@ -21,6 +21,9 @@ describe("site navigation URLs", () => {
     expect(locationFromSearch("?view=privacy").view).toBe("home");
     expect(locationFromSearch("?view=replay").view).toBe("replay");
     expect(locationFromSearch("").view).toBe("home");
+    expect(locationFromSearch("?view=campaign").view).toBe("campaign");
+    expect(locationFromSearch("?view=settings").view).toBe("settings");
+    expect(searchFor("settings", "arena")).toBe("?view=settings");
   });
 
   it("does not push a new entry when the URL already matches", () => {

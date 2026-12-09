@@ -94,7 +94,7 @@ test("a Blue human completes a Classic browser battle", async ({ page }) => {
   const recording = await completeBattle(page, "Classic", "Blue");
   await page.getByRole("button", { name: "Restart" }).click();
   await expect(page.getByTestId("battle-result")).toHaveCount(0);
-  await page.getByRole("button", { name: "Replays" }).click();
+  await page.getByRole("link",{name:"Replays",exact:true}).click();
   await page
     .locator("input[type=file]")
     .setInputFiles({
@@ -122,7 +122,7 @@ test("a Red human drafts and completes an Expanded browser battle", async ({
 
 test("replay viewer steps through bundled snapshots", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Replays" }).click();
+  await page.getByRole("link",{name:"Replays",exact:true}).click();
   await page.getByText("Watch a sample battle").click();
   await page.getByRole("button", { name: "Open Classic sample" }).click();
   await expect(page.getByText(/0 \/ .* ORDERS/)).toBeVisible();

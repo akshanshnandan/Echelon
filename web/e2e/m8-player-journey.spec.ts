@@ -47,7 +47,8 @@ test("journeys 1-6, 13, 14: Quick Battle from home to a finished, understood and
   await page.clock.install();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Game menu" }).getByRole("link", { name: "Quick Battle" }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("dialog", { name: "Choose your battle" }).getByRole("link", { name: "Quick Battle" }).click();
   await expect(page).toHaveURL(/field-command\.html\?.*v2preview=1/);
 
   // Victory condition is on screen before the first order.
@@ -89,7 +90,7 @@ test("journeys 1-6, 13, 14: Quick Battle from home to a finished, understood and
 
   // Journey 14: home again.
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Game menu" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -120,7 +121,7 @@ test("active battle: leave confirmation is legible and both exits are guarded", 
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: "Echelon home" }).click();
   await leave.click();
-  await expect(page.getByRole("navigation", { name: "Game menu" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -128,7 +129,8 @@ test("journeys 7 and 15: recruit a custom army, deploy it and switch interface m
   const errors = collectErrors(page);
   await quiet(page);
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Game menu" }).getByRole("link", { name: "Custom Battle" }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("dialog", { name: "Choose your battle" }).getByRole("link", { name: "Custom Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.getByRole("button", { name: "Continue to recruitment" }).click();
   await page.getByRole("button", { name: "Review army", exact: true }).click();
@@ -204,7 +206,7 @@ test("journeys 10-12: Arena battle, AI model information and the Research Lab", 
   });
   await expect(page.locator("#pause")).toHaveText("Play");
   await page.getByRole("link", { name: "Echelon" }).first().click();
-  await expect(page.getByRole("navigation", { name: "Game menu" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
 
   await page.goto("/?view=lab&tab=overview");
   await expect(page.getByRole("button", { name: "AI Overview" })).toHaveAttribute("aria-pressed", "true");
@@ -228,13 +230,13 @@ test("journey 13 (archive) and 14: sample replays play, and the wordmark returns
   for (const path of ["/?view=replays", "/?view=lab&tab=overview", "/field-command.html?v2preview=1", "/multiplayer.html"]) {
     await page.goto(path);
     await page.getByRole("link", { name: /^Echelon( home)?$/ }).first().click();
-    await expect(page.getByRole("navigation", { name: "Game menu" }), path).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main menu" }), path).toBeVisible();
   }
   // Play links keep the staging rules (V2 preview) wherever they appear.
   await page.goto("/?view=replays");
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Play", exact: true })).toHaveAttribute("href", /v2preview=1/);
+  await expect(page.getByRole("navigation", { name: "Echelon", exact: true }).getByRole("link", { name: "Play", exact: true })).toHaveAttribute("href", /v2preview=1/);
   await page.goto("/field-command.html?v2preview=1");
-  const fieldNav = page.getByRole("navigation", { name: "Echelon navigation" });
+  const fieldNav = page.getByRole("navigation", { name: "Echelon", exact: true });
   for (const name of ["Play", "Multiplayer", "AI Arena", "Replays", "Research"])
     await expect(fieldNav.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(fieldNav.getByRole("link", { name: "Play", exact: true })).toHaveAttribute("href", /v2preview=1/);

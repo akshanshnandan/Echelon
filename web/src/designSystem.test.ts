@@ -34,9 +34,9 @@ describe("design system", () => {
   it("defines exactly two self-hosted families", () => {
     const families = new Set(stylesheets.flatMap(path =>
       [...read(path).matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"/g)].map(match => match[1])));
-    expect([...families].sort()).toEqual(["Cormorant Garamond", "Source Sans 3"]);
-    for (const font of ["cormorant-garamond-variable-latin.woff2", "source-sans-3-variable-latin.woff2",
-      "OFL-CormorantGaramond.txt", "OFL-SourceSans3.txt"]) expect(existsSync(join(web, "public/fonts", font))).toBe(true);
+    expect([...families].sort()).toEqual(["Cinzel", "EB Garamond"]);
+    for (const font of ["cinzel-variable-latin.woff2", "eb-garamond-variable-latin.woff2",
+      "OFL-Cinzel.txt", "OFL-EBGaramond.txt"]) expect(existsSync(join(web, "public/fonts", font))).toBe(true);
   });
 
   it("loads no third-party font services and canvas text uses the same families", () => {
@@ -45,7 +45,11 @@ describe("design system", () => {
     const scripts = [...files(src, /\.(ts|tsx)$/).filter(path => !/\.test\.tsx?$/.test(path)), join(web, "experimental/battlefield/main.js")];
     const canvasFonts = scripts.flatMap(path => [...read(path).matchAll(/\.font\s*=\s*([^;]+)/g)].map(match => match[1]));
     expect(canvasFonts.length).toBeGreaterThan(0);
-    for (const font of canvasFonts) expect(font).toMatch(/Cormorant Garamond|Source Sans 3/);
+    for (const font of canvasFonts) expect(font).toMatch(/Cinzel|EB Garamond/);
+    for (const page of ["index.html", "field-command.html", "multiplayer.html"]) {
+      const preloads = [...read(join(web, page)).matchAll(/rel="preload" href="\/fonts\/([^"]+)"/g)].map(match => match[1]);
+      expect(preloads.sort()).toEqual(["cinzel-variable-latin.woff2", "eb-garamond-variable-latin.woff2"]);
+    }
   });
 
   it("gives parchment buttons hover, press, selected, disabled, focus, primary and secondary states", () => {
@@ -56,9 +60,10 @@ describe("design system", () => {
     expect(css).toMatch(/clip-path:\s*var\(--paper-edge\)/);
   });
 
-  it("keeps the documented colour tokens", () => {
+  it("keeps the documented Imperial colour tokens", () => {
     const css = read(join(src, "command-ui.css")).toLowerCase();
-    for (const color of ["#28221c", "#191b1b", "#d6bf91", "#e7d4ac", "#b6a17d", "#382c21", "#9b8153", "#763d35"])
+    // Wood, charcoal, crimson, dark crimson, gold, brass, parchment, light parchment, ink.
+    for (const color of ["#21150f", "#171310", "#701d18", "#45120f", "#c8a05c", "#a68143", "#d8bc88", "#ead4ab", "#39271b"])
       expect(css).toContain(color);
   });
 
@@ -71,11 +76,13 @@ describe("design system", () => {
     expect(duplicated).toEqual([]);
   });
 
-  it("styles the site header and historical dialog in exactly one place", () => {
-    for (const selector of [/\.site-header\s*\{/, /\.war-dialog\s*\{/]) {
-      const owners = files(src, /\.css$/).filter(path => selector.test(read(path)));
-      expect(owners.map(path => relative(src, path))).toEqual(["headquarters.css"]);
-    }
+  it("styles the global header and historical dialog in exactly one place", () => {
+    const owners = (selector: RegExp) => files(src, /\.css$/).filter(path => selector.test(read(path)))
+      .map(path => relative(src, path).replace(/\\/g, "/"));
+    expect(owners(/\.imp-header\s*\{/)).toEqual(["imperial/imperial.css"]);
+    expect(owners(/\.war-dialog\s*\{/)).toEqual(["headquarters.css"]);
+    // The retired per-route headers must not come back as parallel navigation styles.
+    expect(owners(/\.(?:site-header|recruit-navigation|online-mast)\b/)).toEqual([]);
   });
 
   it("leaves research tab buttons to the shared parchment button", () => {

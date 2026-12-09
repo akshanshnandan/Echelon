@@ -10,8 +10,9 @@ async function quickBattle(page: Page) {
 test("Simple Mode is the default and Settings persists Commander Mode", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => localStorage.getItem("echelon-interface-mode"))).toBeNull();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Interface", exact: true })).toHaveAttribute("aria-selected", "true");
+  const settings = page.getByRole("tabpanel");
   await expect(settings.getByRole("radio", { name: /Simple Mode/ })).toBeChecked();
   await settings.getByRole("radio", { name: /Commander Mode/ }).check();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("echelon-interface-mode"))).toBe("commander");

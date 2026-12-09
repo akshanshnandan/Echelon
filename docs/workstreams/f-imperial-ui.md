@@ -1,0 +1,23 @@
+# Workstream F — Imperial UI
+
+Branch `feat/ws-f-imperial-ui` (from `origin/main` eb2b527). Art specification: the approved mockups in [docs/design-references](../design-references). Design rules: [DESIGN.md](../../DESIGN.md); tokens and components: [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
+
+## M-F1 — design system, homepage, global header
+
+Delivered:
+
+- **Tokens and materials** (`web/src/command-ui.css`): wood/charcoal/crimson/gold/brass/parchment/ink palette, procedural textures, `--plate-face`, `--brass-rim`, `--paper-edge`. Legacy `.parchment-button` / `.command-button` now share the Imperial material, so untouched routes inherit it without per-phase override files.
+- **Type**: Cinzel (display) and EB Garamond (text), self-hosted OFL with licences and HTML preloads. Source Sans 3 and the variable Cormorant were removed; the static Cormorant 700 file stays only for the historical promo scripts.
+- **Components** (`web/src/imperial/`): `ImperialHeader`, `ImperialWordmark`, `ImperialButton`, `ParchmentButton`, `EngravedIconButton`, `HistoricalPanel`, `ParchmentLedger`, `ImperialDialog`, `MilitaryDispatch`, `RegimentCard`, `FactionStandard`, `PageHeading`, `HistoricalTabs`, `HistoricalInput`, `HistoricalSelect`, `HistoricalSlider`, `HistoricalToggle`; `Crest` (original heraldry), engraved icon set (`Icons.tsx`), scenery SVG (crimson standard, command table, ornament).
+- **Homepage** (`LaunchHome.tsx`): composition after `01-homepage.webp`; exact menu PLAY, CAMPAIGN, MULTIPLAYER, AI ARENA, REPLAYS, SETTINGS; no tagline or preview panels. PLAY opens Quick Battle / Custom Battle / Field Training. Illustration = public-domain painting, labelled as concept art.
+- **Global header** on home, Settings, Campaign, Research, Replays, Field Command (recruitment) and Multiplayer. Wordmark links to the relative home (`./`), never a hardcoded host. Leave-confirmation for active battles and unsaved changes. Only working controls (menu music, field manual) on the right; no profile or notifications.
+- **New pages**: Settings (`?view=settings`: interface mode, audio, privacy and analytics), Campaign (`?view=campaign`: honestly labelled future vision).
+- **Shell**: privacy/feedback dialogs as parchment overlays, wood colophon footer.
+
+Assets and provenance: [web/public/imperial/PROVENANCE.md](../../web/public/imperial/PROVENANCE.md). No image-generation tool was available; illustrations are graded public-domain paintings, textures are procedural (`web/scripts/generate-imperial-textures.py`), heraldry and icons are hand-authored SVG.
+
+Visual QA: `web/scripts/capture-imperial.mjs` captures 1920x1080, 1440x900, 1280x720, phone portrait and phone landscape for any list of routes and reports horizontal overflow.
+
+## M-F2 — remaining routes (pending coordinator confirmation)
+
+Recruitment ledger, multiplayer War Council, AI Arena, replays archive, Settings ledger refinement, Research/AI Overview, all remaining routes and a route inventory. These routes currently show the shared header and Imperial buttons but keep earlier layouts.
