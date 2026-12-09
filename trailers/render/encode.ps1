@@ -9,6 +9,7 @@ if (-not $VerifyOnly) {
 & $Ffmpeg -hide_banner -loglevel error -y -framerate $Fps -i (Join-Path $Frames "%05d.jpg") -i $Audio `
   -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 `
   -c:v libx264 -profile:v high -level 4.2 -crf 18 -maxrate 20M -bufsize 40M -preset medium -g $($Fps * 2) -r $Fps `
+  -bsf:v "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1" `
   -c:a aac -b:a 256k -ar 48000 -ac 2 -af "volume=${GainDb}dB" -movflags +faststart -shortest $Out
 if ($LASTEXITCODE -ne 0) { throw "encode failed ($LASTEXITCODE)" }
 }

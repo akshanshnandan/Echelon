@@ -27,6 +27,7 @@ $f += "[$aPrev]afade=t=in:st=0:d=0.05,afade=t=out:st=${tail}:d=0.35,volume=${Gai
 & $Ffmpeg -hide_banner -loglevel error -y -framerate $Fps -i (Join-Path $Frames "%05d.jpg") -i $Audio -filter_complex ($f -join ";") `
   -map "[vout]" -map "[aout]" -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 `
   -c:v libx264 -profile:v high -level 4.2 -crf 18 -maxrate 20M -bufsize 40M -preset medium -g $($Fps * 2) -r $Fps `
+  -bsf:v "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1" `
   -c:a aac -b:a 256k -ar 48000 -ac 2 -movflags +faststart -t $total $Out
 if ($LASTEXITCODE -ne 0) { throw "cut failed ($LASTEXITCODE)" }
 "cut -> $Out ($total s)"

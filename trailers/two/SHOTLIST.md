@@ -19,7 +19,7 @@ defence. Nothing is gameplay, replay data or a simulation result, and no feature
 | 26.0–30.0 | The general on the hill, time-lapse from golden hour through dusk into night | golden → dusk → night | WHEN YOU LOG OFF… | night cue: solo horn, wind |
 | 30.0–32.3 | Moonlit camp: tents, campfires, sentries | night | — | campfire, crickets |
 | 32.3–34.5 | An AI general receives delegated orders at the map table | lantern | panel "DELEGATED ORDERS — TO: AI GENERAL · II CORPS / HOLD THE FORTRESS OF LORACH UNTIL DAWN" | timpani heartbeat |
-| 34.5–37.3 | Night assault on the walls: torch-lit columns, cannon flashes, wall musketry | night | YOUR AI GENERALS / HOLD THE LINE. | cannon, impacts, musketry, fortress cue |
+| 34.5–37.3 | Night defence: torch-lit attacking columns close on the fortress line under cannon flashes and wall musketry (known limitation: reads more as two lines facing off before a dark wall silhouette than as an assault on the walls) | night | YOUR AI GENERALS / HOLD THE LINE. | cannon, impacts, musketry, fortress cue |
 | 37.3–40.0 | From the rampart: the line holds, the columns break and fall back | night | (cont.) | volleys, accents |
 | 40.0–44.5 | Dawn over the fortress, flags now blue, crane up | dawn | panel "DISPATCH · DAWN" (three concept events) + "CONCEPT EVENTS · ILLUSTRATIVE" | dawn resolution, wind |
 | 44.5–48.2 | Campaign map at dawn, armies move again, pull back to the whole theatre | dawn lamp-light | A WORLD THAT / NEVER STOPS. | rising strings |

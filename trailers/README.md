@@ -17,7 +17,9 @@ Provenance, licences and honesty rules: [PROVENANCE.md](PROVENANCE.md). Audio as
 | `engine/` | Three.js scene kit: terrain/world, army figures, effects (smoke, muzzle flash, dust, torches), cameras, 2D overlay text. Reads snapshots and never simulates. |
 | `films/` | Each film is a deterministic function `time -> {camera, scene state, overlay}`, plus `timeline()` (shot list, sync points, replay events mapped to film time). |
 | `viewer/`, `render/serve.mjs`, `render/render.mjs` | A static page renders one frame for a film time. Playwright (headless Chromium, WebGL) screenshots every frame to JPEG/PNG. |
-| `render/encode.ps1` | ffmpeg: H.264 High, yuv420p, bt709 tv-range, CRF 18 (20 Mb/s cap), AAC 320k 48 kHz stereo, +faststart. Then verifies the streams, EBU R128 loudness, true peak and silence, and extracts stills. |
+| `render/encode.ps1` | Encodes with ffmpeg: H.264 High, yuv420p, BT.709 tv-range with full colour tags, CRF 18 (20 Mb/s cap), AAC 256k 48 kHz stereo, +faststart. `-VerifyOnly` runs only the checks: streams, EBU R128 loudness, true peak, silence, and still extraction. |
+| `render/cut.ps1` | Builds the 10–15 s social cut from the same frames and mix. `-Segments "a-b,c-d"` picks the ranges; segments are joined by a 0.3 s dip to black with an equal-power audio crossfade. `-GainDb` sets the cut's loudness. |
+| `render/retag.ps1` | Lossless remux that writes full BT.709 colour tags into older encodes. |
 | `audio/` | Original orchestral score from VSCO-2 CE samples (CC0) (`orchestra.py`, `theory.py`, `compose_t*.py`), SFX layering from replay cues (`sfx.py`, `mix.py`), analysis tools (`analyze.py`, `mono_check.py`). |
 | `tests/`, `audio/test_audio.py` | Unit tests: cue generation from timelines, and audio DSP / mix / loudness invariants. |
 

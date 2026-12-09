@@ -58,8 +58,10 @@ Publish these alongside each post: in the post body, the first reply, or a linke
 **Trailer Two:**
 - "Katwijk – drapeau (flag in the wind)" by Vincent Duseigne (Radio Aporee / archive.org), CC BY 3.0. https://archive.org/details/aporee_43461_49501
 - "Horse Gallop Loop" (gallop_01, gallop_02), recorded by Alan McKinney (alanmcki) and edited by AntumDeluge (OpenGameArt.org), CC BY 3.0. https://opengameart.org/content/horse-gallop-loop
-- "Galloping Horse", "Crickets At Night" and "Wind Blowing" by Mike Koenig (SoundBible.com), CC BY 3.0
-- "Crackling Fireplace" by Daniel Simion (SoundBible.com), CC BY 3.0
+- "Galloping Horse" by Mike Koenig (SoundBible.com), CC BY 3.0. https://soundbible.com/1302-Galloping-Horse.html
+- "Crickets At Night" by Mike Koenig (SoundBible.com), CC BY 3.0. https://soundbible.com/365-Crickets-At-Night.html
+- "Wind Blowing" by Mike Koenig (SoundBible.com), CC BY 3.0. https://soundbible.com/634-Wind-Blowing.html
+- "Crackling Fireplace" by Daniel Simion (SoundBible.com), CC BY 3.0. https://soundbible.com/2178-Crackling-Fireplace.html
 
 **Courtesy credits** (not required): NPS Natural Sounds and Night Skies Division; Carlos Santos, "Flags on wind (Lisbon)"; Radio Aporee.
 
