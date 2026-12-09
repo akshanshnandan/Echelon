@@ -201,8 +201,10 @@ export class Battlefield3DView {
     const input: FrameInput = { frame, tick, recent, overlay, time, dt, camera: this.camera };
     this.army?.update(input);
     this.effects?.update(input);
-    // Outline widths shrink with zoom so close views are not covered by thick ground lines.
-    this.overlays.update(frame, overlay, tick, clamp(distance / this.rig.fit(), 0.16, 1.4));
+    // Outline widths scale with each segment's distance from the camera, so lines keep a similar
+    // on-screen weight and close or ground-level views are not covered by thick ground lines.
+    const eye = this.camera.position;
+    this.overlays.update(frame, overlay, tick, 1, { x: eye.x, y: eye.z, z: eye.y, reference: this.rig.fit() });
     this.renderer.render(this.scene, this.camera);
     this.timings.frames++;
     if (this.labelContext) this.overlays.drawLabels(this.labelContext, this.camera, frame, overlay, tick, this.size.width, this.size.height,

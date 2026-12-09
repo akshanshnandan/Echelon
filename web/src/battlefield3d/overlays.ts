@@ -30,6 +30,10 @@ const colors = {
   hover: rgba("#fff7da", .6),
 };
 
+/** Width factor for a ribbon point seen from `eye`: distance / reference, clamped to [0.04, 1.4]. */
+export const eyeScale = (eye: { x: number; y: number; z: number; reference: number }, x: number, y: number, heightAt: HeightSampler) =>
+  Math.min(1.4, Math.max(0.04, Math.hypot(x - eye.x, y - eye.y, heightAt(x, y) - eye.z) / Math.max(1e-6, eye.reference)));
+
 /** A dynamic batch of flat ribbons that follow the ground. */
 export class RibbonBatch {
   readonly mesh: THREE.Mesh;
@@ -38,6 +42,12 @@ export class RibbonBatch {
   private count = 0;
   /** Multiplier on line widths so outlines keep a similar on-screen weight at any zoom. */
   scale = 1;
+  /**
+   * Optional camera position (field x, field y, height) and reference distance: when set, each
+   * segment's width is also scaled by its distance from the eye / reference (clamped), so lines
+   * keep a near-constant on-screen weight even right in front of a low camera.
+   */
+  eye?: { x: number; y: number; z: number; reference: number };
   constructor(private heightAt: HeightSampler, private capacity = 60000) {
     this.positions = new Float32Array(capacity * 3);
     this.colours = new Float32Array(capacity * 4);
@@ -69,10 +79,11 @@ export class RibbonBatch {
     }
     dense.push(path[path.length - 1]);
     let travelled = 0;
-    const half = width * this.scale / 2;
+    const base = width * this.scale / 2, eye = this.eye;
     for (let i = 0; i < dense.length - 1; i++) {
       const a = dense[i], b = dense[i + 1], length = Math.hypot(b.x - a.x, b.y - a.y);
       if (length < 1e-6) continue;
+      const half = eye ? base * eyeScale(eye, (a.x + b.x) / 2, (a.y + b.y) / 2, this.heightAt) : base;
       const nx = -(b.y - a.y) / length * half, ny = (b.x - a.x) / length * half;
       const start = travelled;
       travelled += length;
@@ -178,8 +189,9 @@ export class OverlayLayer {
     }
   }
 
-  update(frame: Frame, overlay: Overlay3D, tick: number, widthScale = 1) {
-    this.ribbons.scale = widthScale;
+  update(frame: Frame, overlay: Overlay3D, tick: number, widthScale = 1, eye?: RibbonBatch["eye"]) {
+    this.ribbons.scale = eye ? 1 : widthScale;
+    this.ribbons.eye = eye;
     const { selected, liveOrders, slots, blocked, aim, clean, range, chargeTargets } = overlay;
     this.deploy.visible = frame.phase === "deploy" && !clean;
     const owners = frame.objectives?.length === 3 ? frame.objectives : [frame.objective];

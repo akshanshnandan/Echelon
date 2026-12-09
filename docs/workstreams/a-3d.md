@@ -183,7 +183,64 @@ for type checking only.
 
 ## 7. Benchmarks
 
-See §7 results (filled in by the M-A1 benchmark run).
+`web/scripts/benchmark-3d.mjs` drives the live single-player quick battle
+(`field-command.html?v2preview=1&quick=1&size=N&renderer=3d-<preset>`) at 1920×1080, DPR 1, at
+2× speed. For each run it samples 8 s of real battle (combat included) and reports actor counts,
+FPS, frame-interval percentiles, render CPU (time inside `view.render`), main-thread CPU (CDP
+`TaskDuration`), JS heap, load time (navigation → first 3D frame) and input latency (pointer-up on
+a regiment → the end of the render call whose overlay shows the new selection). Raw data:
+[a-3d-benchmark-ws-a-3d-headed.json](a-3d-benchmark-ws-a-3d-headed.json).
+
+Run on 2026-12-09, Vite dev server (unminified React dev build), headed Chromium 159 on the
+desktop GPU (ANGLE / Intel Arc integrated graphics, D3D11). The machine was heavily loaded by
+other jobs, so treat CPU percentages as upper bounds.
+
+| Preset | Size | Figures / horses / guns | Draw calls | FPS | Frame p50 / p95 ms | Render CPU p50 ms | Main thread CPU | JS heap MB | Load ms | Input latency p50 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Low | 4v4 | 133 / 9 / 1 | 29 | 60.0 | 16.7 / 16.8 | 1.7 | 31% | 34 | 4575 (cold) | 20.8 |
+| Low | 8v8 | 254 / 29 / 2 | 37 | 59.9 | 16.7 / 16.8 | 1.9 | 31% | 57 | 1187 | 22.0 |
+| Low | 15v15 | 495 / 48 / 3 | 38 | 59.9 | 16.7 / 16.9 | 2.1 | 34% | 52 | 1018 | 22.6 |
+| Low | 25v25 | 806 / 87 / 6 | 38 | 59.9 | 16.7 / 16.8 | 2.3 | 40% | 63 | 1107 | 32.1 |
+| Medium | 4v4 | 191 / 13 / 1 | 31 | 59.9 | 16.7 / 16.8 | 2.1 | 32% | 59 | 2499 | 20.2 |
+| Medium | 8v8 | 364 / 41 / 2 | 39 | 59.9 | 16.7 / 16.8 | 2.4 | 39% | 82 | 1061 | 21.6 |
+| Medium | 15v15 | 709 / 68 / 3 | 40 | 60.0 | 16.7 / 16.8 | 2.4 | 37% | 76 | 1070 | 21.5 |
+| Medium | 25v25 | 1155 / 123 / 6 | 40 | 60.0 | 16.7 / 16.9 | 3.0 | 46% | 78 | 1171 | 30.7 |
+| High | 4v4 | 246 / 16 / 1 | 31 | 60.0 | 16.7 / 16.8 | 2.1 | 33% | 55 | 1202 | 21.7 |
+| High | 8v8 | 469 / 52 / 2 | 39 | 59.9 | 16.7 / 16.8 | 2.1 | 34% | 59 | 1214 | 20.2 |
+| High | 15v15 | 914 / 86 / 3 | 40 | 59.2 | 16.7 / 16.9 | 2.5 | 39% | 58 | 1266 | 25.5 |
+| High | 25v25 | 1489 / 156 / 6 | 40 | 59.9 | 16.7 / 17.5 | 3.3 | 54% | 63 | 1548 | 34.1 |
+
+* **Target met on this hardware:** 60 FPS (vsync-limited) at every size and preset, frame p95 ≤
+  17.5 ms. Main-thread CPU includes the simulation and React HUD, not only rendering.
+* **Load time** is measured from navigation, on a warm Vite cache except the first run (cold
+  module transform, 4.6 s). The 3D scene itself builds in ~100 ms (`stats().buildMs`).
+* **Input latency** is software latency up to frame submission (not display scan-out); it
+  includes waiting for the next animation frame.
+* **Bundle (production build):** three.js and the 3D layers live in a lazy chunk
+  `battlefield3d-*.js` of 619 kB (169 kB gzip), downloaded only when a 3D preset is chosen.
+  `fieldCommand` 85 kB, `index` 126 kB, `module` 364 kB are unchanged in size from before.
+* **Headless:** in headless Chromium WebGL is software-rendered (SwiftShader) and runs at a few
+  FPS; those numbers say nothing about real hardware and were not used.
+* **Use the dev server for size runs.** `quick=1&size=N` is honoured only when `localPreview()`
+  is true (dev mode, or `VITE_LOCAL_EXPERIMENTAL=1` on localhost). A `vite preview` build silently
+  falls back to 4v4, so size-labelled numbers from a preview build are invalid.
+
+### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
+
+`web/src/gameplay/map.ts` (`paint()`) is byte-identical to `eb2b527`; with the 2D setting
+Battle.tsx calls it exactly as before.
+
+| Run | 4v4 p95 | 8v8 p95 | 15v15 p95 | 25v25 p95 (gate ≤ 3 ms) | 25v25 ×2.4 p95 | FPS |
+|---|---|---|---|---|---|---|
+| Headed, dev server | 1.4 | 1.7 | 2.0 | **2.7** | 2.8 | 60 |
+| Headless, dev server, run 1 | 1.8 | 2.6 | 3.1 | 4.6 | 4.5 | 37–42 |
+| Headless, dev server, run 2 | 1.5 | 2.5 | 3.5 | 4.5 | 4.4 | 34–45 |
+
+The headed run passes the gate (baseline 2.5 ms). The headless runs exceed it, but they ran
+while other agents loaded the machine: even 4v4 dropped to ~40 FPS with a 50 ms frame p95,
+against 60 FPS for the earlier baselines. Because the paint code is unchanged, we read the
+headless numbers as contention, not a regression. They should be re-run on a quiet machine
+before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
 
 ## 8. Tests
 

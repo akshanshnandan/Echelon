@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RibbonBatch } from "./overlays";
+import { RibbonBatch, eyeScale } from "./overlays";
 
 const flat = () => 0;
 const positions = (batch: RibbonBatch, count: number) =>
@@ -42,5 +42,21 @@ describe("3D overlay ribbons", () => {
     solid.polyline([{ x: 0, y: 0 }, { x: 12, y: 0 }], 0.1, [1, 1, 1, 1]);
     dashed.polyline([{ x: 0, y: 0 }, { x: 12, y: 0 }], 0.1, [1, 1, 1, 1], false, [0.5, 0.5]);
     expect(dashed.end()).toBeLessThan(solid.end());
+  });
+
+  it("narrows segments near a low camera and widens far ones (near-constant screen weight)", () => {
+    const batch = new RibbonBatch(flat, 6000);
+    batch.eye = { x: 0, y: -3, z: 1, reference: 50 };
+    batch.begin();
+    batch.polyline([{ x: -0.5, y: 0 }, { x: 0.5, y: 0 }], 1, [1, 1, 1, 1]);
+    const near = positions(batch, batch.end()).filter((_, i) => i % 3 === 2);
+    batch.begin();
+    batch.polyline([{ x: -0.5, y: 60 }, { x: 0.5, y: 60 }], 1, [1, 1, 1, 1]);
+    const far = positions(batch, batch.end()).filter((_, i) => i % 3 === 2);
+    const width = (zs: number[]) => Math.max(...zs) - Math.min(...zs);
+    expect(width(near)).toBeCloseTo(Math.hypot(3, 1) / 50, 4);
+    expect(width(far)).toBeCloseTo(Math.hypot(63, 1) / 50, 4);
+    expect(eyeScale({ x: 0, y: 0, z: 0, reference: 10 }, 0, 0, flat)).toBe(0.04);
+    expect(eyeScale({ x: 0, y: 0, z: 0, reference: 10 }, 100, 0, flat)).toBe(1.4);
   });
 });
