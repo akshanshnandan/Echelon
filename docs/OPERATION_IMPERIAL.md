@@ -94,7 +94,7 @@ Contested-file guidance:
 | --- | --- | --- | --- |
 | RC-A | Imperial design system, homepage and global header | imperial-ui M-F1 | M-F1 rework `3e401dc` under review |
 | RC-B | All remaining Imperial pages: recruitment ledger, multiplayer War Council, AI Arena, replays archive, settings ledger, Research/AI overview, route inventory | imperial-ui M-F2 | in progress |
-| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | M-A1 `e9f7988` accepted (#139); merge into `integration/next` waits for the perf addendum (#140, #145); M-A2 in progress |
+| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | M-A1 `e9f7988` accepted (#139, #160) and merged into `integration/next` as `53fc0a8`; M-A2 in progress |
 | RC-D | Imperial battle HUD (from the battle-HUD reference, if supplied) plus 3D in multiplayer and replays | battlefield-3d + imperial-ui | queued *(provisional)* |
 | RC-E | Tactics and networking (protocol document, reconnection, transport evidence, `resolveBattle`) | tactics-network | queued *(provisional)* |
 | RC-F | Live trained AI generals and competitive Arena | ai-generals | queued *(provisional)* |
@@ -177,7 +177,8 @@ Full suite run in `Echelon-integration` before any push (push only if green):
 
 Environment check on 2026-12-09:
 
-- `web/node_modules` is present and up to date in integration, ws-b, ws-c, ws-d and ws-e. `package-lock.json` did not change between `b75ffa7` and `eb2b527`, so no `npm ci` was run.
+- `web/node_modules` is present and up to date in integration, ws-b, ws-c, ws-d and ws-e. `package-lock.json` did not change between `b75ffa7` and `eb2b527`, so no `npm ci` was run. After the M-A1 merge (`three` added), integration ran `npm ci`.
+- **Do not junction another worktree's `node_modules` to `Echelon-integration\web\node_modules`.** The integrator reinstalls it on merges. On 2026-12-09 a verifier junction plus a running vite locked the rolldown binding, and `npm ci` failed with EPERM. Each worktree runs its own `npm ci`.
 - Python 3.14 (system) has the pinned requirements installed: gymnasium 1.4.0, numpy 2.3.5, stable-baselines3 / sb3-contrib 2.9.2, torch 2.15.0, pygame-ce 2.5.8, fastapi 0.121.3, uvicorn 0.38.0, httpx 0.28.1, onnxruntime 1.32.0, pytest 9.1.1. Nothing was installed.
 
 ### Test log
@@ -187,6 +188,7 @@ Environment check on 2026-12-09:
 | 2026-12-09 | `a5ac458` | docs only (design references) | no code change, so tests were not required |
 | 2026-12-09 | `68382d9` (hotfix) | `tsc -b`; `vitest run src/multiplayer --maxWorkers=2`; `build:online`; `npm run build`; pytest `web.yml` subsets (9 files) | tsc 0; vitest 4 files / 20 tests passed; both builds 0; pytest 48 passed, 7 subtests |
 | 2026-12-09 | `2274c9c` (integration) | same gates | tsc 0; vitest 4 files / 20 tests passed; both builds 0; pytest 48 passed, 7 subtests |
+| 2026-12-09 | `53fc0a8` (integration, M-A1 merge) | `npm ci` (adds `three`); `tsc -b`; full `vitest run --maxWorkers=2`; `build`, `build:online`, `build:unified-preview`; pytest `web.yml` subsets + `test_battle`, `test_command`; replay verify (`node dist-online/server.js ../docs/phase37a/demo-replay.json`, `node web/field-arena/learning-worker.mjs --verify docs/phase38c/material-replay.json`) | all 0; vitest 46 files / 306 tests passed; pytest 66 passed, 7 subtests; demo replay `Verified b7a11d2f…16ad6` (unchanged); material replay `ef30e7b2…` equals the recorded digest |
 
 ## 8. Visual review
 
@@ -194,7 +196,7 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 
 | Date | Worker | Milestone | SHA | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 | battlefield-3d | M-A1 3D battlefield | `e9f7988` | ACCEPT for function, determinism and fallback (verifier, #139); perf addendum pending (#140) | scope diff, tsc and build, vitest 45 files / 305 tests, Python subsets, live 8v8 picking and orders in headed Chrome, no-WebGL fallback |
+| 2026-12-09 | battlefield-3d | M-A1 3D battlefield | `e9f7988` | ACCEPT for function, determinism and fallback (verifier, #139); perf addendum PASS (#160): 2D paint p95 at 25v25 2.4/2.6 ms against the 3 ms gate; 3D High 25v25 59.9 fps, frame p95 16.9 ms, 40 draw calls. Merged into `integration/next` as `53fc0a8` | scope diff, tsc and build, vitest 45 files / 305 tests, Python subsets, live 8v8 picking and orders in headed Chrome, no-WebGL fallback |
 | — | imperial-ui | M-F1 rework + HUD kit | `3e401dc`, `49c32a4` | under review (verifier); coordinator polish list in #144; owner decision pending on the owner-supplied hero art (`DEFAULT_HERO`) | #142 |
 | 2026-12-09 | cinematic-studio | Trailer One v3 | `4b0ee28` (source) | ACCEPT (verifier, #119); the optional polish was not done | specs, loudness, mono, honesty and phone-width legibility checks; contact sheets |
 | 2026-12-09 | cinematic-studio | Trailer Two (concept) | `4b0ee28` (source) | ACCEPT with 3 minor fixes, all fixed (verifier-2, #130) | ebur128, mono fold, 1 fps contact sheets, shot-list match, licence audit |
@@ -232,4 +234,6 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | `integration/next` | `2274c9c` | `--no-ff` merge of the hotfix branch |
 | 2026-12-09 | `integration/next` | `4b5d1e9` | hotfix record, test log |
 | 2026-12-09 | `feat/ws-e-community` | `b5fabbe`, `70f4c55`, `4b0ee28` | trailer pipeline, social packages, BT.709 retag and CC BY links (cinematic-studio; not merged) |
-| 2026-12-09 | `integration/next` | *(this commit)* | verifier-2, ai-generals active, trailer acceptance, M-A2 and M-B1 status |
+| 2026-12-09 | `integration/next` | `e2446de` | verifier-2, ai-generals active, trailer acceptance, M-A2 and M-B1 status |
+| 2026-12-09 | `integration/next` | `53fc0a8` | `--no-ff` merge of `feat/ws-a-3d-battlefield` at `e9f7988` (M-A1, RC-C) |
+| 2026-12-09 | `integration/next` | *(this commit)* | M-A1 merge record and test log, `node_modules` junction warning |
