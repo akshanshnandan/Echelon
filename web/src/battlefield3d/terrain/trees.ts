@@ -1,6 +1,7 @@
 // Procedural low-poly trees for the 3D battlefield, drawn as one InstancedMesh per silhouette.
 // Original geometry built from three.js primitives; no downloaded models or textures.
 import * as THREE from "three";
+import { cutawayFragment, cutawayFragmentHead, cutawayVertex, cutawayVertexHead, type CutawayUniforms } from "./cutaway";
 import { mergeParts, transform, type Part } from "./geometry";
 import { mulberry } from "./noise";
 import type { Species, TreeInstance } from "./placement";
@@ -53,24 +54,36 @@ export function treeGeometry(species: Species): THREE.BufferGeometry {
   return mergeParts(parts);
 }
 
-/** Wind sway in the vertex shader: crowns lean with a slow per-tree phase; trunks stay put. */
-function addSway(material: THREE.Material, uniforms: { uTime: { value: number } }) {
+/**
+ * Wind sway in the vertex shader (crowns lean with a slow per-tree phase; trunks stay put) and the
+ * camera cut-away dither in the fragment shader. The shadow depth pass uses three's default depth
+ * material, so cut trees still cast their shadows.
+ */
+function addSway(material: THREE.Material, uniforms: { uTime: { value: number } } & CutawayUniforms) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = uniforms.uTime;
-    shader.vertexShader = "uniform float uTime;\n" + shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+    shader.uniforms.uCutCamera = uniforms.uCutCamera;
+    shader.uniforms.uCutTarget = uniforms.uCutTarget;
+    shader.uniforms.uCutParams = uniforms.uCutParams;
+    shader.vertexShader = "uniform float uTime;\n" + cutawayVertexHead + shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
       #ifdef USE_INSTANCING
         float swayPhase = instanceMatrix[3].x * .37 + instanceMatrix[3].z * .23;
         float swayAmount = max(0., position.y - .35) * .035;
         transformed.x += sin(uTime * 1.3 + swayPhase) * swayAmount;
         transformed.z += cos(uTime * 1.1 + swayPhase * 1.3) * swayAmount * .6;
-      #endif`);
+      #endif
+      ${cutawayVertex}`);
+    shader.fragmentShader = cutawayFragmentHead + shader.fragmentShader.replace("#include <clipping_planes_fragment>",
+      `${cutawayFragment}\n  #include <clipping_planes_fragment>`);
   };
+  material.customProgramCacheKey = () => "echelon-tree-cutaway";
 }
 
 export type TreeMeshes = { meshes: THREE.InstancedMesh[]; update(time: number): void; count: number };
 
-export function createTreeMeshes(trees: readonly TreeInstance[], heightAt: (x: number, y: number) => number, shadows: boolean): TreeMeshes {
-  const uniforms = { uTime: { value: 0 } };
+export function createTreeMeshes(trees: readonly TreeInstance[], heightAt: (x: number, y: number) => number, shadows: boolean,
+  cutaway: CutawayUniforms): TreeMeshes {
+  const uniforms = { uTime: { value: 0 }, ...cutaway };
   const groups: Record<Species, TreeInstance[]> = { deciduous: [], conifer: [], poplar: [], fruit: [] };
   for (const tree of trees) groups[tree.species].push(tree);
   const meshes: THREE.InstancedMesh[] = [];

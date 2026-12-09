@@ -85,19 +85,29 @@ try {
   await page.mouse.click(p.x, p.y, { button: "right" });
   await page.waitForTimeout(400);
   await page.getByLabel("Battle speed").selectOption("2").catch(() => {});
-  await page.waitForTimeout(9000);
+  // Wait for real combat: effects only spawn from authoritative fire/melee events.
+  await page.waitForFunction(() => { const e = window.__echelon3d?.stats().effects; return !!e && (e.smoke > 6 || e.sparks > 0); },
+    null, { timeout: 180000, polling: 500 }).catch(() => console.log("[capture] no combat effects within 180 s"));
+  await page.waitForTimeout(2500);
   await shot("06-engagement-angled", "Engagement: fire, smoke and casualties, angled");
 
   await preset("overhead");
   await page.waitForTimeout(1200);
   await shot("07-overhead", "Tactical overhead preset");
 
+  // Frame the closest blue/red pair: the regiments actually in contact.
   all = await units();
-  const engaged = all.filter(u => u.side === "blue" && u.alive).sort((a, b) => b.x - a.x)[0];
-  await camera({ target: { x: engaged.x + 3, y: engaged.y }, distance: 14, pitch: 0.32, yaw: Math.PI / 2 + 0.6 });
+  let pair = null;
+  for (const b of all.filter(u => u.side === "blue" && u.alive)) for (const r of all.filter(u => u.side === "red" && u.alive)) {
+    const d = Math.hypot(b.x - r.x, b.y - r.y);
+    if (!pair || d < pair.d) pair = { b, r, d };
+  }
+  const mid = { x: (pair.b.x * 2 + pair.r.x) / 3, y: (pair.b.y * 2 + pair.r.y) / 3 };
+  const facing = Math.atan2(pair.r.y - pair.b.y, pair.r.x - pair.b.x);
+  await camera({ target: mid, distance: Math.max(12, pair.d * 1.4), pitch: 0.34, yaw: facing + Math.PI / 2 + 0.5 });
   await page.waitForTimeout(1600);
   await shot("08-close-angle", "Close angled view of the firing line");
-  await camera({ target: { x: engaged.x + 4, y: engaged.y }, distance: 7, pitch: 0.12, yaw: Math.PI / 2 - 0.9 });
+  await camera({ target: { x: pair.b.x, y: pair.b.y }, distance: 6, pitch: 0.12, yaw: facing + Math.PI / 2 + 0.9 });
   await page.waitForTimeout(1600);
   await shot("09-ground-level", "Near-ground cinematic angle");
 

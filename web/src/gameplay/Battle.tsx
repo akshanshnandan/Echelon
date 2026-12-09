@@ -453,7 +453,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         if (new URLSearchParams(location.search).has("renderer")) (window as { __echelon3d?: Battlefield3DView }).__echelon3d = created;
       } catch (error) { fail(error); }
     }, fail);
-    return () => { disposed = true; observer.disconnect(); view3d.current = null; created?.dispose(); redraw.current = true; };
+    return () => {
+      disposed = true; observer.disconnect(); view3d.current = null; redraw.current = true;
+      const automation = window as { __echelon3d?: Battlefield3DView };
+      if (created && automation.__echelon3d === created) delete automation.__echelon3d;
+      created?.dispose();
+    };
     // The 3D view is rebuilt only when the graphics setting changes; the battle setup is fixed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graphics]);

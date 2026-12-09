@@ -121,6 +121,40 @@ session and exposes the view as `window.__echelon3d` for automation. The lab exp
 Effects are hard-capped by these budgets and kept low and translucent so they never hide
 selection rings, order paths or labels (overlays draw on top).
 
+### Layers
+
+* **Terrain (`terrain/`).** `plan.ts` turns the authoritative setup (size, map, generated
+  patches) into an extensible feature plan (fields, woods, roads, rivers/crossings, marsh,
+  hamlets). `heightfield.ts` builds a deterministic rolling heightfield that is flattened under
+  roads and water and kept gentle inside the playable rectangle (visual only). `ground.ts` paints
+  grass/dirt/crop variation, worn roads and field boundaries; `trees.ts` instances several tree
+  silhouettes (deciduous, conifer, poplar, fruit) with wind sway; `water.ts` draws rivers, marsh
+  water and bridges where the map has them; `surround.ts` adds the distant farm country, hedges
+  and farmsteads beyond the
+  boundary; `sky.ts` the sky dome and atmospheric fog. Shadows come from one sun.
+  `cutaway.ts`: when the camera is closer than ~41–46 units, tree fragments inside a capsule
+  around the camera→focus sight line (and any within 4 units of the camera) are screen-door
+  dithered away so regiments inside woods stay visible. Shadows are unchanged.
+* **Soldiers (`soldiers/`).** `models.ts` builds original procedural models: line infantry
+  (musket, bayonet, shako/bicorne/helmet by faction), pikemen, archers (bow, quiver), heavy and
+  light cavalry (rider + horse as one instance), artillery (cannon, carriage, crew), standard
+  bearers with faction flag devices and drummers. `palette.ts`: side decides the coat colour
+  (blue/red, as in 2D); faction decides headgear, facings, trousers and flag. `materials.ts`: a
+  vertex-shader pose system (no bones) animated by a per-instance state: idle, march, run, turn,
+  charge, fire (musket/bow/cannon recoil), reload, melee, rout (retreat), fall and fallen, with
+  a cavalry gait and per-figure phase/seed offsets; the depth material shares the pose so shadows
+  follow. `presentation.ts` (pure, tested) gives every figure a stable formation slot, eases it
+  toward its slot (no teleporting or slot swaps), picks the animation from unit state and the
+  authoritative event window, and makes figures fall only when `alive` crosses a figure threshold.
+  One InstancedMesh per (model, side, LOD); three LOD levels (14/24/34 units); corpse caps per
+  preset (150/260/400).
+* **Effects (`effects/`).** `schedule.ts` (pure, tested) maps authoritative events to effects:
+  musket volleys → muzzle flashes + powder smoke along the firing rank; artillery `fire` → muzzle
+  blast, heavy smoke, a visible roundshot arc and a period-appropriate impact (earth spray and a
+  graze decal where the ball strikes and skips — no modern explosions); cavalry movement/charges → dust; melee hits →
+  sparks and dust. Every pool has a hard per-preset cap; smoke is translucent, stays low and is
+  drawn under the overlays.
+
 ## 5. Assets and provenance
 
 All 3D content is generated procedurally in code in this repository (geometry built from
@@ -136,6 +170,16 @@ for type checking only.
 * Coat colour follows the side (blue/red, as in 2D, so allegiance stays readable); faction decides
   headgear, facings and flags.
 * Elevation, trees and smoke are visual only; they have no effect on the simulation.
+
+### Known limitations (M-A1)
+
+* Fire/reload/melee poses are implemented and unit-tested at the state level but were only
+  spot-checked in captures: headless Chromium renders WebGL in software at a few FPS, so short
+  poses are hard to catch in screenshots.
+* The tree cut-away clears the sight line to the camera focus. Regiments in a wood elsewhere in
+  a close, low view can still be partly hidden; use a higher pitch or the overhead preset.
+* At the default fit view of large battles the figures are small. The tactical markers above
+  each regiment keep it readable; zoom in for detail.
 
 ## 7. Benchmarks
 

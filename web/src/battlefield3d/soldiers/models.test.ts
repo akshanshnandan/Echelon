@@ -47,6 +47,26 @@ describe("procedural models", () => {
     }
     expect(horse).toBeGreaterThan(0); expect(rider).toBeGreaterThan(0); expect(flag).toBeGreaterThan(0);
   });
+
+  it("subdivides flag cloth and devices so they bend together with the wave", () => {
+    // The shader displaces flag vertices by a function of x; a long straight triangle would cut
+    // through the curved cloth and the device would break up into fragments.
+    for (const faction of ["france", "britain", "prussia"] as const) for (const model of ["standard", "heavyStandard"] as const) {
+      const g = buildModel(model, "blue", faction, true);
+      const pos = g.getAttribute("position"), part = g.getAttribute("aPart"), index = g.getIndex()!;
+      const isFlag = (v: number) => part.getW(v) % TINT % RIDER === PART.flag;
+      let triangles = 0;
+      for (let t = 0; t < index.count; t += 3) {
+        const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
+        if (!isFlag(a) || !isFlag(b) || !isFlag(c)) continue;
+        triangles++;
+        const xs = [pos.getX(a), pos.getX(b), pos.getX(c)];
+        expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(0.2);
+      }
+      expect(triangles).toBeGreaterThan(20);
+      g.dispose();
+    }
+  });
 });
 
 describe("uniform readability", () => {

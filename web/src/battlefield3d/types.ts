@@ -77,8 +77,11 @@ export interface TerrainLayer {
   readonly object: THREE.Object3D;
   /** Visual ground height at field point (x, y), including outside the boundary. */
   heightAt: HeightSampler;
-  /** Optional per-frame animation (water shimmer, foliage sway). */
-  update?(time: number): void;
+  /**
+   * Optional per-frame animation (water shimmer, foliage sway) and view-dependent effects
+   * (camera cut-away). focus is the ground point the camera orbits, in field coordinates.
+   */
+  update?(time: number, camera?: THREE.PerspectiveCamera, focus?: Point): void;
   stats(): Record<string, number>;
   dispose(): void;
 }

@@ -334,18 +334,21 @@ function rammer(b: Builder, look: Look) {
 
 function device(b: Builder, kind: Device, look: Look, cx: number, cy: number, z: number, size: number) {
   const d = 0.006;
+  // Device pieces are subdivided along x like the cloth so they bend with the shader wave
+  // instead of cutting through it as straight chords.
+  const sx = b.hi ? 8 : 4;
   if (kind === "diamond") {
-    b.box([size * 0.62, size * 0.62, d], look.flagDevice, [cx, cy, z], [0, 0, Math.PI / 4]);
-    b.box([size * 0.2, size * 0.2, d * 1.6], look.gold, [cx, cy, z]);
+    b.add(new THREE.BoxGeometry(size * 0.62, size * 0.62, d, sx, sx, 1), look.flagDevice, [cx, cy, z], [0, 0, Math.PI / 4]);
+    b.box([size * 0.2, size * 0.2, d * 1.6], look.gold, [cx, cy, z], undefined, undefined, 2);
   } else if (kind === "cross") {
-    b.box([size * 1.25, size * 0.07, d], look.flagDevice, [cx, cy, z], [0, 0, 0.62]);
-    b.box([size * 1.25, size * 0.07, d], look.flagDevice, [cx, cy, z], [0, 0, -0.62]);
-    b.box([size * 1.3, size * 0.16, d * 1.4], look.flagDevice, [cx, cy, z]);
+    b.box([size * 1.25, size * 0.07, d], look.flagDevice, [cx, cy, z], [0, 0, 0.62], undefined, sx);
+    b.box([size * 1.25, size * 0.07, d], look.flagDevice, [cx, cy, z], [0, 0, -0.62], undefined, sx);
+    b.box([size * 1.3, size * 0.16, d * 1.4], look.flagDevice, [cx, cy, z], undefined, undefined, sx);
     b.box([size * 0.16, size * 0.95, d * 1.4], look.flagDevice, [cx, cy, z]);
   } else {
-    b.cyl(size * 0.34, size * 0.34, d, look.flagDevice, [cx, cy, z], [Math.PI / 2, 0, 0], 12);
+    b.ball(size * 0.34, look.flagDevice, [cx, cy, z], [1, 1, d / (size * 0.34)], b.hi ? 12 : 8);
     b.box([size * 0.12, size * 0.32, d * 1.6], 0x161616, [cx, cy - size * 0.02, z]);
-    b.box([size * 0.45, size * 0.1, d * 1.6], 0x161616, [cx, cy + size * 0.06, z], [0, 0, 0.0]);
+    b.box([size * 0.45, size * 0.1, d * 1.6], 0x161616, [cx, cy + size * 0.06, z], undefined, undefined, 3);
     b.ball(size * 0.06, 0x161616, [cx, cy + size * 0.2, z], undefined, 6);
   }
 }

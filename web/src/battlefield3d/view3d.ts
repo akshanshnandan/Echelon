@@ -197,11 +197,12 @@ export class Battlefield3DView {
     }
 
     this.sky?.update?.(this.camera);
-    this.terrain.update?.(time);
+    this.terrain.update?.(time, this.camera, target);
     const input: FrameInput = { frame, tick, recent, overlay, time, dt, camera: this.camera };
     this.army?.update(input);
     this.effects?.update(input);
-    this.overlays.update(frame, overlay, tick);
+    // Outline widths shrink with zoom so close views are not covered by thick ground lines.
+    this.overlays.update(frame, overlay, tick, clamp(distance / this.rig.fit(), 0.16, 1.4));
     this.renderer.render(this.scene, this.camera);
     this.timings.frames++;
     if (this.labelContext) this.overlays.drawLabels(this.labelContext, this.camera, frame, overlay, tick, this.size.width, this.size.height,
@@ -312,6 +313,9 @@ export class Battlefield3DView {
     this.labels.remove();
     this.army?.dispose(); this.effects?.dispose(); this.overlays.dispose(); this.terrain.dispose(); this.sky?.dispose();
     this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    // Release the GPU context only when the canvas is gone (graphics switch, leaving the battle).
+    // A canvas that stays mounted (React fast refresh, effect re-runs) keeps its context so a new
+    // view can reuse it; a force-lost context cannot be re-created on the same element.
+    if (!this.canvas.isConnected) this.renderer.forceContextLoss();
   }
 }

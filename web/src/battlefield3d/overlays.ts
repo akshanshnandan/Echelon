@@ -36,6 +36,8 @@ export class RibbonBatch {
   private positions: Float32Array;
   private colours: Float32Array;
   private count = 0;
+  /** Multiplier on line widths so outlines keep a similar on-screen weight at any zoom. */
+  scale = 1;
   constructor(private heightAt: HeightSampler, private capacity = 60000) {
     this.positions = new Float32Array(capacity * 3);
     this.colours = new Float32Array(capacity * 4);
@@ -67,7 +69,7 @@ export class RibbonBatch {
     }
     dense.push(path[path.length - 1]);
     let travelled = 0;
-    const half = width / 2;
+    const half = width * this.scale / 2;
     for (let i = 0; i < dense.length - 1; i++) {
       const a = dense[i], b = dense[i + 1], length = Math.hypot(b.x - a.x, b.y - a.y);
       if (length < 1e-6) continue;
@@ -154,7 +156,6 @@ export class OverlayLayer {
   readonly tints: RibbonBatch;
   private deploy: THREE.Mesh;
   private objectiveDiscs: THREE.Mesh[] = [];
-  private objectiveRings: THREE.Mesh[] = [];
   private objectiveCenters: Point[];
   private objectiveRadius: number;
 
@@ -172,26 +173,27 @@ export class OverlayLayer {
     for (const c of this.objectiveCenters) {
       const r = this.objectiveRadius;
       const disc = groundPatch(heightAt, (u, v) => ({ x: c.x + Math.cos(u * Math.PI * 2) * r * v, y: c.y + Math.sin(u * Math.PI * 2) * r * v }), 64, 6, "#f4e3ae", .08);
-      const ring = groundPatch(heightAt, (u, v) => ({ x: c.x + Math.cos(u * Math.PI * 2) * (r - .14 + v * .28), y: c.y + Math.sin(u * Math.PI * 2) * (r - .14 + v * .28) }), 96, 1, "#f4e3ae", .85);
-      this.objectiveDiscs.push(disc); this.objectiveRings.push(ring);
-      this.object.add(disc, ring);
+      this.objectiveDiscs.push(disc);
+      this.object.add(disc);
     }
   }
 
-  update(frame: Frame, overlay: Overlay3D, tick: number) {
+  update(frame: Frame, overlay: Overlay3D, tick: number, widthScale = 1) {
+    this.ribbons.scale = widthScale;
     const { selected, liveOrders, slots, blocked, aim, clean, range, chargeTargets } = overlay;
     this.deploy.visible = frame.phase === "deploy" && !clean;
     const owners = frame.objectives?.length === 3 ? frame.objectives : [frame.objective];
     const showObjectives = frame.objectives?.length === 3 || frame.objectives === undefined;
-    this.objectiveRings.forEach((ring, i) => {
-      const owner = owners[i] ?? null;
-      const shade = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
-      (ring.material as THREE.MeshBasicMaterial).color.set(shade);
-      (this.objectiveDiscs[i].material as THREE.MeshBasicMaterial).color.set(shade);
-      ring.visible = this.objectiveDiscs[i].visible = showObjectives;
-    });
     const r = this.ribbons, t = this.tints;
     r.begin(); t.begin();
+    // Objective rings are ribbons so their outline keeps its on-screen weight when zoomed in.
+    this.objectiveDiscs.forEach((disc, i) => {
+      const owner = owners[i] ?? null;
+      const shade = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
+      (disc.material as THREE.MeshBasicMaterial).color.set(shade);
+      disc.visible = showObjectives;
+      if (showObjectives) r.ellipse(this.objectiveCenters[i], this.objectiveRadius, this.objectiveRadius, 0, .28, rgba(shade, .85));
+    });
     if (!clean && range) {
       const unit = frame.units.find(u => u.id === range.id);
       if (unit) {
@@ -306,7 +308,7 @@ export class OverlayLayer {
 
   dispose() {
     this.ribbons.dispose(); this.tints.dispose();
-    for (const mesh of [this.deploy, ...this.objectiveDiscs, ...this.objectiveRings]) {
+    for (const mesh of [this.deploy, ...this.objectiveDiscs]) {
       mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose();
     }
   }

@@ -9,6 +9,7 @@
 // written for Echelon (three.js primitives + canvas painting). No downloaded models or images.
 import * as THREE from "three";
 import type { BattlefieldSetup, QualitySettings, TerrainLayer } from "../types";
+import { createCutawayUniforms, setCutaway, sightTarget } from "./cutaway";
 import { fieldMesh, paintField, paintRing, ringMesh } from "./ground";
 import { disposeTree, triangles } from "./geometry";
 import { buildRelief } from "./heightfield";
@@ -52,7 +53,8 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
   lap("ringMesh");
 
   const fieldTrees = placeFieldTrees(plan, settings.foliage);
-  const trees = createTreeMeshes([...fieldTrees, ...(surround?.trees ?? [])], relief.ground, shadows);
+  const cutaway = createCutawayUniforms();
+  const trees = createTreeMeshes([...fieldTrees, ...(surround?.trees ?? [])], relief.ground, shadows, cutaway);
   for (const mesh of trees.meshes) root.add(mesh);
   lap("trees");
 
@@ -97,6 +99,7 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
   lap("rest");
   const buildMs = typeof performance !== "undefined" ? performance.now() - started : 0;
 
+  const toLocal = new THREE.Matrix4(), scratch = new THREE.Vector3(), direction = new THREE.Vector3();
   let triangleCount = 0, drawCalls = 0;
   root.traverse(object => {
     const mesh = object as THREE.Mesh;
@@ -107,13 +110,22 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
   return {
     object: root,
     heightAt: relief.standing,
-    update(time) {
+    update(time, camera?: THREE.Camera, focus?: { x: number; y: number }) {
       trees.update(time);
       if (waterMat) waterMat.uniforms.uTime.value = time;
+      if (camera) {
+        // Tree cut-away around the camera->focus sight line, in terrain-local coordinates.
+        camera.updateMatrixWorld();
+        toLocal.copy(root.matrixWorld).invert();
+        const eye = scratch.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(toLocal);
+        const target = focus ? { x: focus.x, y: relief.standing(focus.x, focus.y), z: focus.y }
+          : sightTarget(eye, camera.getWorldDirection(direction).transformDirection(toLocal), relief.ground);
+        setCutaway(cutaway, eye, target);
+      }
     },
     stats: () => ({ triangles: Math.round(triangleCount), trees: trees.count, fieldTrees: fieldTrees.length, reeds: reeds.length,
       puddles: puddles.length, bridges: relief.bridges.length, buildings: surround?.buildings.length ?? 0, drawCalls,
-      buildMs: Math.round(buildMs), ...phases }),
+      buildMs: Math.round(buildMs), cutaway: Math.round(cutaway.uCutParams.value.w * 100) / 100, ...phases }),
     dispose() { disposeTree(root); },
   };
 }
