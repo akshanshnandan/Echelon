@@ -12,6 +12,11 @@ export interface HeroArt {
   bakedDrape: boolean;
   /** The painting already contains a foreground command table, so the SVG table is hidden. */
   bakedTable: boolean;
+  /**
+   * Optional cut-out of the painted command table, drawn above the drape and the legibility veil at the
+   * painting's own scale and offset (x/y/width in px of the 1920x1080 painting), so the props stay lit.
+   */
+  tableCut?: { src: string; x: number; y: number; width: number };
   /** Honest credit shown in the About dialog. */
   credit: string;
 }
@@ -24,6 +29,7 @@ export const heroArt: Record<HeroId, HeroArt> = {
     src1920: `${base}/owner-1920.webp`, src1280: `${base}/owner-1280.webp`, portrait: `${base}/owner-portrait.webp`,
     // The painted drape survives only as deep shadow after the menu area was cleared, so the SVG drape frames the menu.
     bakedDrape: false, bakedTable: true,
+    tableCut: { src: "/imperial/scenery/owner-table.webp", x: 0, y: 800, width: 1160 },
     credit: "The homepage scene is Echelon concept art supplied by the project owner. It illustrates the setting; it is not gameplay.",
   },
   wagram: {

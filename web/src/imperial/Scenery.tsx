@@ -1,64 +1,11 @@
-// Decorative scenery for the homepage: a crimson drape at the left edge and the foreground
+﻿// Decorative scenery for the homepage: a crimson drape at the left edge and the foreground
 // command table (map, wax seal, brass spyglass). Hand-authored SVG, original to Echelon.
 // Purely decorative: aria-hidden, never interactive, never claims to be gameplay.
 import { useId } from "react";
 
 export function CrimsonDrape({ className }: { className?: string }) {
-  const id = useId().replace(/:/g, "");
-  const folds = [0, .1, .19, .3, .41, .52, .63, .74, .86, 1];
-  return <svg className={className} viewBox="0 0 160 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id={`${id}f`} x1="0" x2="1" y1="0" y2="0">
-        {folds.map((offset, index) => <stop key={offset} offset={offset} stopColor={index % 2 ? "#8a2219" : "#3b0e0b"} />)}
-      </linearGradient>
-      <linearGradient id={`${id}s`} x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stopColor="#000" stopOpacity=".55" />
-        <stop offset=".18" stopColor="#000" stopOpacity="0" />
-        <stop offset=".8" stopColor="#000" stopOpacity=".1" />
-        <stop offset="1" stopColor="#000" stopOpacity=".65" />
-      </linearGradient>
-      <linearGradient id={`${id}g`} x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stopColor="#f0d48e" /><stop offset=".5" stopColor="#b48a45" /><stop offset="1" stopColor="#6e5023" />
-      </linearGradient>
-      <pattern id={`${id}d`} width="22" height="34" patternUnits="userSpaceOnUse">
-        <path d="M11 4c4 6 4 10 0 13-4-3-4-7 0-13zM11 19c3 4 3 7 0 10-3-3-3-6 0-10z" fill="#c8a05c" opacity=".09" />
-      </pattern>
-    </defs>
-    <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}f)`} />
-    <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}d)`} />
-    <path d="M0 0h132c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370H0z" fill={`url(#${id}s)`} />
-    {/* Soft highlights on the crest of each fold give the velvet its weight. */}
-    <g fill="none" strokeLinecap="round">
-      {[14, 30, 47, 66, 83, 101, 117].map((x, index) => <path key={x}
-        d={`M${x} 0c${index % 2 ? -3 : 3} 160 ${index % 2 ? 5 : -4} 330 ${index % 2 ? 1 : 3} 520s${index % 2 ? -6 : 6} 300 ${index % 2 ? 2 : -2} 480`}
-        stroke="#c2412f" strokeOpacity={index % 3 ? .16 : .24} strokeWidth={index % 2 ? 5 : 8} />)}
-      {[22, 56, 92, 124].map(x => <path key={x} d={`M${x} 0c2 170-3 340 1 520s-4 300 0 480`} stroke="#1c0504" strokeOpacity=".45" strokeWidth="6" />)}
-    </g>
-    {/* Gold galloon along the leading edge, then the bullion fringe. */}
-    <path d="M132 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke={`url(#${id}g)`} strokeWidth="5" />
-    <path d="M138 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke="#3a2408" strokeWidth="12"
-      strokeDasharray="2 2" opacity=".55" />
-    <path d="M138 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke={`url(#${id}g)`} strokeWidth="11"
-      strokeDasharray="1.6 2.4" />
-    <path d="M137 0c-8 120 10 230 2 360-8 120-34 190-26 270 8 90 34 180 22 370" fill="none" stroke="#f6dfa0" strokeWidth="2" opacity=".6" />
-    {/* Heavy pelmet across the top with a gold border. */}
-    <path d="M0 0h160v70c-20 14-44 18-80 18S16 84 0 74z" fill={`url(#${id}f)`} />
-    <path d="M0 0h160v70c-20 14-44 18-80 18S16 84 0 74z" fill={`url(#${id}s)`} opacity=".8" />
-    <path d="M0 74c16 10 44 14 80 14s60-4 80-18" fill="none" stroke={`url(#${id}g)`} strokeWidth="5" />
-    <path d="M0 80c16 10 44 14 80 14s60-4 80-18" fill="none" stroke="#e7c77d" strokeWidth="8" strokeDasharray="1.4 2.2" opacity=".85" />
-    {/* Tie-back cord and tassel. */}
-    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke="#2a1a08" strokeWidth="9" strokeLinecap="round" opacity=".6" />
-    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke={`url(#${id}g)`} strokeWidth="7" strokeLinecap="round" />
-    <path d="M0 600c40 18 80 22 112 8" fill="none" stroke="#3b2a12" strokeWidth="7" strokeDasharray="2 5" opacity=".55" />
-    <g transform="translate(110 612)">
-      <circle r="12" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth="1" />
-      <path d="M-9 10h18l5 20H-14z" fill={`url(#${id}g)`} stroke="#5a3f18" strokeWidth=".8" />
-      <path d="M-16 30h32l7 104h-46z" fill={`url(#${id}g)`} />
-      <path d="M-14 33v98M-9 33v100M-4 33v100M1 33v100M6 33v100M11 33v100M15 33v98" stroke="#6b4b1f" strokeWidth="1.2" opacity=".75" />
-      <path d="M-18 34h36M-17 44h34" stroke="#f3dc9f" strokeWidth="2.2" />
-      <path d="M-23 134h46" stroke="#4a3412" strokeWidth="2" opacity=".7" />
-    </g>
-  </svg>;
+  // Procedurally rendered velvet (web/scripts/build-scenery.py): folds, damask, gold fringe, tie-back and tassels.
+  return <img className={className} src="/imperial/scenery/drape.webp" alt="" aria-hidden="true" decoding="async" />;
 }
 
 export function CommandTable({ className }: { className?: string }) {

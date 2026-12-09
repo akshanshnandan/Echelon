@@ -10,15 +10,23 @@ export type IconName =
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+const LEAF = "M0-2.9C1.25-1.6 1.25 1.1 0 2.4-1.25 1.1-1.25-1.6 0-2.9z";
+
 function leaves(side: 1 | -1) {
-  // Five laurel leaves along the left (side 1) or mirrored right (side -1) arc of the wreath.
-  return [235, 210, 185, 160, 135].map((degrees, index) => {
+  // An open laurel branch rising from the knot at the bottom: pointed leaves set alternately
+  // outside and inside the stem, smaller towards the tip. Side 1 is left, -1 the mirror.
+  return [24, 50, 76, 102, 128].map((degrees, index) => {
     const angle = degrees * Math.PI / 180;
-    const left = 12 + 8.2 * Math.cos(angle), y = 12.6 - 8.2 * Math.sin(angle);
-    const x = side === 1 ? left : 24 - left;
-    const rotation = side * (180 - degrees);
-    return <ellipse key={`${side}${index}`} cx={x.toFixed(2)} cy={y.toFixed(2)} rx="1.45" ry="2.7"
-      transform={`rotate(${rotation} ${x.toFixed(2)} ${y.toFixed(2)})`} fill="currentColor" />;
+    const sx = 12 - 8.6 * Math.sin(angle), sy = 11.4 + 8.6 * Math.cos(angle);
+    const tangent = (Math.atan2(-Math.sin(angle), -Math.cos(angle)) * 180) / Math.PI + 90; // along the stem, upwards
+    const out = index % 2 === 0 ? 1 : -1, offset = 1.35 * out;
+    // Offset along the outward normal (away from the wreath centre).
+    const lx = sx - offset * Math.sin(angle), ly = sy + offset * Math.cos(angle);
+    const x = side === 1 ? lx : 24 - lx;
+    const rotation = side * (tangent - out * 28);
+    const scale = 1 - index * .07;
+    return <path key={`${side}${index}`} d={LEAF} fill="currentColor"
+      transform={`translate(${x.toFixed(2)} ${ly.toFixed(2)}) rotate(${rotation.toFixed(1)}) scale(${scale.toFixed(2)})`} />;
   });
 }
 
@@ -57,12 +65,15 @@ const drawings: Record<IconName, ReactElement> = {
     <path d="M6.6 19.6c0-3.9 2.3-6.4 5.4-6.4s5.4 2.5 5.4 6.4z" fill="currentColor" />
   </>,
   laurel: <>
-    {/* Victor's cup inside an open laurel wreath. */}
+    {/* Victor's cup inside an open laurel wreath tied at the foot. */}
+    <path d="M10.6 20.2C6.4 18.6 3.2 15 3.4 8.6M13.4 20.2c4.2-1.6 7.4-5.2 7.2-11.6" {...stroke} strokeWidth="1.05" />
     {leaves(1)}{leaves(-1)}
-    <path d="M8.3 4.6h7.4v3.6a3.7 3.7 0 0 1-7.4 0z" fill="currentColor" />
-    <path d="M8.3 5.6H6.6a2 2 0 0 0 2.2 3.2M15.7 5.6h1.7a2 2 0 0 1-2.2 3.2" {...stroke} strokeWidth="1.3" />
-    <path d="M11 11.6h2l.5 2.8h-3z" fill="currentColor" />
-    <path d="M8.8 14.6h6.4v1.9H8.8z" fill="currentColor" />
+    <path d="M10.2 19.4l1.8 1.1 1.8-1.1.5 2.3-2.3-.8-2.3.8z" fill="currentColor" />
+    {/* Tall victor's goblet (no handles, which read as ears at menu size) and its foot. */}
+    <path d="M8.3 4.8h7.4l-.6 3.9c-.4 2.4-1.6 3.6-3.1 3.8-1.5-.2-2.7-1.4-3.1-3.8z" fill="currentColor" />
+    <path d="M8.6 6.3h6.8" stroke="var(--icon-cutout, #d8bc88)" strokeWidth=".7" />
+    <path d="M11.35 12.4h1.3v2.3h-1.3z" fill="currentColor" />
+    <path d="M9.3 14.6h5.4l.7 1.9H8.6z" fill="currentColor" />
   </>,
   clapper: <>
     {/* Film clapperboard: the replay archive. */}

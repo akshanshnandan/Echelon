@@ -26,6 +26,9 @@ for (const route of routes) {
       await page.goto(new URL(route, base).href, { waitUntil: "load", timeout: 60000 });
       await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
+      // Decorative layers decode asynchronously; on a slow machine wait until every image has painted.
+      await page.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 20000 }).catch(() => {});
+      await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => {}))));
       await page.waitForTimeout(600);
     } catch (error) {
       console.log(`${route} ${viewport.name}: load problem ${error.message.split("\n")[0]}`);

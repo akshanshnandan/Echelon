@@ -42,7 +42,9 @@ Commons). Attribution is given as a courtesy.
 | `textures/parchment.webp`, `parchment-light.webp`, `crimson-leather.webp`, `dark-wood.webp`, `aged-brass.webp` | Material surfaces (`--texture-*` tokens) | Procedural noise, `web/scripts/generate-imperial-textures.py`; dedicated to the public domain (CC0) |
 | Echelon crest, ornament rule | `web/src/imperial/Crest.tsx` | Hand-authored SVG: original heraldry (laurel, chevron "echelon" bands, crossed sabres); not a real nation's arms |
 | Engraved icon set (sabres, book, regiments, laurel, scroll, cog, telescope, manual, horn, map, flag, seal, home, chevron, close) | `web/src/imperial/Icons.tsx` | Hand-authored SVG on a single 24-unit grid and stroke weight |
-| Crimson drape, command table | `web/src/imperial/Scenery.tsx` | Hand-authored SVG decorative layers |
+| Command table (used by the `wagram` hero) | `web/src/imperial/Scenery.tsx` | Hand-authored SVG decorative layer |
+| Velvet drape `scenery/drape.webp` | `web/scripts/build-scenery.py` | Original, procedurally rendered by the script (numpy/Pillow): fold heightfield, velvet sheen, damask, galloon, bullion fringe, tie-back cord and tassels. No source imagery. |
+| Lit command table `scenery/owner-table.webp` | `web/scripts/build-scenery.py` | Matte cut-out of the bottom-left props (inkwell, spyglass, map, wax seal) from the owner-supplied concept painting `hero/owner-1920.webp` (same licence and provenance as that painting); identical pixels, drawn above the legibility veil |
 | Brass corner pieces, paper edge, fibres | `web/src/command-ui.css` (`--corner-*`, `--paper-edge`, `--paper-fibres`) | Inline SVG data URIs |
 
 ## Fonts (SIL Open Font License 1.1)

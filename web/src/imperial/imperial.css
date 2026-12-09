@@ -117,6 +117,14 @@
   color: var(--command-paper-light);
   box-shadow: inset 0 1px 0 #c8a05c2e, inset 0 -1px 0 #000, 0 2px 0 #8d6c37, 0 3px 0 #2a1a0d, 0 12px 26px #000000a8;
 }
+.imp-header::after {
+  /* Thin inner brass rule with small cast corners: a framed bar, not a flat strip. */
+  content: ""; position: absolute; inset: 4px 6px; pointer-events: none; z-index: 0; --corner-size: 12px;
+  border: 1px solid #c8a05c2b;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat;
+}
+.imp-header > * { position: relative; z-index: 1; }
 .imp-header--home { min-height: 48px; background-color: #150d08e6; }
 .imp-wordmark {
   display: inline-flex; align-items: center; gap: 10px; flex: none; padding: 4px 5px; margin-right: clamp(0px, 1vw, 16px);
@@ -410,9 +418,21 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; overflow: hidden;
   background: #120c08; color: var(--command-paper-light);
 }
-.imp-home__art { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-.imp-home__art picture, .imp-home__art img { display: block; width: 100%; height: 100%; }
-.imp-home__art img { object-fit: cover; object-position: 64% 28%; }
+.imp-home__art {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; container-type: size;
+  /* Focal point of the cover-fitted painting and the CSS px size of one 1920-wide art pixel, so
+     decorative cut-outs (the lit command table) can be laid exactly over their painted pixels. */
+  --hx: .64; --hy: .28; --u: max(calc(100cqw / 1920), calc(100cqh / 1080));
+}
+.imp-home__art picture, .imp-home__art > picture img { display: block; width: 100%; height: 100%; }
+.imp-home__art > picture img { object-fit: cover; object-position: calc(var(--hx) * 100%) calc(var(--hy) * 100%); }
+.imp-home__table-cut {
+  /* Identical pixels from the concept painting, lifted above the veil so the props read as lit. */
+  position: absolute; z-index: 1; pointer-events: none; height: auto;
+  left: calc((100cqw - 1920 * var(--u)) * var(--hx) + var(--cut-x) * var(--u));
+  top: calc((100cqh - 1080 * var(--u)) * var(--hy) + var(--cut-y) * var(--u));
+  width: calc(var(--cut-w) * var(--u));
+}
 .imp-home__art::after {
   content: ""; position: absolute; inset: 0;
   background:
@@ -420,15 +440,27 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
     linear-gradient(0deg, #0b0604 0%, #0b0604b3 12%, transparent 34%),
     linear-gradient(180deg, #0b0604cc 0%, transparent 16%);
 }
-.imp-home__drape { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(72px, 8vw, 168px); height: 100%; filter: drop-shadow(10px 0 18px #000d); }
+.imp-home[data-hero="owner"] .imp-home__art::after {
+  /* The owner painting already darkens its left third; a lighter veil keeps the table props lit. */
+  background:
+    linear-gradient(90deg, #0d0805b3 0%, #0d080566 22%, transparent 40%),
+    linear-gradient(0deg, #0b0604cc 0%, #0b060440 7%, transparent 16%),
+    linear-gradient(180deg, #0b0604cc 0%, transparent 16%);
+}
+.imp-home__drape {
+  position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(140px, 14.5vw, 300px); height: 100%;
+  object-fit: fill; pointer-events: none; filter: drop-shadow(14px 0 20px #000e);
+}
 .imp-home__table { position: absolute; z-index: 1; left: 0; bottom: 0; width: min(58vw, 1100px); height: auto; pointer-events: none; filter: drop-shadow(0 -6px 18px #000a); }
 .imp-home .imp-header { grid-row: 1; }
 .imp-home__main {
   position: relative; z-index: 2; grid-row: 2; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
-  padding: clamp(1rem, 3.2vh, 2.6rem) 0 clamp(7rem, 20vh, 13rem) clamp(4.5rem, 8.6vw, 10.5rem);
+  padding: clamp(1rem, 3.2vh, 2.6rem) 0 clamp(7rem, 20vh, 13rem) clamp(9rem, 11.8vw, 14rem);
 }
 .imp-home__brand { display: grid; justify-items: center; width: clamp(19rem, 25vw, 29rem); margin-bottom: clamp(1rem, 3vh, 2rem); }
-.imp-home__crest { width: clamp(4.5rem, 6.4vw, 7.5rem); height: auto; margin-bottom: clamp(.3rem, .9vh, .6rem); filter: drop-shadow(0 6px 10px #000c); }
+.imp-home__arms { display: flex; align-items: flex-end; justify-content: center; margin-bottom: clamp(.3rem, .9vh, .6rem); }
+.imp-home__crest { width: clamp(4.5rem, 6.4vw, 7.5rem); height: auto; filter: drop-shadow(0 6px 10px #000c); }
+.imp-home__laurel { width: clamp(4.6rem, 6.6vw, 7.8rem); height: auto; margin: 0 -.6rem .2rem; color: var(--command-gold); filter: drop-shadow(0 3px 4px #000c); }
 .imp-logo {
   margin: 0; font: 700 clamp(3.4rem, 5.6vw, 6.6rem)/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase;
   background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -437,7 +469,20 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 .imp-home__rule { width: 88%; margin-top: .25rem; color: var(--command-brass-bright); }
 .imp-home__menu { display: grid; gap: clamp(.55rem, 1.3vh, .95rem); width: clamp(19rem, 25vw, 29rem); }
 .imp-home__menu .imp-btn { width: 100%; }
-.imp-home__menu .imp-btn--parchment { --btn-height: clamp(3rem, 5.6vh, 3.9rem); font-size: clamp(1.15rem, 1.45vw, 1.6rem); width: 94%; justify-self: center; }
+.imp-home__menu .imp-btn--parchment {
+  --btn-height: clamp(3rem, 5.6vh, 3.9rem); font-size: clamp(1.15rem, 1.45vw, 1.6rem); width: 94%; justify-self: center;
+  /* Darker, warmer menu plates with a heavier cast frame and small brass corners, as in the reference. */
+  --btn-face: var(--paper-fibres) 0 0 / 240px 120px, linear-gradient(180deg, #e2c084aa 0%, #c99d5ebb 55%, #a97c42c4 100%),
+    var(--texture-parchment-light) center / 384px, var(--command-paper);
+  --btn-burn: #4a2c10b3; --btn-rule: #4a2f1488; --corner-size: 15px;
+  border-width: 4px; color: #24160c;
+}
+.imp-home__menu .imp-btn--parchment::before {
+  content: ""; position: absolute; inset: -7px; pointer-events: none; z-index: 1;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat;
+}
+.imp-home__menu .imp-btn--parchment .imp-btn__icon { color: #2a1a0d; }
 .imp-home__menu .imp-btn--hero { --btn-height: clamp(3.6rem, 6.8vh, 4.8rem); font-size: clamp(1.6rem, 2vw, 2.3rem); margin-bottom: clamp(.1rem, .6vh, .4rem); }
 .imp-home__links {
   /* Quiet colophon pinned inside the first screen, bottom-right over the darkened foreground. */
@@ -499,7 +544,7 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 @media (max-width: 820px) { .imp-campaign__grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 1100px) and (min-width: 701px) {
-  .imp-home__art img { object-position: 70% 28%; }
+  .imp-home__art { --hx: .70; }
   .imp-home__table { width: 70vw; }
 }
 @media (max-height: 820px) and (min-width: 701px) {
@@ -509,11 +554,11 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 }
 @media (max-width: 700px) {
   .imp-home { overflow: visible; }
-  .imp-home__art img { object-position: 50% 20%; }
+  .imp-home__art { --hx: .5; --hy: .2; }
   .imp-home__art::after {
     background: linear-gradient(180deg, #0b0604d9 0%, #0b060440 30%, #0b0604b3 55%, #0b0604f2 75%, #0b0604 100%);
   }
-  .imp-home__drape, .imp-home__table { display: none; }
+  .imp-home__drape, .imp-home__table, .imp-home__table-cut { display: none; }
   .imp-home__main { align-items: center; justify-content: center; gap: clamp(.5rem, 3vh, 2rem); padding: 1.4rem 1rem 1.5rem; }
   .imp-home__brand, .imp-home__menu { width: min(100%, 24rem); }
   .imp-home__menu { gap: clamp(.55rem, 1.8vh, 1.05rem); }
@@ -525,7 +570,9 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 @media (max-height: 520px) and (orientation: landscape) {
   .imp-home { overflow: visible; }
   .imp-home__links { position: relative; grid-row: 3; max-width: none; }
-  .imp-home__table { display: none; }
+  .imp-home__table, .imp-home__table-cut { display: none; }
+  .imp-home__drape { width: clamp(80px, 9vw, 120px); }
+  .imp-home__arms .imp-home__laurel { width: 3.4rem; }
   .imp-home__main { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(18rem, 26rem); align-items: center; gap: 1.5rem; padding: 1rem 1rem 1rem clamp(3.5rem, 8vw, 6rem); }
   .imp-home__brand { width: 100%; margin: 0; }
   .imp-home__crest { width: 3.4rem; }

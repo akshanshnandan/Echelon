@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { FieldBook } from "./gameplay/PlayerManual";
 import { track } from "./analytics";
-import { Crest, OrnamentRule } from "./imperial/Crest";
+import { Crest, LaurelSpray, OrnamentRule } from "./imperial/Crest";
 import { CommandTable, CrimsonDrape } from "./imperial/Scenery";
 import { currentHero } from "./imperial/heroArt";
 import { ImperialHeader } from "./imperial/ImperialHeader";
@@ -72,13 +72,19 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
       </picture>
       {!hero.bakedDrape && <CrimsonDrape className="imp-home__drape" />}
       {!hero.bakedTable && <CommandTable className="imp-home__table" />}
+      {hero.tableCut && <img className="imp-home__table-cut" src={hero.tableCut.src} alt="" decoding="async"
+        style={{ "--cut-x": hero.tableCut.x, "--cut-y": hero.tableCut.y, "--cut-w": hero.tableCut.width } as React.CSSProperties} />}
     </div>
 
     <ImperialHeader variant="home" controls={<EngravedIconButton icon="manual" label="Field Manual" onClick={() => setPanel("manual")} />} />
 
     <main className="imp-home__main">
       <div className="imp-home__brand">
-        <Crest className="imp-home__crest" size={120} />
+        <div className="imp-home__arms">
+          <LaurelSpray side="left" className="imp-home__laurel" />
+          <Crest className="imp-home__crest" size={120} />
+          <LaurelSpray side="right" className="imp-home__laurel" />
+        </div>
         <h1 className="imp-logo">Echelon</h1>
         <OrnamentRule className="imp-home__rule" />
       </div>

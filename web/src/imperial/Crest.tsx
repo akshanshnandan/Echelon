@@ -67,3 +67,50 @@ export function OrnamentRule({ className }: { className?: string }) {
     <path d="M160 5.6l1.9 4.1 4.4.5-3.3 3 .9 4.4-3.9-2.2-3.9 2.2.9-4.4-3.3-3 4.4-.5z" fill="#e3c27e" />
   </svg>;
 }
+
+/**
+ * A gilded laurel spray that flanks the crest on the homepage, rising outward like a wing.
+ * `side="left"` grows to the left of the crest; `"right"` is its mirror. Decorative only.
+ */
+export function LaurelSpray({ side, className }: { side: "left" | "right"; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  // Stem: cubic Bezier from the crest (bottom right) out to the tip (top left).
+  const p0 = [146, 90], p1 = [112, 88], p2 = [58, 72], p3 = [10, 18];
+  const at = (t: number) => {
+    const u = 1 - t;
+    const x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0];
+    const y = u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1];
+    const dx = 3 * u * u * (p1[0] - p0[0]) + 6 * u * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
+    const dy = 3 * u * u * (p1[1] - p0[1]) + 6 * u * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
+    return { x, y, heading: (Math.atan2(dy, dx) * 180) / Math.PI };
+  };
+  const leaves = [];
+  const count = 9;
+  for (let index = 0; index < count; index++) {
+    const t = .1 + index * (.84 / (count - 1));
+    const { x, y, heading } = at(t);
+    const size = 1.15 - index * .055;
+    for (const flank of [1, -1] as const) {
+      // Leaves point forward along the stem, splayed 38 degrees to either flank. Base shape points along +x.
+      const rotation = heading + flank * 38;
+      leaves.push(<g key={`${index}${flank}`} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${rotation.toFixed(1)}) scale(${size.toFixed(3)})`}>
+        <path d="M0 0C5-5.2 13-5.6 19 0 13 5.6 5 5.2 0 0z" fill={`url(#${id}-leaf)`} stroke="#3e2a12" strokeWidth=".7" />
+        <path d="M1.5 0H16" stroke="#5a3d1a" strokeWidth=".6" opacity=".8" />
+      </g>);
+    }
+  }
+  const tip = at(1);
+  return <svg className={className} viewBox="0 0 150 100" aria-hidden="true" focusable="false"
+    style={side === "right" ? { transform: "scaleX(-1)" } : undefined}>
+    <defs>
+      <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f6e2a8" /><stop offset=".45" stopColor="#d1a95f" />
+        <stop offset=".8" stopColor="#8f6629" /><stop offset="1" stopColor="#b88f4c" />
+      </linearGradient>
+    </defs>
+    <path d={`M${p0} C${p1} ${p2} ${p3}`} fill="none" stroke="#b88f4c" strokeWidth="2.4" strokeLinecap="round" />
+    {leaves}
+    <path d="M0 0C5-5.2 13-5.6 19 0 13 5.6 5 5.2 0 0z" fill={`url(#${id}-leaf)`} stroke="#3e2a12" strokeWidth=".7"
+      transform={`translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)}) rotate(${tip.heading.toFixed(1)}) scale(.75)`} />
+  </svg>;
+}

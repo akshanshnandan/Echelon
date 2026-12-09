@@ -21,6 +21,13 @@ Delivered:
 - Fixed transparent parchment/crimson buttons inside the battle briefing and report (`battle.css` reset), and the misaligned colophon footer links.
 - Battle HUD kit (`web/src/imperial/hud/`, documented in DESIGN_SYSTEM.md) for `battlefield-3d` to wire into `Battle.tsx`.
 
+### M-F1 polish (coordinator #144)
+
+- Left drape: procedurally rendered heavy velvet (`scenery/drape.webp`, `web/scripts/build-scenery.py`) with folds, damask, galloon, gold bullion fringe, tie-back cord and three tassels; about 1.7× the previous width and overlapping the hero edge.
+- Command table: the owner painting's own inkwell, brass spyglass, map and wax seal lifted above the legibility veil as a pixel-exact cut-out (`HeroArt.tableCut`), so the bottom-left is lit rather than a black void; it occludes the drape.
+- Menu plates: deeper, warmer parchment, a heavier cast frame, small brass corners and dark-ink icons; the AI Arena icon is now a trophy cup inside a laurel wreath.
+- Crest flanked by two laurel sprays (`LaurelSpray`); the header bar has a thin inner brass rule with small cast corners. Still no profile or notifications.
+
 Assets and provenance: [web/public/imperial/PROVENANCE.md](../../web/public/imperial/PROVENANCE.md). No image-generation tool was available; the default homepage hero is the owner's concept art (UI removed by `web/scripts/build-hero-owner.py`), other illustrations are graded public-domain paintings, textures are procedural (`web/scripts/generate-imperial-textures.py`), heraldry and icons are hand-authored SVG.
 
 Visual QA: `web/scripts/capture-imperial.mjs` captures 1920x1080, 1440x900, 1280x720, phone portrait and phone landscape for any list of routes and reports horizontal overflow.

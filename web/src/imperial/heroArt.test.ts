@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_HERO, currentHero, heroArt } from "./heroArt";
 
@@ -19,5 +21,18 @@ describe("homepage hero art", () => {
       expect(art.credit).toMatch(/not gameplay/i);
       for (const src of [art.src1920, art.src1280, art.portrait]) expect(src).toMatch(/^\/imperial\/.+\.webp$/);
     }
+  });
+
+  it("keeps decorative cut-outs inside the 1920x1080 painting and shipped as files", () => {
+    for (const art of Object.values(heroArt)) {
+      if (!art.tableCut) continue;
+      const { src, x, y, width } = art.tableCut;
+      expect(art.bakedTable).toBe(true);
+      expect(src).toMatch(/^\/imperial\/scenery\/.+\.webp$/);
+      expect(existsSync(join(__dirname, "../../public", src))).toBe(true);
+      expect(x).toBeGreaterThanOrEqual(0); expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(1920); expect(y).toBeLessThan(1080);
+    }
+    expect(existsSync(join(__dirname, "../../public/imperial/scenery/drape.webp"))).toBe(true);
   });
 });
