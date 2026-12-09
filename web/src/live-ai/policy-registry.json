@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "policies": [
+    {
+      "id": "field-candidates-shaped-100k",
+      "label": "Learned General (100k)",
+      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games), but it has never been tested against human players, and larger armies, other rosters and other maps are outside its training. If the model cannot load or answer in time, the scripted general takes over.",
+      "kind": "onnx",
+      "encoding": "field-v5-candidates-v1",
+      "observationLength": 580,
+      "actionLength": 121,
+      "cadence": 10,
+      "side": "red",
+      "rules": "field-v5",
+      "checkpoint": {
+        "path": "docs/phase38c/checkpoints/shaped-100k.zip",
+        "sha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b",
+        "format": "SB3 MaskablePPO"
+      },
+      "onnx": {
+        "path": "web/src/live-ai/models/field-candidates-shaped-100k.onnx",
+        "sha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+        "bytes": 197583,
+        "export": "docs/workstreams/c-ai-onnx-export-shaped-100k.json"
+      },
+      "training": {
+        "algorithm": "MaskablePPO (sb3-contrib), greedy at inference",
+        "reward": "terminal outcome plus material (personnel-loss) shaping",
+        "steps": 100000,
+        "networkSeed": 38,
+        "seedRanges": [[62000, 69000], [69000, 70000]],
+        "map": "crossroads",
+        "size": 4,
+        "roster": "Vanguard",
+        "opponentRoster": "Vanguard",
+        "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+        "plan": "docs/phase38c/plan.json"
+      },
+      "supportedSizes": [4, 8, 15],
+      "evaluations": [
+        {
+          "id": "phase38c-development",
+          "split": "development",
+          "seeds": [71001, 71002],
+          "opponent": "four handcrafted Arena generals",
+          "wins": 29,
+          "games": 32,
+          "artifact": "docs/phase38c/development.jsonl",
+          "note": "Used for checkpoint selection (frozen plan gate)."
+        },
+        {
+          "id": "phase38c-held-out",
+          "split": "held-out (opened, reporting only)",
+          "seeds": [81001, 81002, 81003],
+          "opponent": "four handcrafted Arena generals",
+          "wins": 70,
+          "games": 72,
+          "distinctGames": 64,
+          "distinctWins": 62,
+          "artifact": "docs/phase38c/held-out.jsonl",
+          "note": "Seeds 81001 and 81003 replay identically on fixed Crossroads; see docs/workstreams/c-ai-claims.md D1."
+        }
+      ]
+    }
+  ]
+}
