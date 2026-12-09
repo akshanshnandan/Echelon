@@ -27,14 +27,17 @@ Rules that apply to every worker:
 | --- | --- | --- | --- | --- |
 | coordinator | decides, assigns, accepts | — | — | active |
 | integrator | merges into `integration/next`, shared docs, design references, baseline sync | `Echelon-integration` | `integration/next` | active |
-| imperial-ui | Workstream F: Imperial design system, homepage, global header, all page styling | `Echelon-ws-f-imperial-ui` | `feat/ws-f-imperial-ui` | active (M-F1) |
-| battlefield-3d | Workstream A: playable 3D battlefield, camera, effects, HUD wiring | `Echelon-ws-a-3d` | `feat/ws-a-3d-battlefield` | active (M-A1) |
-| cinematic-studio | Workstream E (trailers first): Trailer One "The Battle of Intelligence", Trailer Two "The War Never Sleeps" | `Echelon-ws-e-community` | `feat/ws-e-community` | active |
+| imperial-ui | Workstream F: Imperial design system, homepage, global header, all page styling | `Echelon-ws-f-imperial-ui` | `feat/ws-f-imperial-ui` | active |
+| battlefield-3d | Workstream A: playable 3D battlefield, camera, effects, HUD wiring | `Echelon-ws-a-3d` | `feat/ws-a-3d-battlefield` | active (M-A2, at `4f12ec0`) |
+| cinematic-studio | Workstream E (trailers first): Trailer One "The Battle of Intelligence", Trailer Two "The War Never Sleeps" | `Echelon-ws-e-community` | `feat/ws-e-community` | idle: trailers accepted (`4b0ee28`), community work queued |
 | verifier | independent review; read-only | `Echelon-verify` (detached, read-only) | — | active |
-| tactics-network | Workstream B: tactics and networking | `Echelon-ws-b-tactics` | `feat/ws-b-tactics-network` | queued |
-| ai-generals | Workstream C: live AI and Arena | `Echelon-ws-c-ai` | `feat/ws-c-live-ai` | queued |
+| verifier-2 | independent review of tactics, network, trailers, AI and campaign work; read-only | `Echelon-verify-2` (review worktree) | — | active (reviewing M-B1) |
+| tactics-network | Workstream B: tactics and networking | `Echelon-ws-b-tactics` | `feat/ws-b-tactics-network` | active (M-B1 under review by verifier-2) |
+| ai-generals | Workstream C: live AI and Arena | `Echelon-ws-c-ai` | `feat/ws-c-live-ai` | active (M-C1: claims audit, live inference, human vs trained general, policy registry) |
 | grand-campaign | Workstream D: Grand Campaign | `Echelon-ws-d-campaign` | `feat/ws-d-campaign` | queued |
-| community | Workstream E: Early Access, feedback, analytics audit | `Echelon-ws-e-community` | `feat/ws-e-community` | queued (after trailers) |
+| community | Workstream E: Early Access, feedback, analytics audit (to be done by cinematic-studio when a slot frees) | `Echelon-ws-e-community` | `feat/ws-e-community` | queued |
+
+The coordinator caps the swarm at **four active workers** (board #138). The slot cinematic-studio freed went to ai-generals.
 
 ### Helpers
 
@@ -43,8 +46,8 @@ The coordinator's limit is **at most 3 helpers per worker** (2 for tactics-netwo
 | Helper | Parent | Scope | Port |
 | --- | --- | --- | --- |
 | image-generator | imperial-ui | No image-generation tool exists in the swarm, so it supplies public-domain paintings (Wikimedia Commons, PD-Art, with provenance) and procedural PIL/numpy textures in `Desktop\Echelon-design-references\imperial-assets\` (outside git) | — |
-| sound-design | cinematic-studio | sample-based orchestral score (CC0 VSCO-2 CE) and mixing in `ws-e-community\trailers\audio\` and `Desktop\Echelon-media\audio\` | — |
-| sfx-sourcing | sound-design | CC0, public-domain and CC-BY recorded SFX in `Desktop\Echelon-media\audio\sfx\raw\`, documented in `trailers\audio\SFX_SOURCES.md` | — |
+| sound-design | cinematic-studio | sample-based orchestral score (CC0 VSCO-2 CE) and mixing in `ws-e-community\trailers\audio\` and `Desktop\Echelon-media\audio\` (finished; removed) | — |
+| sfx-sourcing | sound-design | CC0, public-domain and CC-BY recorded SFX in `Desktop\Echelon-media\audio\sfx\raw\`, documented in `trailers\audio\SFX_SOURCES.md` (finished) | — |
 | terrain-3d | battlefield-3d | `web/src/battlefield3d/terrain/**` | 5190 |
 | soldiers-3d | battlefield-3d | `web/src/battlefield3d/soldiers/**` | 5191 |
 | effects-3d | battlefield-3d | 3D effects | 5192 |
@@ -62,6 +65,7 @@ All worktrees are under `C:\Users\aksha\Desktop\`. On 2026-12-09 the integrator 
 | tactics-network | 5184 | 8784 |
 | ai-generals | 5185 | 8785 |
 | grand-campaign | 5186 | 8786 |
+| verifier-2 | 5188 | 8788 |
 | verifier | 5189 | 8789 |
 | battlefield-3d helpers | 5190–5194 | — |
 | tactics-network load-test servers | — | 8795–8799 |
@@ -88,9 +92,9 @@ Contested-file guidance:
 
 | RC | Content | Source milestone | Status |
 | --- | --- | --- | --- |
-| RC-A | Imperial design system, homepage and global header | imperial-ui M-F1 | in progress |
-| RC-B | All remaining Imperial pages: recruitment ledger, multiplayer War Council, AI Arena, replays archive, settings ledger, Research/AI overview, route inventory | imperial-ui M-F2 | queued |
-| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | in progress |
+| RC-A | Imperial design system, homepage and global header | imperial-ui M-F1 | M-F1 rework `3e401dc` under review |
+| RC-B | All remaining Imperial pages: recruitment ledger, multiplayer War Council, AI Arena, replays archive, settings ledger, Research/AI overview, route inventory | imperial-ui M-F2 | in progress |
+| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | M-A1 `e9f7988` accepted (#139); merge into `integration/next` waits for the perf addendum (#140, #145); M-A2 in progress |
 | RC-D | Imperial battle HUD (from the battle-HUD reference, if supplied) plus 3D in multiplayer and replays | battlefield-3d + imperial-ui | queued *(provisional)* |
 | RC-E | Tactics and networking (protocol document, reconnection, transport evidence, `resolveBattle`) | tactics-network | queued *(provisional)* |
 | RC-F | Live trained AI generals and competitive Arena | ai-generals | queued *(provisional)* |
@@ -117,6 +121,27 @@ The live multiplayer view sent each seat the full frame, including the opponent'
 **CI.** The `web.yml` and `field-command.yml` push triggers do not include `hotfix/*`. A PR from the hotfix branch to `main` would run both workflows through the path filter (`web/**`), but opening that PR is the owner's decision.
 
 **Rollback.** Redeploy `eb2b527`. The fix is view-only, so rolling back changes no stored data or replays.
+
+### Trailers (media deliverables, not app RCs)
+
+All media is stored outside git in `C:\Users\aksha\Desktop\Echelon-media\trailers\`. **Nothing is published.** Any publication needs the owner's approval.
+
+| Trailer | File | Spec | Verdict |
+| --- | --- | --- | --- |
+| T1 "The Battle of Intelligence" v3 (real replays) | `echelon-t1-battle-of-intelligence-v3.mp4` | 26.6 s, 1080p30 H.264 High, AAC-LC 48 kHz stereo; I -14.6 LUFS, TP -1.3 dBFS; mono-safe | ACCEPTED by verifier (board #119) |
+| T2 "The War Never Sleeps" (concept, labelled CONCEPT · FUTURE VISION — NOT GAMEPLAY) | `echelon-t2-the-war-never-sleeps.mp4` | 53.0 s, 1080p30 H.264 High, AAC-LC 48 kHz stereo; I -14.6 LUFS, TP -1.4 dBFS; mono-safe | ACCEPTED by verifier-2 (board #130); its 3 minor fixes landed in `4b0ee28` |
+
+- **Social packages.**
+  - `trailers\t1-social\`: 14.7 s cut, a promo still (a real frame from seed 81001) at 1920×1080 and 1200×675, and a README with the X caption (includes the qualifier), alt text, CC BY credit reply, follow-up ideas and known limitations.
+  - `trailers\t2-social\`: 14.5 s cut, a still, and a README with the caption, ideas and credits.
+  - All six MP4s were remuxed losslessly with full BT.709 colour tags.
+- **Source.** `trailers/` on `feat/ws-e-community`, commits `b5fabbe`, `70f4c55` and `4b0ee28` (eb2b527..4b0ee28, pushed, no media in git). It contains `engine/`, `films/`, `render/`, `audio/`, `PROVENANCE.md`, `one/SHOTLIST.md`, `two/SHOTLIST.md`, `SOCIAL.md`, `README.md`, `ASSETS.md` and `SFX_SOURCES.md`.
+- **Tests.** `node --test trailers/tests` 4/4 passed; `python -m pytest trailers/audio/test_audio.py` 14/14 passed (needs numpy and scipy only).
+- **Provenance.**
+  - T1 uses only the 0/64 (PPO pilot, seed 53001, defeat) and 70/72 (100k candidate vs a handcrafted general, seed 81001, win) results from `recovery/phase38c-interrupted` `c62e1b8` (`docs/phase38c/README.md`).
+  - The 70/72 result always appears with its qualifier. In T1 v3 the qualifier gets its own beat: "VS. FOUR HANDCRAFTED AI GENERALS / The action setup and evaluation also changed."
+  - A provenance footer is on every frame.
+- **Credits requirement.** The music is VSCO-2 CE (CC0). The SFX are CC0, public-domain or CC BY 3.0, with no NC or BY-SA files in the final mixes. Every CC BY file must be credited wherever a trailer is posted. Use the credit block in `trailers/SOCIAL.md` (with source URLs) and the credits JSON files in `Echelon-media\audio\t1_locked\` (`t1v3_sfx_credits.json` for T1 v3) and `Echelon-media\audio\t2_locked\t2_sfx_credits.json`.
 
 ## 6. Heavy-job protocol
 
@@ -169,7 +194,12 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 
 | Date | Worker | Milestone | SHA | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — |
+| 2026-12-09 | battlefield-3d | M-A1 3D battlefield | `e9f7988` | ACCEPT for function, determinism and fallback (verifier, #139); perf addendum pending (#140) | scope diff, tsc and build, vitest 45 files / 305 tests, Python subsets, live 8v8 picking and orders in headed Chrome, no-WebGL fallback |
+| — | imperial-ui | M-F1 rework + HUD kit | `3e401dc`, `49c32a4` | under review (verifier); coordinator polish list in #144; owner decision pending on the owner-supplied hero art (`DEFAULT_HERO`) | #142 |
+| 2026-12-09 | cinematic-studio | Trailer One v3 | `4b0ee28` (source) | ACCEPT (verifier, #119); the optional polish was not done | specs, loudness, mono, honesty and phone-width legibility checks; contact sheets |
+| 2026-12-09 | cinematic-studio | Trailer Two (concept) | `4b0ee28` (source) | ACCEPT with 3 minor fixes, all fixed (verifier-2, #130) | ebur128, mono fold, 1 fps contact sheets, shot-list match, licence audit |
+| 2026-12-09 | tactics-network | M-B1 audit + hotfix | `364c1a7`, `e38969e`/`c78e7d5` | ACCEPT (verifier, #40 and #58) | audit JSON regenerated byte-identical; rooms-intent test |
+| — | tactics-network | M-B1 networking + opt-in v6 ruleset | `fce319b`, `bda3cfe` | under review (verifier-2) | — |
 
 ## 9. Known limitations
 
@@ -178,6 +208,9 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 - **Fictional mockup data:** ratings, player counts, profiles and similar data in the mockups must not appear as product features.
 - **Hosting limits:** rooms live in memory and the Render free-plan disk is ephemeral (unchanged from M8).
 - **Engine mismatch:** trained ONNX models target the Python Command v4 simulator, while player battles run TypeScript FieldV5 (Workstream C risk).
+- **Trailer One polish not done:** the optional items from #119 are still open: (a) the 70/72 beat sits on a close rear view of box-bodied infantry; (b) the horses look blocky from behind at 14.5 s; (c) hard-edged shadow bands cross the overhead at 16.5 s; (d) the qualifier sub-line is only just legible on a phone. Fixing them needs a re-render of about 1 h.
+- **Trailer Two night assault:** at 34.5–37.3 s the "night assault on the walls" reads as two lines facing off in front of a wall silhouette, not an assault. This is logged in `two/SHOTLIST.md`.
+- **Trailers unpublished:** no trailer or social post has been published. Publication and choosing the account are the owner's decision.
 
 ## 10. Next tasks
 
@@ -197,4 +230,6 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | `integration/next` | `e01ea43` | helpers and ports, CI trigger verification, RC-D..G marked as provisional ordering |
 | 2026-12-09 | `hotfix/v0.11.1-enemy-intent` | `46af226`, `68382d9` | hotfix candidate v0.11.1 (cherry-picks of `e38969e`, `c78e7d5`) on `eb2b527` |
 | 2026-12-09 | `integration/next` | `2274c9c` | `--no-ff` merge of the hotfix branch |
-| 2026-12-09 | `integration/next` | *(this commit)* | hotfix record, test log |
+| 2026-12-09 | `integration/next` | `4b5d1e9` | hotfix record, test log |
+| 2026-12-09 | `feat/ws-e-community` | `b5fabbe`, `70f4c55`, `4b0ee28` | trailer pipeline, social packages, BT.709 retag and CC BY links (cinematic-studio; not merged) |
+| 2026-12-09 | `integration/next` | *(this commit)* | verifier-2, ai-generals active, trailer acceptance, M-A2 and M-B1 status |
