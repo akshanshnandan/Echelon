@@ -12,33 +12,73 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 .online :focus-visible, .online-lobby :focus-visible { outline: 2px solid var(--command-brass-bright); outline-offset: 3px; }
 
-/* ---------- Landing: a war-room table with two dispatches ---------- */
-.online { min-height: 100svh; padding: 0 clamp(14px, 4vw, 48px) 36px; color: var(--command-paper); font: 16px var(--font-body);
-  background: radial-gradient(ellipse at 50% 0, #3a2f2440, transparent 60%), var(--command-ink); }
+/* ---------- Landing: the War Council (ref 02). Real components over a separate scenic layer ---------- */
+/* The battlefield art is decoration only: the cards, text and buttons below are ordinary elements.
+   Honesty: private rooms by invitation only; no ranked play, ratings, leaderboards or player counts. */
+.online { position: relative; isolation: isolate; min-height: calc(100svh - 64px); padding: 0 clamp(14px, 4vw, 48px) 36px; color: var(--command-paper);
+  font: 16px var(--font-body); background: #171310; }
+.online::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, #120c08b8, transparent 75%),
+    linear-gradient(180deg, #171310e6 0, #17131059 26%, #1713108c 70%, #171310 100%),
+    url("/imperial/hero/owner-1920.webp") 72% 38% / cover no-repeat; }
 /* Site navigation is the shared ImperialHeader, rendered above this page (imperial/imperial.css). */
 
-.online-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.25rem, 4vw, 3.5rem); align-items: center;
-  max-width: 1480px; margin: clamp(16px, 4vw, 40px) auto 0; padding: clamp(20px, 5vw, 64px); border: 1px solid var(--command-brass);
-  background: linear-gradient(105deg, #191b1bf2 30%, #28221cd9), url("/launch/field-command.jpg") center/cover; box-shadow: 0 18px 42px #0806048f; }
-.online-landing h1 { margin: .2rem 0 .8rem; color: var(--command-paper-light); font: 700 clamp(2.4rem, 6vw, 4.4rem)/1 var(--font-display); }
-.online-landing-copy > p { max-width: 34rem; color: #ddd0b3; line-height: 1.55; }
-.online-steps { display: grid; gap: .55rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
-.online-steps li { display: flex; align-items: center; gap: .8rem; color: var(--command-paper-light); }
-.online-steps b { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border: 1px solid var(--command-brass);
-  border-radius: 50%; color: var(--command-brass-bright); font: 700 .95rem var(--font-display); }
-.online-entry { display: grid; gap: 1rem; }
-/* Each entry is a parchment dispatch laid on the table. */
-.online-dispatch { display: grid; gap: .7rem; justify-items: start; padding: clamp(1rem, 2.5vw, 1.75rem);
-  color: var(--command-text, #382c21); border: 1px solid #7d6744; border-radius: 3px;
-  background: linear-gradient(180deg, #e7d4acf5, #d6bf91f5), var(--paper-fibres), var(--paper-texture) center/cover;
-  box-shadow: 0 10px 24px #0806048c, inset 0 0 28px #8a6d4233; }
-.online-dispatch h2 { margin: 0; color: #382c21; font: 700 clamp(1.6rem, 2.4vw, 2.1rem)/1.1 var(--font-display); }
-.online-dispatch p { margin: 0; color: #4b3c2c; }
-.online-dispatch label { display: grid; gap: .35rem; width: 100%; color: #382c21; font-weight: 600; }
-.online-dispatch input { width: min(100%, 22rem); min-height: 44px; padding: .55rem .75rem; border: 1px solid #7d6744; border-radius: 2px;
-  background: #f3e6c8; color: #2b2119; font: 600 1.05rem var(--font-body); letter-spacing: .12em; }
-.online-connecting { justify-items: start; }
-.online-message { grid-column: 1 / -1; margin: 0; padding: .55rem .8rem; border: 1px solid var(--command-brass); background: #2f2820; color: var(--command-paper-light); }
+.online-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(17rem, 21rem);
+  grid-template-areas: "eyebrow eyebrow eyebrow" "title title title" "lede lede lede" "host join steps" "msg msg msg";
+  gap: 0 clamp(1rem, 2vw, 1.75rem); align-items: stretch; max-width: 1240px; margin: 0 auto; padding: clamp(18px, 4vh, 48px) 0 0; }
+.online-landing-copy, .online-entry:not(.online-connecting) { display: contents; }
+.online-landing .command-eyebrow { grid-area: eyebrow; margin: 0; justify-self: center; color: var(--command-gold-light); letter-spacing: .22em; }
+/* Title plate: crossed sabres in a laurel, the engraved rule beneath. */
+.online-landing h1 { grid-area: title; justify-self: center; display: grid; justify-items: center; gap: .3rem; margin: .2rem 0 0;
+  color: transparent; background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text;
+  font: 700 clamp(2.4rem, 5.2vw, 4.4rem)/1.05 var(--font-display); letter-spacing: .06em; text-transform: uppercase; text-align: center;
+  filter: drop-shadow(0 3px 4px #000c); }
+.online-landing h1::before { content: ""; order: -1; width: clamp(84px, 8vw, 120px); aspect-ratio: 3 / 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 64' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23e2c27c' stroke-width='2'%3E%3Cpath d='M27 58C10 50 6 30 15 12'/%3E%3Cpath d='M69 58C86 50 90 30 81 12'/%3E%3C/g%3E%3Cg fill='%23c8a05c'%3E%3Cellipse cx='14' cy='22' rx='3' ry='6' transform='rotate(-20 14 22)'/%3E%3Cellipse cx='12' cy='33' rx='3' ry='6' transform='rotate(-40 12 33)'/%3E%3Cellipse cx='15' cy='44' rx='3' ry='6' transform='rotate(-60 15 44)'/%3E%3Cellipse cx='22' cy='53' rx='3' ry='6' transform='rotate(-75 22 53)'/%3E%3Cellipse cx='82' cy='22' rx='3' ry='6' transform='rotate(20 82 22)'/%3E%3Cellipse cx='84' cy='33' rx='3' ry='6' transform='rotate(40 84 33)'/%3E%3Cellipse cx='81' cy='44' rx='3' ry='6' transform='rotate(60 81 44)'/%3E%3Cellipse cx='74' cy='53' rx='3' ry='6' transform='rotate(75 74 53)'/%3E%3C/g%3E%3Cg stroke='%23f1d896' stroke-width='3'%3E%3Cpath d='M30 50L66 10'/%3E%3Cpath d='M66 50L30 10'/%3E%3C/g%3E%3Cg stroke='%236e5124' stroke-width='3'%3E%3Cpath d='M26 44l8 8M70 44l-8 8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.online-landing h1::after { content: ""; width: min(26rem, 70vw); height: 12px;
+  background: linear-gradient(90deg, transparent, #c8a05c 18%, #c8a05c 82%, transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, #e2c27c 0 3px, transparent 3.5px) center / 12px 12px no-repeat; }
+.online-landing-copy > p:not(.command-eyebrow) { grid-area: lede; justify-self: center; max-width: 40rem; margin: .5rem 0 clamp(1.2rem, 3.5vh, 2.4rem);
+  color: #ead4ab; font: 400 1.12rem/1.5 var(--font-body); text-align: center; text-shadow: 0 1px 3px #000; }
+
+/* How it works: a crimson-and-wood order board, the counterpart of the mockup's side panel. */
+.online-steps { grid-area: steps; position: relative; display: grid; align-content: start; gap: .2rem; margin: 0; padding: 1.2rem 1.2rem 1.3rem;
+  list-style: none; border: 2px solid #a68143; border-image: var(--brass-rim) 1;
+  background: linear-gradient(180deg, #45120fcc, transparent 5.2rem), var(--texture-wood) 0 0 / 512px, #1f140d;
+  box-shadow: 0 0 0 1px #140c07, inset 0 0 40px #000a, 0 16px 34px #000000b8; }
+.online-steps::before { content: "How it works"; margin: 0 0 .6rem; padding-bottom: .7rem; border-bottom: 1px solid #c8a05c66;
+  color: var(--command-gold-light); font: 700 1.35rem/1.1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.online-steps li { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; border-bottom: 1px solid #c8a05c26;
+  color: var(--command-paper-light); font: 500 1.02rem/1.35 var(--font-body); }
+.online-steps li:last-child { border-bottom: 0; }
+.online-steps b { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border: 1px solid var(--command-brass);
+  border-radius: 50%; color: var(--command-gold-light); background: #2a0705; box-shadow: inset 0 0 0 2px #140c07;
+  font: 700 .9rem var(--font-display); }
+.online-entry.online-connecting { grid-column: 1 / 3; grid-row: 4; display: grid; gap: 1rem; justify-items: start; align-content: center;
+  padding: 1.5rem; color: var(--command-paper-light); background: #120c08cc; border: 1px solid #a6814366; }
+
+/* Each entry is a parchment dispatch with brass corner fittings and an engraved device. */
+.online-dispatch { position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto 1fr auto; gap: .7rem; justify-items: center;
+  align-content: start; padding: clamp(1.1rem, 2.4vw, 1.9rem) clamp(1rem, 2vw, 1.6rem); text-align: center; color: var(--command-text);
+  border: 1px solid #2a1a0d;
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment) center / 512px, var(--command-paper);
+  box-shadow: inset 0 0 0 1px #c8a05c66, inset 0 0 0 4px #2a1a0d1f, inset 0 0 70px #6b4a2480, 0 16px 36px #000000c0; }
+.online-dispatch:first-child { grid-area: host; }
+.online-dispatch:nth-child(2) { grid-area: join; }
+.online-dispatch::after { content: ""; position: absolute; inset: -5px; z-index: 2; pointer-events: none; --corner-size: 22px;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat; }
+.online-dispatch::before { content: ""; width: 76px; height: 56px; background: center / contain no-repeat; }
+/* Host: crossed regimental colours. Join: a sealed letter of invitation. */
+.online-dispatch:first-child::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 56' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%2339271b' stroke-width='2.6'%3E%3Cpath d='M14 54L50 4'/%3E%3Cpath d='M62 54L26 4'/%3E%3C/g%3E%3Cpath d='M50 4C56 1 62 6 72 3L70 15C61 18 55 13 45.6 10.2Z' fill='%23701d18' stroke='%2339271b' stroke-width='1.6'/%3E%3Cpath d='M26 4C20 1 14 6 4 3L6 15C15 18 21 13 30.4 10.2Z' fill='%23701d18' stroke='%2339271b' stroke-width='1.6'/%3E%3Cg fill='%23c8a05c'%3E%3Ccircle cx='50' cy='4' r='2.4'/%3E%3Ccircle cx='26' cy='4' r='2.4'/%3E%3C/g%3E%3C/svg%3E"); }
+.online-dispatch:nth-child(2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 56' stroke-linejoin='round'%3E%3Crect x='8' y='10' width='60' height='40' rx='1.5' fill='%23ead4ab' stroke='%2339271b' stroke-width='2.4'/%3E%3Cpath d='M8 11l30 22 30-22' fill='none' stroke='%2339271b' stroke-width='2.4'/%3E%3Cpath d='M8 50l22-18M68 50L46 32' fill='none' stroke='%2339271b' stroke-width='1.6'/%3E%3Ccircle cx='38' cy='33' r='8.5' fill='%23701d18' stroke='%2345120f' stroke-width='1.6'/%3E%3Ccircle cx='38' cy='33' r='5' fill='none' stroke='%23c0574a' stroke-width='1.2'/%3E%3C/svg%3E"); }
+.online-dispatch h2 { margin: 0; color: #4a1410; font: 700 clamp(1.5rem, 2.2vw, 2rem)/1.1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
+.online-dispatch p { margin: 0; color: var(--command-text); font-size: 1.05rem; line-height: 1.45; }
+.online-dispatch label { display: grid; gap: .35rem; justify-items: center; width: 100%; color: var(--command-text); font-weight: 600; }
+.online-dispatch input { width: min(100%, 20rem); min-height: 44px; padding: .55rem .75rem; border: 1px solid #6b4f2a; border-radius: 0;
+  background: #f3e6c8; color: #2b2119; box-shadow: inset 0 2px 4px #6b4a2455; font: 600 1.05rem var(--font-body); letter-spacing: .12em; text-align: center; }
+.online-dispatch .parchment-button { align-self: end; min-width: min(100%, 15rem); }
+.online-message { grid-area: msg; margin: 1rem 0 0; padding: .55rem .8rem; border: 1px solid var(--command-brass); background: #2f2820; color: var(--command-paper-light); }
 
 /* ---------- Lobby: the recruitment muster plus seats ---------- */
 .online-lobby-header { align-items: end; }
@@ -103,8 +143,13 @@ button:disabled { cursor: default; }
 .online-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .online-result-actions p { flex-basis: 100%; margin: 0; color: #5b4a37; }
 
+@media (max-width: 1100px) {
+  .online-landing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "eyebrow eyebrow" "title title" "lede lede" "host join" "steps steps" "msg msg"; row-gap: 0; }
+  .online-steps { margin-top: 1.5rem; }
+}
 @media (max-width: 900px) {
-  .online-landing, .online-field { grid-template-columns: 1fr; }
+  .online-field { grid-template-columns: 1fr; }
   .online-field .muster-choice { margin-top: .8rem; max-width: 24rem; }
 }
 @media (max-width: 690px) {
@@ -113,6 +158,9 @@ button:disabled { cursor: default; }
   .online-field .battlefield-choice { grid-template-columns: 7rem minmax(0, 1fr); }
   .online-field .battlefield-choice .terrain-tags { display: none; }
   .online-field .muster-choice { max-width: none; }
-  .online-landing { padding: 1rem; }
+  .online-landing { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "lede" "host" "join" "steps" "msg"; }
+  .online-dispatch:nth-child(2), .online-steps { margin-top: 1.4rem; }
+  .online-entry.online-connecting { grid-column: 1; }
+  .online::before { background-position: center, center, 64% 30%; }
   .online-battle .field-hud-right .online-side-chip { display: none; }
 }
