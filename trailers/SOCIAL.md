@@ -5,7 +5,9 @@ Nothing here has been posted. The owner decides what goes out, and when.
 ## Trailer One: "The Battle of Intelligence"
 
 **Video:** `Echelon-media\trailers\echelon-t1-battle-of-intelligence-v3.mp4`
-**15 s cut:** `…-v3-cut15.mp4`
+**15 s cut:** `…-v3-cut15.mp4` (14.7 s: hook + 0/64, then 70/72, qualifier, end card; `render/cut.ps1 -Segments "0-5.8,17.4-26.6"`)
+**Promo still:** `Echelon-media\trailers\t1-social\echelon-t1-still-1920x1080.png` / `-1200x675.png` (frame 435 = 14.5 s, blue cuirassiers, seed 81001)
+**Package:** `Echelon-media\trailers\t1-social\` (cut, stills, caption, ideas, credits)
 
 **X caption** (it must keep the qualification):
 
@@ -13,7 +15,9 @@ Nothing here has been posted. The owner decides what goes out, and when.
 >
 > A different approach to decisions won 70 of 72, vs. four handcrafted AI generals (the action setup and evaluation also changed).
 >
-> Every frame is a real replay. Echelon is open source: playechelon.org
+> Every battle shot is a real replay, re-rendered. Open source: playechelon.org
+
+(~254 characters; ~262 as X counts the link.)
 
 Do not say "trained longer", "beats humans", or "superhuman". If the post links the 500k continuation (61/72), give it the same qualification.
 
@@ -22,7 +26,9 @@ Do not say "trained longer", "beats humans", or "superhuman". If the post links 
 ## Trailer Two: "The War Never Sleeps" (concept)
 
 **Video:** `Echelon-media\trailers\echelon-t2-the-war-never-sleeps.mp4`
-**15 s cut:** `…-cut15.mp4`
+**15 s cut:** `…-cut15.mp4` (charge/volley, "WHEN YOU LOG OFF…", "YOUR AI GENERALS HOLD THE LINE.", end card; `-Segments "15.6-19.4,26.4-29.9,34.6-38.4,48.6-52.9"`)
+**Promo still:** `Echelon-media\trailers\t2-social\echelon-t2-still-1920x1080.png` / `-1200x675.png` (frame 495 = 16.5 s, cuirassier charge; concept tag in frame)
+**Package:** `Echelon-media\trailers\t2-social\`
 
 **X caption:**
 
