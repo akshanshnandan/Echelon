@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { budgetFor, draft, sizes } from "../gameplay/catalog";
-import { stepSeconds, type Side } from "../gameplay/field";
+import { stepSeconds, type Event, type Frame, type Side } from "../gameplay/field";
 import { legalArmyV3 } from "../gameplay/rules-v3";
-import { stableMovement } from "../gameplay/rules-v5";
+import { stableMovement, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "./match";
 import type { MatchRecording, RoomSettings, RoomView, Seat } from "./protocol";
 
@@ -11,6 +11,25 @@ const disconnectMs = 10_000;
 const roomTtl = 30 * 60_000;
 const maxRooms = 32;
 const maxMatches = 8;
+
+/**
+ * During a battle a seat sees where enemy regiments are and what they are visibly doing, but not
+ * their queued orders, destinations, or the target of a charge they are still preparing (neither on
+ * the unit nor in its `charge_prepare` event). Launched `charge`/`bayonet` and hit events stay, since
+ * the launch itself is visible. v3/v4 `chargeTarget`/`bayonetTarget` are deliberately left alone:
+ * those rulesets set them only at launch, when the attack is already in plain sight.
+ */
+export function hideIntent(frame: Frame, viewer: Side, events: Event[] = []) {
+  const enemy = new Set<number>();
+  for (const unit of frame.units as UnitV5[]) if (unit.side !== viewer) {
+    enemy.add(unit.id);
+    unit.orders = [];
+    if (unit.chargeApproachTarget !== undefined) unit.chargeApproachTarget = null;
+  }
+  for (const event of events)
+    if (event.type === "charge_prepare" && event.unit !== undefined && enemy.has(event.unit)) delete event.target;
+  return frame;
+}
 
 type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTimes: number[] };
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
@@ -64,11 +83,15 @@ export class Rooms {
 
   view(code: string, token: string): RoomView {
     const { room, side } = this.actor(code, token);
-    return structuredClone({ code, side, settings: room.settings, seats: Object.fromEntries(sides.flatMap(key => {
+    const match = room.match;
+    const view: RoomView = structuredClone({ code, side, settings: room.settings, seats: Object.fromEntries(sides.flatMap(key => {
       const player = room.seats[key];
       return player ? [[key, { army: player.army, ready: player.ready, connected: this.now() - player.seen < disconnectMs }]] : [];
-    })), match: room.match ? { id: room.serial, frame: room.match.field.frame,
-      events: room.match.field.events.slice(-48).filter(event => room.match!.field.frame.tick - event.tick < 40) } : null });
+    })), match: match ? { id: room.serial, frame: match.field.frame,
+      events: match.field.events.slice(-48).filter(event => match.field.frame.tick - event.tick < 40) } : null });
+    // The view is a copy: hiding never touches the simulation, the recording or its digest.
+    if (view.match?.frame.phase === "battle") hideIntent(view.match.frame, side, view.match.events);
+    return view;
   }
 
   act(code: string, token: string, input: Record<string, unknown>) {
