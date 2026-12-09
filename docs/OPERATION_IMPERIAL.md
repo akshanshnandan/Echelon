@@ -98,6 +98,26 @@ Contested-file guidance:
 
 The trailers (cinematic-studio) and the community work are media and docs deliverables, not app RCs. Each RC is a merge commit on `integration/next` that the verifier has accepted. The coordinator confirmed (board #21) that RC-D to RC-G are a **provisional ordering**; scope and order may change.
 
+### Hotfix candidate v0.11.1: enemy intent hidden online
+
+The live multiplayer view sent each seat the full frame, including the opponent's queued orders and charge targets. This was found in the tactics-network M-B1 audit (board #40, #41).
+
+| Item | Value |
+| --- | --- |
+| Branch | `hotfix/v0.11.1-enemy-intent` (pushed; **not** merged to `main`, no PR, not deployed) |
+| Base | `eb2b527` (`origin/main`, contains `v0.11.0-rc.1` = `b75ffa7`) |
+| Commits | `46af226` (cherry-pick -x of `e38969e`), `68382d9` (cherry-pick -x of `c78e7d5`). Cherry-pick both together. |
+| Change | `web/src/multiplayer/rooms.ts`: `hideIntent` runs on the `structuredClone`d `RoomView` only. During a battle it blanks enemy units' queued orders and `chargeApproachTarget`, and strips `target` from enemy `charge_prepare` events. Launched charges, bayonets and hits stay visible. After the result, the full frame is shown again and equals the replay's final frame. New test: `web/src/multiplayer/rooms-intent.test.ts`. |
+| Engine / replay | Unchanged. The simulation, recordings, digests and obs/action encoding are not touched. |
+| Verifier | Accepted (board #58) |
+| In `integration/next` | `--no-ff` merge `2274c9c` |
+
+**Staging.** Not deployed. Deploying to staging (`echelon-multiplayer-staging`) or production needs the owner's explicit approval. Suggested staging check: two browser seats in one private room. During a battle, neither seat's view should show the other side's order arcs or charge targets. After the result, the full replay should match.
+
+**CI.** The `web.yml` and `field-command.yml` push triggers do not include `hotfix/*`. A PR from the hotfix branch to `main` would run both workflows through the path filter (`web/**`), but opening that PR is the owner's decision.
+
+**Rollback.** Redeploy `eb2b527`. The fix is view-only, so rolling back changes no stored data or replays.
+
 ## 6. Heavy-job protocol
 
 Heavy jobs include video renders, training, full Playwright suites, 3D or multiplayer benchmarks, and long captures.
@@ -140,6 +160,8 @@ Environment check on 2026-12-09:
 | Date | Commit | Suite | Result |
 | --- | --- | --- | --- |
 | 2026-12-09 | `a5ac458` | docs only (design references) | no code change, so tests were not required |
+| 2026-12-09 | `68382d9` (hotfix) | `tsc -b`; `vitest run src/multiplayer --maxWorkers=2`; `build:online`; `npm run build`; pytest `web.yml` subsets (9 files) | tsc 0; vitest 4 files / 20 tests passed; both builds 0; pytest 48 passed, 7 subtests |
+| 2026-12-09 | `2274c9c` (integration) | same gates | tsc 0; vitest 4 files / 20 tests passed; both builds 0; pytest 48 passed, 7 subtests |
 
 ## 8. Visual review
 
@@ -172,4 +194,7 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | `feat/ws-b-tactics-network`, `feat/ws-c-live-ai`, `feat/ws-d-campaign`, `feat/ws-e-community` | `eb2b527` | fast-forward to baseline, first push |
 | 2026-12-09 | `integration/next` | `a5ac458` | design references and README |
 | 2026-12-09 | `integration/next` | `dffec4c` | `docs/OPERATION_IMPERIAL.md` |
-| 2026-12-09 | `integration/next` | *(this commit)* | helpers and ports, CI trigger verification, RC-D..G marked as provisional ordering |
+| 2026-12-09 | `integration/next` | `e01ea43` | helpers and ports, CI trigger verification, RC-D..G marked as provisional ordering |
+| 2026-12-09 | `hotfix/v0.11.1-enemy-intent` | `46af226`, `68382d9` | hotfix candidate v0.11.1 (cherry-picks of `e38969e`, `c78e7d5`) on `eb2b527` |
+| 2026-12-09 | `integration/next` | `2274c9c` | `--no-ff` merge of the hotfix branch |
+| 2026-12-09 | `integration/next` | *(this commit)* | hotfix record, test log |
