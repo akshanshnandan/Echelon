@@ -74,7 +74,7 @@ One coherent system (Operation Imperial M-F1). Material rules: brass only frames
 
 | Component | Class | Use |
 | --- | --- | --- |
-| `ImperialHeader` | `.imp-header` | The one global header for every interior non-battle page: dark polished wood, brass rule, crest + wordmark left (relative link to the current environment's home), Play, Campaign, Multiplayer, AI Arena, Replays, Research, Settings in the centre (crimson leather + `aria-current="page"` on the active one), only working controls on the right (sound toggle, page-specific extras via `controls`). `variant="home"` is the thin utility bar used on the homepage. `leaveMessage` makes every header link ask "Leave this page?" first (used for unsaved recruitment and open battle rooms). Below 1080 px the centre links fold into a Menu disclosure. Live battles keep their compact HUD instead. |
+| `ImperialHeader` | `.imp-header` | The one global header for every interior non-battle page: dark polished wood, brass rule, crest + wordmark left (relative link to the current environment's home), Play, Campaign, Multiplayer, AI Arena, Replays, Research, Settings in the centre (crimson leather + `aria-current="page"` on the active one), only working controls on the right (sound toggle, page-specific extras via `controls`). `variant="home"` is the thin utility bar used on the homepage. `leaveMessage` makes every header link ask "Leave this page?" first (used for unsaved recruitment and open battle rooms). Below 1180 px the centre links fold into a Menu disclosure. Live battles keep their compact HUD instead. |
 | `ImperialWordmark` | `.imp-wordmark` | Crest + gilt Cinzel "ECHELON"; accessible name "Echelon home". |
 | `ImperialButton` | `.imp-btn.imp-btn--crimson` | Primary command: crimson leather, cast-brass frame, tooled inner rule, gilt lettering. `hero` adds ornate brass corners (homepage PLAY only). Renders `<button>` or, with `href`, `<a>`. |
 | `ParchmentButton` | `.imp-btn.imp-btn--parchment` | Secondary command: warm aged parchment with fibres in a brass frame, dark ink lettering. `icon` puts one engraved icon left and keeps the label centred; `compact` is the 40 px size. |
@@ -95,7 +95,11 @@ States for every control: hover lifts 1–2 px, press depresses 1 px and deepens
 
 ### Homepage
 
-`LaunchHome.tsx` + the `.imp-home*` rules. Layers: golden-hour public-domain painting (concept art, credited under About), left darkening wash, crimson drape, command-table foreground, then the thin header, the gilt crest/logo, and the vertical menu PLAY (crimson hero) → Campaign → Multiplayer → AI Arena → Replays → Settings. PLAY opens a dialog with Quick Battle (`field-command.html?quick=1`), Custom Battle (`?army=custom`) and optional Field Training (`?training=1`). No tagline, no previews, no second Play. Under 700 px wide the menu centres over the portrait crop; in short landscape it becomes two columns beside the logo.
+`LaunchHome.tsx` + the `.imp-home*` rules. Layers: hero painting (concept art, credited under About), left darkening wash, SVG crimson drape, SVG command-table foreground (hidden when the painting already contains one), then the thin header, the gilt crest/logo, and the vertical menu PLAY (crimson hero) → Campaign → Multiplayer → AI Arena → Replays → Settings. PLAY opens a dialog with Quick Battle (`field-command.html?quick=1`), Custom Battle (`?army=custom`) and optional Field Training (`?training=1`). No tagline, no previews, no second Play. Under 700 px wide the menu centres over the portrait crop; in short landscape it becomes two columns beside the logo.
+
+**Hero variants** (`web/src/imperial/heroArt.ts`). `DEFAULT_HERO = "owner"`: the owner-supplied homepage concept painting with all baked-in UI removed (`hero/PROVENANCE-owner.md`); its own command table is kept, so `bakedTable` hides the SVG table. `/?hero=wagram` previews the public-domain Vernet alternate. Each variant sets `data-hero` on the page root, supplies 1920/1280/portrait WebP sources and the honest About credit. The page never uses a mockup with invisible hit areas: every logo, menu item and control is real HTML.
+
+**Interior header.** 76 px of dark wood with a brass rule (64 px under 460 px). Wordmark 30 px display face; navigation in the body face, weight 500, 20 px, mixed case; the active page is a crimson leather plate with an inset brass frame. The links fold into the Menu disclosure below 1180 px.
 
 ### Muster (Custom Battle recruitment)
 
@@ -131,6 +135,24 @@ All in `web/src/gameplay/battle.css`, scoped under `.field-battle` and `.field-r
 **Simple and Commander Mode.** Read the preference with `useInterfaceMode()` from `web/src/interfaceMode.ts`. The mode controls presentation only. Simple Mode moves advanced controls into an accessible menu; it never removes them. Never pass the mode to the simulation, validators, replays or the multiplayer server.
 
 Reduced motion (`prefers-reduced-motion`) removes the lift and press transforms. Forced-colours mode replaces the paper with system colours and keeps the borders.
+
+### Battle HUD kit (`web/src/imperial/hud/`)
+
+Imperial-styled presentational components for the live battle HUD, styled only with the shared `--command-*` tokens (plus local `--hud-plate`/`--hud-gap`) in `hud/hud.css`. They hold no game state: the battle screen passes data and callbacks in. `battlefield-3d` owns `Battle.tsx` and wires them in. Dev fixture: `web/hud-kit.html` (dev server only, not a build input).
+
+| Component | Purpose / contract |
+| --- | --- |
+| `HudBrand` | Compact crest + wordmark (accessible name "Echelon home"); calls `onHome`, which should open `LeaveBattleDialog`. |
+| `LeaveBattleDialog` | Native `<dialog>` (`dialogRef`) "Leave the battlefield?" with "Stay in battle" and either `exitLabel` (`onLeaveArmy`) or "Return to Echelon" linking to `homeHref`, which defaults to the relative home (`./`). |
+| `HudObjective` | Battle title, clock and objective race (two `<progress>` bars, friendly/opposing). |
+| `HudTimeControls` | Help ring, Begin/Pause crimson toggle, speed select. |
+| `HudRegimentCard`, `HudRoster` | Illustrated regiment cards (engraved portraits: infantry, grenadier, light, cavalry, artillery), group number, status, strength and morale bars; `aria-pressed` for selection. |
+| `CommandBar`, `CommandButton`, `CommandMenu` | Toolbar of engraved command plates (`HudIcon`, 14 icons) with optional `kbd` hints; `CommandMenu` is a `<details>` disclosure for More orders. |
+| `MinimapFrame` | Brass-cornered parchment frame around the caller's canvas; keeps `.battle-minimap-frame` and the "Show map"/"Hide map" toggle text. |
+| `UnitDetailsPanel` | Parchment dispatch (`region` "Selected regiment") with a stats list and tones good/warn/bad. |
+| `BattleHudLayout` | Optional grid shell: top bar, stage, command deck; `clean` hides both bars. |
+
+Covered by `hud/hud.test.tsx`; reduced motion and forced colours are handled in `hud.css`.
 
 ### Battlefield art (canvas)
 
