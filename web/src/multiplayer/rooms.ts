@@ -26,6 +26,8 @@ export function hideIntent(frame: Frame, viewer: Side, events: Event[] = []) {
     enemy.add(unit.id);
     unit.orders = [];
     if (unit.chargeApproachTarget !== undefined) unit.chargeApproachTarget = null;
+    // v6: the countdown to an enemy regroup is internal state, not something visible on the field.
+    if ((unit as { regroupClear?: number }).regroupClear !== undefined) (unit as { regroupClear?: number }).regroupClear = 0;
   }
   for (const event of events)
     if (event.type === "charge_prepare" && event.unit !== undefined && enemy.has(event.unit)) delete event.target;

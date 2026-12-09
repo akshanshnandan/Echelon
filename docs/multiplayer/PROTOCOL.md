@@ -18,7 +18,7 @@ Source of truth: `web/src/multiplayer/{server,http,rooms,match,protocol}.ts`, cl
 | Replay verify mode | `node dist-online/server.js <recording.json>` prints `Verified <digest>` or throws |
 | HTTP timeouts | `requestTimeout` 10 s, `headersTimeout` 8 s |
 | Simulation clock | `rooms.pump()` every 40 ms; a battle advances one tick per 200 ms (`stepSeconds` = 0.2 s), at most 3 catch-up ticks per pump, then the schedule resets to `now + 200` (no unbounded catch-up) |
-| Telemetry **[B-addition]** | `ECHELON_MULTIPLAYER_METRICS=1` prints `METRICS {cpu, rss, heap, pumpMs, pumps, rooms, battles}` once per second. Off by default. |
+| Telemetry **[B-addition]** | `ECHELON_MULTIPLAYER_METRICS=1` prints `METRICS {at, cpuUserUs, cpuSystemUs, rss, heapUsed, pumpMs, pumps, rooms, battles, commands, ws?}` once per second. `commands` = commands recorded by all live matches; `ws` (only with `ECHELON_MULTIPLAYER_WS=1`) = `{sockets, seats, ...totals}` from `createOnlineSocket().stats()` (snapshots, deltas, duplicates, closes). Off by default. |
 
 All state lives in one process's memory (`Rooms`). A restart loses every room. There is no horizontal scaling.
 
@@ -61,8 +61,10 @@ type MatchRecording = { version: "field-v5-online-v1"; setup: Setup;
   commands: { tick: number; side: Side; action: Command }[]; final: Frame; digest: string };
 ```
 
-`connected` = the seat made any authenticated request in the last 10 s. `frame` is the **full** authoritative
-`FieldV5` frame (both armies, including each unit's queued orders and charge/approach targets).
+`connected` = the seat made any authenticated request in the last 10 s. `frame` is the authoritative `FieldV5`
+frame (both armies). On eb2b527 it was sent in full, including the enemy's queued orders and charge/approach
+targets. **[B-addition]** During the battle the enemy's intent is hidden per seat (§4 "Hidden enemy intent");
+after the result the full frame is sent again.
 
 ## 4. Room actions (`POST {code}/action`)
 
@@ -85,11 +87,14 @@ engine disagreed with the mirror) and `refused` lists `{id, reason}`. Reasons co
 `web/src/gameplay/order-feedback.ts`, a read-only mirror of FieldV3–V5 validation that is property-tested against
 the engine; the engine remains the authority and still decides every command.
 
-**[B-addition] Hidden enemy intent.** While `frame.phase === "battle"`, each seat's view blanks the opposing units'
-`orders` (`[]`) and `chargeApproachTarget` (`null`). Positions, facing, formation and visible state are unchanged.
-After the result the full frame is shown again (it equals the replay's `final`). Recordings and digests are not
-affected: hiding is applied only when building the view.
 | `lobby` | host, after result | — | Drops the match and replay, clears ready flags. 409 before the result |
+
+**[B-addition] Hidden enemy intent.** While `frame.phase === "battle"`, each seat's view blanks the opposing units'
+`orders` (`[]`) and `chargeApproachTarget` (`null`), and removes `target` from the opponent's `charge_prepare`
+events in `match.events`. Positions, facing, formation and visible state are unchanged; a launched charge
+(`charge` event, the charging unit's movement) stays visible. After the result the full frame is shown again (it
+equals the replay's `final`). Recordings and digests are not affected: hiding is applied only when building the
+view, and WebSocket deltas are computed between two already-hidden views.
 
 ### Commands (`OnlineMatch.submit`)
 `Command` is any `FieldV5` action except `begin`: `order` (move/attack, optional `target`, `facing`, `queue`),
@@ -143,8 +148,10 @@ stateDiagram-v2
   (`prepareCommand` in `orders.ts`), so a mixed selection still acts and the player reads e.g. "Charge: 2 of 5
   regiments. 3 are not cavalry.". The server stays strict (all-or-nothing), so recordings keep their meaning. A
   `422` shows the server's sentence instead of the generic "That order is unavailable here."
-- Any request error (including `404` expired room and `403`) shows "Connection lost. Reconnecting
-  automatically…" and keeps retrying every second forever.
+- Any transient request error shows "Connection lost. Reconnecting automatically…" and retries every second.
+  `403` (seat not valid) and `404` (room expired) on `state` are final: polling stops and the page shows "This
+  seat is no longer valid. The room has closed or expired." with a way back to the landing page (review fix D6;
+  before it, those errors also retried forever).
 
 ## 7. Measurements
 
@@ -217,7 +224,7 @@ socket and checks the client-reconstructed view equals `rooms.view()` for that s
 | --- | --- |
 | URL | `GET /api/multiplayer/{code}/socket` with `Upgrade: websocket`, `Sec-WebSocket-Version: 13` |
 | Origin | same check as HTTP writes (`checkOrigin`: absent, same host, or `ECHELON_DEV_ORIGIN`), else `403` |
-| Room | unknown code → `404` before upgrading |
+| Room | unknown or expired code → the upgrade completes and the server immediately closes with `4404`. Browsers report a refused upgrade only as close `1006`, which a resuming client cannot tell from a network drop, so an HTTP `404` here made it retry forever (review fix D6). |
 | Budgets | per IP: 120 upgrades / 60 s (`:socket`), inbound messages share the HTTP `:write` budget (1200 / 60 s) |
 | Capacity | 256 sockets per process, 16 per IP → `503` / `429` |
 | Frames | text only (binary → close `1003`); client frames must be masked (`1002`); fragments allowed; message ≤ 4096 bytes after decompression (`1009`); invalid UTF-8 `1007` |
@@ -298,10 +305,15 @@ closes, 0 idle closes. Without drops, all 16 sockets stayed on one connection fo
 2911 deltas).
 
 Reading the numbers:
-- **Latency**: an order reaches the opponent in 145 ms at p50 and 247 ms at p95, against 215 / 407 ms with
-  polling (−33 % / −39 %). What is left is mostly waiting for the next 200 ms tick. The command ack does not wait
-  for a tick, so it measures only the round trip and server queueing: 8 ms at p50. When a drop interrupts a
-  command, the ack also includes the outage and the resume.
+- **Latency: comparable to polling, no confirmed advantage.** In the run above an order reached the opponent in
+  145 ms at p50 and 247 ms at p95, against 215 / 407 ms with polling. That p95 advantage was measured once, on a
+  quieter host, and it did **not** reproduce under load. In verifier-2's independent re-run on the contended
+  laptop (review of `fce319b`), WebSocket order-to-opponent was 153 / 720 ms and 260 / 2398 ms (p50 / p95, two
+  runs) against 240 / 427 ms for HTTP polling. Under contention the WebSocket push competes with the per-socket
+  view/diff/deflate work after each tick, so its tail can be worse than polling. Most of the remaining delay is
+  waiting for the next 200 ms tick. The command ack does not wait for a tick, so it measures only the round trip and
+  server queueing (8 ms at p50 here). When a drop interrupts a command, the ack also includes the outage and the
+  resume. What *is* confirmed by both runs is lower bandwidth and reliable resume (below and above).
 - **Update rate**: the server pushes every tick once, so a client sees 5.16 new frames/s with 0 skipped ticks
   (polling: 4.44 and 0.53 skipped), with frame intervals tightly around the 200 ms tick. The stutter of §8 item 3
   is gone.

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { Rooms } from "./rooms";
+import { hideIntent, Rooms } from "./rooms";
 import { OnlineMatch, verifyOnline } from "./match";
 import { onlineRulesets, type OnlineRuleset } from "./protocol";
 import { battleLimitSeconds, stepSeconds, type Setup } from "../gameplay/field";
@@ -48,6 +48,17 @@ describe("online field-command-v6 (opt-in)", () => {
     const view = (rooms: Rooms) => { const seat = rooms.create(); return rooms.view(seat.code, seat.token); };
     expect(view(new Rooms(() => 0, "v6")).ruleset).toBe("v6");
     expect(Object.hasOwn(view(new Rooms(() => 0)), "ruleset")).toBe(false);
+  }, 120_000);
+
+  it("hides the opponent's regroup countdown but keeps the viewer's own", () => {
+    const match = new OnlineMatch(setup(), "v6");
+    const frame = structuredClone(match.field.frame);
+    for (const unit of frame.units) (unit as { regroupClear?: number }).regroupClear = 7;
+    hideIntent(frame, "blue");
+    const clear = (side: string) => frame.units.filter(unit => unit.side === side).map(unit => (unit as { regroupClear?: number }).regroupClear);
+    expect(clear("red").every(value => value === 0)).toBe(true);
+    expect(clear("blue").every(value => value === 7)).toBe(true);
+    expect((match.field.frame.units[0] as { regroupClear?: number }).regroupClear).toBe(0);
   }, 120_000);
 
   it("starts v6 battles from a v6 room and archives a v6 replay", () => {

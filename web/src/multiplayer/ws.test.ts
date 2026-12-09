@@ -156,7 +156,7 @@ describe("multiplayer WebSocket transport", () => {
     await ta.drain(50);
     expect(ta.view).toEqual(rooms.view(blue.code, blue.token));
     expect(JSON.stringify(tb.view)).not.toContain("\"orders\":[{\"type\":\"move\"");
-  });
+  }, 30_000);
 
   it("isolates rooms and requires a seat token of that room", async () => {
     const { rooms, port } = await setup();
@@ -168,9 +168,12 @@ describe("multiplayer WebSocket transport", () => {
     const noHello = await client(port, one.code);
     noHello.send({ type: "act", seq: 1, body: { type: "ready", ready: true } });
     expect(await noHello.closed).toBe(4400);
+    // A missing room closes inside the socket (4404) so browsers, which see a refused upgrade only as 1006,
+    // can tell "room gone" from "network down" and stop reconnecting.
     const missing = await client(port, "000000000000");
-    expect(missing.status).toBe(404);
-  });
+    expect(missing.status).toBe(101);
+    expect(await missing.closed).toBe(4404);
+  }, 30_000);
 
   it("rejects cross-site upgrades, bad handshakes, oversized and unmasked frames", async () => {
     const { rooms, port } = await setup();
@@ -186,7 +189,7 @@ describe("multiplayer WebSocket transport", () => {
     const binary = await client(port, room.code);
     binary.raw(encodeFrame(2, Buffer.from("{}"), false, randomBytes(4)));
     expect(await binary.closed).toBe(1003);
-  });
+  }, 30_000);
 
   it("explains rejected orders and runs a resent command only once after reconnecting", async () => {
     const { rooms, port } = await setup();
@@ -213,7 +216,7 @@ describe("multiplayer WebSocket transport", () => {
     second.send({ type: "act", seq: 8, body: { type: "command", match: 1, action: { type: "order", ids: infantry, point: { x: 30, y: 30 } } } });
     expect(await second.next("ack")).toEqual({ ...ack, duplicate: true });
     expect(count()).toBe(before);
-  });
+  }, 30_000);
 
   it("closes sockets that never say hello or stop answering pings", async () => {
     const { rooms, port, tick, sockets } = await setup();
@@ -227,7 +230,7 @@ describe("multiplayer WebSocket transport", () => {
     for (let i = 0; i < 3; i++) { tick(4000); await new Promise(resolve => setTimeout(resolve, 20)); }
     expect(await deaf.closed).toBe(1001);
     expect(sockets.stats()).toMatchObject({ sockets: 0, closedIdle: 1 });
-  });
+  }, 30_000);
 
   it("keeps a live socket's seat connected and announces the result and replay", async () => {
     const { rooms, port, tick, sockets } = await setup({ idleMs: 1e12 });

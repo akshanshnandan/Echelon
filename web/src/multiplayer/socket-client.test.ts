@@ -2,7 +2,7 @@
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { Rooms } from "./rooms";
-import { RoomSocket, socketUrl, type SocketStatus } from "./socket-client";
+import { actTimeoutMessage, RoomSocket, socketUrl, type SocketStatus } from "./socket-client";
 import { createOnlineSocket } from "./ws";
 
 const servers: Server[] = [];
@@ -19,7 +19,8 @@ async function setup(enabled = true) {
   servers.push(server);
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   const host = "127.0.0.1:" + (server.address() as { port: number }).port;
-  return { rooms, sockets, host, tick: () => { now += 200; rooms.pump(); sockets.flush(); } };
+  return { rooms, sockets, host, tick: () => { now += 200; rooms.pump(); sockets.flush(); },
+    age: (ms: number) => { now += ms; rooms.pump(); } };
 }
 
 const until = async (check: () => boolean, ms = 4000) => {
@@ -31,8 +32,8 @@ const until = async (check: () => boolean, ms = 4000) => {
 };
 
 function watch(socket: (handlers: ConstructorParameters<typeof RoomSocket>[2]) => RoomSocket) {
-  const seen = { statuses: [] as SocketStatus[], views: 0, latest: undefined as unknown, notices: [] as string[] };
-  const room = socket({ view: view => { seen.views++; seen.latest = view; }, status: status => seen.statuses.push(status),
+  const seen = { statuses: [] as SocketStatus[], details: [] as (string | undefined)[], views: 0, latest: undefined as unknown, notices: [] as string[] };
+  const room = socket({ view: view => { seen.views++; seen.latest = view; }, status: (status, detail) => { seen.statuses.push(status); seen.details.push(detail); },
     notice: message => seen.notices.push(message.type) });
   return { room, seen };
 }
@@ -82,5 +83,36 @@ describe("browser WebSocket client", () => {
       socketUrl(blue.code, { protocol: "http:", host }), handlers).start());
     await until(() => seen.statuses.includes("closed"));
     expect(seen.statuses).not.toContain("reconnecting");
+    expect(seen.details.at(-1)).toBe("seat");
+  });
+
+  it("ends in a terminal seat state, not endless reconnecting, when the room expires while disconnected", async () => {
+    const { rooms, sockets, host, age } = await setup();
+    const blue = rooms.create();
+    const { room, seen } = watch(handlers => new RoomSocket(blue, socketUrl(blue.code, { protocol: "http:", host }), handlers).start());
+    await until(() => room.open);
+    sockets.shutdown();
+    age(31 * 60_000); // past the 30-minute room lifetime
+    await until(() => seen.statuses.at(-1) === "closed");
+    expect(seen.details.at(-1)).toBe("seat");
+    const attempts = seen.statuses.filter(status => status === "reconnecting").length;
+    await new Promise(resolve => setTimeout(resolve, 600));
+    expect(seen.statuses.filter(status => status === "reconnecting").length).toBe(attempts);
+    expect(room.open).toBe(false);
+  });
+
+  it("warns that an unanswered order may already have been applied", async () => {
+    type Fake = { readyState: number; sent: string[]; send(data: string): void; close(): void;
+      onopen: ((event: unknown) => void) | null; onmessage: ((event: { data: unknown }) => void) | null;
+      onclose: ((event: { code: number }) => void) | null; onerror: ((event: unknown) => void) | null };
+    const fake: Fake = { readyState: 1, sent: [], send(data) { this.sent.push(data); }, close() {},
+      onopen: null, onmessage: null, onclose: null, onerror: null };
+    const room = new RoomSocket({ code: "ABCDEF012345", token: "t" }, "ws://example.invalid", { view: () => undefined, status: () => undefined },
+      () => fake as never, 30).start();
+    fake.onmessage!({ data: JSON.stringify({ type: "snapshot", rev: 1, view: {} }) });
+    await expect(room.act({ type: "ready", ready: true })).rejects.toThrow(actTimeoutMessage);
+    expect(actTimeoutMessage).toMatch(/may already have been applied/);
+    expect(fake.sent.filter(data => JSON.parse(data).type === "act")).toHaveLength(1);
+    room.stop();
   });
 });

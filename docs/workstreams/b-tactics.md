@@ -144,6 +144,12 @@ These are documented but not proposed — none showed a large effect in the meas
   serve one room at once. Server side it is off unless `ECHELON_MULTIPLAYER_WS=1`; the client uses
   it only with `?transport=ws` and falls back to polling after two failed connection attempts.
   Seat tokens travel in the first message, never in the URL. Details: PROTOCOL.md §9.
+  Measured effect (PROTOCOL.md §10): lower bandwidth (1.0–1.5 vs 7.9 KB/s per client) and
+  reliable resume (144/144 here, 141/141 in verifier-2's re-run, every command run exactly once)
+  are confirmed. Latency is comparable to polling: a p95 advantage was measured once on a quieter
+  host and did not reproduce under load (verifier-2: 153/720 and 260/2398 ms p50/p95 vs HTTP
+  240/427 ms). A 4403/4404 close (seat or room gone) ends in a terminal "seat no longer valid"
+  screen, never an endless "Reconnecting…"; polling does the same on HTTP 403/404.
 * D5: order acknowledgement and rejection reasons are additive response fields; the 422 error
   prefix is unchanged so older clients still recognise it.
 * D6: the five rule changes for items 6–10 ship together as `field-command-v6-experimental`. It
@@ -162,8 +168,8 @@ These are documented but not proposed — none showed a large effect in the meas
 | `rooms-feedback.test.ts`, `http.test.ts` (ack `{tick, accepted, ignored}`, 422 `{reason, refused[]}`, origin/body/budget checks of the extracted HTTP transport) | pass | this checkpoint |
 | `delta.test.ts` (diff/apply round-trip over a whole battle; deltas < 50 % of full views) | pass | this checkpoint |
 | `ws.test.ts` (RFC 6455 framing, masking, fragments, size cap, permessage-deflate; hello/snapshot/delta/ack/reject; exactly-once resend after reconnect; room isolation; seat-token ownership; idle close; result + replay) | pass | this checkpoint |
-| `socket-client.test.ts` (reconnect + resume, pending resend with the same seq, fallback to polling, no retry on 4403/4404) | pass | this checkpoint |
-| HTTP and WebSocket load runs | see PROTOCOL.md §7 and §10 | this checkpoint |
+| `socket-client.test.ts` (reconnect + resume, pending resend with the same seq, fallback to polling, no retry on 4403/4404, terminal seat state when the room expires while disconnected, unanswered-order warning) | pass | this checkpoint, review fixes |
+| HTTP and WebSocket load runs | see PROTOCOL.md §7 and §10. WS: lower bandwidth and reliable resume confirmed by verifier-2; latency comparable to polling (p95 advantage not reproduced under load) | this checkpoint |
 | Full web suite: `tsc -b`, `vitest` (44 files / 220 tests), `build`, `build:unified-preview`, `build:online` | pass | this checkpoint |
 | `pytest` web subset (`test_web_load_probe`, `test_proxy_rate_boundary`, `test_command_v4`, `test_command_result`, `test_command_recording_v5_web`) | 26 passed | this checkpoint |
 | Archived online replay `docs/phase37a/demo-replay.json` through `node dist-online/server.js` | `Verified b7a11d2f…` (same digest as on eb2b527) | this checkpoint |
@@ -171,7 +177,7 @@ These are documented but not proposed — none showed a large effect in the meas
 | `match-v6.test.ts` (v6 online match and room replay verify as `field-v6-online-v1` and fail as v5; v5 stays the default with an unchanged recording shape; `ruleset` is only in v6 room views) | 4 pass | v6 checkpoint |
 | v5-vs-v6 comparison (`ECHELON_AUDIT_V6_OUT`, 8 commander batches, about 2 min), incl. all-off v6 batch == v5 batch | pass, `b-tactics-v6-comparison.json` | v6 checkpoint |
 | Full web suite at the v6 checkpoint: `tsc -b`, `vitest` (46 files / 233 tests + 1 env-gated skip), `build`, `build:unified-preview`, `build:online`; pytest subset 26 passed; demo replay `Verified b7a11d2f…` (unchanged) | pass. Long whole-battle tests now carry explicit 120 s timeouts (verifier-2 #132) | v6 checkpoint |
-| Two-browser multiplayer e2e `scripts/demo-multiplayer.mjs` | was already broken on eb2b527 (it predates the button-based lobby); script updated, `ECHELON_DEMO_QUERY=?transport=ws` runs the host on the socket. Rerun pending a quiet machine slot | this checkpoint |
+| Two-browser multiplayer e2e `scripts/demo-multiplayer.mjs` (headless Chromium, two independent contexts, built `dist-online/server.js` with `ECHELON_MULTIPLAYER_WS=1`) | was already broken on eb2b527 (it predates the button-based lobby); script updated. Polling run: both order streams, seat isolation and reconnect verified; blue Victory / red Defeat mirrored; replay `Verified 1b81e84b…`; both returned to lobby. WS run (`ECHELON_DEMO_QUERY=?transport=ws`, host on the socket): same checks pass, replay `Verified e63213e9…` | review fixes |
 
 ## 7. Ruleset changes
 
@@ -188,7 +194,8 @@ everywhere. It remains the only ruleset for single player, arena-v2 and the onli
   battle yet.
 * *Unit state:* v6 adds two unit fields, `regroupClear` (ticks clear of enemies while routing) and
   `chargeSector` (sector locked at charge launch). These exist only in v6 frames. The
-  observation/action schema of v1–v5 is unchanged.
+  observation/action schema of v1–v5 is unchanged. Online views zero the opponent's `regroupClear` during the
+  battle (`hideIntent`), because the regroup countdown is internal state and not visible on the field.
 
 | Change (`RulesV6Changes`) | Rule | Controlled run v5 → v6 |
 | --- | --- | --- |
@@ -199,7 +206,10 @@ everywhere. It remains the only ruleset for single player, arena-v2 and the onli
 | `specialRange` (item 10) | Rifles (and any special regiment with a longer listed range) fire to their listed range while they have ammunition | Rifles' maximum firing gap 17 → 21. `inspectUnit` now shows 21, so the display matches the rules |
 
 Commander batch (same 21 scripted battles as §1: 18 at size 8 + 3 at size 15, fixed seeds;
-`docs/workstreams/b-tactics-v6-comparison.json`):
+`docs/workstreams/b-tactics-v6-comparison.json`). The committed JSON is the test output trimmed for size:
+the per-battle `detail` arrays are removed, and `blueWins` and `generatedBy` are added. Every aggregate metric is
+unchanged, so it is not byte-identical to what `ECHELON_AUDIT_V6_OUT` writes. verifier-2 regenerated the batch
+and found every metric identical.
 
 | Metric | v5 | v6 (all) | autoRegroup only | artilleryFalloff only | squareVolley only | chargeSector only | specialRange only |
 | --- | --- | --- | --- | --- | --- | --- | --- |

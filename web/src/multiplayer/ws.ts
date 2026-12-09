@@ -337,7 +337,11 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
       if (connections.size >= settings.maxSockets) throw new RoomError(503, "All multiplayer connections are in use");
       if ([...connections].filter(item => item.ip === ip).length >= settings.maxPerIp)
         throw new RoomError(429, "Too many connections from this address");
-      rooms.revision(route[1]);
+      // A missing room is answered inside the WebSocket (close 4404), not with an HTTP 404: browsers only see
+      // a failed upgrade as close 1006, so a client resuming into an expired room would retry forever.
+      let gone = false;
+      try { rooms.revision(route[1]); }
+      catch (error) { if (error instanceof RoomError && error.status === 404) gone = true; else throw error; }
       const deflate = negotiateDeflate(req.headers["sec-websocket-extensions"] as string | undefined);
       const accept = createHash("sha1").update(key + acceptGuid).digest("base64");
       socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
@@ -369,6 +373,7 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
       socket.on("data", onData);
       socket.on("error", () => { connections.delete(connection); socket.destroy(); });
       socket.on("close", () => { connections.delete(connection); connection.closing = true; });
+      if (gone) { close(connection, 4404, "Room code expired or does not exist"); return true; }
       if (head.length) onData(head);
     } catch (error) {
       if (error instanceof RoomError) refuse(socket, error.status, error.message);

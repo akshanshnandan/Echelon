@@ -21,6 +21,9 @@ type Socketish = Pick<WebSocket, "send" | "close" | "readyState"> & {
   onclose: ((event: { code: number }) => void) | null; onerror: ((event: unknown) => void) | null;
 };
 
+/** The order may have reached the server even though its answer did not reach us (PROTOCOL.md §9). */
+export const actTimeoutMessage = "No answer from the server yet. The order may already have been applied; check the field before sending it again.";
+
 export function socketUrl(code: string, location: { protocol: string; host: string }) {
   return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/multiplayer/${code}/socket`;
 }
@@ -59,7 +62,7 @@ export class RoomSocket {
   act(body: unknown): Promise<CommandAck | undefined> {
     const seq = ++this.seq;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending.delete(seq); reject(new Error("The server did not answer in time")); }, this.timeoutMs);
+      const timer = setTimeout(() => { this.pending.delete(seq); reject(new Error(actTimeoutMessage)); }, this.timeoutMs);
       this.pending.set(seq, { body, resolve, reject, timer });
       if (this.open) this.socket!.send(JSON.stringify({ type: "act", seq, body }));
     });

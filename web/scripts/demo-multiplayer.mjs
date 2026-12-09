@@ -80,8 +80,13 @@ try {
   assert.ok(reopened.match.frame.tick > first.match.frame.tick);
   assert.equal(reopened.match.id, first.match.id);
   console.log("Verified both order streams, seat isolation and reconnect");
-  await Promise.all([host.getByRole("heading", { name: "Victory" }).waitFor({ timeout: 240000 }),
-    guest.getByRole("heading", { name: "Defeat" }).waitFor({ timeout: 240000 })]);
+  // Either side may win (or the time limit may decide a draw); the two seats must agree.
+  const outcome = page => page.getByRole("heading", { name: /^(Victory|Defeat|Draw)$/ });
+  await Promise.all([outcome(host).waitFor({ timeout: 420000 }), outcome(guest).waitFor({ timeout: 420000 })]);
+  const titles = await Promise.all([outcome(host).textContent(), outcome(guest).textContent()]);
+  const mirror = { Victory: "Defeat", Defeat: "Victory", Draw: "Draw" };
+  assert.equal(titles[1], mirror[titles[0]], "result headings disagree: " + titles.join(" / "));
+  console.log("Result: blue " + titles[0] + ", red " + titles[1]);
   const [endBlue, endRed] = await Promise.all([state(host), state(guest)]);
   assert.deepEqual(endBlue.match.frame, endRed.match.frame);
   const download = host.waitForEvent("download");

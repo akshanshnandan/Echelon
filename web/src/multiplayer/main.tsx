@@ -13,6 +13,7 @@ import "../gameplay/recruitment.css";
 import "./online.css";
 
 const storage = "echelon-online-seat";
+const seatLostMessage = "This seat is no longer valid. The room has closed or expired. Create or join a new room.";
 const initialCode = new URLSearchParams(location.search).get("room")?.toUpperCase() ?? "";
 // [B] Opt-in WebSocket push (`?transport=ws`); falls back to HTTP polling when the server lacks it.
 const socketWanted = new URLSearchParams(location.search).get("transport") === "ws";
@@ -39,7 +40,7 @@ async function api<T>(path: string, credentials?: Credentials | null, body?: unk
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json();
-  if (!response.ok) throw Error(data.error ?? "Multiplayer request failed");
+  if (!response.ok) throw Object.assign(Error(data.error ?? "Multiplayer request failed"), { status: response.status });
   return data as T;
 }
 
@@ -50,6 +51,9 @@ function Online() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  // [B] Terminal state: the room expired or this browser's seat token is no longer valid (HTTP 403/404,
+  // WebSocket close 4403/4404). Retrying cannot help, so stop and say so instead of "Reconnecting…".
+  const [lost, setLost] = useState("");
   const generation = useRef(0);
   const completed = useRef(new Set<number>());
   const socket = useRef<RoomSocket | undefined>(undefined);
@@ -71,6 +75,7 @@ function Online() {
     setRoom(undefined);
     setCredentials(seat);
     setOffline(false);
+    setLost("");
     setNotice("");
     if (seat) sessionStorage.setItem(storage, JSON.stringify(seat));
     else sessionStorage.removeItem(storage);
@@ -94,7 +99,9 @@ function Online() {
           setOffline(false);
         }
         if (state.match?.frame.phase !== "battle") interval = 600;
-      } catch {
+      } catch (error) {
+        const status = (error as { status?: number }).status;
+        if (status === 403 || status === 404) { if (!stopped) setLost(seatLostMessage); return; }
         if (!stopped && revision === generation.current) setOffline(true);
         interval = 1000;
       }
@@ -103,8 +110,9 @@ function Online() {
     if (!socketWanted) void refresh();
     else socket.current = new RoomSocket(credentials, socketUrl(credentials.code, location), {
       view: state => { if (!stopped) { setRoom(state); setOffline(false); } },
-      status: status => {
+      status: (status, detail) => {
         if (stopped) return;
+        if (status === "closed" && detail === "seat") { setLost(seatLostMessage); return; }
         if (status === "reconnecting" || status === "closed") setOffline(true);
         if (status === "fallback") { socket.current = undefined; void refresh(); }
       },
@@ -159,10 +167,10 @@ function Online() {
   const invitation = new URL("multiplayer.html", location.href);
   if (room) invitation.searchParams.set("room", room.code);
 
-  if (room?.match) return <OnlineBattle key={room.match.id} room={room} offline={offline}
+  if (room?.match && !lost) return <OnlineBattle key={room.match.id} room={room} offline={offline}
     issue={(action: Command) => act({ type: "command", match: room.match!.id, action })}
     onDownload={() => void download()} onLobby={() => void act({ type: "lobby" })} onLeave={() => connect(null)} />;
-  if (room) return <OnlineLobby key={room.code + room.settings.size} room={room} act={act} invitation={invitation.href}
+  if (room && !lost) return <OnlineLobby key={room.code + room.settings.size} room={room} act={act} invitation={invitation.href}
     notice={offline ? "Connection lost. Reconnecting automatically…" : notice} onCopy={() => void copyInvite(invitation.href)}
     onLeave={() => connect(null)} />;
 
@@ -194,7 +202,7 @@ function Online() {
           <button className="parchment-button" disabled={busy || !/^[0-9A-F]{12}$/.test(joinCode.trim())}>Join room</button>
         </form>
       </div> : <div className="online-entry online-connecting">
-        <p role="status">{offline ? "The room is unavailable. Reconnecting…" : "Connecting to your room…"}</p>
+        <p role="status">{lost || (offline ? "The room is unavailable. Reconnecting…" : "Connecting to your room…")}</p>
         <button className="parchment-button parchment-button-secondary" onClick={() => connect(null)}>Back to multiplayer</button>
       </div>}
       {notice && <p className="online-message" role="alert">{notice}</p>}
