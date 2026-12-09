@@ -11,8 +11,8 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | # | Milestone | Status | Commit |
 | --- | --- | --- | --- |
 | M0 | Recover AI Overview WIP, stabilise tests, enable CI | Done (this checkpoint) | see Git log |
-| M1 | Promotional video review and two extra short videos | Next | |
-| M2 | Reference analysis, design system consolidation, navigation, homepage | Planned | |
+| M1 | Promotional video review and two extra short videos | Done | see Git log |
+| M2 | Reference analysis, design system consolidation, navigation, homepage | Reference analysis done; design system next | |
 | M3 | Simple Mode and Commander Mode | Planned | |
 | M4 | Recruitment and deployment | Partly done in 40B (staged V2 recruitment) | `e72c01f` and earlier |
 | M5 | Battle HUD and after-action report | Partly done in 40B (compact HUD) | |
@@ -36,3 +36,26 @@ Living status document for the player-first rebuild and grand strategy initiativ
 **Known limitations**
 - `phase40.spec.ts` and `unified-preview.spec.ts` run only against the unified preview server (`ECHELON_UNIFIED_PREVIEW_TEST=1`).
 - Running the full production e2e suite rewrites a few tracked screenshots in `docs/`. Restore them before committing unless a screenshot refresh is intended.
+
+## M1 · Marketing checkpoint
+
+Full provenance, timelines and captions: [phase40b/promo/README.md](phase40b/promo/README.md). Nothing has been posted.
+
+| Video | Length | Source | Status |
+| --- | --- | --- | --- |
+| `echelon-learning-x-v2.mp4` | 25.0 s | Phase 38C material replay, candidate PPO vs Balanced, seed 81001 | Recommended post |
+| `echelon-aggressive-vs-defensive.mp4` | 21.6 s | Phase 38A showcase, Aggressive vs Defensive, 15v15, seed 1001 | Ready |
+| `echelon-redesign-before-after.mp4` | 15.4 s | Committed Phase 40 and 40B screenshots | Ready, but weak until the battle screen changes |
+
+- All three are 1920 × 1080, 30 FPS, H.264 High (yuv420p, BT.709), AAC LC 48 kHz, faststart, and use original procedural audio.
+- v1 used 36–62 px captions, which are unreadable on phones, and omitted the 500k result and the changed-setup caveat. v2 fixes both.
+- The gameplay is recorded replay playback from digest-verified recordings; every card says so. The scripts re-verify the replay digest before rendering.
+- Shared tooling: `web/scripts/promo-cards-lib.mjs` (Playwright-rendered Cormorant cards, procedural score, X encode settings). `capture-gameplay.mjs` gained `--clip` and `--frames-only` for choosing a window and camera from the verified showcase.
+
+**Known limitations**
+- The stock `capture-gameplay.mjs --v2` path (without `--clip`) still waits for old status text and times out. The `--clip` path is unaffected.
+- The aggressive capture ends at tick 475; the final result at tick 1137 is stated from the recording, not shown on screen.
+
+## M2 · Reference analysis
+
+- [phase40b/REFERENCE_ANALYSIS.md](phase40b/REFERENCE_ANALYSIS.md) compares Shogun 2, Napoleon, Rome II and Empire battle and recruitment patterns with NN/g guidance, and lists ten principles Echelon adopts. It relied on manuals and text summaries rather than first-hand screenshot study.

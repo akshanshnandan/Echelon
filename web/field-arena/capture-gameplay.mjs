@@ -11,7 +11,10 @@ const source=resolve(root,material?"docs/phase38c/material-replay.json":candidat
 const work=resolve(root,material?"runs/phase40b/material-capture":candidates?"runs/arena-candidates/capture":v2?"runs/arena-v2/capture":"runs/field-arena/phase35a-gameplay");
 const output=resolve(root,material?"docs/phase40b/promo":candidates?"docs/phase38c":v2?"docs/phase38a":"docs/experimental-battlefield/captures/phase35a");
 const fps=30;
-const clips=material?[{name:"material-gameplay",first:120,last:220,x:54,y:32,zoom:2.55}]:candidates?[{name:"candidate-gameplay",first:120,last:220,x:54,y:32,zoom:2.55}]:v2?[{name:"arena-v2-gameplay",first:132,last:222,x:80,y:61,zoom:2.05}]:[
+// Optional --clip=name:firstTick:lastTick:x:y:zoom captures a custom window of the same verified replay.
+const custom=process.argv.find(arg=>arg.startsWith("--clip="))?.slice(7).split(":");
+const framesOnly=process.argv.includes("--frames-only");
+const clips=custom?[{name:custom[0],first:+custom[1],last:+custom[2],x:+custom[3],y:+custom[4],zoom:+custom[5]}]:material?[{name:"material-gameplay",first:120,last:220,x:54,y:32,zoom:2.55}]:candidates?[{name:"candidate-gameplay",first:120,last:220,x:54,y:32,zoom:2.55}]:v2?[{name:"arena-v2-gameplay",first:132,last:222,x:80,y:61,zoom:2.05}]:[
   {name:"march-and-stop",first:176,last:196,x:70,y:49,zoom:3.4},
   {name:"formation-turn",first:186,last:204,x:69,y:49,zoom:4.5},
   {name:"engagement",first:200,last:222,x:84,y:55,zoom:2.6},
@@ -53,6 +56,14 @@ try{
     await page.getByText("Verified Field V5 command stream",{exact:true}).waitFor();
     await page.setViewportSize({width:1920,height:1080});
     console.log("Verified trained candidate replay import, commands and scrubbing");
+  }else if(v2&&custom){
+    // Custom windows only replay the committed, digest-verified showcase.
+    const showcase=page.waitForResponse(response=>response.url().endsWith("/arena-local/verify"));
+    await page.getByRole("button",{name:"Watch verified showcase"}).click();
+    if(!(await showcase).ok())throw Error("V2 showcase playback failed");
+    await page.getByText(recording.battle.digest.slice(0,12),{exact:false}).waitFor();
+    await page.setViewportSize({width:1920,height:1080});
+    console.log("Verified V2 showcase playback");
   }else if(v2){
     await page.getByRole("heading",{name:"The V2 Arena"}).waitFor();
     await page.getByRole("cell",{name:"Aggressive",exact:true}).first().waitFor();
@@ -98,6 +109,7 @@ try{
       },{tick,clip});
       await writeFile(resolve(directory,`${String(index).padStart(4,"0")}.jpg`),Buffer.from(data,"base64"));
     }
+    if(framesOnly){process.stdout.write(`${clip.name}: ${count} original frames in ${directory}\n`);continue;}
     const destination=resolve(output,`${clip.name}.mp4`);
     execFileSync(process.env.FFMPEG_EXE??"ffmpeg",["-y","-hide_banner","-loglevel","error","-framerate",String(fps),
       "-i",resolve(directory,"%04d.jpg"),"-c:v","libx264","-preset",v2?"veryfast":"medium","-crf","19",
