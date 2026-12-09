@@ -1,0 +1,66 @@
+# Social copy for the trailers (drafts; NOT published)
+
+Nothing here has been posted. The owner decides what goes out, and when.
+
+## Trailer One: "The Battle of Intelligence"
+
+**Video:** `Echelon-media\trailers\echelon-t1-battle-of-intelligence-v3.mp4`
+**15 s cut:** `…-v3-cut15.mp4`
+
+**X caption** (it must keep the qualification):
+
+> My first RTS AI lost all 64 held-out battles.
+>
+> A different approach to decisions won 70 of 72, vs. four handcrafted AI generals (the action setup and evaluation also changed).
+>
+> Every frame is a real replay. Echelon is open source: playechelon.org
+
+Do not say "trained longer", "beats humans", or "superhuman". If the post links the 500k continuation (61/72), give it the same qualification.
+
+**Alt text:** "Re-rendered real replays of a Napoleonic-era battle. A blue AI-controlled army first loses, then wins with cavalry charges and volleys. On-screen text: 0 wins / 64 matches; 70 wins / 72 held-out matches vs four handcrafted AI generals."
+
+## Trailer Two: "The War Never Sleeps" (concept)
+
+**Video:** `Echelon-media\trailers\echelon-t2-the-war-never-sleeps.mp4`
+**15 s cut:** `…-cut15.mp4`
+
+**X caption:**
+
+> CONCEPT / FUTURE VISION, not gameplay.
+>
+> What if the war never stopped? Nations rise, empires fall, and when you log off, your AI generals hold the line.
+>
+> This is the world Echelon is building toward. Follow the development: playechelon.org
+
+Do not add release dates, "Coming Soon", or feature promises. Keep the concept label in the first line.
+
+**Alt text:** "Concept trailer, labelled future vision. Napoleonic armies on a campaign map, a siege, a war council, a cavalry charge at golden hour, a moonlit fortress defence, and a dawn dispatch."
+
+## Three follow-up content ideas
+
+1. **"Watch the AI think" (real replay breakdown, 20–30 s).** Freeze the 81001 replay at three of the learned general's real orders, using the gold arcs from `commands`. Add a one-line caption for each: why that order, and what happened next. Every frame is a real replay with a provenance tag.
+2. **"Same map, two generals" (split screen, 15 s).** On the left, the 0/64 pilot losing its line (seed 53001). On the right, the 100k candidate winning (seed 81001). Pin the qualification ("different action setup and evaluation") under the split. This works as a before/after hook.
+3. **"How a replay becomes a film" (behind the scenes, 20 s).** Start on the top-down research view of a recording. Cut to the same tick re-rendered in 3D, then to the waveform of the CC0 orchestral score hitting the same charge event. Message: open source, deterministic, every effect driven by recorded events. Invite contributors.
+
+## Required audio attributions (CC BY 3.0)
+
+Publish these alongside each post: in the post body, the first reply, or a linked credits page. Only files actually used in each mix are listed.
+
+**Trailer One (v3):**
+- "Horse Gallop Loop" (gallop_01, gallop_02), recorded by Alan McKinney (alanmcki) and edited by AntumDeluge (OpenGameArt.org), CC BY 3.0. https://opengameart.org/content/horse-gallop-loop
+
+**Trailer Two:**
+- "Katwijk – drapeau (flag in the wind)" by Vincent Duseigne (Radio Aporee / archive.org), CC BY 3.0. https://archive.org/details/aporee_43461_49501
+- "Horse Gallop Loop" (gallop_01, gallop_02), recorded by Alan McKinney (alanmcki) and edited by AntumDeluge (OpenGameArt.org), CC BY 3.0. https://opengameart.org/content/horse-gallop-loop
+- "Galloping Horse", "Crickets At Night" and "Wind Blowing" by Mike Koenig (SoundBible.com), CC BY 3.0
+- "Crackling Fireplace" by Daniel Simion (SoundBible.com), CC BY 3.0
+
+**Courtesy credits** (not required): NPS Natural Sounds and Night Skies Division; Carlos Santos, "Flags on wind (Lisbon)"; Radio Aporee.
+
+**Music:** original score by the Echelon project, performed with VSCO-2 Community Edition samples (Versilian Studios, CC0). Fonts: Cinzel and Source Sans 3 (SIL OFL 1.1).
+
+Full machine-readable lists: `Echelon-media\audio\t1_locked\t1v3_sfx_credits.json` and `t2_locked\t2_sfx_credits.json`.
+
+### Compact credit reply (fits in one post)
+
+> Music: original score (VSCO-2 CE samples, CC0). SFX incl. CC BY 3.0: Alan McKinney/AntumDeluge "Horse Gallop Loop" (OpenGameArt); T2 also Vincent Duseigne (Radio Aporee), Mike Koenig & Daniel Simion (SoundBible). Public-domain NPS recordings.
