@@ -5,6 +5,7 @@ import { analyticsConsent, configureAnalytics, track } from "../analytics";
 import { getConfig } from "../api";
 import { OnlineBattle } from "./OnlineBattle";
 import { OnlineLobby } from "./OnlineLobby";
+import { RoomSocket, socketUrl } from "./socket-client";
 import "../headquarters.css";
 import "../gameplay/player.css";
 import "../gameplay/battle.css";
@@ -13,6 +14,8 @@ import "./online.css";
 
 const storage = "echelon-online-seat";
 const initialCode = new URLSearchParams(location.search).get("room")?.toUpperCase() ?? "";
+// [B] Opt-in WebSocket push (`?transport=ws`); falls back to HTTP polling when the server lacks it.
+const socketWanted = new URLSearchParams(location.search).get("transport") === "ws";
 let analyticsReady: Promise<void> | undefined;
 function onlineTrack(event: Parameters<typeof track>[0], properties: Parameters<typeof track>[1] = {}) {
   if (analyticsConsent() !== "on") return;
@@ -49,6 +52,7 @@ function Online() {
   const [offline, setOffline] = useState(false);
   const generation = useRef(0);
   const completed = useRef(new Set<number>());
+  const socket = useRef<RoomSocket | undefined>(undefined);
 
   useEffect(() => {
     onlineTrack("page_view", { page: "multiplayer" });
@@ -96,8 +100,16 @@ function Online() {
       }
       if (!stopped) timer = window.setTimeout(refresh, interval);
     }
-    void refresh();
-    return () => { stopped = true; clearTimeout(timer); };
+    if (!socketWanted) void refresh();
+    else socket.current = new RoomSocket(credentials, socketUrl(credentials.code, location), {
+      view: state => { if (!stopped) { setRoom(state); setOffline(false); } },
+      status: status => {
+        if (stopped) return;
+        if (status === "reconnecting" || status === "closed") setOffline(true);
+        if (status === "fallback") { socket.current = undefined; void refresh(); }
+      },
+    }).start();
+    return () => { stopped = true; clearTimeout(timer); socket.current?.stop(); socket.current = undefined; };
   }, [credentials]);
 
   async function enter(action: "create" | "join") {
@@ -115,6 +127,13 @@ function Online() {
     const revision = ++generation.current;
     setNotice("");
     try {
+      if (socket.current?.open) {
+        await socket.current.act(body);
+        if ((body as {type?: string}).type === "start" && room) onlineTrack("multiplayer_match_started", {
+          battle_size: room.settings.size, map: room.settings.map,
+        });
+        return null;
+      }
       const state = await api<RoomView>(credentials.code + "/action", credentials, body);
       if (revision === generation.current) setRoom(state);
       if ((body as {type?: string}).type === "start") onlineTrack("multiplayer_match_started", {

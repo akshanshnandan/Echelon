@@ -3,6 +3,10 @@ import { FieldV5 } from "../gameplay/field-v5";
 import { battleLimitSeconds, dimensions, stepSeconds, type Setup, type Side } from "../gameplay/field";
 import { stableMovement } from "../gameplay/rules-v5";
 import type { Command, MatchRecording } from "./protocol";
+import { orderFeedback, type BattleCommand, type OrderFeedback } from "../gameplay/order-feedback";
+
+const feedbackTypes: BattleCommand["type"][] = ["order", "advance", "defend", "withdraw", "hold", "skirmish",
+  "entrench", "rally", "cancel", "formation", "charge", "bayonet"];
 
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -56,6 +60,18 @@ export class OnlineMatch {
   }
 
   step() { this.field.step(); }
+
+  /**
+   * Explains a command for this seat without changing the battle: which regiments obey and why the
+   * others do not. Read-only, so recordings and digests are unaffected.
+   */
+  explain(side: Side, input: unknown): OrderFeedback | null {
+    if (!object(input) || !feedbackTypes.includes(input.type as BattleCommand["type"]) || !Array.isArray(input.ids) ||
+        input.ids.length > this.field.setup.size || input.ids.some(id => !integer(id))) return null;
+    return orderFeedback(input as BattleCommand, { frame: this.field.frame, side, size: this.field.setup.size, ground: this.field.ground });
+  }
+
+  get commandCount() { return this.commands.length; }
 
   recording(): MatchRecording {
     if (!this.field.frame.result) throw Error("Match is still running");

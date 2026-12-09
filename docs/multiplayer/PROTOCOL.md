@@ -1,0 +1,320 @@
+# Echelon multiplayer protocol
+
+Owner: Workstream B (tactics-network). Status: documents the **production HTTP polling protocol as of
+`origin/main` eb2b527** exactly, followed by measured behaviour and known weaknesses. Additions made on
+`feat/ws-b-tactics-network` are marked **[B-addition]** and are backward compatible: an eb2b527 client keeps
+working against the new server.
+
+Source of truth: `web/src/multiplayer/{server,http,rooms,match,protocol}.ts`, client `web/src/multiplayer/main.tsx`.
+
+## 1. Process and hosting
+
+| Item | Value |
+| --- | --- |
+| Server | `node dist-online/server.js` (built by `npm run build:online`, Vite SSR bundle of `server.ts`, target node24) |
+| Port | `PORT` env, default `8790` |
+| Bind address | `127.0.0.1` when `ECHELON_LOCAL_PREVIEW=1`; `0.0.0.0` when the Python site is spawned (`ECHELON_START_PYTHON=1`); otherwise `127.0.0.1` |
+| Other routes | `/arena-local/*` (Workstream C, only with `ECHELON_UNIFIED_PREVIEW=1`); everything else is relayed to `ECHELON_WEB_UPSTREAM` or the spawned uvicorn (`ECHELON_PYTHON_PORT`, default 8000), else `404 {error:"Not found"}` |
+| Replay verify mode | `node dist-online/server.js <recording.json>` prints `Verified <digest>` or throws |
+| HTTP timeouts | `requestTimeout` 10 s, `headersTimeout` 8 s |
+| Simulation clock | `rooms.pump()` every 40 ms; a battle advances one tick per 200 ms (`stepSeconds` = 0.2 s), at most 3 catch-up ticks per pump, then the schedule resets to `now + 200` (no unbounded catch-up) |
+| Telemetry **[B-addition]** | `ECHELON_MULTIPLAYER_METRICS=1` prints `METRICS {cpu, rss, heap, pumpMs, pumps, rooms, battles}` once per second. Off by default. |
+
+All state lives in one process's memory (`Rooms`). A restart loses every room. There is no horizontal scaling.
+
+## 2. Endpoints
+
+All paths are under `/api/multiplayer/`. Room code: 12 upper-case hex characters (`/^[0-9A-F]{12}$/`,
+`randomBytes(6)`). Seat token: 43-character base64url (`randomBytes(32)`), sent as
+`Authorization: Bearer <token>` (`/^Bearer ([\w-]{43})$/`).
+
+| Method & path | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `POST create` | any JSON object (ignored) | `201 {code, token}`; caller holds **blue** (host) | 503 "All rooms are in use" (32 rooms) |
+| `POST join` | `{code}` | `200 {code, token}`; caller holds **red** | 400 invalid code; 404 expired/unknown; 409 "Both seats are reserved" (red taken or a match exists) |
+| `GET {code}/state` | — | `200 RoomView` | 403 no/foreign token; 404 room gone |
+| `POST {code}/action` | `RoomAction` | `200 RoomView` (the post-action view is the acknowledgement) | see §4 |
+| `GET {code}/replay` | — | `200 MatchRecording` (verified once by re-simulation, then cached) | 409 "The replay is available after the battle" |
+
+Common request rules (checked in this order):
+1. Per-IP fixed 60 s windows keyed `ip:create` (12), `ip:write` (1200 POSTs), `ip:read` (9600 GETs). Over budget →
+   `429 "Too many requests"`. More than 4096 live windows → `503 "Request capacity reached"`.
+2. POST with an `Origin` header: its host must equal `Host` or `ECHELON_DEV_ORIGIN`, else 403. POSTs without
+   `Origin` are accepted (non-browser clients).
+3. POST bodies: `Content-Type` exactly `application/json` (415), ≤ 4096 bytes (413), a JSON object (400).
+4. Unknown path 404, wrong method 405, any non-`RoomError` exception → `500 "Multiplayer service error"`.
+
+Every response is JSON with `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Vary: Accept-Encoding`;
+bodies over 2048 characters are gzip level 1 when `Accept-Encoding` lists gzip. Errors are `{error: string}`.
+**[B-addition]** Errors may carry extra machine-readable fields next to `error` (e.g. `reason`); old clients ignore them.
+
+## 3. Types (`protocol.ts`)
+
+```ts
+type RoomSettings = { size: 4 | 8 | 15; map: "crossroads" | "orchard" };
+type Seat = { army: UnitKind[]; ready: boolean; connected: boolean };
+type RoomView = { code: string; side: "blue" | "red"; settings: RoomSettings;
+  seats: Partial<Record<Side, Seat>>;
+  match: null | { id: number; frame: Frame; events: Event[] } };   // events: last 48 within 40 ticks
+type MatchRecording = { version: "field-v5-online-v1"; setup: Setup;
+  commands: { tick: number; side: Side; action: Command }[]; final: Frame; digest: string };
+```
+
+`connected` = the seat made any authenticated request in the last 10 s. `frame` is the **full** authoritative
+`FieldV5` frame (both armies, including each unit's queued orders and charge/approach targets).
+
+## 4. Room actions (`POST {code}/action`)
+
+| `type` | Who / when | Fields | Effect / errors |
+| --- | --- | --- | --- |
+| `settings` | host, lobby | `size` 4/8/15, `map` | Changing size redrafts both armies (Vanguard/Bulwark defaults); clears both ready flags. 400 invalid; 403 not host; 409 match exists |
+| `army` | either, lobby | `army: UnitKind[]` | Must pass `legalArmyV3(army, size, size×115)`; clears own ready. 400 otherwise |
+| `ready` | either, lobby | `ready: boolean` | 400 if not boolean |
+| `start` | host, lobby | — | Both seats ready **and** connected (409); fewer than 8 battles running server-wide (503). Creates `OnlineMatch`, `match.id` = room serial (1, 2, …), first tick 200 ms later |
+| `command` | either, battle | `match: id`, `action: Command` | 409 if `match` ≠ current id or no match; 429 "Orders are arriving too quickly" over 10 accepted-or-rejected commands per second per seat; 422 "Order rejected by the battlefield" when the engine refuses |
+
+**[B-addition] Command acknowledgement and rejection reasons.** A successful `command` response is the usual
+`RoomView` plus `ack: {tick, accepted: number[], ignored: Refusal[]}` where `tick` is the tick the command was
+recorded at, `accepted` the ids that obey and `ignored` the ids the engine silently skips (`Refusal = {id, reason}`,
+e.g. a routing regiment in a move order). A refused command is still `422`, and the body becomes
+`{error, reason, refused}`: `error` keeps the old prefix and appends a sentence (`"Order rejected by the battlefield:
+Charge: 2 of 8 regiments. 6 are not cavalry."`), `reason` is a code (`invalid_command` for malformed input, a group
+code such as `no_room`/`invalid_target`, the first unit reason such as `not_cavalry`, or `engine_refused` if the
+engine disagreed with the mirror) and `refused` lists `{id, reason}`. Reasons come from
+`web/src/gameplay/order-feedback.ts`, a read-only mirror of FieldV3–V5 validation that is property-tested against
+the engine; the engine remains the authority and still decides every command.
+
+**[B-addition] Hidden enemy intent.** While `frame.phase === "battle"`, each seat's view blanks the opposing units'
+`orders` (`[]`) and `chargeApproachTarget` (`null`). Positions, facing, formation and visible state are unchanged.
+After the result the full frame is shown again (it equals the replay's `final`). Recordings and digests are not
+affected: hiding is applied only when building the view.
+| `lobby` | host, after result | — | Drops the match and replay, clears ready flags. 409 before the result |
+
+### Commands (`OnlineMatch.submit`)
+`Command` is any `FieldV5` action except `begin`: `order` (move/attack, optional `target`, `facing`, `queue`),
+`hold`, `formation`, `skirmish`, `entrench`, `rally`, `charge`, `bayonet`, etc. The server:
+- accepts only ids that belong to the caller's side, unique, at most `size` of them;
+- clamps nothing: points must lie in `[2, width-2] × [2, height-2]`, `|facing| ≤ 2π`, `queue` boolean, or the order is rejected;
+- dispatches to the authoritative `FieldV5` immediately (the response view already shows the new orders); the
+  command is recorded with the current tick and therefore takes effect on the next tick;
+- records at most 4000 commands per match;
+- runs `classic` mode only, `stableMovement`, `difficulty: "Officer"`.
+
+Validation in the engine is **all-or-nothing**: one ineligible id rejects the whole command (see
+`docs/workstreams/b-tactics.md`, weakness W1).
+
+### Replays
+`MatchRecording.digest` = SHA-256 of `JSON.stringify({version, setup, commands, final, events})`. `verifyOnline`
+re-simulates from `setup` + `commands` and refuses any mismatch. Clients never submit results; the winner is
+whatever the server simulation produced.
+
+## 5. Room lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Lobby: POST create (blue seat)
+  Lobby --> Lobby: join (red) / settings / army / ready
+  Lobby --> Battle: start (both ready + connected, < 8 battles)
+  Battle --> Paused: no seat seen for 10 s
+  Paused --> Battle: any seat request
+  Battle --> Result: victory / time limit
+  Result --> Lobby: host "lobby"
+  Lobby --> [*]: 30 min without any request
+  Battle --> [*]: 30 min without any request
+  Result --> [*]: 30 min without any request
+```
+
+- **Disconnect**: a seat is disconnected after 10 s without requests. While at least one seat is connected the
+  battle keeps running; when both are away the room is paused (time does not advance), so nobody loses a battle
+  to a dropped Wi-Fi link.
+- **Resume**: the token is the seat. Any client presenting it resumes the seat, mid-battle included.
+- **Expiry**: 30 min after the last request of either seat the room and its replay are deleted (`404`).
+- **Capacity**: 32 rooms and 8 running battles per process.
+
+## 6. Client behaviour (`main.tsx`)
+- Polls `GET state` every **200 ms** during a battle, **600 ms** in lobby/result, **1000 ms** after any failure;
+  `fetch` timeout 8 s; `cache: "no-store"`.
+- Seat credentials are stored in `sessionStorage["echelon-online-seat"]`: they survive a reload of the same tab
+  but not a new tab, another browser, or a closed tab. `?room=CODE` must match the stored code.
+- Invitation link: `multiplayer.html?room=CODE`; the guest presses "Join room".
+- Commands: `POST action {type:"command", match, action}`; the UI receives the error string, not a reason code.
+  **[B-addition]** Before sending, the client trims the command to the regiments that can obey
+  (`prepareCommand` in `orders.ts`), so a mixed selection still acts and the player reads e.g. "Charge: 2 of 5
+  regiments. 3 are not cavalry.". The server stays strict (all-or-nothing), so recordings keep their meaning. A
+  `422` shows the server's sentence instead of the generic "That order is unavailable here."
+- Any request error (including `404` expired room and `403`) shows "Connection lost. Reconnecting
+  automatically…" and keeps retrying every second forever.
+
+## 7. Measurements
+
+Tool: `web/scripts/load-multiplayer.mjs` (run after `npm run build:online`). It starts `dist-online/server.js` with
+`ECHELON_MULTIPLAYER_METRICS=1` (once-a-second process CPU, RSS, heap and `rooms.pump()` time on stdout), opens
+N rooms over real loopback HTTP with a separate source address per room (so per-IP budgets behave as for real
+players), plays both seats like the browser does (poll `state` every 200 ms, gzip accepted, one order or hold
+per seat every 2 s), and prints one JSON object. Raw outputs are not committed; the numbers below are copied from
+them.
+
+Conditions: 2026-12-09, Windows laptop shared with rendering and test jobs (heavily loaded, so latency tails are
+pessimistic), Node 26, server and load client on the same machine, branch `feat/ws-b-tactics-network` (the B
+changes are view-only: hidden enemy intent and reason codes; the tick loop is unchanged from eb2b527).
+
+| Run | Rooms (clients) | Server CPU | RSS max | Heap max | `pump()` mean | `state` p50 / p95 / p99 | `action` p50 / p95 | Order visible to opponent p50 / p95 | New frames per client/s | Repeated / skipped | Down per client (wire / raw) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 × 4v4, 8 s | 1 (2) | 1.9 % | 71 MB | 10.4 MB | 1.6 ms | 2.1 / 89 / 107 ms | 2.2 / 43 ms | 246 / 348 ms | 4.56 | 5.2 % polls / 0.50 ticks/s | 4.8 / 31.6 KB/s |
+| 8 × 15v15, 30 s | 8 (16) | 7.3 % | 104 MB | 16.8 MB | 4.2 ms | 17.6 / 148 / 238 ms | 17.4 / 106 ms | 244 / 431 ms | 4.45 | 6.9 % / 0.55 | 7.9 / 110.8 KB/s |
+| 9 requested × 8v8, 10 s | 8 (16); 9th start → `503` | 6.6 % | 84 MB | 12.9 MB | 9.0 ms | 30.6 / 193 / 289 ms | 25.7 / 257 ms | 249 / 490 ms | 4.33 | 4.3 % / 0.73 | 5.7 / 57.0 KB/s |
+
+Reading the numbers:
+- **Update frequency**: the tick is 200 ms, so 5 frames/s is the ceiling; clients saw 4.3–4.6 new frames/s, with
+  4–7 % of polls returning an already-seen tick and 0.5–0.7 ticks/s never seen (weakness 3). No requests failed;
+  224 + 80 commands were all accepted (0 rejected, no 429).
+- **Latency**: a command reaches the opponent's screen ~245 ms after it is sent (p50), ~430–490 ms at p95. Most of
+  that is the 200 ms tick plus the 200 ms poll, not the network or the server: `action` p50 is 2–26 ms.
+- **CPU / memory**: 8 concurrent 15v15 battles with 16 polling clients cost ~7 % of one core and ~104 MB RSS. The
+  simulation `pump()` (every 40 ms, all rooms) averaged 4–9 ms; the server is far from CPU-bound at the 8-battle cap.
+- **Bandwidth**: full frames are large but compress well: a 15v15 frame is ~23 KB of JSON and ~1.7 KB gzipped
+  (110.8 vs 7.9 KB/s per client). Gzip, not deltas, is what keeps the wire small today (weakness 4).
+- **Capacity**: the limits are policy, not load: `maxMatches = 8` (9th `start` → `503 "Battle capacity reached"`)
+  and `maxRooms = 32` (probe: after 8 battle rooms, 24 more `create` → `201`, the next 16 → `503`).
+
+Reproduce: `cd web && npm run build:online && node scripts/load-multiplayer.mjs --rooms 8 --size 15 --seconds 30
+--port 8795 --probe`.
+
+## 8. Known weaknesses (ranked)
+
+1. **Information leak**: `frame` exposes the enemy's queued orders, move destinations and charge targets to the
+   opponent's browser. Any player with dev tools can read the other side's plan. **Fixed on this branch** (hidden
+   enemy intent, §4).
+2. **Opaque rejections**: 422 carries only "Order rejected by the battlefield"; neither the player nor the UI can
+   tell which unit failed and why. **Fixed on this branch** (reason codes, ack, client trimming, §4/§6).
+3. **Polling cadence equals tick cadence**: 200 ms polls against a 200 ms tick alias; clients repeatedly see the same
+   tick or skip ticks (measured below), producing visible stutter and up to ~400 ms command-to-opponent delay.
+   **Addressed by the opt-in WebSocket transport** (§9): the server pushes each tick once.
+4. **Full frames every poll**: the whole frame (all units, all fields) is re-sent five times per second per player
+   even when nothing changed. **Addressed by §9** (per-seat field-level deltas, permessage-deflate).
+5. **Fragile resume**: per-tab `sessionStorage`; expired rooms are retried forever instead of returning to the menu.
+   Partly addressed by §9 (automatic resume with exactly-once resend; `4403`/`4404` stop retrying).
+6. **Single process, in-memory**: restart loses rooms; capacity 8 battles. Unchanged.
+
+## 9. WebSocket transport [B-addition, opt-in, not deployed]
+
+Source: `web/src/multiplayer/{ws,delta,socket-client}.ts`; tests `ws.test.ts`, `delta.test.ts`, `socket-client.test.ts`.
+
+**Enable**: server env `ECHELON_MULTIPLAYER_WS=1` (otherwise every upgrade gets `404` and nothing changes);
+client `multiplayer.html?transport=ws`. HTTP polling stays complete and is the fallback: `create`/`join` are
+always HTTP, and a client that cannot open the socket twice in a row (server without the flag, proxy without
+upgrades) silently starts polling. The Vite dev proxy forwards upgrades (`ws: true`).
+
+**Design rule**: the socket is a push layer over the same `Rooms` object. Clients send exactly the room actions of
+`POST {code}/action` (§4) and receive exactly the per-seat `RoomView` of `GET {code}/state` (enemy intent hidden).
+Clients never send state, frames or results; the server never accepts them. A test drives a battle over the
+socket and checks the client-reconstructed view equals `rooms.view()` for that seat.
+
+### Handshake and limits
+
+| Item | Value |
+| --- | --- |
+| URL | `GET /api/multiplayer/{code}/socket` with `Upgrade: websocket`, `Sec-WebSocket-Version: 13` |
+| Origin | same check as HTTP writes (`checkOrigin`: absent, same host, or `ECHELON_DEV_ORIGIN`), else `403` |
+| Room | unknown code → `404` before upgrading |
+| Budgets | per IP: 120 upgrades / 60 s (`:socket`), inbound messages share the HTTP `:write` budget (1200 / 60 s) |
+| Capacity | 256 sockets per process, 16 per IP → `503` / `429` |
+| Frames | text only (binary → close `1003`); client frames must be masked (`1002`); fragments allowed; message ≤ 4096 bytes after decompression (`1009`); invalid UTF-8 `1007` |
+| Compression | `permessage-deflate; server_no_context_takeover; client_no_context_takeover` when offered without `server_max_window_bits`; server compresses messages > 1 KiB |
+| Liveness | server pings every 4 s; a socket silent (no frame, no pong) for 10 s is closed `1001`; no `hello` within 5 s → `4408` |
+| Slow consumers | unsent backlog > 512 KiB → close `1013`; the client resumes with a snapshot |
+
+Seat tokens are never put in the URL (logs, referrers); the first message carries them.
+
+### Messages
+
+Client → server (JSON text):
+
+| Message | Effect |
+| --- | --- |
+| `{type:"hello", token}` | must be first; token must hold a seat **in this room** (`rooms.seat`), else `error{status:403}` + close `4403` (`4404` if the room expired) |
+| `{type:"act", seq, body}` | `body` is any §4 action. Reply `ack{seq, ack?}` (`ack` = `CommandAck` for commands) or `reject{seq, status, error, reason?, refused?}` (same fields as the HTTP error body) |
+| `{type:"resync"}` | server answers with a fresh `snapshot` |
+| `{type:"ping", at}` | `pong{at, tick}` (browsers cannot send protocol pings) |
+| `{type:"replay"}` | `replay{recording}` after the battle, else `error{status:409}` |
+
+Server → client:
+
+| Message | When |
+| --- | --- |
+| `snapshot{rev, view}` | after `hello`, on `resync` |
+| `delta{base, rev, delta}` | whenever the seat's view changed (each tick in battle; lobby edits immediately) — `base` is the `rev` it applies to |
+| `result{match, tick, result}`, `replay_ready{match, path}` | once per match per connection, including after a reconnect into a finished match |
+| `error{status, error}` | before a policy close |
+
+Unknown or malformed messages close the socket with `4400`.
+
+**Deltas** (`delta.ts`): top-level view fields that changed; for the match, changed frame fields, units by id
+with only their changed fields (new units whole), removed optional fields, id order when it changed, and the
+event window as `{from, add}`. `applyDelta(prev, diffView(prev, next))` is JSON-equal to `next` (tested over a
+whole lobby → battle → result → lobby sequence for both seats). A client whose `rev` differs from `base` sends
+`resync`.
+
+**Exactly-once actions across reconnects**: the client numbers actions from a random base and keeps unanswered
+ones; after reconnecting (backoff 250 ms doubling to 4 s) it gets a snapshot and resends them with the **same
+`seq`**. The server keeps the last 64 replies per seat and answers a repeated `seq` with the stored reply plus
+`duplicate:true`, without running it again. `429`/`503` rejections are not stored, so they can be retried.
+
+**Connected flag and pauses**: an open, answering socket refreshes its seat's `seen` (the server re-reads the
+view at least once a second), so `connected` and the "both seats gone → pause" rule (§5) behave as with polling;
+a dropped socket shows the seat disconnected after the usual 10 s.
+
+**Room lifecycle over the socket**: invite links and `join` are unchanged (HTTP). Settings, army, ready, start,
+commands and return-to-lobby are `act` messages; their effect reaches both seats immediately (the server pushes
+to every socket of the room after an accepted action) instead of at the next poll.
+
+
+## 10. WebSocket measurements
+
+Tool: the same `web/scripts/load-multiplayer.mjs` with `--transport ws` (server started with
+`ECHELON_MULTIPLAYER_WS=1`). The load client uses its own raw RFC 6455 client: masked frames, permessage-deflate,
+one source address per room. Node's built-in `WebSocket` cannot bind a source address, and the per-IP cap of 16
+sockets would otherwise limit the run. Each seat sends one order or hold every 2 s, as in §7, and checks that
+every command is acknowledged exactly once. `--drop 3000` makes every client cut its TCP connection without a
+close frame every ~3 s and then reconnect and resume.
+
+Conditions: 2026-12-09, on the same shared Windows laptop as §7 (22 logical CPUs, other agents' test jobs running
+alongside), Node 26, branch `feat/ws-b-tactics-network`. The HTTP row was re-measured in the same session so the
+two transports can be compared directly.
+
+| Run | Rooms (clients) | Server CPU | RSS max | Heap max | `pump()`+push mean | Command ack p50 / p95 / p99 | Order visible to opponent p50 / p95 | Frame interval p50 / p95 / p99 | New frames per client/s | Skipped ticks/s | Down per client (wire / raw) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HTTP polling, 8 × 15v15, 30 s | 8 (16) | 8.0 % | 92 MB | 15.3 MB | 2.9 ms | `action` 13.6 / 94.6 ms | 215 / 407 ms | — (`state` 10.7 / 116 / 237 ms) | 4.44 | 0.53 | 7.9 / 110.6 KB/s |
+| WebSocket, 1 × 4v4, 8 s, drops every 3 s | 1 (2) | 1.4 % | 69 MB | — | 0.38 ms | 1.4 / 2.3 ms | 114 / 114 ms | 187 / 237 / 450 ms | 5.38 | 0.13 | 1.5 / 3.5 KB/s |
+| WebSocket, 8 × 15v15, 30 s | 8 (16) | 7.3 % | 104 MB | 21.7 MB | 14.9 ms | 8.3 / 82 / 123 ms | 145 / 247 ms | 197 / 260 / 302 ms | 5.16 | 0.00 | 1.4 / 2.1 KB/s |
+| WebSocket, 8 × 15v15, 30 s, drops every 3 s | 8 (16) | 7.2 % | 124 MB | 29.8 MB | 19.4 ms | 38 / 239 / 484 ms | 181 / 539 ms | 198 / 428 / 715 ms | 4.82 | 0.36 | 1.7 / 8.9 KB/s |
+
+Reconnect reliability (8 × 15v15 with drops): 144 forced drops, **144 resumed** (resume = TCP drop until the
+next snapshot: p50 298 ms, p95 660 ms). Of 224 commands, 224 were acknowledged and the server ran 224
+(`rooms.stats().commands`). 6 commands were in flight at a drop and were resent with the same `seq`; the server
+answered each from its reply cache (`duplicate:true`) and did not run them again. 0 rejected, 0 slow-consumer
+closes, 0 idle closes. Without drops, all 16 sockets stayed on one connection for the whole run (16 snapshots,
+2911 deltas).
+
+Reading the numbers:
+- **Latency**: an order reaches the opponent in 145 ms at p50 and 247 ms at p95, against 215 / 407 ms with
+  polling (−33 % / −39 %). What is left is mostly waiting for the next 200 ms tick. The command ack does not wait
+  for a tick, so it measures only the round trip and server queueing: 8 ms at p50. When a drop interrupts a
+  command, the ack also includes the outage and the resume.
+- **Update rate**: the server pushes every tick once, so a client sees 5.16 new frames/s with 0 skipped ticks
+  (polling: 4.44 and 0.53 skipped), with frame intervals tightly around the 200 ms tick. The stutter of §8 item 3
+  is gone.
+- **Bandwidth**: deltas plus permessage-deflate cut the downstream to 1.4 KB/s per client on the wire (polling
+  with gzip: 7.9). The uncompressed volume drops from 110.6 to 2.1 KB/s, which also saves client parse time.
+  Snapshots after reconnects raise this to 1.7 / 8.9 KB/s.
+- **CPU / memory**: total server CPU is about the same as polling (7.3 % vs 8.0 % of one core). The work moves
+  out of request handlers into the push after each tick: building the view, diffing, JSON and deflate for every
+  socket. That is why the `pump()`+push wall time is 15–19 ms against 2.9 ms with polling. This time is spread
+  over 25 pumps/s on a loaded machine, and the 40 ms pump is never late enough to drop a tick (0 skipped). RSS is
+  +12 MB, for the per-socket last-sent view and reply cache. Neither limits capacity, which is still set by policy:
+  8 battles, 32 rooms, 256 sockets.
+- **Concurrent rooms**: 8 rooms of 15v15 (the `maxMatches` cap) with 16 sockets, at both drop rates, with no
+  errors. A 9th battle gets the same `503` as with polling, because the transports share `Rooms`.
+
+Reproduce: `cd web; npm run build:online; node scripts/load-multiplayer.mjs --rooms 8 --size 15 --seconds 30
+--port 8795 --transport ws [--drop 3000]`.

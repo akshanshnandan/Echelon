@@ -52,14 +52,14 @@ about human play.
 | Click select / Shift add-remove | yes | yes | |
 | Box select | yes | yes | |
 | Right-click move / attack | yes | yes (`orders.ts` `resolveClick`) | |
-| Destination markers (slot preview, blocked ✕) | yes | **no** | online map draws only `unit.orders` from frames |
-| Drag facing (right-drag) | yes | **no** | |
+| Destination markers (slot preview, blocked ✕) | yes | **no** → yes (B step 3: `orders.ts` `destinationPreview`, exact `Field.slots` mirror) | online map drew only `unit.orders` from frames |
+| Drag facing (right-drag) | yes | **no** → yes (B step 3, ground moves only) | |
 | Width / depth control | no | no | `slots()` keeps current relative layout rotated; converged groups get a 5-deep grid |
 | Attack targeting | yes | yes | |
-| Control groups | 1-9 (Ctrl/Shift+digit) | **no** | |
-| Order queues (Shift / Queue toggle, ≤12) | yes | **no** (`queue:false`) | |
+| Control groups | 1-9 (Ctrl/Shift+digit) | **no** → yes (B step 3: `controlGroupKey`, `recallGroup`; own active formations only) | |
+| Order queues (Shift / Queue toggle, ≤12) | yes | Shift+right-click queues (`resolveClick` sends `queue: shift`; there is no Queue toggle). Correction to the audit row, which read the `queue:false` argument only. B step 3 adds a Shift preview of the queued slots | |
 | Contextual commands | charge/bayonet target lists, tactics menus | buttons with reasons (`orderReasons`) | |
-| Accepted / rejected / pending feedback | client-side guesses; engine returns `boolean` only | server returns **422 "Order rejected by the battlefield" with no reason**; client shows "That order is unavailable here."; no pending state during the POST | |
+| Accepted / rejected / pending feedback | client-side guesses; engine returns `boolean` only | server returns **422 "Order rejected by the battlefield" with no reason**; client shows "That order is unavailable here."; no pending state during the POST → B step 3: ack `{tick, accepted, ignored}`, 422 `{reason, refused[]}` plus a readable sentence, client trims to the eligible subset first | |
 | "Why isn't my unit doing X" | partial (first failing reason) | partial | see §4.1 |
 
 ## 4. Weaknesses ranked by player impact
@@ -77,20 +77,32 @@ only ship as a new versioned ruleset (§7).
    which formation blocked it. *Fix (no rule change):* a pure order-feedback module that returns
    per-formation reason codes and the eligible subset; clients issue to the eligible subset and
    report "applied to 3 of 8 — cavalry cannot form square".
+   *Status (B step 3):* `gameplay/order-feedback.ts` (`orderFeedback`, `describeFeedback`) mirrors
+   every engine check and is property-tested against the engine; the online client sends the
+   eligible subset and reports the rest. Single player is unchanged in this checkpoint.
 2. **Online rejections carry no reason and there is no acknowledgement.** The server answers 422
    with a generic message, so the client cannot tell "on cooldown" from "routing" from "blocked by
    marsh"; nothing shows a command is in flight. *Fix:* reason codes in the 422 body, command
    acknowledgement (`accepted`, `tick`) and a pending indicator.
-3. **Online controls lag single player.** No control groups, drag facing, order queue or
-   destination preview. These are input-logic features (Workstream B) that the renderer only
-   draws. *Fix:* shared pure input helpers + destination-slot data, used by both clients.
+   *Status:* done (ack + reason codes + sentence; see `docs/multiplayer/PROTOCOL.md`). The error
+   prefix is unchanged so older clients still match it.
+3. **Online controls lag single player.** No control groups, drag facing or destination preview
+   (Shift+right-click queueing does exist online — corrected after the audit). These are
+   input-logic features (Workstream B) that the renderer only draws. *Fix:* shared pure input
+   helpers + destination-slot data, used by both clients. *Status:* done in `orders.ts`; the 2D
+   online map draws the markers, and a 3D renderer can call `destinationPreview` for the same data.
 4. **Opponent orders leak online.** `view()` sends the full frame, including the opponent's
    `orders` (destinations and targets). A modified client can read enemy intent. *Fix:* strip
    enemy `orders` (and approach targets) per seat in the view; the simulation is unchanged.
+   *Status:* fixed as hotfix e38969e + c78e7d5 (also strips the target from enemy
+   `charge_prepare` events).
 5. **Group moves run at the slowest member's pace without saying so.** Light cavalry ordered
    alone: 16.4 s for the test march; with one infantry formation selected: 33.0 s (2.0×). This is
    deliberate cohesion, but invisible. *Fix:* preview label ("marching at infantry pace") now; an
    optional "independent pace" modifier would be a client choice of separate orders.
+   *Status (online):* `orders.ts` `marchNote` reports "The group keeps the pace of <regiment>, its
+   slowest regiment (2.0× slower than its fastest)" after a mixed-speed ground move or advance;
+   tested against the engine's order pace.
 6. **Rout is effectively final.** A formation left alone for 120 s never regroups and a rally works
    once (controlled runs). The scripted commander never issues `rally`, so in AI battles every routed
    formation stays out (275/275); with ~12 route events per 16-formation battle, most units fight one
@@ -121,12 +133,31 @@ These are documented but not proposed — none showed a large effect in the meas
 * D2: control and feedback fixes (items 1–5) come before any rule change, per the brief.
 * D3: rule changes, if any, ship only as `field-command-v6` behind a flag, with v5 replays and
   online `field-v5-online-v1` recordings verifying unchanged.
+* D4: the WebSocket transport is a push layer over the same `Rooms` object as HTTP polling; the
+  authoritative simulation, room lifecycle and seat tokens are shared, so both transports can
+  serve one room at once. Server side it is off unless `ECHELON_MULTIPLAYER_WS=1`; the client uses
+  it only with `?transport=ws` and falls back to polling after two failed connection attempts.
+  Seat tokens travel in the first message, never in the URL. Details: PROTOCOL.md §9.
+* D5: order acknowledgement and rejection reasons are additive response fields; the 422 error
+  prefix is unchanged so older clients still recognise it.
 
 ## 6. Tests and measurements
 
 | Check | Result | Commit |
 | --- | --- | --- |
-| `npx vitest run src/gameplay/audit` | pass (characterization of §2/§4 findings) | this checkpoint |
+| `npx vitest run src/gameplay/audit` | pass (characterization of §2/§4 findings) | 364c1a7 |
+| `rooms-intent.test.ts` (enemy orders, approach targets, `charge_prepare` targets hidden in battle; full frame after result equals replay final) | pass, 20/20 `src/multiplayer` on eb2b527 + hotfix | e38969e, c78e7d5 |
+| `order-feedback.test.ts` (per-formation reasons and eligible subset agree with the engine for every special order on every stock preset) | pass | this checkpoint |
+| `orders.test.ts` (control groups, destination preview equals `Field.slots`, march note equals engine pace, armed-order reasons) | pass | this checkpoint |
+| `rooms-feedback.test.ts`, `http.test.ts` (ack `{tick, accepted, ignored}`, 422 `{reason, refused[]}`, origin/body/budget checks of the extracted HTTP transport) | pass | this checkpoint |
+| `delta.test.ts` (diff/apply round-trip over a whole battle; deltas < 50 % of full views) | pass | this checkpoint |
+| `ws.test.ts` (RFC 6455 framing, masking, fragments, size cap, permessage-deflate; hello/snapshot/delta/ack/reject; exactly-once resend after reconnect; room isolation; seat-token ownership; idle close; result + replay) | pass | this checkpoint |
+| `socket-client.test.ts` (reconnect + resume, pending resend with the same seq, fallback to polling, no retry on 4403/4404) | pass | this checkpoint |
+| HTTP and WebSocket load runs | see PROTOCOL.md §7 and §10 | this checkpoint |
+| Full web suite: `tsc -b`, `vitest` (44 files / 220 tests), `build`, `build:unified-preview`, `build:online` | pass | this checkpoint |
+| `pytest` web subset (`test_web_load_probe`, `test_proxy_rate_boundary`, `test_command_v4`, `test_command_result`, `test_command_recording_v5_web`) | 26 passed | this checkpoint |
+| Archived online replay `docs/phase37a/demo-replay.json` through `node dist-online/server.js` | `Verified b7a11d2f…` (same digest as on eb2b527) | this checkpoint |
+| Two-browser multiplayer e2e `scripts/demo-multiplayer.mjs` | was already broken on eb2b527 (it predates the button-based lobby); script updated, `ECHELON_DEMO_QUERY=?transport=ws` runs the host on the socket. Rerun pending a quiet machine slot | this checkpoint |
 
 ## 7. Ruleset changes
 

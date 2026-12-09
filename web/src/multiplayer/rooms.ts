@@ -4,7 +4,8 @@ import { stepSeconds, type Event, type Frame, type Side } from "../gameplay/fiel
 import { legalArmyV3 } from "../gameplay/rules-v3";
 import { stableMovement, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "./match";
-import type { MatchRecording, RoomSettings, RoomView, Seat } from "./protocol";
+import type { CommandAck, MatchRecording, RoomSettings, RoomView, Seat } from "./protocol";
+import { describeFeedback, type BattleCommand } from "../gameplay/order-feedback";
 
 const sides = ["blue", "red"] as const;
 const disconnectMs = 10_000;
@@ -33,9 +34,11 @@ export function hideIntent(frame: Frame, viewer: Side, events: Event[] = []) {
 
 type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTimes: number[] };
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
-  serial: number; match?: OnlineMatch; replay?: MatchRecording; nextTick: number };
+  serial: number; match?: OnlineMatch; replay?: MatchRecording; nextTick: number; revision: number };
 export class RoomError extends Error {
-  constructor(readonly status: number, message: string) { super(message); }
+  constructor(readonly status: number, message: string, readonly detail: Record<string, unknown> = {}) { super(message); }
+  /** Wire body: `{ error }` plus optional machine-readable fields (e.g. `reason`). */
+  body() { return { ...this.detail, error: this.message }; }
 }
 
 export class Rooms {
@@ -53,7 +56,7 @@ export class Rooms {
     do { code = randomBytes(6).toString("hex").toUpperCase(); } while (this.rooms.has(code));
     const host = this.player("blue", 4);
     this.rooms.set(code, { code, settings: { size: 4, map: "crossroads" },
-      seats: { blue: host, red: undefined }, touched: this.now(), serial: 0, nextTick: 0 });
+      seats: { blue: host, red: undefined }, touched: this.now(), serial: 0, nextTick: 0, revision: 0 });
     return { code, token: host.token };
   }
 
@@ -69,6 +72,7 @@ export class Rooms {
     const guest = this.player("red", room.settings.size);
     room.seats.red = guest;
     room.touched = this.now();
+    room.revision++;
     return { code, token: guest.token };
   }
 
@@ -89,12 +93,32 @@ export class Rooms {
       return player ? [[key, { army: player.army, ready: player.ready, connected: this.now() - player.seen < disconnectMs }]] : [];
     })), match: match ? { id: room.serial, frame: match.field.frame,
       events: match.field.events.slice(-48).filter(event => match.field.frame.tick - event.tick < 40) } : null });
-    // The view is a copy: hiding never touches the simulation, the recording or its digest.
     if (view.match?.frame.phase === "battle") hideIntent(view.match.frame, side, view.match.events);
     return view;
   }
 
-  act(code: string, token: string, input: Record<string, unknown>) {
+  act(code: string, token: string, input: Record<string, unknown>): CommandAck | void {
+    const { room } = this.actor(code, token);
+    const result = this.apply(code, token, input);
+    room.revision++;
+    return result;
+  }
+
+  /**
+   * Changes whenever anything a seat could see changes, except seat `connected` flags, which follow
+   * the clock (push transports re-read the view periodically for those). Throws 404 like `view`.
+   */
+  revision(code: string) { return this.room(code).revision; }
+
+  /** Seat lookup without side effects, for transports that authenticate before subscribing. */
+  seat(code: string, token: string): Side {
+    const room = this.room(code);
+    const side = sides.find(side => room.seats[side]?.token === token);
+    if (!side) throw new RoomError(403, "This browser does not hold a seat");
+    return side;
+  }
+
+  private apply(code: string, token: string, input: Record<string, unknown>): CommandAck | void {
     const { room, player, side } = this.actor(code, token);
     const host = () => { if (side !== "blue") throw new RoomError(403, "Only the host can do that"); };
     const lobby = () => { if (room.match) throw new RoomError(409, "Return to the lobby first"); };
@@ -136,13 +160,24 @@ export class Rooms {
         room.serial++;
         room.nextTick = this.now() + stepSeconds * 1000;
         break;
-      case "command":
+      case "command": {
         if (!room.match || room.serial !== input.match) throw new RoomError(409, "That match is no longer active");
         player.commandTimes = player.commandTimes.filter(time => this.now() - time < 1000);
         if (player.commandTimes.length >= 10) throw new RoomError(429, "Orders are arriving too quickly");
         player.commandTimes.push(this.now());
-        if (!room.match.submit(side, input.action)) throw new RoomError(422, "Order rejected by the battlefield");
-        break;
+        // Explanation is computed on the same state the engine validates against, before dispatch.
+        const feedback = room.match.explain(side, input.action);
+        const tick = room.match.field.frame.tick;
+        if (!room.match.submit(side, input.action)) {
+          const reason = !feedback ? "invalid_command" : feedback.group ?? feedback.refused[0]?.reason ?? "engine_refused";
+          const why = feedback ? describeFeedback((input.action as { type: BattleCommand["type"] }).type, feedback) : "";
+          throw new RoomError(422, "Order rejected by the battlefield" + (why ? ": " + why : ""),
+            { reason, refused: feedback?.refused ?? [] });
+        }
+        // Acknowledgement: the command takes effect before tick + 1. Regiments the engine ignored
+        // (routing or destroyed members of a move order) are listed so the client can say so.
+        return { tick, accepted: feedback?.accepted ?? [], ignored: feedback?.refused ?? [] } satisfies CommandAck;
+      }
       case "lobby":
         host();
         if (room.match?.field.frame.phase !== "result") throw new RoomError(409, "The battle must finish first");
@@ -160,6 +195,13 @@ export class Rooms {
     return room.replay ??= verifyOnline(room.match.recording());
   }
 
+  /** Occupancy for diagnostics and load measurement. */
+  stats() {
+    const all = [...this.rooms.values()];
+    return { rooms: all.length, battles: all.filter(room => room.match?.field.frame.phase === "battle").length,
+      commands: all.reduce((sum, room) => sum + (room.match?.commandCount ?? 0), 0) };
+  }
+
   pump() {
     const now = this.now();
     for (const [code, room] of this.rooms) {
@@ -173,6 +215,7 @@ export class Rooms {
       while (room.nextTick <= now && room.match.field.frame.phase === "battle" && ticks++ < 3) {
         room.match.step();
         room.nextTick += 200;
+        room.revision++;
       }
       if (room.nextTick <= now) room.nextTick = now + 200;
     }
