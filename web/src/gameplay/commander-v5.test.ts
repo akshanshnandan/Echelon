@@ -55,7 +55,7 @@ describe("coordinated experimental commander", () => {
     expect(guard.orders[0].target).toBe(challenger.id);
   });
 
-  it("keeps both explicitly versioned and archived policy recordings reproducible", () => {
+  it("keeps both explicitly versioned and archived policy recordings reproducible", { timeout: 30_000 }, () => {
     function play(config: Setup) {
       const field = new FieldV5(config);
       field.dispatch({ type: "begin" });

@@ -15,8 +15,18 @@ import type { AdvancedCurvesData } from "./AdvancedResearch";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import "./researchLab.css";
+import "./research40b.css";
 
-type View = "arena" | "leaderboard" | "experiments" | "registry";
+type View = "overview" | "arena" | "leaderboard" | "experiments" | "registry";
+type OverviewGeneral = { name: string; seal: string; doctrine: string; trained?: boolean };
+/** Doctrines summarise the V2 Arena handcrafted generals in arena-v2/general.ts. */
+export const OVERVIEW_GENERALS: readonly OverviewGeneral[] = [
+  { name: "Balanced", seal: "B", doctrine: "Forms up just behind the objective and charges from medium range." },
+  { name: "Aggressive", seal: "A", doctrine: "Fixes bayonets, advances early, and charges from long range." },
+  { name: "Defensive", seal: "D", doctrine: "Entrenches near the objective and charges only at close range." },
+  { name: "Maneuver", seal: "M", doctrine: "Marches in column, sends cavalry around the flanks, and spreads across objective points." },
+  { name: "Candidate PPO", seal: "P", trained: true, doctrine: "A learned policy that picks one order from a menu of legal candidates. Shown here as verified recordings." },
+];
 type Matchup = { battles: number; wins: number; draws: number; losses: number; score: number;
   score_ci95_seed_bootstrap: [number, number]; by_map: Record<string, number>; mean_ticks: number; objective_outcomes: number };
 type Tournament = { schema_version: number; scenario_pool: string; ruleset_version: number;
@@ -109,14 +119,22 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
     }
     return ()=>{current=false;};
   },[view,arenaMode,archive,tournament,finalTest,experiments,architecture,curves,shapedCurves,selfPlay,entityCurves,entityComparison,sizeTransfer,registry]);
-  const loading = view==="arena" ? arenaMode==="archive" && !record : view==="leaderboard" ? !tournament || !finalTest :
+  const loading = view==="overview" ? false : view==="arena" ? arenaMode==="archive" && !record : view==="leaderboard" ? !tournament || !finalTest :
     view==="experiments" ? !experiments || !architecture || !curves || !shapedCurves || !selfPlay || !entityCurves || !entityComparison || !sizeTransfer : !registry;
   const selected=useMemo(()=>registry?.models.find((item)=>item.id===model) ?? registry?.models[0], [registry,model]);
   return <main className="content-wrap research-lab page-enter">
-    <header className="research-heading"><div><p className="eyebrow">AI Laboratory</p><h1>Can AI learn to command an army?</h1>
-      <p>We trained computer generals by letting them practice and then tested them against generals that follow programmed rules. Some learned to compete against aggressive opponents. Beating balanced and defensive opponents consistently is still an open problem.</p>
-      <p>These studies use the Command v4 research simulator. Field Command v3 is the game you play from the main menu. You can watch verified recordings of trained generals here. Live play with learned generals is available only in local setups that enable it.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
-    <nav className="research-tabs" aria-label="AI Laboratory views">{(["arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={view===tab?"selected":""} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
+    <header className="research-heading"><div><p className="eyebrow">Military intelligence · Echelon</p><h1>Can AI learn to command an army?</h1>
+      <p>Meet the programmed and trained generals, watch verified battles, and examine the evidence behind their decisions.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
+    <nav className="research-tabs" aria-label="AI Laboratory views">{(["overview","arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={view===tab?"selected":""} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab==="overview"?"AI Overview":tab==="experiments"?"Research Lab":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
+    {view==="overview" && <section className="intelligence-dossier" aria-label="AI Overview">
+      <div className="dossier-lead"><span className="command-eyebrow">Dispatch 01 · Intelligence office</span><h2>Generals by design and by experience</h2><p>Programmed generals follow tactical rules written by people. Trained generals choose from learned policies built through simulated practice. Echelon records their orders so you can see what happened without guessing at private reasoning.</p></div>
+      <div className="dossier-commanders">
+        {OVERVIEW_GENERALS.map((general)=><article key={general.name} className={general.trained?"trained":undefined}><span className="dossier-seal" aria-hidden="true">{general.seal}</span><p className="command-eyebrow">{general.trained?"Trained policy":"Programmed general"}</p><h3>{general.name}</h3><p>{general.doctrine}</p></article>)}
+      </div>
+      <section className="dossier-findings"><div><span className="command-eyebrow">Verified research record</span><h3>What changed in training?</h3><p>The first PPO pilot won none of its 64 held-out battles. A later general chose from a menu of candidate orders and was trained with feedback on soldiers lost and inflicted. After 100,000 decisions it won 70 of 72 held-out 4v4 battles against the four programmed generals. Continuing to 500,000 decisions dropped it to 61 of 72. The action menu, observations, reward, and training budget all changed between the pilot and the candidate general, so extra training time alone does not explain the improvement.</p><p className="dossier-scope">Held-out grid: three unseen seeds, three maps, both sides. One trained seed. These results do not cover larger armies, multiplayer, or human opponents.</p></div><dl><div><dt>Original pilot</dt><dd>0 / 64</dd></div><div><dt>Candidate-based 100k</dt><dd>70 / 72</dd></div><div><dt>500k continuation</dt><dd>61 / 72</dd></div></dl></section>
+      <div className="dossier-actions"><button className="parchment-button parchment-button-primary" onClick={()=>setView("arena")}>Watch the generals</button><button className="parchment-button" onClick={()=>setView("experiments")}>Open Research Lab</button><button className="parchment-button" onClick={()=>setView("registry")}>Model records</button></div>
+      <p className="dossier-provenance">Recorded trained-general playback is a verified replay, not live inference. The live arena uses programmed generals unless a local setup explicitly enables learned models. The candidate general was trained in the Field Command arena environment. The Research Lab tab also reports a separate Command v4 simulator study with different rules and results.</p>
+    </section>}
     {view==="arena" && <div className="arena-mode-tabs"><button className={arenaMode==="live"?"selected":""} onClick={()=>setArenaMode("live")}>Live competition</button><button className={arenaMode==="archive"?"selected":""} onClick={()=>setArenaMode("archive")}>Recorded battles</button></div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {!error && loading && <p role="status">Loading verified research artifacts…</p>}

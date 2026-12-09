@@ -11,8 +11,8 @@ This inventory records implementation status, not planned appearance.
 | Battle HUD and large battle | `/field-command.html` | 50px top bar, 148px command table, minimap over field, compact portrait roster and grouped orders; first deterministic terrain detail pass captured in [terrain](terrain/); soldiers, notices, and large battle graphics still pending; [HUD captures](battle/) |
 | Private multiplayer | `/multiplayer.html` | Existing Phase 40 lobby and battle; war-council redesign pending |
 | AI Arena, tournament, standings, history | `/experimental/battlefield/?arena=v2` | Existing V2 experience; tournament redesign pending |
-| AI Overview, model information | Main site laboratory and research tabs | Intelligence-dossier redesign pending |
-| Research Lab and historical laboratory | `/?view=lab` and Research tabs | Research-headquarters redesign pending |
+| AI Overview, model information | `/?view=lab&tab=overview`; Learn and AI Research open it | Intelligence dossier done (all four programmed generals, candidate PPO, verified 0/64 → 70/72 → 61/72 record with caveats). See [research captures](research/) |
+| Research Lab and historical laboratory | `/?view=lab&tab=experiments` (tab renamed Research Lab) | Parchment tabs and dark-ledger tables done; full research-headquarters redesign pending |
 | Replay archive and viewer | `/?view=replay` | Product-wide material migration pending |
 | Field Manual | Home dialog and Field Command dialog | Product-wide material migration pending |
 | Settings, privacy, analytics | Home dialog and main-site views | Product-wide material migration pending |

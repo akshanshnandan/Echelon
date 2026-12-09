@@ -7,15 +7,18 @@ test("unified preview routes V2 play, recruitment and Arena on one origin", asyn
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Play against AI" })).toHaveAttribute("href", /v2preview=1&quick=1/);
-  await expect(page.getByRole("link", { name: "Build an army" })).toHaveAttribute("href", /v2preview=1&army=custom/);
-  await expect(page.getByRole("link", { name: /Watch AI generals compete/ })).toHaveAttribute("href", /experimental\/battlefield/);
-  await page.getByRole("link", { name: "Build an army" }).click();
+  const menu = page.getByRole("navigation", { name: "Game menu" });
+  await expect(menu.getByRole("link", { name: "Quick Battle" })).toHaveAttribute("href", /v2preview=1&quick=1/);
+  await expect(menu.getByRole("link", { name: "Custom Battle" })).toHaveAttribute("href", /v2preview=1&army=custom/);
+  await expect(menu.getByRole("link", { name: "AI Arena" })).toHaveAttribute("href", /experimental\/battlefield/);
+  await menu.getByRole("link", { name: "Custom Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.goto("/field-command.html?v2preview=1&quick=1");
-  await expect(page.getByText("V2 tactical preview", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  // V2 rules expose the bayonet command; production Field Command v3 does not.
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
+  await page.getByRole("group", { name: "Infantry formation" }).locator("summary").click();
   await page.getByRole("button", { name: "Column", exact: true }).click();
   await expect(page.getByText("Changing to column", { exact: false }).first()).toBeVisible();
   await page.goto("/experimental/battlefield/?arena=v2");

@@ -44,8 +44,10 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     return query.has("challenge") || query.get("view") === "legacy" ? "play" : query.get("view") === "lab" ? "lab" : "home";
   });
-  const [labStart, setLabStart] = useState<"arena"|"experiments">(() =>
-    new URLSearchParams(window.location.search).get("tab") === "experiments" ? "experiments" : "arena");
+  const [labStart, setLabStart] = useState<"arena"|"experiments"|"overview">(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab === "experiments" || tab === "overview" ? tab : "arena";
+  });
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [commandGame, setCommandGame] = useState<CommandGame | null>(null);
@@ -200,7 +202,7 @@ export default function App() {
     setExpiredGame(false);
     setView("play");
   }
-  function openLab(tab: "arena"|"experiments") {
+  function openLab(tab: "arena"|"experiments"|"overview") {
     setLabStart(tab);
     setView("lab");
   }
@@ -290,7 +292,7 @@ export default function App() {
             <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
               onClick={() => openLab("arena")}>AI Arena</button>}
           <button className={view === "lab" && labStart !== "arena" ? "nav-active" : ""}
-            onClick={() => openLab("experiments")}>Learn</button>
+            onClick={() => openLab("overview")}>Learn</button>
         </nav>
         <a
           className="header-github"
@@ -313,7 +315,7 @@ export default function App() {
             <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
-          <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("experiments")}
+          <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("overview")}
             onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)}
             playtestSignup={!!config?.playtest_signup} />
         </main>

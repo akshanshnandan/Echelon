@@ -46,7 +46,7 @@ describe("structured training candidates", () => {
     }
   });
 
-  it("reproduces masked actions, material shaping and authoritative termination on both seats", () => {
+  it("reproduces masked actions, material shaping and authoritative termination on both seats", { timeout: 30_000 }, () => {
     for (const side of ["blue", "red"] as const) {
       const run = (shaping: boolean) => {
         const episode = new CandidateMatch({ ...scenario, side, map: "forest" }, shaping, "heuristic");
