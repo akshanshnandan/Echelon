@@ -15,8 +15,8 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | M2 | Reference analysis, design system consolidation, navigation, homepage | Done | `c88bdd7` |
 | M3 | Simple Mode and Commander Mode | Done | `03363d2` |
 | M4 | Recruitment and deployment | Done | `b869de7` |
-| M5 | Battle HUD and after-action report | Done | see Git log |
-| M6 | Battlefield graphics, soldiers, benchmark | Partly done in 40B (terrain detailing) | |
+| M5 | Battle HUD and after-action report | Done | `54c89de` |
+| M6 | Battlefield graphics, soldiers, benchmark | Done | see Git log |
 | M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | AI Overview done in M0 | |
 | M8 | Player-first usability review | Planned | |
 | M9–M15 | Multiplayer reliability, tactical depth, live AI, campaign, release | Planned | |
@@ -163,3 +163,30 @@ Screenshots and measurements: [phase40b/battle/README.md](phase40b/battle/README
 - The dark margins beside the battlefield at 1920×1080 and above and below it on portrait phones are still empty (M6).
 - Soldiers are still small rectangles and woods still sit in visible ovals (M6).
 - The multiplayer battle screen has its own HUD and does not read the interface mode (M7).
+
+## M6 · Battlefield graphics
+
+Screenshots, benchmark and details: [phase40b/graphics/README.md](phase40b/graphics/README.md). The M5 renderer's captures are in `phase40b/graphics/before-m6/`. Regenerate with `node web/scripts/capture-phase40b-graphics.mjs` against a Vite dev server.
+
+**Done**
+- **Soldier figures instead of rectangles.** Regiments are blocks of soldiers drawn from the Arena's soldier model, now a shared typed module (`soldier-model.ts`) that the experimental Arena imports too. Figures are cached sprites (`soldiers.ts`). Their number follows strength and falls as the army grows (12 → 10 → 8, more when zoomed in). Lines, columns, squares and batteries each have their own layout.
+- **Event-driven animation.** Marching, volleys with muzzle flashes, melee lunges, flinching under fire, routing scatter, gun recoil and fallen soldiers all come from simulation events and unit state. Nothing is invented by the renderer.
+- **Ownership at a glance.** Blue coats with cream facings against red coats, regimental standards in the army colour, a faint ground tint and outline under each block.
+- **Natural terrain.** Woods and marsh are irregular shapes faded at the edge; roads are meandering tracks with ruts. All clipped to the authoritative ellipses, with a faint dashed boundary showing the exact rule area.
+- **Margins filled.** Wide-screen side margins and portrait top and bottom margins show dimmed ground instead of black.
+- **Quieter overlays.** Type icons only when figures are too small to read, formation glyph only for column, square or a pending change, thinner morale bars, objective labels at a fixed on-screen size.
+- **Benchmark.** `web/scripts/benchmark-battlefield.mjs`, which uses a paint-time hook in `Battle.tsx` that is inactive unless the benchmark sets it. Paint p95 rose from 1.4 to 2.5 ms at 25v25 and from 2.0 to 2.8 ms at 25v25 zoomed. Frame rate is unchanged within noise.
+- **No rule, engine, command, recording or replay change.** Presentation only. Multiplayer uses the same painter, so it shows the figures too.
+- **Tests:** new `soldiers.test.ts` (10) and `terrain-art.test.ts` (4). See the graphics README.
+- **Video:** [echelon-m6-battlefield.mp4](phase40b/promo/echelon-m6-battlefield.mp4) (21.0 s, 1080p, H.264/AAC), made from the real before and after captures. Caption and provenance: [promo/README.md](phase40b/promo/README.md).
+
+**Verification**
+- tsc clean. Vitest 173/173 (34 files). pytest 194 passed, 1 skipped.
+- `build`, `build:unified-preview` and `build:online` succeeded.
+- Production e2e: 35 passed, 13 skipped. Unified preview e2e (phase40, unified-preview, interface-mode): 15/15.
+- Legacy: field-integration 3/3; field config 14 passed, 2 skipped; dev-only v5 preview checks 2/2.
+
+**Known limitations**
+- At the full-field zoom of a 25v25 battle, figures are about 8 px tall and read as blocks. Zoom in for detail.
+- One shared soldier model: no per-faction headgear or cavalry variants beyond horse colour.
+- The multiplayer HUD is still separate (M7).

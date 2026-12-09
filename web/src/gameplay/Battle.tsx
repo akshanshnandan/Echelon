@@ -371,7 +371,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           shot = Math.floor(tick / 30);
           destination = cinematicTarget(size, view, recent);
         }
+        // Benchmarks set window.__echelonPaintTimes to an array to collect paint durations.
+        const paintTimes = (window as { __echelonPaintTimes?: number[] }).__echelonPaintTimes;
+        const paintStart = paintTimes ? performance.now() : 0;
         paint(canvas.current, size, cam, view, tick, recent, overlay, map, generated);
+        if (paintTimes) paintTimes.push(performance.now() - paintStart);
         const beat = Math.floor(tick / 14);
         if (running.current && beat !== marched) {
           const marcher = view.units.find(unit => unit.alive && !unit.routing && tick - unit.lastMove < 1.6);

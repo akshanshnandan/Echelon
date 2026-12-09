@@ -63,6 +63,15 @@ const SETS = {
     closeTitle: "Command the field",
     closeText: "Regiment cards, quiet notices, a real after-action report",
   },
+  m6: {
+    pairs: [
+      ["The field", "docs/phase40b/graphics/before-m6/field-15-1920.png", "docs/phase40b/graphics/field-15-1920.png"],
+      ["The clash", "docs/phase40b/graphics/before-m6/engagement-15-zoom.png", "docs/phase40b/graphics/engagement-15-zoom.png"],
+      ["Close up", "docs/phase40b/graphics/before-m6/engagement-8-zoom.png", "docs/phase40b/graphics/engagement-8-zoom.png"],
+    ],
+    closeTitle: "Soldiers on the field",
+    closeText: "Regiments of soldiers, natural woods and roads · same rules, same replays",
+  },
 };
 const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;
 export const PAIRS = SET.pairs;

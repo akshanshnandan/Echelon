@@ -96,6 +96,16 @@ All in `web/src/gameplay/battle.css`, scoped under `.field-battle` and `.field-r
 
 Reduced motion (`prefers-reduced-motion`) removes the lift and press transforms. Forced-colours mode replaces the paper with system colours and keeps the borders.
 
+### Battlefield art (canvas)
+
+The battle canvas is painted by `paint()` in `web/src/gameplay/map.ts` for single-player, replays and multiplayer. Details: [phase40b/graphics/README.md](phase40b/graphics/README.md).
+
+- **Regiments are soldiers, not boxes.** Figures come from `soldiers.ts` (figure budget, formation slots, sprite cache) and `soldier-model.ts` (the shared soldier model, also used by the experimental Arena). Ownership: blue coats with cream facings against red coats, standards in the army colour, a faint ground tint under each block.
+- **Animate only what happened.** Poses read recent simulation events (volleys, melee, casualties, movement, routing). Never invent combat on the canvas.
+- **Terrain art stays inside the rules.** Woods, marsh and roads are clipped to the authoritative ellipse from `terrain.ts`; pure geometry for this lives in `terrain-art.ts`. Terrain must stay deterministic for the same battlefield.
+- **Overlays stay quiet.** Show type icons only when figures are too small to read; keep text a readable on-screen size at every zoom; selection, orders and targeting use the light brass stroke.
+- **No black margins.** Space around the field shows dimmed ground.
+
 ## Navigation rules
 
 - Every screen has the wordmark at the upper left, and it returns home. Field Command uses `.field-brand` (draft) and `.field-home-brand` (battle).

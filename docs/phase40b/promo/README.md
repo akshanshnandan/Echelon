@@ -153,6 +153,17 @@ The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The
 
 > Echelon's battle screen is rebuilt: the field gets 82% of the screen, regiment cards show strength, morale and ammo at a glance, notices fade instead of piling up, and every battle ends with a real after-action report. playechelon.org
 
+## M6 checkpoint: soldiers on the field
+
+- **File:** [echelon-m6-battlefield.mp4](echelon-m6-battlefield.mp4). 21.00 s, 1920 × 1080, 30 FPS, H.264 High (yuv420p), AAC LC stereo at 48 kHz.
+- **SHA-256:** `0e9bc3bddda8dc3770102807e2b838f1cb28ff5caa7cba0f6581d2a5c342ecaf`
+- **Built by:** `ECHELON_BEFORE_AFTER=m6 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m6-battlefield.mp4`
+- **Source frames:** before: `docs/phase40b/graphics/before-m6/` (the M5 renderer); after: `docs/phase40b/graphics/`. Both captured by `web/scripts/capture-phase40b-graphics.mjs` from real quick battles on the dev server (full field, a 15v15 clash and an 8v8 close-up). The before and after battles are separate real-time runs, so casualty counts differ slightly. No mock-ups.
+
+**X caption (234 characters)**
+
+> Echelon's regiments are now soldiers instead of boxes: they march, fire volleys, cross bayonets and scatter when they rout, all driven by the real simulation. Woods and roads look natural too. Same rules, same replays. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

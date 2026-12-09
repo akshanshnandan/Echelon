@@ -37,9 +37,9 @@ At 1280×720 the Commander regiment panel scrolls inside its slot (100 px visibl
 
 ## Not done in M5
 
-- Wide-screen and portrait letterbox margins are still empty.
-- Soldiers are still drawn as small rectangles.
-- Terrain patches still sit inside visible ovals.
+- Wide-screen and portrait letterbox margins were still empty.
+- Soldiers were still drawn as small rectangles.
+- Terrain patches still sat inside visible ovals.
 - The multiplayer battle screen doesn't read the interface mode.
 
-These are M6 and M7 work.
+M6 fixed the first three: see [graphics/README.md](../graphics/README.md). The multiplayer HUD is M7 work.
