@@ -1,0 +1,38 @@
+{
+  "protocol": "field-v5-candidates-v1",
+  "modelFormat": "trusted local SB3 MaskablePPO",
+  "models": {
+    "ppo-10k": {
+      "path": "checkpoints/ppo-10k.zip",
+      "sha256": "65a37f382c46684e37d3cf7ae7ec5640c8298855974bb75c56f338936f5669d7"
+    },
+    "ppo-10k-core": {
+      "path": "checkpoints/ppo-10k-core.zip",
+      "sha256": "fc653fae6a062262736df0d967ab4de8af638846883981659fe29c5fd05074cb"
+    },
+    "shaped-10k": {
+      "path": "checkpoints/shaped-10k.zip",
+      "sha256": "17c4b8468e619c77167c08dac71b7bbbb2219ca8f7f0bce0758546d69425d354"
+    },
+    "shaped-50k": {
+      "path": "checkpoints/shaped-50k.zip",
+      "sha256": "2110cdc151fcf462c96e6fa1f67857c7569100167f05a7dfb786b808d16caefd"
+    },
+    "shaped-100k": {
+      "path": "checkpoints/shaped-100k.zip",
+      "sha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b"
+    },
+    "shaped-500k": {
+      "path": "checkpoints/shaped-500k.zip",
+      "sha256": "de4894e1ec8fbeb3376f10ac4751c7abecc97a4d20f60b2eeffdeef40b4886c3"
+    },
+    "imitation": {
+      "path": "checkpoints/imitation.zip",
+      "sha256": "d97550f4fe66ae313573d3463ed88f512bb725f3b26dfc0d63d6737cfeae4e39"
+    },
+    "imitation-ppo-10k": {
+      "path": "checkpoints/imitation-ppo-10k.zip",
+      "sha256": "ae9886761295cbf975852d9b0a25392c1239c3935dcd24deb20f3a8e4528f705"
+    }
+  }
+}

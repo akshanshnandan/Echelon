@@ -1,7 +1,7 @@
 name: Browser edition
 on:
   push:
-    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena]
+    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena, feat/online-multiplayer, integration/v2-unified-review, feat/phase39b-unified-online-preview, feat/phase40b-directed-redesign, integration/next, 'feat/ws-*']
   pull_request:
     paths:
       - 'echelon/**'
@@ -105,6 +105,16 @@ jobs:
           exit 1
         working-directory: .
       - run: npm run test:e2e
+      - run: npm run build:unified-preview && npm run build:online
+      - run: ECHELON_UNIFIED_PREVIEW=1 ECHELON_START_PYTHON=1 ECHELON_PYTHON_PORT=8891 PORT=8791 node web/dist-online/server.js > /tmp/echelon-preview.log 2>&1 &
+        working-directory: .
+      - run: |
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8791/api/health && exit 0; sleep 1; done
+          cat /tmp/echelon-preview.log
+          exit 1
+        working-directory: .
+      # M8 release-candidate journeys run against the staging-shaped unified preview.
+      - run: ECHELON_UNIFIED_PREVIEW_TEST=1 ECHELON_BASE_URL=http://127.0.0.1:8791 npx playwright test e2e/unified-preview.spec.ts e2e/phase40.spec.ts e2e/interface-mode.spec.ts e2e/recruitment.spec.ts e2e/m8-player-journey.spec.ts
 
   container:
     runs-on: ubuntu-latest
@@ -124,6 +134,18 @@ jobs:
           docker logs echelon-ci
           exit 1
       - run: docker exec echelon-ci python -c "import importlib.util; assert importlib.util.find_spec('onnxruntime') is None"
+      - run: docker run -d --name echelon-preview-ci -e ECHELON_UNIFIED_PREVIEW=1 -p 10002:10000 echelon-web:ci
+      - run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:10002/api/health; then
+              curl -fsS 'http://127.0.0.1:10002/experimental/battlefield/?arena=v2' | grep -q 'arena-'
+              curl -fsS http://127.0.0.1:10002/arena-local/v2/benchmark | python -c "import json,sys; assert len(json.load(sys.stdin)['matches']) > 0"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs echelon-preview-ci
+          exit 1
       - run: docker run -d --name echelon-onnx-ci -e ECHELON_ENABLE_COMMAND_ONNX=1 -p 10001:10000 echelon-onnx:ci
       - run: |
           for i in $(seq 1 30); do

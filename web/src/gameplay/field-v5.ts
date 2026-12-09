@@ -136,9 +136,9 @@ export class FieldV5 extends FieldV4 {
     return true;
   }
 
-  private commandTactical(action: TacticalOrderV5): boolean {
+  private commandTactical(action: TacticalOrderV5, side: "blue" | "red"): boolean {
     if (action.type === "entrench") {
-      const accepted = this.commandEarthworks("blue", action.ids);
+      const accepted = this.commandEarthworks(side, action.ids);
       if (accepted) this.actions.push({ tick: this.frame.tick, action: structuredClone(action) });
       return accepted;
     }
@@ -146,12 +146,12 @@ export class FieldV5 extends FieldV4 {
         action.ids.length > this.setup.size || action.ids.some(id => !Number.isInteger(id)) ||
         new Set(action.ids).size !== action.ids.length) return false;
     const units = action.ids.map(id => this.unit(id));
-    if (units.some(unit => !unit || unit.side !== "blue" || !active(unit) ||
+    if (units.some(unit => !unit || unit.side !== side || !active(unit) ||
         (action.type === "skirmish" && unit.kind !== "archer"))) return false;
     let slots: ReturnType<typeof this.slots> = null;
     if (action.type === "advance" || action.type === "defend") {
       if (!action.point || !Number.isFinite(action.point.x) || !Number.isFinite(action.point.y)) return false;
-      slots = this.slots(action.ids, action.point);
+      slots = this.slots(action.ids, action.point, undefined, false, side);
       if (!slots) return false;
     }
     const pace = action.type === "advance" ? Math.min(...(units as UnitV5[]).map(unit => this.rules[unit.kind].speed)) * .85 : undefined;
@@ -172,13 +172,13 @@ export class FieldV5 extends FieldV4 {
     return true;
   }
 
-  override dispatch(action: Action): boolean {
+  override dispatch(action: Action, side: "blue" | "red" = "blue"): boolean {
     if (["hold", "advance", "defend", "skirmish", "entrench"].includes(action.type))
-      return this.commandTactical(action as TacticalOrderV5);
+      return this.commandTactical(action as TacticalOrderV5, side);
     const activeCharges = "ids" in action && ["order", "cancel", "withdraw"].includes(action.type) ?
       new Set(action.ids.filter(id => { const unit = this.unit(id); return unit &&
         (unit.bayonetUntil > this.frame.tick || unit.chargeUntil > this.frame.tick); })) : new Set<number>();
-    const accepted = super.dispatch(action);
+    const accepted = super.dispatch(action, side);
     if (accepted && "ids" in action && ["order", "cancel", "withdraw", "formation", "charge", "bayonet"].includes(action.type))
       for (const id of action.ids) {
         const unit = this.unit(id);

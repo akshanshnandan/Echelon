@@ -1,77 +1,6 @@
 import * as THREE from "three";
 import {clamp} from "./scene.js";
-
-function parts(actor) {
-  const {palette:p, kind, gait}=actor;
-  const metal="#383b38", skin="#ce9a75", wood="#745236";
-  const shapes=[];
-  const add=(x,y,z,w,d,h,color)=>shapes.push({x,y,z,w,d,h,color});
-  if(actor.fallen){
-    const fall=actor.fallProgress,side=actor.pose===1?-1:1;
-    add(-.3*fall,0,.28-.14*fall,.32+.44*fall,.3,.52-.34*fall,p.coat);
-    add(.13+.5*fall,side*.07,.97-.78*fall,.22,.23,.2,skin);
-    add(.14+.53*fall,side*.07,1.12-.95*fall,.24,.24,.16,metal);
-    for(const y of [-.14,.14])add(-.22-.38*fall,y,.25-.12*fall,.13+.32*fall,.12,.38-.26*fall,p.trim);
-    add(.12,side*.31,.3-.12*fall,.7,.045,.045,wood);
-    return shapes;
-  }
-  if(kind==="field"||kind==="siege"){
-    const s=kind==="siege"?1.35:1;
-    add(-.18-actor.recoil,0,.59,s*1.55,.23,.22,metal);
-    add(-.38,0,.38,1.22,.54,.2,wood);
-    for(const y of [-.43,.43]){
-      add(0,y,.37,.7,.12,.7,wood);
-      add(0,y,.37,.3,.15,.3,metal);
-    }
-    return shapes;
-  }
-  const mounted=kind==="light"||kind==="heavy";
-  const lift=mounted?.64:0;
-  if(mounted){
-    const hide=kind==="heavy"?"#39302c":"#8d634b";
-    add(0,0,.58,1.08,.42,.48,hide);
-    add(.45,0,.86,.37,.28,.45,hide);
-    for(const x of [-.35,.37])for(const y of [-.14,.14])add(x+gait*.1*Math.sign(x*y),y,.27,.11,.12,.54,hide);
-  }
-  const coat=kind==="rifle"?"#455742":p.coat;
-  for(const y of [-.095,.095])add(gait*y,y,.27+lift,.14,.13,.54,p.trim);
-  const lean=(actor.attack??0)*.12-(actor.hit??0)*.13;
-  add(lean,0,.66+lift-(actor.hit??0)*.06,.31,.35,.43,coat);
-  add(.16,0,.69+lift,.035,.33,.08,p.trim);
-  add(.05+lean,0,.98+lift-(actor.hit??0)*.1,.22,.23,.19,skin);
-  add(.05+lean,0,1.13+lift-(actor.hit??0)*.1,.25,.24,.16*p.hat,metal);
-  if(kind==="elite"||kind==="heavy")add(.04,0,1.26+lift,.15,.09,.18,p.cuff);
-  add(.1,.21,.72+lift,.32,.12,.13,p.cuff);
-  if(kind==="archer")add(.25,.22,.84,.12,.12,.7,wood);
-  else if(kind!=="crew")add(actor.fire?.42:.27+(actor.attack??0)*.24,.22,(kind==="pike"?1.06:.78)+lift,
-    kind==="pike"?1.24:.64+(actor.attack??0)*.26,.055,.055,kind==="pike"?wood:metal);
-  if(actor.standard){
-    add(0,-.31,1.1+lift,.045,.045,2.2,wood);
-    add(0,-.53,1.91+lift,.045,.43,.33,p.flag);
-    add(.026,-.53,1.91+lift,.045,p.device==="bars"?.33:.18,.095,p.trim);
-    if(p.device==="cross")add(.026,-.53,1.91+lift,.045,.085,.27,p.trim);
-  }
-  return shapes;
-}
-function project(x,y,z,angle,pitch){
-  const c=Math.cos(angle),s=Math.sin(angle);
-  return [x*c-y*s,(x*s+y*c)*pitch-z*(1-pitch*.4)];
-}
-function boxFaces(part, angle, pitch, scale, x, y) {
-  const {w,d,h,color}=part;
-  const points=[];
-  for(const z of [-h/2,h/2])for(const b of [-d/2,d/2])for(const a of [-w/2,w/2]){
-    const [u,v]=project(part.x+a,part.y+b,part.z+z,angle,pitch);
-    points.push([x+u*scale,y+v*scale]);
-  }
-  const faces=[[[0,1,5,4],.20],[[0,2,6,4],.29],[[1,3,7,5],.27],[[2,3,7,6],.13],[[4,5,7,6],0]];
-  return faces.map(([indices, shade])=>({points:indices.map(i=>points[i]),shade,color}));
-}
-function polygon(ctx,points,color,shade=0){
-  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
-  ctx.fillStyle=color;ctx.fill();
-  if(shade){ctx.fillStyle="rgba(12,20,27,"+shade+")";ctx.fill();}
-}
+import {soldierParts as parts,project,boxFaces,polygon} from "../../src/gameplay/soldier-model";
 function footprint(ctx, feature){
   if(feature.points?.length){
     ctx.beginPath();feature.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();return true;
@@ -182,7 +111,7 @@ export function spriteRenderer(canvas){
   function draw(map,frame,visual,camera){
     const {width,height}=canvas, {scale,pitch,x,y}=camera;
     const screen=(a,b)=>[(a-x)*scale+width/2,(b-y)*scale*pitch+height/2];
-    ctx.fillStyle="#21292a";ctx.fillRect(0,0,width,height);
+    ctx.fillStyle="#241f1a";ctx.fillRect(0,0,width,height);
     const [left,top]=screen(0,0);
     ctx.drawImage(terrainTile(map),left,top,map.width*scale,map.height*scale*pitch);
     for(const point of objectives(map,frame)){
@@ -220,7 +149,7 @@ export function spriteRenderer(canvas){
 
 export function webglRenderer(canvas){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-  renderer.setClearColor("#21292a");
+  renderer.setClearColor("#241f1a");
   const scene=new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#fff0ce","#52645a",2.25));
   const sun=new THREE.DirectionalLight("#ffe2b1",2);

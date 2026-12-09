@@ -71,16 +71,16 @@ export class FieldV3 extends FieldV2 {
     return true;
   }
 
-  override dispatch(action: Action): boolean {
+  override dispatch(action: Action, side: "blue" | "red" = "blue"): boolean {
     if (action.type !== "charge" && action.type !== "withdraw") {
-      const accepted = super.dispatch(action);
+      const accepted = super.dispatch(action, side);
       if (accepted && "ids" in action && action.type !== "deploy") for (const id of action.ids)
         this.unit(id)!.withdrawalActive = false;
       return accepted;
     }
     const accepted = action.type === "charge"
-      ? this.commandCharge("blue", action.ids, action.target)
-      : this.commandWithdrawal("blue", action.ids, action.point);
+      ? this.commandCharge(side, action.ids, action.target)
+      : this.commandWithdrawal(side, action.ids, action.point);
     if (!accepted) return false;
     this.actions.push({ tick: this.frame.tick, action: structuredClone(action) });
     return true;

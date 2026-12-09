@@ -25,10 +25,12 @@ from .recording import state_snapshot
 from .command_game import CommandGame
 from .command_engine import MAPS
 from .command_drafting import SIZES, PRESETS
+from . import playtest_signup
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "web" / "dist"
+DIST = ROOT / "web" / ("dist-unified-preview" if os.environ.get("ECHELON_UNIFIED_PREVIEW") == "1" else
+                        "dist-local-preview" if os.environ.get("ECHELON_LOCAL_PREVIEW") == "1" else "dist")
 SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_SESSIONS", "256")))
 COMMAND_ONNX_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_COMMAND_ONNX_SESSIONS", "8")))
 ARENA_SESSION_LIMIT = max(1, int(os.environ.get("ECHELON_MAX_ARENA_SESSIONS", "12")))
@@ -47,6 +49,16 @@ def _command_onnx_available(code="ppo_b_seed1"):
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class PlaytestSignupRequest(StrictModel):
+    email: str = Field(min_length=3, max_length=254)
+    consent: bool
+    website: str = Field(default="", max_length=120)
+
+
+class PlaytestRemovalRequest(StrictModel):
+    token: str = Field(min_length=43, max_length=43)
 
 
 class GameRequest(StrictModel):
@@ -179,6 +191,8 @@ class PublicGuard:
         address = (scope.get("client") or ("unknown", 0))[0]
         if path == "/api/feedback":
             group, limit, window = "feedback", 5, 3600
+        elif path == "/api/playtest-signup":
+            group, limit, window = "playtest_signup", 20, 3600
         elif method == "GET" and (path.endswith("/replay") or path == "/api/replays/sample/expanded"):
             group, limit, window = "replay", 30, 60
         elif method == "GET" and (path.startswith("/api/command/") or path.startswith("/api/arena/")):
@@ -327,6 +341,7 @@ def health():
 @app.get("/api/config")
 def config():
     return {"board_size": 8, "max_rounds": 30,
+            "playtest_signup": playtest_signup.database_path() is not None,
             "analytics": {"token": POSTHOG_TOKEN, "host": POSTHOG_HOST},
             "command_maps": list(MAPS),
             "command_opponents": ["balanced", "aggressive", "defensive"] +
@@ -356,6 +371,18 @@ def feedback(request: FeedbackRequest):
     logging.getLogger("uvicorn.error").info("player_feedback rating=%d category=%s",
                                             request.rating, request.category)
     return {"status": "received"}
+
+
+@app.post("/api/playtest-signup", status_code=202)
+def playtest_contact(request: PlaytestSignupRequest):
+    token = playtest_signup.add(request.email, request.consent, request.website)
+    return {"status": "received", "removal_token": token or None}
+
+
+@app.post("/api/playtest-signup/remove")
+def remove_playtest_contact(request: PlaytestRemovalRequest):
+    playtest_signup.remove(request.token)
+    return {"status": "removed"}
 
 
 @app.post("/api/draft/preview")

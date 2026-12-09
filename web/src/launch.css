@@ -1,72 +1,40 @@
 @import "./headquarters.css";
-#root > .app-shell { background: var(--hq-charcoal); }
-.app-shell .site-header { background: #171c26; box-shadow: inset 0 -3px #745f3e42; }
+
+#root > .app-shell { background: var(--command-ink); }
 .launch-shell > .home { width: 100%; max-width: none; padding: 0; }
-.war-menu {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  min-height: 100svh;
-  align-items: center;
-  justify-items: start;
-  padding: clamp(1rem, 5vw, 5rem) clamp(1rem, 9vw, 10rem);
-  color: var(--hq-parchment);
-  background: #111721;
-}
-.war-menu-scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg,#131621 0%,#131621ed 27%,#13162143 63%,#13162129 100%),
-    linear-gradient(0deg,#19131b 0%,transparent 38%),
-    url("/launch/field-command.jpg") 66% center / cover no-repeat;
-}
-.war-menu-plate { width: min(24rem, 100%); text-align: center; }
-.war-menu-plate > img { display: block; margin: 0 auto .45rem; }
-.war-menu h1 {
-  font: 700 clamp(3.5rem,6.5vw,6rem)/.9 var(--hq-display);
-  letter-spacing: .025em; color: #f8e4b6; margin: 0;
-}
-.war-menu-plate > p { color: var(--hq-muted); font-size: .96rem; margin: .65rem 0 1.7rem; }
-.war-menu nav {
-  display: grid;
-  gap: .42rem;
-  margin: auto;
-  max-width: 20rem;
-  border-block: 3px double var(--hq-rule);
-  padding: .72rem 0;
-}
-.war-menu nav :is(button,a), .war-trailer {
-  display: grid; place-items: center;
-  min-height: 44px;
-  background: #202631e8;
-  border: 1px solid #85704d;
-  border-radius: 1px;
-  box-shadow: var(--hq-engraved);
-  color: #f8e8c6;
-  padding: .48rem 1rem;
-  font: 700 1.3rem/1.1 var(--hq-display);
-  text-decoration: none;
-  transition: transform 150ms ease-out, background-color 150ms ease-out;
-}
-.war-menu nav :is(button,a):is(:hover,:focus-visible) { background: #373342; border-color: var(--hq-brass); }
-.war-menu nav .war-menu-primary { background: var(--hq-burgundy); border-color: #cfaa6d; }
-.war-menu nav :is(button,a):active { transform: translateY(1px) scale(.98); }
-.war-trailer { position: absolute; bottom: 2rem; right: 2.25rem; display: flex; gap: .6rem; }
-.war-trailer span { font: 600 .85rem system-ui,sans-serif; color: var(--hq-muted); }
+.war-menu { position: relative; isolation: isolate; min-height: 100svh; display: flex; align-items: center; padding: clamp(2rem, 6vw, 7rem); color: var(--command-paper-light); background: var(--command-ink); }
+.war-menu-scene { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#151312fa 0%,#1a1714ef 25%,#1a1714a8 43%,#1a171431 74%), url("/launch/field-command.jpg") 65% center / cover no-repeat; }
+.war-menu-plate { width: min(25rem, 100%); }
+.war-menu-plate > img { width: 58px; height: 58px; margin: 0 0 .4rem; filter: sepia(.5) brightness(1.24); }
+.war-menu h1 { margin: 0; color: #eddbb3; font: 700 clamp(4.5rem, 7vw, 7rem)/.88 var(--font-display); letter-spacing: -.02em; text-shadow: 0 4px 12px #000b; }
+.war-menu-plate > .war-menu-intro { margin: .55rem 0 1.65rem; color: #dccaa6; font: 600 .84rem/1.4 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+.war-menu nav { display: grid; gap: 1.1rem; }
+.war-menu-primary-actions { display: grid; gap: .55rem; }
+.war-menu nav .war-menu-primary-actions :is(a,button) { width: 100%; min-height: 53px; font-size: 1.52rem; }
+.war-menu nav .war-menu-primary-actions .war-menu-primary { min-height: 64px; font-size: 1.8rem; }
+.war-menu-secondary-actions { display: flex; flex-wrap: wrap; gap: .1rem .6rem; padding-top: .8rem; border-top: 1px solid #bb9e694d; }
+.war-menu nav .war-menu-secondary-actions :is(a,button) { display: inline-flex; align-items: center; min-height: 37px; padding: .2rem .32rem; border: 0; background: transparent; color: #dac9a6; font: 600 .78rem/1.2 var(--font-body); text-decoration: none; box-shadow: none; cursor: pointer; }
+.war-menu nav .war-menu-secondary-actions :is(a,button):hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
 .war-menu-footer { justify-content: center; }
 .war-menu-footer > :is(span,.hq-audio,button:first-of-type) { display: none; }
+.war-playtest { max-width: 34rem; }
+.war-playtest form { display: grid; gap: .9rem; margin: 1rem 0; }
+.war-playtest-email { display: grid; gap: .35rem; }
+.war-playtest input[type="email"] { width: 100%; padding: .65rem; font: inherit; }
+.war-playtest-consent { display: flex; gap: .5rem; align-items: flex-start; }
+.war-playtest-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.war-playtest-privacy { font-size: .85rem; line-height: 1.5; }
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
-.legacy-access button { padding: .5rem .8rem; border: 1px solid var(--hq-rule); border-radius: 2px; background: #20242d; color: var(--hq-parchment); box-shadow: var(--hq-engraved); }
 @media (max-width: 650px) {
-  .war-menu { align-content: start; justify-items: center; min-height: 100svh; padding: 2rem 1.1rem 1rem; }
-  .war-menu-scene {
-    background: linear-gradient(0deg,#121721 12%,#141925eb 61%,#10152280 100%),
-      url("/launch/field-command.jpg") 55% top / auto 70% no-repeat;
-  }
-  .war-menu-plate { margin-bottom: 1rem; }
-  .war-trailer { position: static; }
+  .war-menu { min-height: 100svh; align-items: flex-start; padding: 1.15rem 1.2rem 1.8rem; }
+  .war-menu-scene { background: linear-gradient(180deg,#17130fb3 0%,#17130fe6 70%,#17130ff5 100%), url("/launch/field-command.jpg") 60% center / cover no-repeat; }
+  .war-menu-plate { width: 100%; }
+  .war-menu-plate > img { width: 42px; height: 42px; }
+  .war-menu h1 { font-size: 4.5rem; }
+  .war-menu-plate > .war-menu-intro { margin-bottom: 1.1rem; font-size: .72rem; }
+  .war-menu nav .war-menu-primary-actions :is(a,button) { min-height: 47px; font-size: 1.38rem; }
+  .war-menu nav .war-menu-primary-actions .war-menu-primary { min-height: 54px; font-size: 1.65rem; }
+  .war-menu-secondary-actions { gap: .05rem .4rem; }
+  .war-menu nav .war-menu-secondary-actions :is(a,button) { min-height: 34px; font-size: .74rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .war-menu nav :is(button,a) { transition: none; transform: none !important; }
-}
+@media (prefers-reduced-motion: reduce) { .war-menu :is(a,button) { transition: none; } }

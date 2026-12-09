@@ -32,7 +32,7 @@ test("Laboratory fetches each research dataset only when its view opens", async 
   await expect(page.getByText("31.1%",{exact:true})).toBeVisible();
   await page.screenshot({path:"../docs/phase21_frozen_final.png",fullPage:true});
   expect(requested).not.toContain("/research/ppo_development_v1.json");
-  await page.getByRole("button",{name:"Experiments"}).click();
+  await page.getByRole("button",{name:"Research Lab",exact:true}).click();
   await openDetails(page, "Can AI learn from the result alone?");
   await expect(page.getByRole("img",{name:/Development score/})).toBeVisible();
   expect(requested).toContain("/research/ppo_development_v1.json");
@@ -76,7 +76,9 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await page.goto("/");
   await page.getByRole("button", { name: "AI Arena", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Can AI learn to command an army?" })).toBeVisible();
-  await expect(page.getByText(/Field Command v3 is the game you play/)).toBeVisible();
+  await page.getByRole("button", { name: "AI Overview", exact: true }).click();
+  await expect(page.getByRole("region", { name: "AI Overview" })).toContainText("verified replay, not live inference");
+  await page.getByRole("button", { name: "Arena", exact: true }).click();
   await page.getByRole("button", { name: "Recorded battles" }).click();
   await expect(page.getByRole("heading", { name: "Recorded AI battles" })).toBeVisible();
   await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
@@ -86,7 +88,7 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await expect(page.getByText("ppo_a0", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Leaderboard map").selectOption("ridge_forest");
   await page.screenshot({ path: "../docs/phase18_leaderboard.png", fullPage: true });
-  await page.getByRole("button", { name: "Experiments" }).click();
+  await page.getByRole("button", { name: "Research Lab", exact: true }).click();
   await openDetails(page, "Can AI learn from the result alone?");
   await expect(page.getByRole("img", { name: /Development score/ })).toBeVisible();
   await expect(page.getByText("command-ppo-a-seed0-8k")).toBeVisible();

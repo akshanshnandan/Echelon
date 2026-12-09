@@ -239,7 +239,11 @@ runs/
 Thumbs.db
 web/node_modules/
 web/dist/
+web/dist-online/
 web/dist-local-preview/
+web/dist-unified-preview/
+# Full-resolution M8 review captures (regenerate with web/scripts/capture-m8-review.mjs)
+docs/phase40b/m8/review/
 web/test-results/
 web/playwright-report/
 web/*.tsbuildinfo

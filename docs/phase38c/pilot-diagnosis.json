@@ -1,0 +1,37 @@
+{
+  "digest": "0f3bf5a6f22a579cc4f7fba7bc0a87c90fffed1a54a29915de052923524bf838",
+  "side": "blue",
+  "commands": 58,
+  "retreatMoves": 7,
+  "forwardMoves": 18,
+  "targetedOrders": 14,
+  "holds": 14,
+  "inFlightReplacements": 23,
+  "directionReversals": 13,
+  "control": {
+    "blue": 0,
+    "red": 187
+  },
+  "destinations": {
+    "0": {
+      "x": 52,
+      "y": 32
+    },
+    "1": {
+      "x": 55.161966,
+      "y": 28.986569
+    },
+    "2": {
+      "x": 52,
+      "y": 39
+    },
+    "3": {
+      "x": 52,
+      "y": 32
+    }
+  },
+  "outcome": {
+    "winner": "red",
+    "reason": "Army broken"
+  }
+}

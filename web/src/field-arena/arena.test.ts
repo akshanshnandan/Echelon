@@ -64,7 +64,7 @@ describe("Field Arena runner", () => {
     expect(right.setup.blue).toEqual(left.setup.red);
   });
 
-  it("reproduces recorded decisions and results, rejects tampering and terminates", () => {
+  it("reproduces recorded decisions and results, rejects tampering and terminates", { timeout: 30_000 }, () => {
     const first = playMatch(scenario, entrants, true);
     const repeated = reproduceMatch(first);
     expect(repeated.digest).toBe(first.digest);

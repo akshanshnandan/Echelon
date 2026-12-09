@@ -17,7 +17,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   await page.waitForTimeout(400);
   expect(outbound).toHaveLength(0);
   await page.getByRole("button",{name:"Enable analytics"}).click();
-  await page.getByRole("button",{name:"Echelon home",exact:true}).click();
+  await page.getByRole("link",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(0);
   expect(outbound.some((url) => /\/(e|batch)\//.test(url))).toBe(true);
   await page.getByRole("button",{name:"Settings", exact:true}).click();
@@ -31,7 +31,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   expect(outbound.length).toBe(count);
   await page.getByRole("button",{name:"Privacy and analytics", exact:true}).click();
   await page.getByRole("button",{name:"Enable analytics"}).click();
-  await page.getByRole("button",{name:"Echelon home",exact:true}).click();
+  await page.getByRole("link",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(count);
 });
 

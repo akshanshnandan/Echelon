@@ -81,14 +81,14 @@ export class Field {
       point: unit && { x: unit.x, y: unit.y }, ...losses });
   }
 
-  selection(ids: number[]) {
-    return this.frame.units.filter(unit => unit.side === "blue" && unit.alive && ids.includes(unit.id));
+  selection(ids: number[], side: Side = "blue") {
+    return this.frame.units.filter(unit => unit.side === side && unit.alive && ids.includes(unit.id));
   }
 
-  slots(ids: number[], point: Point, facing?: number, queue = false) {
+  slots(ids: number[], point: Point, facing?: number, queue = false, side: Side = "blue") {
     const deploying = this.frame.phase === "deploy";
     const { width, height } = dimensions(this.setup.size);
-    const units = this.selection(ids).filter(active);
+    const units = this.selection(ids, side).filter(active);
     if (!units.length || !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
         (facing !== undefined && !Number.isFinite(facing))) return null;
     const positions = units.map(unit => queue ? (unit.orders.at(-1)?.point ?? unit) : unit);
@@ -106,25 +106,27 @@ export class Field {
         p.y = (i % 5 - (Math.min(5, units.length) - 1) / 2) * 3;
       });
     }
-    const minX = 2 - Math.min(...offsets.map(p => p.x));
-    const maxX = (deploying ? width * 0.25 : width - 2) - Math.max(...offsets.map(p => p.x));
+    const lowX = deploying && side === "red" ? width * .75 : 2;
+    const highX = deploying && side === "blue" ? width * .25 : width - 2;
+    const minX = lowX - Math.min(...offsets.map(p => p.x));
+    const maxX = highX - Math.max(...offsets.map(p => p.x));
     const minY = 2 - Math.min(...offsets.map(p => p.y));
     const maxY = height - 2 - Math.max(...offsets.map(p => p.y));
-    if (minX > maxX || minY > maxY || (deploying && (point.x < 2 || point.x > width * 0.25 || point.y < 2 || point.y > height - 2))) return null;
+    if (minX > maxX || minY > maxY || (deploying && (point.x < lowX || point.x > highX || point.y < 2 || point.y > height - 2))) return null;
     const anchor = { x: clamp(point.x, minX, maxX), y: clamp(point.y, minY, maxY) };
     const slots = offsets.map((p, i) => ({ id: units[i].id, point: { x: quantize(anchor.x + p.x), y: quantize(anchor.y + p.y) } }));
     if (deploying && slots.some(slot => this.frame.units.some(unit => !ids.includes(unit.id) && distance(unit, slot.point) < this.spacing))) return null;
     return slots;
   }
 
-  dispatch(action: Action): boolean {
+  dispatch(action: Action, side: Side = "blue"): boolean {
     if (this.frame.phase === "result") return false;
     if (action.type === "begin") {
       if (this.frame.phase !== "deploy") return false;
       this.frame.phase = "battle";
       this.emit("begin");
     } else if (action.type === "cancel" || action.type === "rally") {
-      const units = this.selection(action.ids);
+      const units = this.selection(action.ids, side);
       if (!units.length || this.frame.phase !== "battle") return false;
       if (action.type === "cancel") units.forEach(unit => { unit.orders = []; });
       else {
@@ -136,9 +138,9 @@ export class Field {
     } else if (action.type === "deploy" || action.type === "order") {
       const deploying = action.type === "deploy";
       if (deploying !== (this.frame.phase === "deploy")) return false;
-      const slots = this.slots(action.ids, action.point, action.facing, action.queue);
+      const slots = this.slots(action.ids, action.point, action.facing, action.queue, side);
       if (!slots) return false;
-      const target = this.frame.units.find(unit => unit.id === action.target && unit.side === "red" && unit.alive);
+      const target = this.frame.units.find(unit => unit.id === action.target && unit.side !== side && unit.alive);
       if (action.target !== undefined && (deploying || !target)) return false;
       if (!deploying && action.queue && slots.some(slot => this.frame.units[slot.id].orders.length >= 12)) return false;
       const pace = Math.min(...slots.map(slot => this.rules[this.frame.units[slot.id].kind].speed));

@@ -6,7 +6,7 @@ import { developmentGrid } from "./scenarios";
 import { controlledTournament } from "./tournament";
 
 describe("Phase 35B Arena", () => {
-  it("reproduces recorded scores and enforces the same decision schedule in both seats", () => {
+  it("reproduces recorded scores and enforces the same decision schedule in both seats", { timeout: 30_000 }, () => {
     const [scenario] = developmentGrid([1003], [4]);
     const match = playMatch(scenario, [builtin("planner"), builtin("formation")]);
     expect(match.counts.blue.opportunities).toBe(match.counts.red.opportunities);

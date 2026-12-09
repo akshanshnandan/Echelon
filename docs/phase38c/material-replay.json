@@ -1,0 +1,947 @@
+{
+  "version": "field-v5-online-v1",
+  "setup": {
+    "size": 4,
+    "budget": 460,
+    "difficulty": "Officer",
+    "movement": "stable-v1",
+    "map": "crossroads",
+    "mode": "classic",
+    "blue": [
+      "line",
+      "pike",
+      "archer",
+      "heavy"
+    ],
+    "red": [
+      "line",
+      "pike",
+      "archer",
+      "heavy"
+    ]
+  },
+  "commands": [
+    {
+      "tick": 0,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 0,
+      "side": "red",
+      "action": {
+        "ids": [
+          7
+        ],
+        "point": {
+          "x": 55,
+          "y": 35
+        },
+        "type": "order",
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "tick": 10,
+      "side": "blue",
+      "action": {
+        "ids": [
+          0
+        ],
+        "point": {
+          "x": 52,
+          "y": 26.4
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 10,
+      "side": "red",
+      "action": {
+        "ids": [
+          4
+        ],
+        "point": {
+          "x": 55,
+          "y": 26
+        },
+        "type": "order",
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "tick": 20,
+      "side": "blue",
+      "action": {
+        "type": "formation",
+        "ids": [
+          0
+        ],
+        "formation": "column"
+      }
+    },
+    {
+      "tick": 20,
+      "side": "red",
+      "action": {
+        "ids": [
+          5
+        ],
+        "point": {
+          "x": 55,
+          "y": 29
+        },
+        "type": "order",
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "tick": 30,
+      "side": "blue",
+      "action": {
+        "ids": [
+          2
+        ],
+        "point": {
+          "x": 52,
+          "y": 32
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 30,
+      "side": "red",
+      "action": {
+        "ids": [
+          6
+        ],
+        "point": {
+          "x": 55,
+          "y": 32
+        },
+        "type": "order",
+        "facing": 3.141592653589793
+      }
+    },
+    {
+      "tick": 40,
+      "side": "blue",
+      "action": {
+        "ids": [
+          3
+        ],
+        "point": {
+          "x": 58,
+          "y": 45
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 110,
+      "side": "blue",
+      "action": {
+        "ids": [
+          2
+        ],
+        "point": {
+          "x": 43.106764519778736,
+          "y": 34.288619524431006
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 120,
+      "side": "blue",
+      "action": {
+        "type": "formation",
+        "ids": [
+          0
+        ],
+        "formation": "line"
+      }
+    },
+    {
+      "tick": 130,
+      "side": "blue",
+      "action": {
+        "type": "charge",
+        "ids": [
+          3
+        ],
+        "target": 7
+      }
+    },
+    {
+      "tick": 140,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 56.750812,
+          "y": 32.273298
+        },
+        "type": "order",
+        "target": 6
+      }
+    },
+    {
+      "tick": 150,
+      "side": "blue",
+      "action": {
+        "type": "bayonet",
+        "ids": [
+          0
+        ],
+        "target": 6
+      }
+    },
+    {
+      "tick": 160,
+      "side": "blue",
+      "action": {
+        "ids": [
+          2
+        ],
+        "point": {
+          "x": 52,
+          "y": 32
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 160,
+      "side": "red",
+      "action": {
+        "type": "charge",
+        "ids": [
+          7
+        ],
+        "target": 3
+      }
+    },
+    {
+      "tick": 170,
+      "side": "blue",
+      "action": {
+        "type": "hold",
+        "ids": [
+          2
+        ]
+      }
+    },
+    {
+      "tick": 180,
+      "side": "blue",
+      "action": {
+        "type": "hold",
+        "ids": [
+          0
+        ]
+      }
+    },
+    {
+      "tick": 190,
+      "side": "blue",
+      "action": {
+        "ids": [
+          0
+        ],
+        "point": {
+          "x": 52,
+          "y": 26.4
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 200,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 55.157688,
+          "y": 35.062306
+        },
+        "type": "order",
+        "target": 7
+      }
+    },
+    {
+      "tick": 210,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 220,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 55.157688,
+          "y": 35.062306
+        },
+        "type": "order",
+        "target": 7
+      }
+    },
+    {
+      "tick": 230,
+      "side": "blue",
+      "action": {
+        "type": "charge",
+        "ids": [
+          3
+        ],
+        "target": 7
+      }
+    },
+    {
+      "tick": 240,
+      "side": "blue",
+      "action": {
+        "type": "bayonet",
+        "ids": [
+          0
+        ],
+        "target": 4
+      }
+    },
+    {
+      "tick": 250,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 260,
+      "side": "blue",
+      "action": {
+        "ids": [
+          3
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 270,
+      "side": "blue",
+      "action": {
+        "type": "hold",
+        "ids": [
+          0
+        ]
+      }
+    },
+    {
+      "tick": 280,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 290,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 300,
+      "side": "blue",
+      "action": {
+        "type": "charge",
+        "ids": [
+          3
+        ],
+        "target": 4
+      }
+    },
+    {
+      "tick": 310,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 320,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 330,
+      "side": "blue",
+      "action": {
+        "type": "bayonet",
+        "ids": [
+          0
+        ],
+        "target": 4
+      }
+    },
+    {
+      "tick": 340,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 350,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 360,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 52,
+          "y": 29.2
+        },
+        "type": "order"
+      }
+    },
+    {
+      "tick": 370,
+      "side": "blue",
+      "action": {
+        "type": "charge",
+        "ids": [
+          3
+        ],
+        "target": 4
+      }
+    },
+    {
+      "tick": 380,
+      "side": "blue",
+      "action": {
+        "ids": [
+          1
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    },
+    {
+      "tick": 390,
+      "side": "blue",
+      "action": {
+        "ids": [
+          3
+        ],
+        "point": {
+          "x": 57.789668,
+          "y": 28.328963
+        },
+        "type": "order",
+        "target": 5
+      }
+    }
+  ],
+  "final": {
+    "tick": 393,
+    "units": [
+      {
+        "id": 0,
+        "side": "blue",
+        "kind": "line",
+        "x": 53.79245,
+        "y": 25.992504,
+        "facing": 0.123022,
+        "alive": 79,
+        "killed": 18,
+        "wounded": 23,
+        "inflictedKilled": 22,
+        "inflictedWounded": 28,
+        "morale": 58.35,
+        "ammo": 12,
+        "ready": 428,
+        "routing": false,
+        "rallied": 0,
+        "routed": 0,
+        "momentum": 0,
+        "lastMove": 253,
+        "orders": [],
+        "energy": 54.5,
+        "activity": "engaging",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.797362,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 128,
+        "bayonetUntil": 345,
+        "bayonetReady": 420,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 353,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 1,
+        "side": "blue",
+        "kind": "pike",
+        "x": 53.177834,
+        "y": 29.473763,
+        "facing": -1.223218,
+        "alive": 96,
+        "killed": 21,
+        "wounded": 23,
+        "inflictedKilled": 32,
+        "inflictedWounded": 39,
+        "morale": 59.485715,
+        "ammo": 0,
+        "ready": 382,
+        "routing": false,
+        "rallied": 0,
+        "routed": 0,
+        "momentum": 0,
+        "lastMove": 380,
+        "orders": [
+          {
+            "point": {
+              "x": 57.789668,
+              "y": 28.328963
+            },
+            "target": 5
+          }
+        ],
+        "energy": 100,
+        "activity": "holding",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.915602,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 380,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 357,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 2,
+        "side": "blue",
+        "kind": "archer",
+        "x": 46.531938,
+        "y": 33.376126,
+        "facing": -0.246546,
+        "alive": 90,
+        "killed": 0,
+        "wounded": 0,
+        "inflictedKilled": 29,
+        "inflictedWounded": 37,
+        "morale": 88,
+        "ammo": 13,
+        "ready": 410,
+        "routing": false,
+        "rallied": 0,
+        "routed": 0,
+        "momentum": 0,
+        "lastMove": 170,
+        "orders": [],
+        "energy": 100,
+        "activity": "holding",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.961429,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 160,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": null,
+        "lastEngagementTick": -100,
+        "faction": "neutral",
+        "special": null,
+        "stance": "hold",
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 3,
+        "side": "blue",
+        "kind": "heavy",
+        "x": 58.890318,
+        "y": 24.906508,
+        "facing": 2.14213,
+        "alive": 51,
+        "killed": 13,
+        "wounded": 16,
+        "inflictedKilled": 43,
+        "inflictedWounded": 56,
+        "morale": 71.725,
+        "ammo": 0,
+        "ready": 409,
+        "routing": false,
+        "rallied": 0,
+        "routed": 0,
+        "momentum": 0,
+        "lastMove": 328,
+        "orders": [
+          {
+            "point": {
+              "x": 57.789668,
+              "y": 28.328963
+            },
+            "target": 5
+          }
+        ],
+        "energy": 35.4,
+        "activity": "holding",
+        "chargeUntil": 382,
+        "chargeReady": 435,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.7661,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 390,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 217,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 4,
+        "side": "red",
+        "kind": "line",
+        "x": 56.3017,
+        "y": 25.734179,
+        "facing": 3.141592653589793,
+        "alive": 48,
+        "killed": 31,
+        "wounded": 41,
+        "inflictedKilled": 18,
+        "inflictedWounded": 23,
+        "morale": 18.2,
+        "ammo": 13,
+        "ready": 388,
+        "routing": true,
+        "rallied": 0,
+        "routed": 1,
+        "momentum": 0,
+        "lastMove": 253,
+        "orders": [],
+        "energy": 100,
+        "activity": "routing",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.84925,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 393,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "rear",
+        "lastEngagementTick": 382,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 5,
+        "side": "red",
+        "kind": "pike",
+        "x": 57.789668,
+        "y": 28.328963,
+        "facing": 2.661593,
+        "alive": 55,
+        "killed": 38,
+        "wounded": 47,
+        "inflictedKilled": 13,
+        "inflictedWounded": 15,
+        "morale": 21.642857,
+        "ammo": 0,
+        "ready": 381,
+        "routing": true,
+        "rallied": 0,
+        "routed": 1,
+        "momentum": 0,
+        "lastMove": 162,
+        "orders": [],
+        "energy": 100,
+        "activity": "routing",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.854783,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 393,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 393,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 6,
+        "side": "red",
+        "kind": "archer",
+        "x": 106,
+        "y": 32.023523,
+        "facing": 0,
+        "alive": 32,
+        "killed": 27,
+        "wounded": 31,
+        "inflictedKilled": 8,
+        "inflictedWounded": 8,
+        "morale": 23.733334,
+        "ammo": 20,
+        "ready": 214,
+        "routing": true,
+        "rallied": 0,
+        "routed": 1,
+        "momentum": 0,
+        "lastMove": 306,
+        "orders": [],
+        "energy": 100,
+        "activity": "routing",
+        "chargeUntil": 0,
+        "chargeReady": 0,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.858143,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 393,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 200,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      },
+      {
+        "id": 7,
+        "side": "red",
+        "kind": "heavy",
+        "x": 106,
+        "y": 35.062306,
+        "facing": 0,
+        "alive": 9,
+        "killed": 30,
+        "wounded": 41,
+        "inflictedKilled": 13,
+        "inflictedWounded": 16,
+        "morale": 17.775,
+        "ammo": 0,
+        "ready": 244,
+        "routing": true,
+        "rallied": 0,
+        "routed": 1,
+        "momentum": 0,
+        "lastMove": 334,
+        "orders": [],
+        "energy": 100,
+        "activity": "routing",
+        "chargeUntil": 163,
+        "chargeReady": 225,
+        "chargeTarget": null,
+        "withdrawalUntil": 0,
+        "withdrawalActive": false,
+        "movementModifier": 0.848567,
+        "formation": "line",
+        "pendingFormation": null,
+        "formationUntil": 0,
+        "bayonetUntil": 393,
+        "bayonetReady": 0,
+        "bayonetTarget": null,
+        "lastEngagement": "front",
+        "lastEngagementTick": 242,
+        "faction": "neutral",
+        "special": null,
+        "stance": null,
+        "entrenched": false,
+        "entrenchUntil": 0,
+        "chargeApproach": null,
+        "chargeApproachTarget": null,
+        "chargeApproachUntil": 0
+      }
+    ],
+    "phase": "result",
+    "objective": "blue",
+    "control": {
+      "blue": 1,
+      "red": 19
+    },
+    "defenseBudget": {
+      "blue": 1,
+      "red": 1
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "Army broken"
+    }
+  },
+  "digest": "ef30e7b28aa47a48cd11aa04e1c3413151eefd21343d9a686450226fed472dc5"
+}

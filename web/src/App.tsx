@@ -9,6 +9,7 @@ import { validateCommandReplay } from "./commandReplay";
 import { challengeLink, parseChallenge, parseResult } from "./challenge";
 import type { CommandReplay } from "./commandReplay";
 import { LaunchHome } from "./LaunchHome";
+import { locationFromSearch, sameLocation, searchFor, type AppView, type LabTab } from "./navigation";
 import { analyticsBlocked, analyticsConsent, configureAnalytics, setAnalyticsConsent, track, trackCompletion, trackError } from "./analytics";
 import {
   commandSampleReplay,
@@ -24,9 +25,11 @@ import { Setup, initialSetup } from "./Setup";
 import type { SetupState } from "./Setup";
 import type { Config, Game, Order, OrderKind, Replay } from "./types";
 
-type View = "home" | "play" | "replay" | "lab";
+type View = AppView;
 const orderKinds: OrderKind[] = ["HOLD", "ADVANCE", "ATTACK", "RETREAT"];
 const github = "https://github.com/akshanshnandan/Echelon";
+/** The unified preview plays the V5 ruleset everywhere, so every Play entry must carry ?v2preview=1. */
+const unifiedPreview = import.meta.env.VITE_UNIFIED_PREVIEW === "1";
 
 function brand() {
   return (
@@ -40,12 +43,22 @@ function brand() {
 export default function App() {
   const [incomingChallenge] = useState(() => parseChallenge(window.location.search));
   const [incomingResult] = useState(() => parseResult(window.location.search));
-  const [view, setView] = useState<View>(() => {
-    const query = new URLSearchParams(window.location.search);
-    return query.has("challenge") || query.get("view") === "legacy" ? "play" : query.get("view") === "lab" ? "lab" : "home";
-  });
-  const [labStart, setLabStart] = useState<"arena"|"experiments">(() =>
-    new URLSearchParams(window.location.search).get("tab") === "experiments" ? "experiments" : "arena");
+  const [view, setView] = useState<View>(() => locationFromSearch(window.location.search).view);
+  const [labStart, setLabStart] = useState<LabTab>(() => locationFromSearch(window.location.search).tab);
+  // Keep the address bar in step with the screen so Back/Forward stay inside Echelon.
+  useEffect(() => {
+    if (sameLocation(window.location.search, view, labStart)) return;
+    window.history.pushState(null, "", `${window.location.pathname}${searchFor(view, labStart)}`);
+  }, [view, labStart]);
+  useEffect(() => {
+    function restore() {
+      const next = locationFromSearch(window.location.search);
+      setLabStart(next.tab);
+      setView(next.view);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   const [config, setConfig] = useState<Config | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [commandGame, setCommandGame] = useState<CommandGame | null>(null);
@@ -61,6 +74,7 @@ export default function App() {
   const [rating, setRating] = useState(3);
   const [category, setCategory] = useState("gameplay");
   const visited = useRef<View | null>(null);
+  const returnChecked = useRef(false);
   const battleStarted = useRef(new Map<string, number>());
   const [selected, setSelected] = useState<string | null>(null);
   const [mode, setMode] = useState<OrderKind>("ADVANCE");
@@ -85,6 +99,13 @@ export default function App() {
     void track("page_view", {page:view});
     if (view === "play") void track("play_opened");
   }, [config, view]);
+  useEffect(() => {
+    if (!config || consent !== "on" || returnChecked.current) return;
+    returnChecked.current = true;
+    const previous = localStorage.getItem("echelon-last-consented-visit");
+    if (previous && Date.now() - Number(previous) > 24 * 60 * 60 * 1000) void track("returning_player");
+    localStorage.setItem("echelon-last-consented-visit", String(Date.now()));
+  }, [config, consent]);
 
   function chooseAnalytics(enabled: boolean) {
     if (enabled && analyticsBlocked()) return;
@@ -192,7 +213,7 @@ export default function App() {
     setExpiredGame(false);
     setView("play");
   }
-  function openLab(tab: "arena"|"experiments") {
+  function openLab(tab: LabTab) {
     setLabStart(tab);
     setView("lab");
   }
@@ -269,26 +290,24 @@ export default function App() {
   return (
     <div className={view === "home" ? "app-shell launch-shell" : "app-shell"}>
       {view !== "home" && <header className="site-header">
-        <button className="logo-button" aria-label="Echelon home" data-hq-cue="back" onClick={() => setView("home")}>
-          {brand()}
-        </button>
+        <a className="site-wordmark" href="./" aria-label="Echelon home" data-hq-cue="back"
+          onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault(); setView("home");
+            }}>Echelon</a>
         <nav aria-label="Main navigation">
-          <a href="./field-command.html">Field Command</a>
+          <a href={unifiedPreview ? "./field-command.html?v2preview=1" : "./field-command.html"}>Play</a>
+          <a href="./multiplayer.html">Multiplayer</a>
+          {unifiedPreview ? <a href="./experimental/battlefield/?arena=v2">AI Arena</a> :
+            <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
+              aria-current={view === "lab" && labStart === "arena" ? "page" : undefined}
+              onClick={() => openLab("arena")}>AI Arena</button>}
           <button className={view === "replay" ? "nav-active" : ""} aria-current={view === "replay" ? "page" : undefined}
             onClick={() => setView("replay")}>Replays</button>
-          <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
-            onClick={() => openLab("arena")}>AI Arena</button>
           <button className={view === "lab" && labStart !== "arena" ? "nav-active" : ""}
-            onClick={() => openLab("experiments")}>Research</button>
+            aria-current={view === "lab" && labStart !== "arena" ? "page" : undefined}
+            onClick={() => openLab("overview")}>Research</button>
         </nav>
-        <a
-          className="header-github"
-          href={github}
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub ↗
-        </a>
       </header>}
 
       {view === "home" && (
@@ -302,8 +321,9 @@ export default function App() {
             <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
           </section>}
           {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
-          <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("experiments")}
-            onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)} />
+          <LaunchHome onArena={() => openLab("arena")} onResearch={() => openLab("overview")}
+            onReplays={() => setView("replay")} onPrivacy={() => setPrivacyOpen(true)}
+            playtestSignup={!!config?.playtest_signup} />
         </main>
       )}
 
@@ -501,7 +521,11 @@ export default function App() {
             </div>
           </div>
           <div className="replay-toolbar">
-            <a className="secondary-button" href="./field-command.html#replay-upload">Open Field Command replay</a>
+            <button className="parchment-button parchment-button-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
+            <a className="parchment-button parchment-button-secondary" href={unifiedPreview ? "./field-command.html?v2preview=1#replay-upload" : "./field-command.html#replay-upload"}>Open Field Command replay</a>
+            <details className="replay-samples"><summary className="parchment-button parchment-button-secondary">Watch a sample battle</summary><div onClick={event => {
+              if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
+            }}>
             <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
             <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>
@@ -510,9 +534,7 @@ export default function App() {
             <button onClick={() => void loadSample("expanded")}>
               Open Expanded sample
             </button>
-            <button onClick={() => file.current?.click()}>
-              Upload JSON replay
-            </button>
+            </div></details>
             <input
               ref={file}
               type="file"
@@ -629,7 +651,7 @@ export default function App() {
 
       {view === "lab" && <>
         {labStart === "experiments" && <nav className="content-wrap legacy-access" aria-label="Research tools">
-          <button onClick={() => setView("play")}>Open Legacy Simulators</button>
+          <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => setView("play")}>Open Legacy Simulators</button>
         </nav>}
         <ResearchLab key={labStart} initialView={labStart} />
       </>}
@@ -663,6 +685,7 @@ export default function App() {
         <MenuAudio />
         <button onClick={() => setPrivacyOpen(true)}>Privacy and analytics</button>
         <button onClick={() => {setFeedbackStatus("");setFeedbackOpen(true);}}>Give feedback</button>
+        {view !== "home" && <a href={github} target="_blank" rel="noreferrer">Source code</a>}
       </footer>
     </div>
   );

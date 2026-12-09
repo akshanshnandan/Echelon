@@ -48,9 +48,11 @@ npm --prefix web run build
 .\.venv\Scripts\python.exe -m uvicorn echelon.web_api:app --host 127.0.0.1 --port 8000
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000/) and choose **Play Battle** or **Quick Battle**. The web install uses [requirements-web.txt](requirements-web.txt) and needs no trained models.
+Open [localhost:8000](http://127.0.0.1:8000/) and choose **Play against AI** or **Build an army**. The web install uses [requirements-web.txt](requirements-web.txt) and needs no trained models.
 
 ## Experimental V2 previews
+
+The [unified V2 review guide](docs/phase39a-unified-review.md) runs local V2 single-player and private multiplayer from one optimized localhost origin, with the competitive Arena viewer alongside it. These previews are isolated from the public release.
 
 Field Command v5 adds tactical formations, seeded terrain, factions, and additional victory modes. It is under development; the public build continues to use Field Command v3. To run the optimized local preview after installing the web dependencies above:
 

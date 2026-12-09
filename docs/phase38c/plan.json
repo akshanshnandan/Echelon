@@ -1,0 +1,13 @@
+{
+  "protocol": "field-v5-candidates-v1",
+  "networkSeed": 38,
+  "training": {
+    "seedRange": [62000, 69000],
+    "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+    "scenario": {"map":"crossroads","size":4,"mode":"classic","cadence":10,"roster":"Vanguard","opponentRoster":"Vanguard"}
+  },
+  "development": {"seeds":[71001,71002],"maps":["crossroads","orchard"]},
+  "heldOut": {"seeds":[81001,81002,81003],"maps":["crossroads","forest","river"]},
+  "ppo": {"n_steps":1000,"batch_size":125,"n_epochs":4,"gamma":0.995,"learning_rate":0.0003,"ent_coef":0.015},
+  "scaleRule":"Scale the better 10k reward variant to 100k only if it beats uniform candidates on development win count or exceeds their mean own objective control by 25%. Ties use objective control. The 500k stage requires 100k to beat heuristic candidates on development win count and win at least 25% against handcrafted generals."
+}

@@ -1,0 +1,125 @@
+/* Private multiplayer (M7). The lobby reuses the recruitment muster
+   (recruitment.css) and the battle reuses the single-player battle layout
+   (battle.css). This file only holds what is unique to multiplayer: the
+   war-room landing, seat cards, the side chip and the in-field result report.
+   Colours come from command-ui.css tokens; text buttons use .parchment-button. */
+/* Page base (multiplayer.html only; this page does not load field.css). */
+:root { color-scheme: dark; font: 14px var(--font-body); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--command-paper); background: var(--command-ink); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+.online :focus-visible, .online-lobby :focus-visible { outline: 2px solid var(--command-brass-bright); outline-offset: 3px; }
+
+/* ---------- Landing: a war-room table with two dispatches ---------- */
+.online { min-height: 100svh; padding: 0 clamp(14px, 4vw, 48px) 36px; color: var(--command-paper); font: 16px var(--font-body);
+  background: radial-gradient(ellipse at 50% 0, #3a2f2440, transparent 60%), var(--command-ink); }
+.online-mast { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; max-width: 1480px; min-height: 64px; margin: auto;
+  padding: 14px 0; border-bottom: 1px solid var(--command-brass); }
+.online-mast > a.site-wordmark { color: var(--command-paper-light); }
+.online-mast > a.site-wordmark:hover { color: var(--command-brass-bright); }
+.online-mast nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; }
+.online-mast nav a { color: var(--command-paper); font: 600 1.1rem/1.2 var(--font-display); text-decoration: none; }
+.online-mast nav a:hover, .online-mast nav a[aria-current=page] { color: var(--command-brass-bright); }
+
+.online-landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.25rem, 4vw, 3.5rem); align-items: center;
+  max-width: 1480px; margin: clamp(16px, 4vw, 40px) auto 0; padding: clamp(20px, 5vw, 64px); border: 1px solid var(--command-brass);
+  background: linear-gradient(105deg, #191b1bf2 30%, #28221cd9), url("/launch/field-command.jpg") center/cover; box-shadow: 0 18px 42px #0806048f; }
+.online-landing h1 { margin: .2rem 0 .8rem; color: var(--command-paper-light); font: 700 clamp(2.4rem, 6vw, 4.4rem)/1 var(--font-display); }
+.online-landing-copy > p { max-width: 34rem; color: #ddd0b3; line-height: 1.55; }
+.online-steps { display: grid; gap: .55rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+.online-steps li { display: flex; align-items: center; gap: .8rem; color: var(--command-paper-light); }
+.online-steps b { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border: 1px solid var(--command-brass);
+  border-radius: 50%; color: var(--command-brass-bright); font: 700 .95rem var(--font-display); }
+.online-entry { display: grid; gap: 1rem; }
+/* Each entry is a parchment dispatch laid on the table. */
+.online-dispatch { display: grid; gap: .7rem; justify-items: start; padding: clamp(1rem, 2.5vw, 1.75rem);
+  color: var(--command-text, #382c21); border: 1px solid #7d6744; border-radius: 3px;
+  background: linear-gradient(180deg, #e7d4acf5, #d6bf91f5), var(--paper-fibres), var(--paper-texture) center/cover;
+  box-shadow: 0 10px 24px #0806048c, inset 0 0 28px #8a6d4233; }
+.online-dispatch h2 { margin: 0; color: #382c21; font: 700 clamp(1.6rem, 2.4vw, 2.1rem)/1.1 var(--font-display); }
+.online-dispatch p { margin: 0; color: #4b3c2c; }
+.online-dispatch label { display: grid; gap: .35rem; width: 100%; color: #382c21; font-weight: 600; }
+.online-dispatch input { width: min(100%, 22rem); min-height: 44px; padding: .55rem .75rem; border: 1px solid #7d6744; border-radius: 2px;
+  background: #f3e6c8; color: #2b2119; font: 600 1.05rem var(--font-body); letter-spacing: .12em; }
+.online-connecting { justify-items: start; }
+.online-message { grid-column: 1 / -1; margin: 0; padding: .55rem .8rem; border: 1px solid var(--command-brass); background: #2f2820; color: var(--command-paper-light); }
+
+/* ---------- Lobby: the recruitment muster plus seats ---------- */
+.online-lobby-header { align-items: end; }
+.online-lobby-header .command-eyebrow { margin: 0 0 .25rem; }
+.online-invite { align-items: center; }
+.online-invite a { color: var(--command-brass-bright); text-underline-offset: 4px; }
+.online-side-chip { display: inline-flex; align-items: center; min-height: 32px; padding: .2rem .7rem; border: 1px solid currentColor; border-radius: 2px;
+  background: #191b1bcc; font: 700 .9rem var(--font-body); white-space: nowrap; }
+.online-side-chip.blue { color: #a9d7fa; }
+.online-side-chip.red { color: #ffc6af; }
+.online-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0 0 .5rem; }
+.online-seat { display: flex; align-items: center; gap: .8rem; min-height: 62px; padding: .6rem .85rem; border: 1px solid var(--command-rule);
+  border-left: 4px solid; background: linear-gradient(145deg, #332a21, #221d18); }
+.online-seat.blue { border-left-color: var(--command-friendly); }
+.online-seat.red { border-left-color: var(--command-opposing); }
+.online-seat > b { display: grid; place-items: center; flex: none; width: 2.3rem; height: 2.3rem; border: 1px solid var(--command-brass);
+  border-radius: 50%; color: var(--command-brass-bright); font: 700 1rem var(--font-display); }
+.online-seat span { display: grid; }
+.online-seat strong { color: var(--command-paper-light); font: 700 1.2rem var(--font-display); }
+.online-seat small { color: #cbbd9f; }
+.online-seat[data-state=Ready] small { color: #b9d99a; font-weight: 700; }
+.online-seat[data-state=Disconnected] small { color: #f0a58d; }
+.online-lobby-status { min-height: 1.5rem; margin: 0 0 .5rem; color: var(--command-brass-bright); }
+.online-field-note { margin: -.3rem 0 .8rem; color: #4b3c2c; }
+/* Compact field strip: small landscape cards beside the size choice, so the regiments stay in view. */
+.online-field { display: grid; grid-template-columns: minmax(0, auto) minmax(14rem, 20rem); justify-content: start; gap: 0 2rem; align-items: start; }
+.online-field > h2, .online-field > .online-field-note { grid-column: 1 / -1; }
+.online-field .battlefield-choices { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 24rem); margin-bottom: 0; }
+.online-field .battlefield-choice { grid-template-columns: 9rem minmax(0, 1fr); align-items: start; column-gap: .75rem; row-gap: .2rem; padding: .45rem; }
+.online-field .battlefield-choice .battlefield-preview { grid-row: 1 / span 3; margin: 0; }
+.online-field .battlefield-choice strong { margin: .15rem 0 0; font-size: 1.35rem; }
+.online-field .battlefield-choice > span { margin: 0; font-size: .84rem; }
+.online-field .battlefield-choice .terrain-tags > span { font-size: .74rem; }
+.online-field .battlefield-choice[aria-pressed=true]::after { top: .6rem; right: auto; left: .6rem; }
+.online-field .muster-choice { align-self: center; }
+.online-field .battlefield-choice:disabled, .online-field .muster-segments button:disabled { cursor: default; }
+.online-field .battlefield-choice:disabled:not([aria-pressed=true]) { opacity: .68; }
+.online-ready { display: grid; gap: .55rem; }
+.online-ready .parchment-button { width: 100%; }
+.online-start-block { color: #cbbd9f; }
+.online-lobby .muster-slot > button:disabled { cursor: default; opacity: 1; }
+
+/* ---------- Battle: single-player layout, multiplayer details ---------- */
+.online-battle .field-hud-right .online-side-chip { min-height: 30px; font-size: .8rem; }
+.online-battle canvas { touch-action: none; }
+.online-result { position: absolute; z-index: 30; inset: 50% auto auto 50%; display: grid; gap: .55rem; width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem); overflow-y: auto; padding: clamp(1rem, 3vw, 1.8rem); transform: translate(-50%, -50%);
+  color: #382c21; border: 1px solid #7d6744; border-radius: 3px;
+  background: linear-gradient(180deg, #e7d4acfa, #d6bf91fa), var(--paper-fibres), var(--paper-texture) center/cover;
+  box-shadow: 0 22px 60px #080604c7, inset 0 0 32px #8a6d4240; text-align: center; }
+.online-result .command-eyebrow { margin: 0; color: #6d5536; }
+.online-result h2 { margin: 0; color: #382c21; font: 700 clamp(2.6rem, 7vw, 4rem)/1 var(--font-display); }
+.online-result[data-outcome=victory] h2 { color: #2f4a26; }
+.online-result[data-outcome=defeat] h2 { color: #763d35; }
+.online-result-reason { margin: 0; font: 600 1.1rem/1.4 var(--font-body); }
+.online-result-meta { margin: 0; color: #5b4a37; font-size: .92rem; }
+.online-result-moments { display: grid; gap: .3rem; margin: .3rem 0; padding: .6rem 0; border-block: 1px solid #9b815366; list-style: none; text-align: left; }
+.online-result-moments li { font-size: .95rem; }
+.online-result-moments time { display: inline-block; min-width: 3.2rem; color: #6d5536; font-variant-numeric: tabular-nums; font-weight: 700; }
+.online-result-moments li[data-tone=good] { color: #2f4a26; }
+.online-result-moments li[data-tone=bad] { color: #763d35; }
+.online-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.online-result-actions p { flex-basis: 100%; margin: 0; color: #5b4a37; }
+
+@media (max-width: 900px) {
+  .online-landing, .online-field { grid-template-columns: 1fr; }
+  .online-field .muster-choice { margin-top: .8rem; max-width: 24rem; }
+}
+@media (max-width: 690px) {
+  .online-seats, .online-field { grid-template-columns: 1fr; }
+  .online-field .battlefield-choices { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .online-field .battlefield-choice { grid-template-columns: 7rem minmax(0, 1fr); }
+  .online-field .battlefield-choice .terrain-tags { display: none; }
+  .online-field .muster-choice { max-width: none; }
+  .online-mast nav { flex-basis: 100%; gap: .2rem 1rem; }
+  .online-landing { padding: 1rem; }
+  .online-battle .field-hud-right .online-side-chip { display: none; }
+}

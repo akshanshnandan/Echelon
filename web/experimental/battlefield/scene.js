@@ -1,14 +1,11 @@
 import { catalog } from "../../src/gameplay/catalog";
+import { soldierPalettes } from "../../src/gameplay/soldier-model";
 import { dimensions } from "../../src/gameplay/field";
 import { patches } from "../../src/gameplay/terrain";
 import { generateBattlefield } from "../../src/gameplay/battlefield-generator";
 import { angleDelta, combatOffsets, phaseOffset, position, pulse, stableFacing } from "./motion.js";
 
-export const factions = {
-  french: { name: "French", coat: "#31567b", cuff: "#b94e42", trim: "#e1d9bd", flag: "#326195", device: "diamond", hat: 1 },
-  british: { name: "British", coat: "#a34539", cuff: "#d4b358", trim: "#eee2c3", flag: "#9f382e", device: "cross", hat: .78 },
-  prussian: { name: "Prussian", coat: "#243956", cuff: "#ae4343", trim: "#cbcad0", flag: "#d6d4bd", device: "bars", hat: .94 },
-};
+export const factions = soldierPalettes;
 export const kinds = ["line", "elite", "rifle", "pike", "archer", "light", "heavy", "field", "siege"];
 export const labels = { line:"Line infantry", elite:"Elite infantry", rifle:"Rifle infantry", pike:"Pikemen", archer:"Archers",
   light:"Light cavalry", heavy:"Heavy cavalry", field:"Field artillery", siege:"Heavy artillery" };

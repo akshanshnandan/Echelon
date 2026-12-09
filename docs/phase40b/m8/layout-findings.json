@@ -1,0 +1,1315 @@
+[
+  {
+    "name": "01-home-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1169,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "02-battle-selection-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "03-custom-battlefield-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1126,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "04-custom-recruit-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "05-custom-review-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "06-quick-briefing-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-simple-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "08-battle-menu-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "09-leave-confirmation-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "10-after-action-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1089,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Source Sans 3",
+      "Cormorant Garamond"
+    ]
+  },
+  {
+    "name": "11-battle-replay-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-commander-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "12-ai-overview-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1587,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "13-research-lab-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 2164,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "14-replays-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "15-arena-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 3302,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3",
+      "Arial"
+    ]
+  },
+  {
+    "name": "16-multiplayer-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1080,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "17-multiplayer-lobby-1920",
+    "width": 1920,
+    "height": 1080,
+    "scrollWidth": 1920,
+    "scrollHeight": 1176,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "01-home-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 989,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "02-battle-selection-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 924,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "03-custom-battlefield-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 1126,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "04-custom-recruit-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 919,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "05-custom-review-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 1005,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "06-quick-briefing-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-simple-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "08-battle-menu-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "09-leave-confirmation-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "10-after-action-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 1089,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Source Sans 3",
+      "Cormorant Garamond"
+    ]
+  },
+  {
+    "name": "11-battle-replay-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-commander-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "12-ai-overview-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 1587,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "13-research-lab-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 2164,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "14-replays-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "15-arena-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 3290,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3",
+      "Arial"
+    ]
+  },
+  {
+    "name": "16-multiplayer-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "17-multiplayer-lobby-1440",
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 1176,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "01-home-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 809,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "02-battle-selection-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 803,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "03-custom-battlefield-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 1117,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "04-custom-recruit-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 910,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "05-custom-review-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 995,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "06-quick-briefing-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-simple-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "08-battle-menu-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "09-leave-confirmation-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "10-after-action-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 1089,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Source Sans 3",
+      "Cormorant Garamond"
+    ]
+  },
+  {
+    "name": "11-battle-replay-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-commander-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "regiment-inspection",
+        "scrollWidth": 267,
+        "clientWidth": 267,
+        "scrollHeight": 140,
+        "clientHeight": 100
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "12-ai-overview-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 1569,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "13-research-lab-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 2149,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "14-replays-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 847,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "15-arena-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 3197,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3",
+      "Arial"
+    ]
+  },
+  {
+    "name": "16-multiplayer-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "17-multiplayer-lobby-1280",
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 1175,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "01-home-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 925,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "02-battle-selection-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 907,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "03-custom-battlefield-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 1926,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "04-custom-recruit-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 2006,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "05-custom-review-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 1473,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "06-quick-briefing-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "field-orderbar",
+        "scrollWidth": 512,
+        "clientWidth": 379,
+        "scrollHeight": 36,
+        "clientHeight": 36
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-simple-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "field-orderbar",
+        "scrollWidth": 512,
+        "clientWidth": 379,
+        "scrollHeight": 36,
+        "clientHeight": 36
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "08-battle-menu-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "field-orderbar",
+        "scrollWidth": 512,
+        "clientWidth": 379,
+        "scrollHeight": 36,
+        "clientHeight": 36
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "09-leave-confirmation-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "field-orderbar",
+        "scrollWidth": 512,
+        "clientWidth": 379,
+        "scrollHeight": 36,
+        "clientHeight": 36
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "10-after-action-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 1522,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Source Sans 3",
+      "Cormorant Garamond"
+    ]
+  },
+  {
+    "name": "11-battle-replay-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-commander-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "horizontalOverflow": false,
+    "scrollers": [
+      {
+        "selector": "field-orderbar",
+        "scrollWidth": 753,
+        "clientWidth": 379,
+        "scrollHeight": 36,
+        "clientHeight": 36
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "12-ai-overview-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 2827,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "13-research-lab-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 2969,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "14-replays-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 1212,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "15-arena-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 3683,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3",
+      "Arial"
+    ]
+  },
+  {
+    "name": "16-multiplayer-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 858,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "17-multiplayer-lobby-mobile",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 2341,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "01-home-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 734,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "02-battle-selection-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 632,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "03-custom-battlefield-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1440,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "04-custom-recruit-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1492,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "05-custom-review-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1579,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "06-quick-briefing-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-simple-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "08-battle-menu-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "09-leave-confirmation-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "10-after-action-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1076,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Source Sans 3",
+      "Cormorant Garamond"
+    ]
+  },
+  {
+    "name": "11-battle-replay-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "07-battle-commander-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 390,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "12-ai-overview-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1751,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "13-research-lab-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 2113,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "14-replays-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 825,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "15-arena-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 2907,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3",
+      "Arial"
+    ]
+  },
+  {
+    "name": "16-multiplayer-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 922,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  },
+  {
+    "name": "17-multiplayer-lobby-landscape",
+    "width": 844,
+    "height": 390,
+    "scrollWidth": 844,
+    "scrollHeight": 1803,
+    "horizontalOverflow": false,
+    "scrollers": [],
+    "clipped": [],
+    "fonts": [
+      "Cormorant Garamond",
+      "Source Sans 3"
+    ]
+  }
+]

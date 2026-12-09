@@ -4,17 +4,24 @@ test("homepage shows gameplay and routes to Arena and research", async ({page}) 
   await page.goto("/");
   await expect(page).toHaveTitle("Echelon | Field Command");
   await expect(page.getByRole("heading", {name:"Echelon"})).toBeVisible();
-  await expect(page.getByRole("link", {name:"Play Battle"})).toHaveAttribute("href", "./field-command.html");
+  const menu = page.getByRole("navigation", { name: "Game menu" });
+  await expect(menu.getByRole("link", {name:"Quick Battle"})).toHaveAttribute("href", "./field-command.html?quick=1");
+  await expect(menu.getByRole("link", {name:"Custom Battle"})).toHaveAttribute("href", "./field-command.html?army=custom");
+  await expect(menu.getByRole("link", {name:"Multiplayer"})).toHaveAttribute("href", "./multiplayer.html");
   await page.getByRole("button", {name:"Field Manual", exact:true}).click();
   await expect(page.getByRole("dialog", {name:"Field Manual"})).toContainText("Formation handbook");
   await page.getByRole("button", {name:"Close", exact:true}).click();
   const preview = (await page.locator('meta[property="og:image"]').getAttribute("content"))!;
   expect((await page.request.get(new URL(preview).pathname)).ok()).toBe(true);
   expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
-  await page.getByRole("button", {name:"AI Arena"}).click();
+  await menu.getByRole("button", {name:"AI Arena", exact:true}).click();
   await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
-  await page.getByRole("button", {name:"Research"}).click();
+  await page.getByRole("button", {name:"Research", exact:true}).click();
   await expect(page.getByRole("heading", {name:"Can AI learn to command an army?"})).toBeVisible();
+  const overview = page.getByRole("region", {name:"AI Overview"});
+  await expect(overview.getByRole("heading", {name:"Generals by design and by experience"})).toBeVisible();
+  await expect(overview.getByText("70 / 72")).toBeVisible();
+  await page.getByRole("button", {name:"Open Research Lab"}).click();
   const study = page.locator("section.research-view").filter({
     has: page.getByRole("heading", {name:"Can AI learn from the result alone?"}),
   });
@@ -27,11 +34,11 @@ test("mobile landing keeps play and the accessible trailer within the viewport",
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   const nav = page.getByRole("navigation", { name: "Game menu" });
-  for (const name of ["AI Arena", "Research"]) {
-    await expect(nav.getByRole("button", { name, exact: true })).toBeInViewport();
+  for (const name of ["Quick Battle", "Custom Battle", "Multiplayer"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeInViewport();
   }
-  await expect(page.getByRole("link", {name:"Play Battle"})).toBeVisible();
-  await page.getByRole("button", {name:/Watch trailer/}).click();
+  await expect(nav.getByRole("button", { name: "AI Arena", exact: true })).toBeInViewport();
+  await page.getByRole("button", {name:"Watch Trailer", exact:true}).click();
   const trailer = page.getByLabel("Field Command gameplay trailer");
   await expect(trailer).toBeVisible();
   await expect.poll(() => trailer.evaluate((node: HTMLVideoElement) => node.readyState)).toBeGreaterThan(1);
