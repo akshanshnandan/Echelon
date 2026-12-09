@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { budgetFor, draft, sizes } from "../gameplay/catalog";
-import { stepSeconds, type Frame, type Side } from "../gameplay/field";
+import { stepSeconds, type Event, type Frame, type Side } from "../gameplay/field";
 import { legalArmyV3 } from "../gameplay/rules-v3";
 import { stableMovement, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "./match";
@@ -14,13 +14,20 @@ const maxMatches = 8;
 
 /**
  * During a battle a seat sees where enemy regiments are and what they are visibly doing, but not
- * their queued orders, destinations, or the target of a charge they are still preparing.
+ * their queued orders, destinations, or the target of a charge they are still preparing (neither on
+ * the unit nor in its `charge_prepare` event). Launched `charge`/`bayonet` and hit events stay, since
+ * the launch itself is visible. v3/v4 `chargeTarget`/`bayonetTarget` are deliberately left alone:
+ * those rulesets set them only at launch, when the attack is already in plain sight.
  */
-export function hideIntent(frame: Frame, viewer: Side) {
+export function hideIntent(frame: Frame, viewer: Side, events: Event[] = []) {
+  const enemy = new Set<number>();
   for (const unit of frame.units as UnitV5[]) if (unit.side !== viewer) {
+    enemy.add(unit.id);
     unit.orders = [];
     if (unit.chargeApproachTarget !== undefined) unit.chargeApproachTarget = null;
   }
+  for (const event of events)
+    if (event.type === "charge_prepare" && event.unit !== undefined && enemy.has(event.unit)) delete event.target;
   return frame;
 }
 
@@ -83,7 +90,7 @@ export class Rooms {
     })), match: match ? { id: room.serial, frame: match.field.frame,
       events: match.field.events.slice(-48).filter(event => match.field.frame.tick - event.tick < 40) } : null });
     // The view is a copy: hiding never touches the simulation, the recording or its digest.
-    if (view.match?.frame.phase === "battle") hideIntent(view.match.frame, side);
+    if (view.match?.frame.phase === "battle") hideIntent(view.match.frame, side, view.match.events);
     return view;
   }
 
