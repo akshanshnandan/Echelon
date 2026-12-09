@@ -36,7 +36,18 @@ Rules that apply to every worker:
 | grand-campaign | Workstream D: Grand Campaign | `Echelon-ws-d-campaign` | `feat/ws-d-campaign` | queued |
 | community | Workstream E: Early Access, feedback, analytics audit | `Echelon-ws-e-community` | `feat/ws-e-community` | queued (after trailers) |
 
-Helpers added by workers (image-generator and others under imperial-ui; sound-design and sfx-sourcing under cinematic-studio) work outside git worktrees or inside their parent's worktree, and report to their parent.
+### Helpers
+
+The coordinator's limit is **at most 3 helpers per worker** (2 for tactics-network). Heavy jobs are serialised swarm-wide because the laptop has restarted under load before. Helpers never commit; their parent worker commits for them.
+
+| Helper | Parent | Scope | Port |
+| --- | --- | --- | --- |
+| image-generator | imperial-ui | No image-generation tool exists in the swarm, so it supplies public-domain paintings (Wikimedia Commons, PD-Art, with provenance) and procedural PIL/numpy textures in `Desktop\Echelon-design-references\imperial-assets\` (outside git) | — |
+| sound-design | cinematic-studio | sample-based orchestral score (CC0 VSCO-2 CE) and mixing in `ws-e-community\trailers\audio\` and `Desktop\Echelon-media\audio\` | — |
+| sfx-sourcing | sound-design | CC0, public-domain and CC-BY recorded SFX in `Desktop\Echelon-media\audio\sfx\raw\`, documented in `trailers\audio\SFX_SOURCES.md` | — |
+| terrain-3d | battlefield-3d | `web/src/battlefield3d/terrain/**` | 5190 |
+| soldiers-3d | battlefield-3d | `web/src/battlefield3d/soldiers/**` | 5191 |
+| effects-3d | battlefield-3d | 3D effects | 5192 |
 
 All worktrees are under `C:\Users\aksha\Desktop\`. On 2026-12-09 the integrator fast-forwarded the idle worktrees `ws-b`, `ws-c`, `ws-d` and `ws-e` from `b75ffa7` to `eb2b527`. All four were clean, with no local commits or stashes, and each was pushed with upstream (new remote branches). `ws-a` and `ws-f` are synced by their own workers.
 
@@ -52,6 +63,8 @@ All worktrees are under `C:\Users\aksha\Desktop\`. On 2026-12-09 the integrator 
 | ai-generals | 5185 | 8785 |
 | grand-campaign | 5186 | 8786 |
 | verifier | 5189 | 8789 |
+| battlefield-3d helpers | 5190–5194 | — |
+| tactics-network load-test servers | — | 8795–8799 |
 
 ## 4. File ownership
 
@@ -83,7 +96,7 @@ Contested-file guidance:
 | RC-F | Live trained AI generals and competitive Arena | ai-generals | queued *(provisional)* |
 | RC-G | Grand Campaign (headless core, then the parchment map UI) | grand-campaign | queued *(provisional)* |
 
-The trailers (cinematic-studio) and the community work are media and docs deliverables, not app RCs. Each RC is a merge commit on `integration/next` that the verifier has accepted. The coordinator confirms the provisional RC scopes.
+The trailers (cinematic-studio) and the community work are media and docs deliverables, not app RCs. Each RC is a merge commit on `integration/next` that the verifier has accepted. The coordinator confirmed (board #21) that RC-D to RC-G are a **provisional ordering**; scope and order may change.
 
 ## 6. Heavy-job protocol
 
@@ -102,6 +115,8 @@ Workers' branches merge into `integration/next` only after verifier acceptance a
 git fetch origin
 git merge --no-ff origin/<feature-branch>   # resolve conflicts per §4
 ```
+
+**CI.** `.github/workflows/web.yml` ("Browser edition") and `field-command.yml` already include `integration/next` and `'feat/ws-*'` in their `push.branches` lists; these triggers were added in `b75ffa7` (M8). Pull requests trigger both workflows by path filter, for any target branch. `field-command.yml` push is path-filtered (`web/**`, `Dockerfile`, `echelon/web_api.py`, the workflow file), so docs-only pushes run only "Browser edition". Verified through the public GitHub Actions API on 2026-12-09: "Browser edition" push runs started for `integration/next` at `eb2b527`, `a5ac458` and `dffec4c`, and completed successfully at `eb2b527` for `feat/ws-a-3d-battlefield`, `feat/ws-b-tactics-network` and `feat/ws-f-imperial-ui`. The `gh` CLI is not installed. No workflow change was needed.
 
 Full suite run in `Echelon-integration` before any push (push only if green):
 
@@ -156,4 +171,5 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | `integration/next` | `eb2b527` | fast-forward to `origin/main` (baseline) |
 | 2026-12-09 | `feat/ws-b-tactics-network`, `feat/ws-c-live-ai`, `feat/ws-d-campaign`, `feat/ws-e-community` | `eb2b527` | fast-forward to baseline, first push |
 | 2026-12-09 | `integration/next` | `a5ac458` | design references and README |
-| 2026-12-09 | `integration/next` | *(this commit)* | `docs/OPERATION_IMPERIAL.md` |
+| 2026-12-09 | `integration/next` | `dffec4c` | `docs/OPERATION_IMPERIAL.md` |
+| 2026-12-09 | `integration/next` | *(this commit)* | helpers and ports, CI trigger verification, RC-D..G marked as provisional ordering |
