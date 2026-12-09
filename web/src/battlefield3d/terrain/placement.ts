@@ -5,6 +5,7 @@
 import type { Point } from "../../gameplay/field";
 import type { Patch } from "../../gameplay/terrain";
 import type { Relief } from "./heightfield";
+import { fieldDistance, inMeadow, meadowWidth } from "./meadow";
 import { mulberry, valueNoise } from "./noise";
 import { ground, insideShrunk, type TerrainPlan } from "./plan";
 
@@ -255,8 +256,10 @@ export function planSurround(plan: TerrainPlan, relief: Relief, foliage: number)
 
   const hedges: Hedge[] = [];
   const trees: TreeInstance[] = [];
-  const tree = (x: number, y: number, species?: Species): void => {
+  const tree = (x: number, y: number, species?: Species, pasture = false): void => {
     if (!outside(x, y, surroundMargin) || trees.length > 2600) return;
+    // The pasture margin stays open grass apart from the odd lone tree.
+    if (!pasture && inMeadow(plan, x, y)) return;
     const s: Species = species ?? (random() < .6 ? "deciduous" : random() < .5 ? "conifer" : "poplar");
     trees.push({ x, y, height: (s === "conifer" ? 2.4 : s === "poplar" ? 2.6 : 2.0) + random() * 1.3, widthScale: .9 + random() * .35,
       rotation: random() * Math.PI * 2, species: s, tint: tint(random, .07), inField: false });
@@ -273,7 +276,9 @@ export function planSurround(plan: TerrainPlan, relief: Relief, foliage: number)
       const x = vertical ? x0 : x0 + mid, y = vertical ? y0 + mid : y0;
       const clear = vertical ? !(x > -surroundMargin + 1 && x < W + surroundMargin - 1 && y + piece / 2 > -surroundMargin + 1 && y - piece / 2 < H + surroundMargin - 1)
         : !(y > -surroundMargin + 1 && y < H + surroundMargin - 1 && x + piece / 2 > -surroundMargin + 1 && x - piece / 2 < W + surroundMargin - 1);
-      if (clear && random() < .82) hedges.push({ x, y, length: piece - 1.2, vertical, height: .5 + random() * .35 });
+      const half = piece / 2;
+      const pasture = [-half, 0, half].some(d => inMeadow(plan, vertical ? x : x + d, vertical ? y + d : y));
+      if (clear && !pasture && random() < .82) hedges.push({ x, y, length: piece - 1.2, vertical, height: .5 + random() * .35 });
       at += piece;
     }
   };
@@ -284,6 +289,19 @@ export function planSurround(plan: TerrainPlan, relief: Relief, foliage: number)
   for (const y of ys.slice(1, -1)) for (let i = 0; i < xs.length - 1; i++) if (random() < .7) {
     addHedge(xs[i], y, xs[i + 1], y);
     if (random() < .3 * density) for (let x = xs[i] + 2; x < xs[i + 1] - 2; x += 3.5 + random() * 3) tree(x, y + (random() - .5) * .6);
+  }
+  // A few lone trees standing in the pasture margin (never near the boundary itself).
+  const perimeter = 2 * (W + H);
+  for (let i = 0, lone = Math.round(perimeter / 45 * density); i < lone; i++) {
+    const along = random() * perimeter;
+    const qx = along < W ? along : along < W + H ? W : along < 2 * W + H ? 2 * W + H - along : 0;
+    const qy = along < W ? 0 : along < W + H ? along - W : along < 2 * W + H ? H : perimeter - along;
+    const nx = qx === 0 ? -1 : qx === W ? 1 : 0, ny = nx ? 0 : qy === 0 ? -1 : 1;
+    const room = meadowWidth(plan, qx, qy) - 1.5;
+    if (room <= surroundMargin + 1) continue;
+    const d = surroundMargin + 1 + random() * (room - surroundMargin - 1);
+    const x = qx + nx * d, y = qy + ny * d;
+    if (fieldDistance(plan, x, y) > surroundMargin) tree(x, y, random() < .8 ? "deciduous" : "poplar", true);
   }
   // Copses and small woods.
   const copses = Math.round(10 + random() * 6);
