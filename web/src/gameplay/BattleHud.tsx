@@ -49,8 +49,8 @@ export function mayRally(unit: Unit, frame: Frame) {
     && !frame.units.some(enemy => enemy.side === "red" && enemy.alive && !enemy.routing && distance(enemy, unit) < 13);
 }
 
-export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
-  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; ruleset: FieldVersion;
+export function RegimentInspection({ unit, frame, size, map, brief, ruleset, simple }: {
+  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; ruleset: FieldVersion; simple?: boolean;
 }) {
   if (!unit) return <div className="regiment-inspection"><strong>Regiment orders</strong><small>Select a formation to inspect it.</small></div>;
   const info = unitReading(unit, frame, size, map, ruleset);
@@ -63,7 +63,7 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
     <small>{unit.side === "red" ? "Enemy observation · " : ""}{info.spec.role}</small>
     <span title="Fit troops can still fight. Morale measures resolve, and ammunition is the supply of shots left.">{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
     {(info.activity || info.reload > 0) && <span>{[info.activity, info.reload > 0 ? `Ready in ${info.reload.toFixed(1)}s` : ""].filter(Boolean).join(" · ")}</span>}
-    {info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
+    {!simple && <>{info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
     {experimental && <span>{experimental.pendingFormation ? `Changing to ${experimental.pendingFormation}` : `${experimental.formation} formation`}
       {approach ? ` · Approaching for ${approach === "bayonet" ? "bayonet" : "cavalry"} charge` : ""}
       {ruleset === version5 && (unit as UnitV5).stance ? ` · ${(unit as UnitV5).stance} order` : ""}
@@ -81,13 +81,13 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset }: {
       <span>{unit.killed} killed &middot; {unit.wounded} wounded</span>
       {unit.side === "blue" && <span>{unit.orders.length} orders{info.order
         ? info.target ? ` · Engage ${info.target}` : " · Move" : ""}</span>}
-    </>}
+    </>}</>}
   </div>;
 }
 
-export function BattleRegiment({ unit, index, active, frame, size, map, onPick, onInspect, ruleset }: {
+export function BattleRegiment({ unit, index, active, frame, size, map, onPick, onInspect, ruleset, simple }: {
   unit: Unit; index: number; active: boolean; frame: Frame; size: Size; map?: MapId;
-  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; ruleset: FieldVersion;
+  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; ruleset: FieldVersion; simple?: boolean;
 }) {
   const info = unitReading(unit, frame, size, map, ruleset);
   return <button className="battle-regiment" disabled={!unit.alive} aria-pressed={active} data-routing={unit.routing || undefined}
@@ -97,14 +97,14 @@ export function BattleRegiment({ unit, index, active, frame, size, map, onPick, 
     <Portrait kind={unit.kind} /><span className="regiment-card-name">{index + 1}. {info.spec.name}</span><small className="regiment-card-count">{unit.routing ? "Routing" : `${unit.alive} fit${info.spec.ammo ? ` · ${unit.ammo} shots` : ""}`}</small>
     <progress className="regiment-fitness" aria-label="Fit personnel" value={info.reading.personnel} max={info.spec.people} />
     <progress className="regiment-morale" aria-label="Morale" value={info.reading.morale} max={info.spec.morale} />
-    {info.charge && <small className="regiment-card-detail" title={info.charge}>{info.charge}</small>}
+    {!simple && <>{info.charge && <small className="regiment-card-detail" title={info.charge}>{info.charge}</small>}
     {(ruleset === version4 || ruleset === version5) && <small className="regiment-card-detail">{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
       `${(unit as UnitV4).formation} formation`}</small>}
     {ruleset === version5 && (unit as UnitV5).chargeApproach && <small className="regiment-card-detail">Preparing {(unit as UnitV5).chargeApproach} charge</small>}
     {ruleset === version5 && (unit as UnitV5).stance && <small className="regiment-card-detail">{(unit as UnitV5).stance} order</small>}
-    {ruleset === version5 && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}
+    {ruleset === version5 && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}</>}
     {info.withdrawing && <small className="regiment-card-detail">Withdrawing</small>}
-    {info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
+    {!simple && info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
     <span className="regiment-card-sr">{info.activity}</span>
   </button>;
 }

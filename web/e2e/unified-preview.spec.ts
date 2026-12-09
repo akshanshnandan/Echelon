@@ -16,6 +16,21 @@ test("unified preview routes V2 play, recruitment and Arena on one origin", asyn
   await page.goto("/field-command.html?v2preview=1&quick=1");
   await page.getByRole("button", { name: "Begin Battle" }).click();
   await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  // Simple Mode is the default: advanced V2 orders wait under More orders.
+  const deck = page.locator(".battle-command-deck");
+  await expect(deck).toHaveAttribute("data-interface-mode", "simple");
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeHidden();
+  await deck.getByText("More orders", { exact: true }).click();
+  await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
+  // Switching to Commander Mode mid-battle keeps the same battle, clock and selection.
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const clock = await page.locator(".field-clock").textContent();
+  await page.getByRole("button", { name: "Commander Mode" }).click();
+  await expect(deck).toHaveAttribute("data-interface-mode", "commander");
+  await expect(page.locator(".field-clock")).toHaveText(clock!);
+  await expect(page.getByRole("button", { name: /1\. Line infantry/ }).first()).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   // V2 rules expose the bayonet command; production Field Command v3 does not.
   await expect(page.getByRole("button", { name: "Bayonet", exact: true })).toBeVisible();
   await page.getByRole("group", { name: "Infantry formation" }).locator("summary").click();

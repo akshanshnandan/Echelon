@@ -19,8 +19,8 @@ const b64 = async path => (await readFile(path)).toString("base64");
 const font = await b64(resolve(web, "public/fonts/cormorant-garamond-700-latin.woff2"));
 const paper = await b64(resolve(web, "public/textures/parchment.png"));
 
-// Each comparison: [title, before capture, after capture].
-// ECHELON_BEFORE_AFTER=m2 selects the design-system checkpoint set.
+// Each comparison: [title, before capture, after capture, optional before/after labels].
+// ECHELON_BEFORE_AFTER=m2 or m3 selects a milestone checkpoint set.
 const SETS = {
   default: {
     pairs: [
@@ -37,6 +37,14 @@ const SETS = {
     ],
     closeTitle: "One material language",
     closeText: "Parchment orders, two typefaces, one header · battle HUD next",
+  },
+  m3: {
+    pairs: [
+      ["Battle orders", "docs/phase40b/interface-modes/battle-simple-desktop.png", "docs/phase40b/interface-modes/battle-commander-desktop.png", "Simple Mode", "Commander Mode"],
+      ["Advanced orders", "docs/phase40b/interface-modes/battle-simple-desktop.png", "docs/phase40b/interface-modes/battle-simple-more-orders-desktop.png", "Simple Mode", "More orders"],
+    ],
+    closeTitle: "Simple or Commander",
+    closeText: "Same battle, same rules · switch any time, even mid-battle",
   },
 };
 const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;
@@ -67,8 +75,8 @@ body { font-family: Display, Georgia, serif; font-weight: 700; color: #ead8ae; f
 function slides() {
   // Open directly on the first real screenshot for a strong first second.
   const list = [];
-  PAIRS.forEach(([title, before, after], index) => {
-    for (const [kind, path, label] of [["before", before, "Before"], ["after", after, "Now"]]) {
+  PAIRS.forEach(([title, before, after, beforeLabel = "Before", afterLabel = "Now"], index) => {
+    for (const [kind, path, label] of [["before", before, beforeLabel], ["after", after, afterLabel]]) {
       list.push({ name: `${index}-${kind}`, seconds: HOLD, src: resolve(root, path),
         html: `<div class="head">Echelon redesign · ${title}</div><img class="shot" src="__SRC__"><div class="tag ${kind}">${label}</div>` });
     }

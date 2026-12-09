@@ -25,7 +25,7 @@
   height: 148px; min-height: 148px; gap: .55rem; padding: .42rem .65rem;
   background: #28221c; border-top: 2px solid var(--command-brass);
 }
-.battle-command-deck > .regiment-inspection { min-height: 0; max-height: 133px; overflow-y: auto; padding: .4rem .5rem; border: 1px solid #6f5b3e; background: #352b20; }
+.battle-command-deck > .regiment-inspection { min-height: 0; max-height: 133px; overflow-y: auto; align-content: start; padding: .4rem .5rem; border: 1px solid #6f5b3e; background: #352b20; }
 .battle-command-deck .regiment-inspection strong { font-size: 1rem; }
 .battle-command-deck .regiment-inspection :is(span,small) { font-size: .69rem; line-height: 1.15; }
 .battle-roster-section { display: grid; grid-template-rows: 40px minmax(0,1fr); min-height: 0; }
@@ -41,7 +41,10 @@
 .battle-roster-section .field-orderbar > button:disabled { opacity: .5; }
 .battle-roster-section .field-orderbar .command-icon { display: inline-block; width: .9rem; height: .9rem; }
 .field-tactics-menu { bottom: calc(100% + .25rem); background: #35291d; border-color: var(--command-brass); }
-.field-tactics-menu button { color: var(--command-paper-light); background: #403124; }
+.battle-roster-section .field-tactics-menu button { min-height: 36px; border: 1px solid #7d6849; background: #403124; color: var(--command-paper-light); box-shadow: inset 0 1px #e7d4ac1f; font: 600 .86rem/1.1 var(--font-body); }
+.battle-roster-section .field-tactics-menu button:not(:disabled):hover { background: #54402c; border-color: var(--command-brass-bright); }
+.battle-roster-section .field-tactics-menu button[aria-pressed=true] { background: var(--command-burgundy); border-color: var(--command-brass-bright); }
+.battle-roster-section .field-tactics-menu button:disabled { opacity: .45; }
 .field-formation-controls { padding: 0; border: 0; }
 .battle-roster-section .field-roster { min-height: 0; justify-content: flex-start; align-items: stretch; gap: .3rem; padding: .1rem 0 .15rem; overflow-x: auto; overflow-y: hidden; scrollbar-color: var(--command-brass) #211d19; }
 .field-roster .battle-regiment { display: grid; grid-template-columns: 1fr; grid-template-rows: 53px 17px 17px 3px 3px 3px; gap: 0; width: 6.5rem; min-width: 6.5rem; height: 101px; min-height: 0; padding: .13rem; border: 1px solid #8c7856; background: #3b3023; color: var(--command-paper-light); box-shadow: inset 0 1px #e7d4ac24; }
@@ -66,6 +69,9 @@
   .field-hud .field-title { flex-basis: 11rem; }
   .battle-roster-section .field-orderbar { overflow-x: auto; overflow-y: hidden; }
   .battle-roster-section .field-orderbar > * { flex: none; }
+  /* The order bar scrolls sideways here, which would clip a dropdown: open order menus as a sheet above the deck. */
+  .battle-roster-section .field-tactics[open] > .field-tactics-menu { position: fixed; left: .5rem; right: .5rem; bottom: calc(148px + .35rem);
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); max-height: 45vh; overflow-y: auto; }
 }
 @media (max-width: 620px) {
   .field-battle .field-hud { display: grid; grid-template-columns: auto auto minmax(0,1fr) auto auto; height: 75px; min-height: 75px; gap: .1rem .25rem; padding: .2rem .35rem; }
@@ -84,4 +90,5 @@
   .field-roster .battle-regiment img { height: 40px; }
   .field-battle .battle-minimap-frame { width: 92px; }
   .field-log-brief { display: none; }
+  .battle-roster-section .field-tactics[open] > .field-tactics-menu { bottom: calc(130px + .35rem); }
 }

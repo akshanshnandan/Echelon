@@ -120,6 +120,17 @@ The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The
 
 > Echelon now speaks one visual language: parchment orders, two typefaces, one header on every page, and a Back button that stays in the game. Battle HUD is next. Real before/after screenshots. playechelon.org
 
+## M3 checkpoint: Simple and Commander modes
+
+- **File:** [echelon-m3-interface-modes.mp4](echelon-m3-interface-modes.mp4). 15.40 s, 1920 × 1080, 30 FPS, H.264 High (yuv420p), AAC LC stereo at 48 kHz.
+- **SHA-256:** `2fc71992a652f2540eabbd010cf1e0a9b8c1d0c3317789e5f357a15dc68fa7ef`
+- **Built by:** `ECHELON_BEFORE_AFTER=m3 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m3-interface-modes.mp4`
+- **Source frames:** `docs/phase40b/interface-modes/`, captured by `web/scripts/capture-phase40b-interface-modes.mjs` from a real V2 quick battle on the dev server. Simple deck, Commander deck, and Simple Mode's "More orders" menu. No mock-ups and no fabricated gameplay.
+
+**X caption (206 characters)**
+
+> Echelon now has Simple and Commander modes. New players get the essential orders; veterans get every formation, tactic and reading. Same battle, same rules. Switch any time, even mid-battle. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

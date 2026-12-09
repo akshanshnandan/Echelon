@@ -61,6 +61,9 @@ Files and licences are in `web/public/fonts/` (`OFL-CormorantGaramond.txt`, `OFL
 | `.historical-tabs` | Tab row of parchment buttons |
 | `.war-dialog` / `.historical-dialog` | Parchment modal on a dark backdrop. Defined only in `headquarters.css` **(tested)**. |
 | `.site-header` + `.site-wordmark` | Main-site header: the ECHELON wordmark (a link to `./` that returns home), then Play, Multiplayer, AI Arena, Replays and Research. The active item carries `aria-current="page"`. Defined only in `headquarters.css` **(tested)**. |
+| `.interface-mode-setting` | Simple / Commander radio choice on paper slips (`InterfaceModeSetting.tsx`). The compact `InterfaceModeToggle` is a pressed-state button for menus. |
+
+**Simple and Commander Mode.** Read the preference with `useInterfaceMode()` from `web/src/interfaceMode.ts`. The mode controls presentation only. Simple Mode moves advanced controls into an accessible menu; it never removes them. Never pass the mode to the simulation, validators, replays or the multiplayer server.
 
 Reduced motion (`prefers-reduced-motion`) removes the lift and press transforms. Forced-colours mode replaces the paper with system colours and keeps the borders.
 

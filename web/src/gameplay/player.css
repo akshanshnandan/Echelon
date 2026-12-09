@@ -60,9 +60,9 @@ html,body { background: var(--command-ink); color: var(--hq-parchment); }
 .field-stage { background: #121823; }
 .field-hud .field-title { min-width: 7rem; }
 .field-hud button,.field-dock button { border-radius: 2px; }
-.field-battle :is(button,select,input:not([type=range])):not(.field-primary) { background-color: #252b36; }
+.field-battle :where(button,select,input:not([type=range])):where(:not(.field-primary)) { background-color: var(--command-raised); }
 .field-battle button:not(:disabled):is(:hover,[aria-pressed=true]) { background-color: #51313a; }
-.field-battle :is(.field-lesson,.field-camera,.field-log,.field-message,.field-mixer) { background-color: #1f2530ef; }
+.field-battle :is(.field-lesson,.field-camera,.field-log,.field-message,.field-mixer) { background-color: #28221cef; }
 .battle-command-deck { display: grid; grid-template-columns: minmax(9.5rem,13.5rem) minmax(0,1fr) minmax(7rem,10rem); align-items: end; gap: .45rem; }
 .battle-roster-section { min-width: 0; }
 .battle-roster-section .field-orderbar { justify-content: center; margin-bottom: .2rem; }

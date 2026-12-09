@@ -19,6 +19,8 @@ import { maps } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
 import { MenuAudio } from "../MenuAudio";
+import { useInterfaceMode } from "../interfaceMode";
+import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import "./field.css";
 import "./player.css";
 import "./battle40b.css";
@@ -92,6 +94,8 @@ export function Game() {
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
+  const [interfaceMode] = useInterfaceMode();
+  const commander = interfaceMode === "commander";
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const [audio] = useState(() => new FieldAudio());
@@ -231,7 +235,7 @@ export function Game() {
   };
   return <main className={custom ? "field-paper recruitment" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
+      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle" /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
       <a href="./?view=privacy">Privacy and analytics</a>
     </nav>
     {custom ? <header className="army-entry army-entry-compact">
@@ -311,7 +315,7 @@ export function Game() {
         }}>{sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
         <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
           {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
-        <details className="recruit-advanced" open={!entry.preview ? true : undefined}><summary>Advanced options</summary><div>
+        <details className="recruit-advanced" open={!entry.preview || commander ? true : undefined}><summary>Advanced options</summary><div>
         {entry.preview && <label>Opponent doctrine <select aria-label="Opponent doctrine" value={setup.doctrine ?? "balanced"}
           onChange={event => setSetup({ ...setup, doctrine: event.target.value as TacticalDoctrine })}>
           {(["aggressive", "balanced", "defensive"] as const).map(item => <option key={item} value={item}>{item}</option>)}
@@ -406,7 +410,7 @@ export function Game() {
               <p>{guide.strength} {guide.weakness}</p>
               <button aria-label={`${replacing ? "Replace with" : "Add"} ${spec.name}, ${spec.role}, ${spec.cost} crowns`}
                 onClick={() => recruit(kind)}>{replacing ? "Replace" : "Add"} &middot; {spec.cost} crowns</button>
-              <details><summary>Regiment statistics</summary>
+              <details open={commander || undefined}><summary>Regiment statistics</summary>
                 <p>{spec.people} personnel &middot; {spec.morale} morale &middot; {spec.range} range &middot; {spec.cooldown}s reload
                   &middot; {spec.ammo ? `${spec.ammo} ammunition` : "Melee"} &middot; {spec.health} toughness &middot; {spec.speed} pace</p>
               </details>
