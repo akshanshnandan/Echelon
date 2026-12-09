@@ -82,6 +82,7 @@
 }
 .field-camera nav .brass-icon-button { width: 100%; height: 34px; font: 700 1.2rem/1 var(--font-display); }
 .field-camera nav .parchment-button-small { min-height: 34px; font-size: .98rem; white-space: nowrap; }
+.field-camera nav .field-graphics { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 
 /* ---------- Battlefield stage and its overlays ---------- */
 .field-stage { position: relative; overflow: hidden; background: #1b1a15; }
