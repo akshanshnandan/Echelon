@@ -27,9 +27,11 @@ const gradeChunk = /* glsl */ `vec3 CustomToneMapping( vec3 color ) {
   float luma = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
   vec3 shadows = vec3( 0.985, 0.99, 1.015 ), highlights = vec3( 1.035, 1.0, 0.94 );
   color *= mix( shadows, highlights, smoothstep( 0.08, 0.75, luma ) );
-  color = mix( vec3( luma ), color, 1.03 );
-  color = clamp( ( color - 0.5 ) * 1.05 + 0.5, 0.0, 1.0 );
-  return color;
+  // Tone mapping output is still linear: saturation is floored at zero and contrast is a power
+  // curve around linear mid-grey, so dark shadows and the small blue of grass are never crushed to black.
+  color = max( mix( vec3( luma ), color, 1.03 ), 0.0 );
+  color = 0.18 * pow( color / 0.18, vec3( 1.05 ) );
+  return clamp( color, 0.0, 1.0 );
 }`;
 let gradeInstalled: boolean | undefined;
 /** Installs the grade once; false when three's chunk lacks the expected CustomToneMapping stub. */
