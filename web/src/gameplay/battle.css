@@ -33,7 +33,7 @@
 }
 .field-battle[data-clean] { grid-template-rows: minmax(0, 1fr); }
 .field-battle[data-clean] :is(.field-hud, .field-dock, .field-stage > aside, .field-notices, .battle-minimap-frame) { display: none; }
-.field-battle a { color: var(--command-brass-bright); }
+.field-battle a:not(.parchment-button) { color: var(--command-brass-bright); }
 
 /* ---------- Top bar ---------- */
 .field-battle .field-hud {

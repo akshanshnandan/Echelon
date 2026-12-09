@@ -1,7 +1,7 @@
 name: Browser edition
 on:
   push:
-    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena, feat/online-multiplayer, integration/v2-unified-review, feat/phase39b-unified-online-preview, feat/phase40b-directed-redesign]
+    branches: [main, feat/web-platform, feat/real-time-warfare, feat/visual-overhaul, feat/command-expansion, feat/ai-research-platform, feat/advanced-ai-arena, feat/online-multiplayer, integration/v2-unified-review, feat/phase39b-unified-online-preview, feat/phase40b-directed-redesign, integration/next, 'feat/ws-*']
   pull_request:
     paths:
       - 'echelon/**'
@@ -113,7 +113,8 @@ jobs:
           cat /tmp/echelon-preview.log
           exit 1
         working-directory: .
-      - run: ECHELON_UNIFIED_PREVIEW_TEST=1 ECHELON_BASE_URL=http://127.0.0.1:8791 npx playwright test e2e/unified-preview.spec.ts
+      # M8 release-candidate journeys run against the staging-shaped unified preview.
+      - run: ECHELON_UNIFIED_PREVIEW_TEST=1 ECHELON_BASE_URL=http://127.0.0.1:8791 npx playwright test e2e/unified-preview.spec.ts e2e/phase40.spec.ts e2e/interface-mode.spec.ts e2e/recruitment.spec.ts e2e/m8-player-journey.spec.ts
 
   container:
     runs-on: ubuntu-latest

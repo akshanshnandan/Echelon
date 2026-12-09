@@ -67,6 +67,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const [menu, setMenu] = useState(false);
   const manual = useRef<HTMLDialogElement>(null);
   const homeConfirm = useRef<HTMLDialogElement>(null);
+  /** Where the leave confirmation goes: the main menu, or back to army selection (the menu's exit button). */
+  const [exitTo, setExitTo] = useState<"home" | "army">("home");
+  const confirmLeave = (target: "home" | "army") => { if (running.current) setRunning(false); setExitTo(target); homeConfirm.current?.showModal(); };
   const briefing = useRef<HTMLDialogElement>(null);
   const briefingTitle = useRef<HTMLHeadingElement>(null);
   const [skipBriefing, setSkipBriefing] = useState(() => localStorage.getItem("field-briefing-dismissed") === "true");
@@ -156,6 +159,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     setMessage(open ? reason ||
       (mode === "advance" ? "Choose where the selected group should advance while keeping its spacing." :
         mode === "defend" ? "Choose a position for the group to defend." :
+        mode === "attack" ? "Choose an enemy formation to attack." :
         mode === "bayonet" ? approachEnabled ? "Choose a marked enemy. Distant targets receive an approach order; the bayonet charge starts in range." :
         "Choose an enemy within 10 field units." : mode === "charge" ?
         "Choose a marked enemy. Cavalry approaches first when distant." : mode === "withdraw" ? "Choose a withdrawal destination." : "") : "");
@@ -543,7 +547,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   return <main className="field-battle" data-clean={presentation.clean || undefined}>
     <header className="field-hud">
       <div className="field-hud-left">
-      <button className="field-home-brand" onClick={() => { if (running.current) setRunning(false); homeConfirm.current?.showModal(); }} aria-label="Echelon home">Echelon</button>
+      <button className="field-home-brand" onClick={() => confirmLeave("home")} aria-label="Echelon home">Echelon</button>
       <button className={`field-menu-button ${paper} parchment-button-secondary`} onClick={() => { if (running.current) setRunning(false); setMenu(!menu); }} aria-expanded={menu}>Menu</button>
       </div>
       <div className="field-hud-centre">
@@ -590,13 +594,18 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     <section className="field-stage">
       <dialog ref={homeConfirm} className="war-dialog field-exit-dialog" aria-labelledby="field-exit-title">
         <h2 id="field-exit-title">Leave the battlefield?</h2>
-        <p>Your current battle will end when you return to the main menu.</p>
-        <div className="field-exit-actions"><button className="parchment-button parchment-button-secondary" onClick={() => homeConfirm.current?.close()}>Stay in battle</button><a className="parchment-button parchment-button-primary" href="./" onClick={() => leaveGuard.current?.allow()}>Return to Echelon</a></div>
+        <p>Your current battle will end when you return to {exitTo === "army" ? "army selection" : "the main menu"}.</p>
+        <div className="field-exit-actions"><button className="parchment-button parchment-button-secondary" onClick={() => homeConfirm.current?.close()}>Stay in battle</button>
+          {exitTo === "army"
+            ? <button className="parchment-button parchment-button-primary" onClick={() => { homeConfirm.current?.close(); onExit(); }}>{exitLabel}</button>
+            : <a className="parchment-button parchment-button-primary" href="./" onClick={() => leaveGuard.current?.allow()}>Return to Echelon</a>}</div>
       </dialog>
       {menu && <aside className="field-menu-panel" aria-label="Battle menu">
-        <button className={paper} onClick={onExit}>{exitLabel}</button><button className={paper} onClick={() => homeConfirm.current?.showModal()}>Main Menu</button>
+        <button className={paper} onClick={() => session && !replay && session.field.frame.phase !== "result" ? confirmLeave("army") : onExit()}>{exitLabel}</button>
+        <button className={paper} onClick={() => confirmLeave("home")}>Main Menu</button>
         <button className={paper} onClick={() => manual.current?.showModal()}>Field Manual</button>
-      <button className={paper} aria-pressed={!sound.muted} onClick={() => audioSettings(sound.volume, !sound.muted)}>{sound.muted ? "Unmute" : "Mute"}</button>
+      {/* The label already states the action; a pressed state on top of a changing label is ambiguous. */}
+      <button className={paper} onClick={() => audioSettings(sound.volume, !sound.muted)}>{sound.muted ? "Unmute" : "Mute"}</button>
       <button className={paper} aria-pressed={sound.music} onClick={() => { audio.enable(); audio.setMusic(!sound.music); setSound({ ...sound, music: audio.music }); }}>Music</button>
       <button className={paper} aria-expanded={mixer} onClick={() => setMixer(!mixer)}>Mix</button>
       <button className={paper} aria-pressed={eventLog} onClick={() => setEventLog(!eventLog)}>Log</button>

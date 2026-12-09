@@ -143,7 +143,7 @@ export function Game() {
       fieldMetric("battle_completed", session.field.setup, { winner: result ?? "draw", duration_seconds: Math.round(session.field.frame.tick / 5) });
       setView("report"); setTimeout(() => audio.play(result === "blue" ? "victory" : result === "red" ? "defeat" : "result"), 100);
     }}
-    exitLabel={view === "replay" && !imported ? "Report" : "Draft"}
+    exitLabel={view === "replay" && !imported ? "Report" : "Change army"}
     onExit={() => { setView(view === "replay" && !imported ? "report" : "draft"); setImported(undefined); }} />;
   if (view === "report" && session) {
     const summary = report(session.field.setup, session.field.frame, session.field.events, session.recording.version);
@@ -303,8 +303,16 @@ export function Game() {
   const smallButton = "parchment-button parchment-button-small";
   return <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
-      <a href="./?view=privacy">Privacy and analytics</a>
+      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a>
+      {/* The same five destinations, in the same order, as the site header on every other page. */}
+      <span className="recruit-site-links">
+        <a href={entry.preview ? "./field-command.html?v2preview=1" : "./field-command.html"} aria-current="page">Play</a>
+        <a href="./multiplayer.html">Multiplayer</a>
+        <a href={entry.preview ? "./experimental/battlefield/?arena=v2" : "./?view=lab&tab=arena"}>AI Arena</a>
+        <a href="./?view=replays">Replays</a>
+        <a href="./?view=lab&tab=overview">Research</a>
+      </span>
+      <MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />
     </nav>
     {custom ? <header className="muster-header">
       <h1>Recruit an army</h1>
@@ -574,6 +582,7 @@ export function Game() {
         }}/></label>{uploadError && <p role="alert">{uploadError}</p>}
       </details>
     </section>
+    <p className="recruit-legal"><a href="./?view=privacy">Privacy and analytics</a></p>
   </main>;
 }
 

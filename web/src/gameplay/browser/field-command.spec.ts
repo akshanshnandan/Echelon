@@ -190,7 +190,7 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
   await page.getByLabel("Open Replay").setInputFiles(replayFile);
   await expect(page.getByLabel("Replay position")).toBeVisible();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.getByRole("button", { name: "Draft" }).click();
+  await page.getByRole("button", { name: "Change army" }).click();
   await page.goto(link);
   await expect(page.getByRole("button", { name: "Deploy Army" })).toBeEnabled();
   await page.getByRole("button", { name: "Deploy Army" }).click();

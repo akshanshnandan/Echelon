@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-09T13:55:10.468Z",
+  "base": "http://127.0.0.1:8791",
+  "machine": "Owner's development laptop, headless Chromium (Playwright); local servers, no network latency",
+  "pages": [
+    {
+      "name": "home",
+      "path": "/",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 178.9,
+      "loadMs": 179.5,
+      "firstContentfulPaintMs": 268,
+      "requests": 12,
+      "transferKB": 830.9
+    },
+    {
+      "name": "home-mobile",
+      "path": "/",
+      "viewport": "390x844",
+      "domContentLoadedMs": 67.2,
+      "loadMs": 103.8,
+      "firstContentfulPaintMs": 120,
+      "requests": 12,
+      "transferKB": 830.9
+    },
+    {
+      "name": "battle-selection",
+      "path": "/field-command.html?v2preview=1",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 122.2,
+      "loadMs": 122.2,
+      "firstContentfulPaintMs": 188,
+      "requests": 21,
+      "transferKB": 965.3
+    },
+    {
+      "name": "quick-battle",
+      "path": "/field-command.html?v2preview=1&quick=1",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 88.3,
+      "loadMs": 88.5,
+      "firstContentfulPaintMs": 300,
+      "requests": 21,
+      "transferKB": 744.7
+    },
+    {
+      "name": "multiplayer",
+      "path": "/multiplayer.html",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 53.5,
+      "loadMs": 62.7,
+      "firstContentfulPaintMs": 120,
+      "requests": 12,
+      "transferKB": 829.5
+    },
+    {
+      "name": "arena",
+      "path": "/experimental/battlefield/?arena=v2",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 246,
+      "loadMs": 246.3,
+      "firstContentfulPaintMs": 128,
+      "requests": 10,
+      "transferKB": 1328.8
+    },
+    {
+      "name": "research",
+      "path": "/?view=lab&tab=overview",
+      "viewport": "1440x900",
+      "domContentLoadedMs": 53.2,
+      "loadMs": 101.3,
+      "firstContentfulPaintMs": 124,
+      "requests": 11,
+      "transferKB": 608.7
+    }
+  ],
+  "battles": [
+    {
+      "size": 4,
+      "secondsObserved": 15,
+      "jsHeapUsedMB": 8.6,
+      "jsHeapTotalMB": 15.3,
+      "domNodes": 755,
+      "longTasks": 1,
+      "longestTaskMs": 79
+    },
+    {
+      "size": 25,
+      "secondsObserved": 15,
+      "jsHeapUsedMB": 16.1,
+      "jsHeapTotalMB": 40.3,
+      "domNodes": 1670,
+      "longTasks": 2,
+      "longestTaskMs": 68
+    }
+  ],
+  "bundles": {
+    "production": {
+      "totalKB": 1046.4,
+      "totalGzipKB": 324.7,
+      "largest": [
+        {
+          "name": "module-nirBTNJt.js",
+          "kB": 355.4,
+          "gzipKB": 121.3
+        },
+        {
+          "name": "api-Dd_sfgLL.js",
+          "kB": 239.8,
+          "gzipKB": 76.4
+        },
+        {
+          "name": "index-CkD8Tsjw.js",
+          "kB": 123,
+          "gzipKB": 33
+        },
+        {
+          "name": "recruitment-BymwenDg.js",
+          "kB": 78.5,
+          "gzipKB": 26.8
+        },
+        {
+          "name": "fieldCommand-DASze8AH.js",
+          "kB": 77.9,
+          "gzipKB": 23.4
+        },
+        {
+          "name": "recruitment-BFz9VYGV.css",
+          "kB": 60.4,
+          "gzipKB": 12.7
+        }
+      ]
+    },
+    "unifiedPreview": {
+      "totalKB": 2103.4,
+      "totalGzipKB": 489.8,
+      "largest": [
+        {
+          "name": "arena-Bl2TV0A2.js",
+          "kB": 1042.6,
+          "gzipKB": 160
+        },
+        {
+          "name": "module-nirBTNJt.js",
+          "kB": 355.4,
+          "gzipKB": 121.3
+        },
+        {
+          "name": "api-DzCQqPz5.js",
+          "kB": 227.1,
+          "gzipKB": 71.4
+        },
+        {
+          "name": "index-DbilvGvd.js",
+          "kB": 123,
+          "gzipKB": 33
+        },
+        {
+          "name": "fieldCommand-DOLTEXL7.js",
+          "kB": 78.1,
+          "gzipKB": 23.5
+        },
+        {
+          "name": "recruitment-BFz9VYGV.css",
+          "kB": 60.4,
+          "gzipKB": 12.7
+        }
+      ]
+    }
+  }
+}

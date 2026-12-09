@@ -28,6 +28,8 @@ import type { Config, Game, Order, OrderKind, Replay } from "./types";
 type View = AppView;
 const orderKinds: OrderKind[] = ["HOLD", "ADVANCE", "ATTACK", "RETREAT"];
 const github = "https://github.com/akshanshnandan/Echelon";
+/** The unified preview plays the V5 ruleset everywhere, so every Play entry must carry ?v2preview=1. */
+const unifiedPreview = import.meta.env.VITE_UNIFIED_PREVIEW === "1";
 
 function brand() {
   return (
@@ -294,9 +296,9 @@ export default function App() {
               event.preventDefault(); setView("home");
             }}>Echelon</a>
         <nav aria-label="Main navigation">
-          <a href="./field-command.html">Play</a>
+          <a href={unifiedPreview ? "./field-command.html?v2preview=1" : "./field-command.html"}>Play</a>
           <a href="./multiplayer.html">Multiplayer</a>
-          {import.meta.env.VITE_UNIFIED_PREVIEW === "1" ? <a href="./experimental/battlefield/?arena=v2">AI Arena</a> :
+          {unifiedPreview ? <a href="./experimental/battlefield/?arena=v2">AI Arena</a> :
             <button className={view === "lab" && labStart === "arena" ? "nav-active" : ""}
               aria-current={view === "lab" && labStart === "arena" ? "page" : undefined}
               onClick={() => openLab("arena")}>AI Arena</button>}
@@ -520,7 +522,7 @@ export default function App() {
           </div>
           <div className="replay-toolbar">
             <button className="parchment-button parchment-button-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
-            <a className="parchment-button parchment-button-secondary" href="./field-command.html#replay-upload">Open Field Command replay</a>
+            <a className="parchment-button parchment-button-secondary" href={unifiedPreview ? "./field-command.html?v2preview=1#replay-upload" : "./field-command.html#replay-upload"}>Open Field Command replay</a>
             <details className="replay-samples"><summary className="parchment-button parchment-button-secondary">Watch a sample battle</summary><div onClick={event => {
               if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
             }}>

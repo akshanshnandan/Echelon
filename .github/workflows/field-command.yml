@@ -3,7 +3,7 @@ name: Field Command
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/field-command-integration, integration/v2-unified-review, feat/phase40b-directed-redesign]
+    branches: [main, feat/field-command-integration, integration/v2-unified-review, feat/phase40b-directed-redesign, integration/next, 'feat/ws-*']
     paths: ['web/**', 'Dockerfile', 'echelon/web_api.py', '.github/workflows/field-command.yml']
   pull_request:
     paths: ['web/**', 'Dockerfile', 'echelon/web_api.py', '.github/workflows/field-command.yml']

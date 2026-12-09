@@ -13,7 +13,7 @@
 .war-menu nav .war-menu-primary-actions :is(a,button) { width: 100%; min-height: 53px; font-size: 1.52rem; }
 .war-menu nav .war-menu-primary-actions .war-menu-primary { min-height: 64px; font-size: 1.8rem; }
 .war-menu-secondary-actions { display: flex; flex-wrap: wrap; gap: .1rem .6rem; padding-top: .8rem; border-top: 1px solid #bb9e694d; }
-.war-menu nav .war-menu-secondary-actions :is(a,button) { min-height: 37px; padding: .2rem .32rem; border: 0; background: transparent; color: #dac9a6; font: 600 .78rem/1.2 var(--font-body); text-decoration: none; box-shadow: none; cursor: pointer; }
+.war-menu nav .war-menu-secondary-actions :is(a,button) { display: inline-flex; align-items: center; min-height: 37px; padding: .2rem .32rem; border: 0; background: transparent; color: #dac9a6; font: 600 .78rem/1.2 var(--font-body); text-decoration: none; box-shadow: none; cursor: pointer; }
 .war-menu nav .war-menu-secondary-actions :is(a,button):hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
 .war-menu-footer { justify-content: center; }
 .war-menu-footer > :is(span,.hq-audio,button:first-of-type) { display: none; }

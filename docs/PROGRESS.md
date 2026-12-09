@@ -17,9 +17,9 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | M4 | Recruitment and deployment | Done | `b869de7` |
 | M5 | Battle HUD and after-action report | Done | `54c89de` |
 | M6 | Battlefield graphics, soldiers, benchmark | Done | `71aa55e` |
-| M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | Done | see Git log |
-| M8 | Player-first usability review | Planned | |
-| M9–M15 | Multiplayer reliability, tactical depth, live AI, campaign, release | Planned | |
+| M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | Done | `80a4717` |
+| M8 | Player-first usability review, release candidate `v0.11.0-rc.1` | Done | tag `v0.11.0-rc.1` (see Git log) |
+| M9–M15 | Multiplayer reliability, tactical depth, live AI, campaign, release | Awaiting owner approval (see [PARALLEL_DEVELOPMENT.md](PARALLEL_DEVELOPMENT.md)) | |
 
 ## M0 · AI Overview recovery and test stability
 
@@ -228,3 +228,51 @@ The pre-M7 screens are kept in each folder's `before-m7/`.
 - On phones the multiplayer order bar scrolls sideways, as in single-player.
 - Multiplayer still polls the server (M9).
 - The Arena's "Experimental learning results" panel still shows the original PPO pilot data. This is accurate but dated.
+
+## M8 · Player-first usability review and release candidate
+
+Full report: [phase40b/m8/README.md](phase40b/m8/README.md).
+
+**Done**
+- **All fifteen Part 13 journeys are automated** in `web/e2e/m8-player-journey.spec.ts` and run on the unified preview, which is the build staging uses:
+  - Quick Battle from home → move → attack → finish → after-action report → replay → home;
+  - custom army and both interface modes;
+  - a two-browser multiplayer room fought to a result, with the verified replay downloaded;
+  - an Arena match, AI Overview, the model registry and the Research Lab;
+  - sample replays, and the wordmark from every section.
+- **Viewport sweep.** One test per viewport (1920 × 1080, 1440 × 900, 1280 × 720, 390 × 844, 844 × 390) fails on horizontal overflow or page errors.
+- **Visual review.** 90 captures (18 surfaces × 5 viewports) with automated layout findings, all inspected. No overflow, no clipped text, and only the two design-system fonts.
+- **Fixes:**
+  - The leave dialog's "Return to Echelon" label was illegible.
+  - A live battle ended without confirmation from Main Menu → "Draft"; it now asks, and "Draft" is renamed "Change army".
+  - Attack mode now shows a target prompt.
+  - The battle selection header and the Arena masthead now carry the shared site navigation; the Arena's "Build" link is gone and privacy moved to the page foot.
+  - Unified-preview Play and replay links keep `v2preview=1`.
+  - The contradictory `aria-pressed` was removed from Mute.
+  - The home GitHub link is aligned.
+  - `ROUTES.md` is updated.
+- **Performance.** New `web/scripts/benchmark-m8.mjs` measures page load, battle heap, long tasks and bundles. The battlefield benchmark was re-run.
+- **CI.** The unified-preview step also runs the M8 journeys and the recruitment spec. Workflows also trigger on `integration/next` and `feat/ws-*` for the parallel workstreams.
+- **Handover.** [PARALLEL_DEVELOPMENT.md](PARALLEL_DEVELOPMENT.md) defines five workstreams (A 3D battlefield, B tactics and networking, C live AI and Arena, D Grand Campaign, E Early Access, community and vision trailer), with file ownership, shared interfaces and integration order. It also has an owner checklist for getting the RC to players.
+- **No rule, protocol, engine, recording or research-data change.**
+
+**Verification**
+- `build`, `build:unified-preview` and `build:online` succeeded. Vitest 189/189. pytest 194 passed, 1 skipped.
+- Production e2e: 35 passed, 25 skipped (unified-only or opt-in, including the 11 M8 tests).
+- Unified preview e2e (unified-preview, phase40, interface-mode, recruitment, m8-player-journey): 31/31.
+- Legacy Field Command config: 16/16.
+- Page first contentful paint 120–300 ms on local servers.
+- Battle heap: 8.6 MB for 4v4, 16.1 MB for 25v25.
+- Battlefield paint p95: 1.0–3.2 ms. Headless fps was 42–57 on a loaded dev server against 60 in Field Command's own frame probes; see the report.
+
+**Known limitations**
+- The phone order bar scrolls sideways.
+- In Commander mode the inspection panel scrolls at 1280 × 720.
+- At 1920 × 1080 the multiplayer "Start match" button sits below the fold.
+- Multiplayer polls every 200 ms; rooms live in memory on one instance.
+- The Arena chunk is about 1 MB.
+- The battle selection disclosures are not parchment buttons.
+- The home background has a faint seam at 1920 px.
+- Usability targets are unproven by human testing.
+
+**Staging:** ready, pending owner approval. Follow "Getting the RC to players" in [PARALLEL_DEVELOPMENT.md](PARALLEL_DEVELOPMENT.md) and [phase39b/README.md](phase39b/README.md). Work stops here before M9.
