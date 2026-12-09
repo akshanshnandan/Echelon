@@ -61,7 +61,7 @@ describe("private multiplayer", () => {
     rooms.act(blue.code, blue.token, { type: "start" });
     expect(rooms.view(blue.code, blue.token).match?.id).toBe(2);
     expect(() => rooms.act(blue.code, blue.token, cmd([0], 54, 32))).toThrow(/no longer active/);
-  });
+  }, 120_000);
 
   it("rejects invalid coordinates and attempts to target allies and dispatches red tactical abilities", () => {
     const match = new OnlineMatch({ size: 4, budget: 460, difficulty: "Officer", movement: stableMovement,

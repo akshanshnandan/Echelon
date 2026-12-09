@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: { rollupOptions: { input: { index: "index.html", fieldCommand: "field-command.html", multiplayer: "multiplayer.html",
     ...(mode === "unified-preview" ? { arena: "experimental/battlefield/index.html" } : {}) } } },
-  server: { proxy: { "/api/multiplayer": { target: "http://127.0.0.1:8790", changeOrigin: false },
+  server: { proxy: { "/api/multiplayer": { target: "http://127.0.0.1:8790", changeOrigin: false, ws: true },
     "/api": "http://127.0.0.1:8000" } },
   test: {
     environment: "jsdom",

@@ -1,0 +1,1186 @@
+{
+  "ruleset": "field-command-v5-experimental + stable-v1 movement (production online ruleset)",
+  "directionalFire": [
+    {
+      "sector": "front",
+      "ticks": 75,
+      "targetLosses": 24,
+      "targetMorale": 78.4,
+      "shooterLosses": 24,
+      "targetFirstReplyTick": 1,
+      "targetSectorAtEnd": "front",
+      "ground": "road"
+    },
+    {
+      "sector": "flank",
+      "ticks": 75,
+      "targetLosses": 25,
+      "targetMorale": 75.75,
+      "shooterLosses": 15,
+      "targetFirstReplyTick": 8,
+      "targetSectorAtEnd": "front",
+      "ground": "road"
+    },
+    {
+      "sector": "rear",
+      "ticks": 75,
+      "targetLosses": 28,
+      "targetMorale": 71.8,
+      "shooterLosses": 15,
+      "targetFirstReplyTick": 18,
+      "targetSectorAtEnd": "front",
+      "ground": "road"
+    }
+  ],
+  "pinnedAttack": [
+    {
+      "sector": "front",
+      "targetLosses": 91,
+      "targetMorale": 16.85,
+      "routeTick": 176,
+      "routeSeconds": 35.2,
+      "attackerLosses": 36
+    },
+    {
+      "sector": "flank",
+      "targetLosses": 82,
+      "targetMorale": 16.7,
+      "routeTick": 141,
+      "routeSeconds": 28.2,
+      "attackerLosses": 31
+    },
+    {
+      "sector": "rear",
+      "targetLosses": 79,
+      "targetMorale": 16.65,
+      "routeTick": 106,
+      "routeSeconds": 21.2,
+      "attackerLosses": 26
+    }
+  ],
+  "cavalryCharge": [
+    {
+      "formation": "line",
+      "sector": "front",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 41,
+      "infantryMorale": 62.35,
+      "infantryRouted": false,
+      "cavalryLosses": 10,
+      "cavalryMorale": 98.25,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "line",
+      "sector": "flank",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 41,
+      "infantryMorale": 62.35,
+      "infantryRouted": false,
+      "cavalryLosses": 9,
+      "cavalryMorale": 99.23,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "line",
+      "sector": "rear",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 51,
+      "infantryMorale": 51.85,
+      "infantryRouted": false,
+      "cavalryLosses": 8,
+      "cavalryMorale": 100.2,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "column",
+      "sector": "front",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 46,
+      "infantryMorale": 59.1,
+      "infantryRouted": false,
+      "cavalryLosses": 8,
+      "cavalryMorale": 100.2,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "square",
+      "sector": "front",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 21,
+      "infantryMorale": 75.35,
+      "infantryRouted": false,
+      "cavalryLosses": 6,
+      "cavalryMorale": 102.15,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "square",
+      "sector": "rear",
+      "ordered": true,
+      "accepted": true,
+      "infantryLosses": 21,
+      "infantryMorale": 75.35,
+      "infantryRouted": false,
+      "cavalryLosses": 6,
+      "cavalryMorale": 102.15,
+      "cavalryEnergy": 91.22,
+      "hit": true
+    },
+    {
+      "formation": "line",
+      "sector": "front",
+      "ordered": false,
+      "accepted": true,
+      "infantryLosses": 32,
+      "infantryMorale": 75.2,
+      "infantryRouted": false,
+      "cavalryLosses": 12,
+      "cavalryMorale": 96.3,
+      "cavalryEnergy": 100,
+      "hit": false
+    }
+  ],
+  "firepower": [
+    {
+      "kind": "line",
+      "special": null,
+      "gap": 10,
+      "targetFormation": "line",
+      "shotsPerMinute": 9,
+      "lossesPerMinute": 72,
+      "targetMorale": 35.2,
+      "ammoLeft": 10,
+      "routed": false
+    },
+    {
+      "kind": "elite",
+      "special": null,
+      "gap": 10,
+      "targetFormation": "line",
+      "shotsPerMinute": 9,
+      "lossesPerMinute": 99,
+      "targetMorale": 17.65,
+      "ammoLeft": 8,
+      "routed": true
+    },
+    {
+      "kind": "archer",
+      "special": null,
+      "gap": 15,
+      "targetFormation": "line",
+      "shotsPerMinute": 10,
+      "lossesPerMinute": 70,
+      "targetMorale": 34.5,
+      "ammoLeft": 13,
+      "routed": false
+    },
+    {
+      "kind": "archer",
+      "special": "rifles",
+      "gap": 15,
+      "targetFormation": "line",
+      "shotsPerMinute": 10,
+      "lossesPerMinute": 80,
+      "targetMorale": 28,
+      "ammoLeft": 9,
+      "routed": false
+    },
+    {
+      "kind": "field",
+      "special": null,
+      "gap": 20,
+      "targetFormation": "line",
+      "shotsPerMinute": 5,
+      "lossesPerMinute": 105,
+      "targetMorale": 21.75,
+      "ammoLeft": 6,
+      "routed": true
+    },
+    {
+      "kind": "field",
+      "special": null,
+      "gap": 20,
+      "targetFormation": "column",
+      "shotsPerMinute": 5,
+      "lossesPerMinute": 120,
+      "targetMorale": 12,
+      "ammoLeft": 6,
+      "routed": false
+    },
+    {
+      "kind": "field",
+      "special": null,
+      "gap": 20,
+      "targetFormation": "square",
+      "shotsPerMinute": 5,
+      "lossesPerMinute": 120,
+      "targetMorale": 12,
+      "ammoLeft": 6,
+      "routed": false
+    },
+    {
+      "kind": "siege",
+      "special": null,
+      "gap": 25,
+      "targetFormation": "line",
+      "shotsPerMinute": 4,
+      "lossesPerMinute": 104,
+      "targetMorale": 24.4,
+      "ammoLeft": 5,
+      "routed": false
+    }
+  ],
+  "fatigue": [
+    {
+      "energy": 100,
+      "decidedAtTick": 421,
+      "winner": null,
+      "blueLosses": 77,
+      "redLosses": 77,
+      "marchDistance10s": 17.47
+    },
+    {
+      "energy": 70,
+      "decidedAtTick": 421,
+      "winner": "red",
+      "blueLosses": 79,
+      "redLosses": 74,
+      "marchDistance10s": 15.98
+    },
+    {
+      "energy": 40,
+      "decidedAtTick": 421,
+      "winner": "red",
+      "blueLosses": 80,
+      "redLosses": 72,
+      "marchDistance10s": 14.5
+    },
+    {
+      "energy": 10,
+      "decidedAtTick": 421,
+      "winner": "red",
+      "blueLosses": 81,
+      "redLosses": 70,
+      "marchDistance10s": 13.01
+    }
+  ],
+  "effectiveRange": [
+    {
+      "special": null,
+      "maximumFiringGap": 17
+    },
+    {
+      "special": "rifles",
+      "maximumFiringGap": 17
+    }
+  ],
+  "routRecovery": {
+    "ticks": 600,
+    "routingAfterTicks": true,
+    "position": {
+      "x": 2,
+      "y": 20
+    },
+    "moraleBeforeManualRally": 25,
+    "manualRallyAccepted": true,
+    "moraleAfterRally": 45,
+    "secondRallyPossible": false
+  },
+  "selectAll": [
+    {
+      "preset": "Vanguard",
+      "army": [
+        "line",
+        "pike",
+        "archer",
+        "heavy",
+        "elite",
+        "light",
+        "line",
+        "field"
+      ],
+      "results": [
+        {
+          "name": "square",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "column",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "bayonet",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "charge",
+          "selectAllAccepted": false,
+          "individuallyEligible": 2,
+          "selected": 8
+        },
+        {
+          "name": "skirmish",
+          "selectAllAccepted": false,
+          "individuallyEligible": 1,
+          "selected": 8
+        },
+        {
+          "name": "entrench",
+          "selectAllAccepted": false,
+          "individuallyEligible": 5,
+          "selected": 8
+        },
+        {
+          "name": "rally",
+          "selectAllAccepted": false,
+          "individuallyEligible": 0,
+          "selected": 8
+        }
+      ]
+    },
+    {
+      "preset": "Bulwark",
+      "army": [
+        "pike",
+        "line",
+        "elite",
+        "field",
+        "archer",
+        "pike",
+        "line",
+        "light"
+      ],
+      "results": [
+        {
+          "name": "square",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "column",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "bayonet",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "charge",
+          "selectAllAccepted": false,
+          "individuallyEligible": 1,
+          "selected": 8
+        },
+        {
+          "name": "skirmish",
+          "selectAllAccepted": false,
+          "individuallyEligible": 1,
+          "selected": 8
+        },
+        {
+          "name": "entrench",
+          "selectAllAccepted": false,
+          "individuallyEligible": 6,
+          "selected": 8
+        },
+        {
+          "name": "rally",
+          "selectAllAccepted": false,
+          "individuallyEligible": 0,
+          "selected": 8
+        }
+      ]
+    },
+    {
+      "preset": "Outriders",
+      "army": [
+        "light",
+        "line",
+        "pike",
+        "heavy",
+        "archer",
+        "light",
+        "line",
+        "field"
+      ],
+      "results": [
+        {
+          "name": "square",
+          "selectAllAccepted": false,
+          "individuallyEligible": 2,
+          "selected": 8
+        },
+        {
+          "name": "column",
+          "selectAllAccepted": false,
+          "individuallyEligible": 2,
+          "selected": 8
+        },
+        {
+          "name": "bayonet",
+          "selectAllAccepted": false,
+          "individuallyEligible": 2,
+          "selected": 8
+        },
+        {
+          "name": "charge",
+          "selectAllAccepted": false,
+          "individuallyEligible": 3,
+          "selected": 8
+        },
+        {
+          "name": "skirmish",
+          "selectAllAccepted": false,
+          "individuallyEligible": 1,
+          "selected": 8
+        },
+        {
+          "name": "entrench",
+          "selectAllAccepted": false,
+          "individuallyEligible": 4,
+          "selected": 8
+        },
+        {
+          "name": "rally",
+          "selectAllAccepted": false,
+          "individuallyEligible": 0,
+          "selected": 8
+        }
+      ]
+    }
+  ],
+  "groupPace": {
+    "cavalryAloneSeconds": 16.4,
+    "cavalryWithInfantrySeconds": 33
+  },
+  "commanderBatch": {
+    "battles": 21,
+    "reasons": {
+      "Time limit": 8,
+      "Crossroads secured": 6,
+      "Army broken": 7
+    },
+    "draws": 0,
+    "meanSeconds": 185.9,
+    "routesPerBattle": 13.1,
+    "ralliesTotal": 0,
+    "routedUnitsLeftRouting": 275,
+    "chargesPerBattle": 5.29,
+    "chargeHitRate": 0.6,
+    "bayonetsTotal": 95,
+    "formationChangesTotal": 398,
+    "rangedOutOfAmmoShare": 0.14,
+    "lossShareBySector": {
+      "front": 0.86,
+      "flank": 0.11,
+      "rear": 0.03
+    },
+    "lossShareByAttacker": {
+      "infantry": 0.32,
+      "ranged": 0.16,
+      "cavalry": 0.16,
+      "artillery": 0.36
+    },
+    "unitShareByAttacker": {
+      "infantry": 0.51,
+      "ranged": 0.13,
+      "cavalry": 0.25,
+      "artillery": 0.11
+    },
+    "detail": [
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 101,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 13,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 4,
+        "chargeHits": 4,
+        "chargeFailed": 4,
+        "bayonets": 7,
+        "formationChanges": 20,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 997,
+          "flank": 25,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 308,
+          "ranged": 168,
+          "cavalry": 161,
+          "artillery": 385
+        },
+        "routedNeverRallied": 13
+      },
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Bulwark",
+        "mode": "classic",
+        "seed": 102,
+        "winner": "blue",
+        "reason": "Crossroads secured",
+        "seconds": 205,
+        "routes": 10,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 5,
+        "chargeHits": 4,
+        "chargeFailed": 6,
+        "bayonets": 5,
+        "formationChanges": 15,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 733,
+          "flank": 138,
+          "rear": 21
+        },
+        "lossesByAttacker": {
+          "infantry": 265,
+          "ranged": 130,
+          "cavalry": 107,
+          "artillery": 390
+        },
+        "routedNeverRallied": 10
+      },
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Outriders",
+        "mode": "classic",
+        "seed": 103,
+        "winner": "blue",
+        "reason": "Crossroads secured",
+        "seconds": 207,
+        "routes": 12,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 4,
+        "chargeHits": 2,
+        "chargeFailed": 5,
+        "bayonets": 3,
+        "formationChanges": 20,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 875,
+          "flank": 18,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 240,
+          "ranged": 117,
+          "cavalry": 195,
+          "artillery": 341
+        },
+        "routedNeverRallied": 12
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 104,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 11,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 5,
+        "chargeHits": 4,
+        "chargeFailed": 6,
+        "bayonets": 7,
+        "formationChanges": 16,
+        "rangedOutOfAmmo": 3,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 897,
+          "flank": 83,
+          "rear": 16
+        },
+        "lossesByAttacker": {
+          "infantry": 334,
+          "ranged": 120,
+          "cavalry": 120,
+          "artillery": 422
+        },
+        "routedNeverRallied": 11
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Bulwark",
+        "mode": "classic",
+        "seed": 105,
+        "winner": "red",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 11,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 2,
+        "chargeHits": 2,
+        "chargeFailed": 8,
+        "bayonets": 8,
+        "formationChanges": 12,
+        "rangedOutOfAmmo": 2,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 956,
+          "flank": 48,
+          "rear": 12
+        },
+        "lossesByAttacker": {
+          "infantry": 321,
+          "ranged": 185,
+          "cavalry": 86,
+          "artillery": 424
+        },
+        "routedNeverRallied": 11
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Outriders",
+        "mode": "classic",
+        "seed": 106,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 11,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 5,
+        "chargeHits": 2,
+        "chargeFailed": 6,
+        "bayonets": 4,
+        "formationChanges": 14,
+        "rangedOutOfAmmo": 4,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 700,
+          "flank": 202,
+          "rear": 10
+        },
+        "lossesByAttacker": {
+          "infantry": 182,
+          "ranged": 206,
+          "cavalry": 84,
+          "artillery": 440
+        },
+        "routedNeverRallied": 11
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 107,
+        "winner": "red",
+        "reason": "Crossroads secured",
+        "seconds": 202,
+        "routes": 10,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 2,
+        "chargeHits": 2,
+        "chargeFailed": 6,
+        "bayonets": 7,
+        "formationChanges": 20,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 885,
+          "flank": 31,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 270,
+          "ranged": 132,
+          "cavalry": 150,
+          "artillery": 364
+        },
+        "routedNeverRallied": 10
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Bulwark",
+        "mode": "classic",
+        "seed": 108,
+        "winner": "blue",
+        "reason": "Crossroads secured",
+        "seconds": 199.2,
+        "routes": 12,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 6,
+        "chargeHits": 5,
+        "chargeFailed": 4,
+        "bayonets": 4,
+        "formationChanges": 17,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 744,
+          "flank": 132,
+          "rear": 49
+        },
+        "lossesByAttacker": {
+          "infantry": 267,
+          "ranged": 122,
+          "cavalry": 181,
+          "artillery": 355
+        },
+        "routedNeverRallied": 12
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Outriders",
+        "mode": "classic",
+        "seed": 109,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 14,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 7,
+        "chargeHits": 5,
+        "chargeFailed": 3,
+        "bayonets": 3,
+        "formationChanges": 15,
+        "rangedOutOfAmmo": 0,
+        "rangedUnits": 8,
+        "lossesBySector": {
+          "front": 971,
+          "flank": 6,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 188,
+          "ranged": 112,
+          "cavalry": 308,
+          "artillery": 369
+        },
+        "routedNeverRallied": 14
+      },
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Vanguard",
+        "mode": "elimination",
+        "seed": 110,
+        "winner": "red",
+        "reason": "Army broken",
+        "seconds": 137,
+        "routes": 14,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 2,
+        "chargeHits": 2,
+        "chargeFailed": 4,
+        "bayonets": 4,
+        "formationChanges": 16,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 1018,
+          "flank": 60,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 355,
+          "ranged": 185,
+          "cavalry": 138,
+          "artillery": 400
+        },
+        "routedNeverRallied": 14
+      },
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Bulwark",
+        "mode": "elimination",
+        "seed": 111,
+        "winner": "blue",
+        "reason": "Army broken",
+        "seconds": 98,
+        "routes": 8,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 3,
+        "chargeHits": 2,
+        "chargeFailed": 4,
+        "bayonets": 2,
+        "formationChanges": 14,
+        "rangedOutOfAmmo": 0,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 592,
+          "flank": 159,
+          "rear": 72
+        },
+        "lossesByAttacker": {
+          "infantry": 339,
+          "ranged": 78,
+          "cavalry": 155,
+          "artillery": 251
+        },
+        "routedNeverRallied": 8
+      },
+      {
+        "size": 8,
+        "blue": "Vanguard",
+        "red": "Outriders",
+        "mode": "elimination",
+        "seed": 112,
+        "winner": "red",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 14,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 6,
+        "chargeHits": 3,
+        "chargeFailed": 3,
+        "bayonets": 0,
+        "formationChanges": 16,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 871,
+          "flank": 84,
+          "rear": 80
+        },
+        "lossesByAttacker": {
+          "infantry": 300,
+          "ranged": 136,
+          "cavalry": 190,
+          "artillery": 409
+        },
+        "routedNeverRallied": 14
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Vanguard",
+        "mode": "elimination",
+        "seed": 113,
+        "winner": "red",
+        "reason": "Army broken",
+        "seconds": 99.4,
+        "routes": 9,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 3,
+        "chargeHits": 2,
+        "chargeFailed": 3,
+        "bayonets": 2,
+        "formationChanges": 16,
+        "rangedOutOfAmmo": 0,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 711,
+          "flank": 155,
+          "rear": 10
+        },
+        "lossesByAttacker": {
+          "infantry": 375,
+          "ranged": 111,
+          "cavalry": 137,
+          "artillery": 253
+        },
+        "routedNeverRallied": 9
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Bulwark",
+        "mode": "elimination",
+        "seed": 114,
+        "winner": "blue",
+        "reason": "Army broken",
+        "seconds": 172,
+        "routes": 12,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 2,
+        "chargeHits": 2,
+        "chargeFailed": 0,
+        "bayonets": 0,
+        "formationChanges": 20,
+        "rangedOutOfAmmo": 2,
+        "rangedUnits": 10,
+        "lossesBySector": {
+          "front": 871,
+          "flank": 118,
+          "rear": 41
+        },
+        "lossesByAttacker": {
+          "infantry": 424,
+          "ranged": 165,
+          "cavalry": 95,
+          "artillery": 346
+        },
+        "routedNeverRallied": 12
+      },
+      {
+        "size": 8,
+        "blue": "Bulwark",
+        "red": "Outriders",
+        "mode": "elimination",
+        "seed": 115,
+        "winner": "red",
+        "reason": "Army broken",
+        "seconds": 113,
+        "routes": 10,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 1,
+        "chargeHits": 0,
+        "chargeFailed": 3,
+        "bayonets": 1,
+        "formationChanges": 14,
+        "rangedOutOfAmmo": 0,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 638,
+          "flank": 283,
+          "rear": 49
+        },
+        "lossesByAttacker": {
+          "infantry": 347,
+          "ranged": 113,
+          "cavalry": 156,
+          "artillery": 354
+        },
+        "routedNeverRallied": 10
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Vanguard",
+        "mode": "elimination",
+        "seed": 116,
+        "winner": "blue",
+        "reason": "Army broken",
+        "seconds": 154.2,
+        "routes": 14,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 6,
+        "chargeHits": 3,
+        "chargeFailed": 5,
+        "bayonets": 4,
+        "formationChanges": 14,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 864,
+          "flank": 122,
+          "rear": 52
+        },
+        "lossesByAttacker": {
+          "infantry": 327,
+          "ranged": 153,
+          "cavalry": 150,
+          "artillery": 408
+        },
+        "routedNeverRallied": 14
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Bulwark",
+        "mode": "elimination",
+        "seed": 117,
+        "winner": "blue",
+        "reason": "Army broken",
+        "seconds": 109.2,
+        "routes": 12,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 4,
+        "chargeHits": 3,
+        "chargeFailed": 1,
+        "bayonets": 1,
+        "formationChanges": 14,
+        "rangedOutOfAmmo": 0,
+        "rangedUnits": 9,
+        "lossesBySector": {
+          "front": 762,
+          "flank": 133,
+          "rear": 9
+        },
+        "lossesByAttacker": {
+          "infantry": 323,
+          "ranged": 117,
+          "cavalry": 146,
+          "artillery": 318
+        },
+        "routedNeverRallied": 12
+      },
+      {
+        "size": 8,
+        "blue": "Outriders",
+        "red": "Outriders",
+        "mode": "elimination",
+        "seed": 118,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 210,
+        "routes": 14,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 8,
+        "chargeHits": 4,
+        "chargeFailed": 5,
+        "bayonets": 2,
+        "formationChanges": 15,
+        "rangedOutOfAmmo": 1,
+        "rangedUnits": 8,
+        "lossesBySector": {
+          "front": 968,
+          "flank": 67,
+          "rear": 0
+        },
+        "lossesByAttacker": {
+          "infantry": 241,
+          "ranged": 140,
+          "cavalry": 264,
+          "artillery": 390
+        },
+        "routedNeverRallied": 14
+      },
+      {
+        "size": 15,
+        "blue": "Vanguard",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 119,
+        "winner": "blue",
+        "reason": "Time limit",
+        "seconds": 255,
+        "routes": 21,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 10,
+        "chargeHits": 5,
+        "chargeFailed": 14,
+        "bayonets": 10,
+        "formationChanges": 42,
+        "rangedOutOfAmmo": 2,
+        "rangedUnits": 18,
+        "lossesBySector": {
+          "front": 1408,
+          "flank": 204,
+          "rear": 35
+        },
+        "lossesByAttacker": {
+          "infantry": 585,
+          "ranged": 316,
+          "cavalry": 322,
+          "artillery": 424
+        },
+        "routedNeverRallied": 21
+      },
+      {
+        "size": 15,
+        "blue": "Bulwark",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 120,
+        "winner": "red",
+        "reason": "Crossroads secured",
+        "seconds": 247.8,
+        "routes": 21,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 9,
+        "chargeHits": 3,
+        "chargeFailed": 16,
+        "bayonets": 13,
+        "formationChanges": 35,
+        "rangedOutOfAmmo": 4,
+        "rangedUnits": 19,
+        "lossesBySector": {
+          "front": 1464,
+          "flank": 143,
+          "rear": 145
+        },
+        "lossesByAttacker": {
+          "infantry": 692,
+          "ranged": 292,
+          "cavalry": 180,
+          "artillery": 588
+        },
+        "routedNeverRallied": 21
+      },
+      {
+        "size": 15,
+        "blue": "Outriders",
+        "red": "Vanguard",
+        "mode": "classic",
+        "seed": 121,
+        "winner": "blue",
+        "reason": "Crossroads secured",
+        "seconds": 234.2,
+        "routes": 22,
+        "rallies": 0,
+        "reRoutes": 0,
+        "charges": 17,
+        "chargeHits": 8,
+        "chargeFailed": 15,
+        "bayonets": 8,
+        "formationChanges": 33,
+        "rangedOutOfAmmo": 4,
+        "rangedUnits": 16,
+        "lossesBySector": {
+          "front": 1254,
+          "flank": 297,
+          "rear": 77
+        },
+        "lossesByAttacker": {
+          "infantry": 496,
+          "ranged": 369,
+          "cavalry": 365,
+          "artillery": 398
+        },
+        "routedNeverRallied": 22
+      }
+    ]
+  }
+}
