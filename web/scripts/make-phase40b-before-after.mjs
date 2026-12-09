@@ -20,7 +20,7 @@ const font = await b64(resolve(web, "public/fonts/cormorant-garamond-700-latin.w
 const paper = await b64(resolve(web, "public/textures/parchment.png"));
 
 // Each comparison: [title, before capture, after capture, optional before/after labels].
-// ECHELON_BEFORE_AFTER=m2 or m3 selects a milestone checkpoint set.
+// ECHELON_BEFORE_AFTER=m2, m3 or m4 selects a milestone checkpoint set.
 const SETS = {
   default: {
     pairs: [
@@ -45,6 +45,14 @@ const SETS = {
     ],
     closeTitle: "Simple or Commander",
     closeText: "Same battle, same rules · switch any time, even mid-battle",
+  },
+  m4: {
+    pairs: [
+      ["Recruitment", "docs/phase40b/recruitment/before-m4/ledger-desktop.png", "docs/phase40b/recruitment/ledger-desktop.png"],
+      ["Order of battle", "docs/phase40b/recruitment/before-m4/review-desktop.png", "docs/phase40b/recruitment/review-desktop.png"],
+    ],
+    closeTitle: "Muster your army",
+    closeText: "Pick the field, recruit by card, review both armies, deploy",
   },
 };
 const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;

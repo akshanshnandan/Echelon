@@ -131,6 +131,17 @@ The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The
 
 > Echelon now has Simple and Commander modes. New players get the essential orders; veterans get every formation, tactic and reading. Same battle, same rules. Switch any time, even mid-battle. playechelon.org
 
+## M4 checkpoint: visual recruitment
+
+- **File:** [echelon-m4-recruitment.mp4](echelon-m4-recruitment.mp4). 15.40 s, 1920 × 1080, 30 FPS, H.264 High (yuv420p), AAC LC stereo at 48 kHz.
+- **SHA-256:** `9b081919cc935cf031c45cdf18a174c8f36a7e0ee552cacff457e7f4d035a9d2`
+- **Built by:** `ECHELON_BEFORE_AFTER=m4 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m4-recruitment.mp4`
+- **Source frames:** before: `docs/phase40b/recruitment/before-m4/` (captured from the M3 commit); after: `docs/phase40b/recruitment/`, both captured by `web/scripts/capture-phase40b-recruitment.mjs` from the real Custom Battle page on the dev server. No mock-ups.
+
+**X caption (222 characters)**
+
+> Recruiting an army in Echelon is now a muster, not a form. Pick the battlefield, recruit regiments by card, see exactly why one is blocked, then review both armies and deploy. Real before/after screenshots. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

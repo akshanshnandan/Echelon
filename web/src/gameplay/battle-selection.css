@@ -1,3 +1,7 @@
+/*
+ * Battle selection: the first page of Field Command. Two illustrated choices on a dark
+ * wood table, with Field Training below. Text buttons use the shared parchment buttons.
+ */
 .battle-selection {
   position: relative;
   isolation: isolate;
@@ -6,7 +10,7 @@
   width: 100%;
   min-height: 100svh;
   padding: clamp(1rem, 2.5vw, 2.8rem) max(1rem, calc((100vw - 86rem) / 2));
-  background: #111721;
+  background: #1f1a15;
 }
 
 .battle-selection::before {
@@ -15,14 +19,14 @@
   z-index: -1;
   content: "";
   background:
-    linear-gradient(180deg, #111721c7, #141923a3 35%, #111721f2 83%, #111721),
+    linear-gradient(180deg, #1f1a15cc, #28221ca8 35%, #1f1a15f2 83%, #1f1a15),
     url("/launch/field-command.jpg") center 42% / cover no-repeat;
 }
 
 .battle-selection .recruit-navigation {
   gap: .25rem 1.15rem;
   margin-bottom: 0;
-  border-bottom: 3px double #a0895d;
+  border-bottom: 3px double var(--command-brass);
 }
 
 .battle-selection .selection-heading {
@@ -34,8 +38,8 @@
 
 .battle-selection .selection-heading h1 {
   font: 700 clamp(2.7rem, 5vw, 5rem)/.92 var(--font-display);
-  color: #f8e4b6;
-  text-shadow: 0 3px 16px #0a0d14;
+  color: var(--command-paper-light);
+  text-shadow: 0 3px 16px #0c0907;
 }
 
 .selection-modes {
@@ -52,10 +56,10 @@
   min-height: clamp(21rem, 57vh, 41rem);
   overflow: hidden;
   padding: clamp(1rem, 3vw, 2.8rem);
-  border: 3px double #b59a65;
-  background: #1d222c;
-  box-shadow: inset 0 0 0 1px #e9bf7a42, 0 8px 26px #080b1266;
-  transition: border-color 160ms ease;
+  border: 1px solid var(--command-brass);
+  background: var(--command-panel);
+  box-shadow: inset 0 0 0 4px #1d1813, inset 0 0 0 5px #9b815366, 0 10px 28px #0b0806a0;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .selection-mode::before, .selection-mode::after {
@@ -71,8 +75,8 @@
 }
 
 .selection-mode::after {
-  background: linear-gradient(90deg, #141824ba, transparent 85%),
-    linear-gradient(0deg, #111621 0%, #151a22e8 16%, #151a2270 55%, transparent 85%);
+  background: linear-gradient(90deg, #1d1813c4, transparent 85%),
+    linear-gradient(0deg, #1d1813 0%, #1d1813e8 16%, #1d181370 55%, transparent 85%);
 }
 
 .selection-quick {
@@ -85,43 +89,30 @@
   --selection-position: center 40%;
 }
 
-.selection-mode:is(:hover, :focus-within) { border-color: #f1ce8a; }
+.selection-mode:is(:hover, :focus-within) {
+  border-color: var(--command-brass-bright);
+  box-shadow: inset 0 0 0 4px #1d1813, inset 0 0 0 5px #d6b66e99, 0 12px 30px #0b0806b0;
+}
 .selection-mode:is(:hover, :focus-within)::before { transform: scale(1.035); }
 
 .selection-copy h2 {
   margin: 0;
   font: 700 clamp(2.3rem, 4.2vw, 4.75rem)/.95 var(--font-display);
-  color: #f8e4b6;
-  text-shadow: 0 2px 8px #111721;
+  color: var(--command-paper-light);
+  text-shadow: 0 2px 8px #0c0907;
 }
 
-.selection-copy p, .selection-training p { margin: .45rem 0 .75rem; line-height: 1.4; text-wrap: pretty; }
-.selection-copy .selection-recommendation { margin: 0 0 .45rem; color: #f4d398; font-weight: 650; }
-
-.battle-selection .selection-copy button, .battle-selection .selection-training button {
-  min-height: 46px;
-  padding: .45rem 1.15rem;
-  border: 3px double #ac8c57;
-  background: #252a37;
-  color: #fae9c6;
-  box-shadow: var(--hq-engraved);
-  font: 700 1.35rem/1.1 var(--font-display);
-  transition: background-color 160ms ease, transform 160ms ease;
+.selection-copy p, .selection-training p { margin: .45rem 0 .9rem; color: #e2d2b0; line-height: 1.4; text-wrap: pretty; }
+.selection-copy .selection-recommendation {
+  display: inline-block;
+  margin: 0 0 .55rem;
+  padding: .2rem .6rem;
+  background: var(--command-burgundy);
+  color: var(--command-paper-light);
+  font: 700 .74rem/1.3 var(--font-body);
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-
-.battle-selection .selection-copy .field-primary {
-  background: #e0bc7a;
-  color: #211812;
-  box-shadow: inset 0 0 0 1px #705132;
-}
-
-.battle-selection :is(.selection-copy, .selection-training) button:is(:hover, :focus-visible) {
-  background: #493340;
-  border-color: #f1ce8a;
-  color: #fff1cc;
-}
-
-.battle-selection :is(.selection-copy, .selection-training) button:active { transform: translateY(1px); }
 
 .selection-training {
   display: flex;
@@ -129,28 +120,15 @@
   justify-content: space-between;
   gap: .45rem 1rem;
   margin-top: clamp(.7rem, 2vh, 1.15rem);
-  padding: .55rem 1rem;
-  border-block: 3px double #a0895d;
-  background: #1b202be6;
+  padding: .65rem 1rem;
+  border: 1px solid #6f5a38;
+  background: #221c17e8;
 }
 
 .selection-training h2 { margin: 0; font-size: 1.65rem; }
 .selection-training p { margin: .1rem 0 0; }
 
-.battle-selection .recruit-tools {
-  gap: .4rem;
-  margin: .65rem 0 0;
-  padding: .3rem 0 0;
-}
-
-.battle-selection .recruit-tools details {
-  margin: 0;
-  background: #202631e8;
-  border: 1px solid #85704d;
-  box-shadow: var(--hq-engraved);
-}
-.battle-selection .recruit-tools summary { min-height: 36px; padding: .4rem .3rem; }
-.battle-selection :is(button, a, summary):focus-visible { outline: 2px solid #f8d89b; outline-offset: 3px; }
+.battle-selection .recruit-tools { margin: .65rem 0 0; padding: .3rem 0 0; }
 
 @media (min-width: 1000px) {
   .battle-selection .selection-heading { margin-top: auto; padding-top: 1rem; }
@@ -163,15 +141,14 @@
   .selection-modes { grid-template-columns: 1fr; }
   .selection-mode { min-height: 16rem; }
   .selection-mode::after {
-    background: linear-gradient(90deg, #111621b0, transparent),
-      linear-gradient(0deg, #111621 0%, #151a22d9 38%, transparent 87%);
+    background: linear-gradient(90deg, #1d1813b0, transparent),
+      linear-gradient(0deg, #1d1813 0%, #1d1813d9 38%, transparent 87%);
   }
   .selection-training { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .battle-selection .selection-mode::before,
-  .battle-selection :is(.selection-mode, .selection-copy button, .selection-training button) {
+  .battle-selection .selection-mode::before, .battle-selection .selection-mode {
     transition: none;
     transform: none !important;
   }

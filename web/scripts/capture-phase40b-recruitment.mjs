@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
-const output = resolve(root, "docs/phase40b/recruitment");
+const output = resolve(root, process.env.ECHELON_CAPTURE_DIR ?? "docs/phase40b/recruitment");
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: process.env.ECHELON_HEADED !== "1" });
 try {
@@ -23,6 +23,10 @@ try {
   await page.screenshot({ path: resolve(output, "ledger-mobile.png"), animations: "disabled" });
   await page.getByRole("button", { name: "Review & deploy" }).click();
   await page.screenshot({ path: resolve(output, "review-mobile.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + "/field-command.html");
+  await page.getByRole("heading", { name: "Select a battle" }).waitFor();
+  await page.screenshot({ path: resolve(output, "selection-desktop.png"), animations: "disabled" });
 } finally {
   await browser.close();
 }

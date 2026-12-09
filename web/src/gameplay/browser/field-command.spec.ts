@@ -3,9 +3,26 @@ import { readFile } from "node:fs/promises";
 
 function battlefield(page: Page) { return page.getByLabel("Crossroads battlefield"); }
 
+// Custom Battle is staged since M4: battlefield -> recruit -> review & deploy.
+async function toRecruitment(page: Page) {
+  await page.getByRole("button", { name: "Continue to recruitment" }).click();
+}
+async function deployFromRecruitment(page: Page) {
+  await page.getByRole("button", { name: "Review army", exact: true }).click();
+  await page.getByRole("button", { name: "Deploy Army" }).click();
+}
+function ledger(page: Page) { return page.locator("#army-ledger"); }
+
 test.beforeEach(async ({ page }, testInfo) => {
   if (!testInfo.tags.includes("@beginner")) {
-    await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
+    // These regression flows exercise the full command deck (queued orders,
+    // formation controls, inspection details), which is Commander Mode since
+    // M3. Simple Mode is covered by e2e/interface-mode.spec.ts and the
+    // @beginner flows below.
+    await page.addInitScript(() => {
+      localStorage.setItem("field-briefing-dismissed", "true");
+      localStorage.setItem("echelon-interface-mode", "commander");
+    });
   }
 });
 
@@ -178,11 +195,12 @@ test("deploys, groups, queues paused orders, and navigates the report and replay
 
 test("replaces a draft slot and zooms around the formation under the pointer", async ({ page }) => {
   await page.goto("/field-command.html?army=custom");
-  await page.getByRole("button", { name: "1. Line infantry", exact: true }).click();
-  await page.getByRole("button", { name: /Pikemen.*Stops mounted charges/ }).click();
-  await expect(page.getByRole("button", { name: "1. Pikemen", exact: true })).toBeVisible();
-  await expect(page.getByText("4/4", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await toRecruitment(page);
+  await ledger(page).getByRole("button", { name: /^1\. Line infantry/ }).click();
+  await page.getByRole("button", { name: /^Replace with Pikemen/ }).click();
+  await expect(ledger(page).getByRole("button", { name: /^1\. Pikemen/ })).toBeVisible();
+  await expect(ledger(page).getByText("4/4", { exact: true })).toBeVisible();
+  await deployFromRecruitment(page);
   const formation = await coordinate(page, 12, 12.8);
   await page.mouse.move(formation.x, formation.y);
   await page.mouse.wheel(0, -180);
@@ -211,6 +229,7 @@ test("offers a rematch and persists audio settings", async ({ page }) => {
 
 test("uses touch selection, deployment and training at a phone viewport", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.addInitScript(() => localStorage.setItem("echelon-interface-mode", "commander"));
   await page.goto(new URL("/field-command.html", baseURL).href);
   await page.getByRole("button", { name: "Field Training" }).tap();
   await page.getByRole("button", { name: "Continue to deployment" }).tap();
@@ -252,7 +271,7 @@ test("uses touch selection, deployment and training at a phone viewport", async 
 
 test("keeps the grand battlefield and controls in the viewport", async ({ page }) => {
   await page.goto("/field-command.html?army=custom");
-  await page.getByLabel("Battle size").selectOption("15");
+  await page.getByRole("button", { name: /^15 regiments/ }).click();
   await page.getByRole("button", { name: "Quick Battle" }).click();
   const rect = (await battlefield(page).boundingBox())!;
   expect(rect.x).toBe(0);
@@ -283,14 +302,16 @@ test("keeps the grand battlefield and controls in the viewport", async ({ page }
 test("keeps a saved army and mixer settings across reload and opens Orchard Vale", async ({ page }) => {
   await page.goto("/field-command.html?army=custom");
   await page.getByText("Saved armies", { exact: true }).click();
-  await page.getByLabel("Preset name").fill("Orchard company");
+  await page.getByLabel("Army name").fill("Orchard company");
   await page.getByRole("button", { name: "Save Army" }).click();
   await page.reload();
+  await page.getByRole("group", { name: "Battlefield" }).getByRole("button", { name: /Orchard Vale/ }).click();
+  await toRecruitment(page);
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await page.getByText("Saved armies", { exact: true }).click();
   await page.getByRole("button", { name: "Orchard company", exact: true }).click();
-  await page.getByLabel("Battle map").selectOption("orchard");
-  await page.getByRole("button", { name: "Deploy Army" }).click();
+  await expect(ledger(page).locator(".recruit-limits")).toContainText("4/4 regiments");
+  await deployFromRecruitment(page);
   await expect(page.getByLabel("Orchard Vale battlefield")).toBeVisible();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Mix", exact: true }).click();
@@ -344,10 +365,11 @@ test("menu audio opts in by keyboard and persists without motion", async ({ page
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
   await summary.click();
-  const deploy = page.getByRole("button", { name: "Deploy Army" });
-  await deploy.scrollIntoViewIfNeeded();
-  await expect(deploy).toBeInViewport({ ratio: .95 });
-  expect(await deploy.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
+  // The primary stage action is the first parchment button a recruit reaches.
+  const next = page.getByRole("button", { name: "Continue to recruitment" });
+  await next.scrollIntoViewIfNeeded();
+  await expect(next).toBeInViewport({ ratio: .95 });
+  expect(await next.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
 });
 
 test("inspects enemy formations read-only and pans the minimap by keyboard", async ({ page }) => {
@@ -372,22 +394,26 @@ test("recruits an asymmetric v3 army and verifies charge and withdrawal playback
   await page.clock.install();
   await page.goto("/field-command.html?army=custom");
   await reducePaintFrequency(page);
-  const deploy = page.getByRole("button", { name: "Deploy Army" });
+  // Deploy Army lives on the (still hidden) review stage until Review army.
+  const deploy = page.locator("#deploy-army");
+  await toRecruitment(page);
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(deploy).toBeDisabled();
   await page.getByRole("tab", { name: "Cavalry" }).click();
-  await page.getByRole("button", { name: /Light cavalry, Fast flankers/ }).click();
+  await page.getByRole("button", { name: /^Recruit Light cavalry/ }).click();
   await page.getByRole("tab", { name: "Infantry" }).click();
   await expect(deploy).toBeEnabled();
-  await page.getByRole("button", { name: /Line infantry, Versatile front line/ }).click();
-  await expect(page.getByText("2 friendly vs 4 opposing formations")).toBeVisible();
+  await page.getByRole("button", { name: /^Recruit Line infantry/ }).click();
+  await expect(ledger(page).locator(".recruit-limits")).toContainText("2/4 regiments");
   await page.getByText("Saved armies", { exact: true }).click();
-  await page.getByRole("textbox", { name: "Preset name" }).fill("Flying column");
+  await page.getByRole("textbox", { name: "Army name" }).fill("Flying column");
   await page.getByRole("button", { name: "Save Army", exact: true }).click();
   await page.reload();
   await reducePaintFrequency(page);
   await page.getByText("Saved armies", { exact: true }).click();
   await page.getByRole("button", { name: "Flying column", exact: true }).click();
+  await page.getByRole("button", { name: "Review army", exact: true }).click();
+  await expect(page.locator("#army-review [data-side=red]")).toContainText("4 regiments");
   await deploy.click();
 
   const cavalry = page.getByRole("button", { name: /1\. Light cavalry/ });
@@ -486,22 +512,25 @@ for (const mobile of [false, true]) {
         await page.goto("/field-command.html");
         await reducePaintFrequency(page);
         const action = (name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
-        const activate = async (name: string | RegExp) => mobile ? action(name).tap() : action(name).click();
+        // Blocked regiment cards are aria-disabled but still explain themselves when pressed.
+        const activate = async (name: string | RegExp, force = false) => mobile ? action(name).tap({ force }) : action(name).click({ force });
         const alert = page.locator(".recruit-notice [role=alert]");
         const status = page.locator(".recruit-notice [role=status]");
-        const pike = /Pikemen, Stops mounted charges/;
-        const siege = /Heavy artillery, Siege fire/;
+        const pike = /^(Recruit|Replace with) Pikemen/;
+        const siege = /^Recruit Heavy artillery/;
         await expect(page.getByRole("heading", { name: "Quick Battle" })).toBeVisible();
         await expect(page.getByRole("tablist")).toBeHidden();
         await activate("Build a custom army");
+        await expect(page.getByRole("heading", { name: "Choose the battlefield" })).toBeVisible();
+        await activate("Continue to recruitment");
         await expect(page.getByRole("tab", { name: "Infantry" })).toHaveAttribute("aria-selected", "true");
         const pickCategory = async (name: string) => {
           const tab = page.getByRole("tab", { name });
           if (mobile) await tab.tap(); else await tab.click();
         };
-        await activate(pike);
+        await activate(pike, true);
         await expect(alert).toContainText(/roster is full.*remove a regiment.*replace/i);
-        await activate("1. Line infantry");
+        await activate(/^1\. Line infantry/);
         await expect(page.getByText(/Replacing Line infantry/)).toBeVisible();
         await activate(pike);
         await expect(status).toHaveText("Replaced Line infantry with Pikemen.");
@@ -510,17 +539,17 @@ for (const mobile of [false, true]) {
         await activate("Clear");
         await pickCategory("Artillery");
         await activate(siege);
-        await expect(status).toHaveText("Added Heavy artillery.");
-        await activate(siege);
+        await expect(status).toHaveText("Recruited Heavy artillery.");
+        await activate(siege, true);
         await expect(alert).toHaveText("Artillery limit reached (1). Remove or replace an artillery regiment.");
         await activate("Clear");
         await pickCategory("Cavalry");
-        await activate(/Heavy cavalry, Shock/);
-        await activate(/Heavy cavalry, Shock/);
+        await activate(/^Recruit Heavy cavalry/);
+        await activate(/^Recruit Heavy cavalry/);
         await pickCategory("Artillery");
-        await activate(siege);
+        await activate(siege, true);
         await expect(alert).toHaveText("You need 15 more crowns for this regiment.");
-        await expect(page.locator(".recruit-limits")).toContainText("150 crowns left");
+        await expect(page.locator(".muster-treasury")).toContainText("150 crowns left");
         await expect(alert).toBeInViewport();
         await alert.scrollIntoViewIfNeeded();
         await page.screenshot({ path: testInfo.outputPath("recruitment.jpg"), quality: 85 });

@@ -13,8 +13,8 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | M0 | Recover AI Overview WIP, stabilise tests, enable CI | Done (this checkpoint) | see Git log |
 | M1 | Promotional video review and two extra short videos | Done | see Git log |
 | M2 | Reference analysis, design system consolidation, navigation, homepage | Done | see Git log |
-| M3 | Simple Mode and Commander Mode | Done | |
-| M4 | Recruitment and deployment | Partly done in 40B (staged V2 recruitment) | `e72c01f` and earlier |
+| M3 | Simple Mode and Commander Mode | Done | `03363d2` |
+| M4 | Recruitment and deployment | Done | see Git log |
 | M5 | Battle HUD and after-action report | Partly done in 40B (compact HUD) | |
 | M6 | Battlefield graphics, soldiers, benchmark | Partly done in 40B (terrain detailing) | |
 | M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | AI Overview done in M0 | |
@@ -106,3 +106,27 @@ Screenshots are in [phase40b/interface-modes/](phase40b/interface-modes/); regen
 **Known limitations**
 - The multiplayer battle screen has its own command bar and does not read the mode yet (M7).
 - The Commander regiment panel can overflow its 148 px slot and scroll. A fuller layout comes with the M5 HUD.
+- **CI regression found in M4:** M3 made Simple Mode the default, which hid controls that the legacy production suite (`src/gameplay/browser/field-command.spec.ts`, run in full by the Field Command workflow) relies on, so the `03363d2` Field Command run failed. Fixed in M4: those full-deck flows now opt into Commander Mode, and Simple Mode stays covered by `e2e/interface-mode.spec.ts`.
+
+## M4 · Recruitment and deployment
+
+Screenshots are in [phase40b/recruitment/](phase40b/recruitment/), with the M3 state kept in `before-m4/`. Regenerate with `node web/scripts/capture-phase40b-recruitment.mjs` against a Vite dev server (`ECHELON_BASE_URL`).
+
+**Done**
+- **One staged flow for every ruleset.** Production V3 Custom Battle now uses the same three stages as the V5 preview: **Battlefield**, **Recruit**, **Review & deploy**. Shared challenges open directly on Review.
+- **Battlefield stage:** illustrated map cards drawn from the authoritative terrain geometry, each with a one-line description and terrain tags that state their effect (for example "4 woods: cover from fire; slows horse"). Army size, opponent and victory condition are segmented choices. Crown budget, opponent doctrine and faction, terrain archetype and map seed sit under **Advanced options**, open by default only in Commander Mode. V5 adds faction banners.
+- **Recruit stage:** regiment cards grouped into Infantry, Ranged, Cavalry and Artillery tabs (each tab shows how many you have). Each card has a portrait, class icon, wax cost seal, role, men, morale, range and pace, with strengths and weaknesses under Details. A card that cannot be recruited says why ("Army full", "Need 15 more crowns", "Artillery limit (1)"), and pressing it explains the rule and how to fix it.
+- **Army ledger, always visible:** crowns left and a treasury bar, regiments / artillery / men allowances, numbered slots (select one to replace it, × to remove), **Undo**, **Auto-complete** (a balanced fill within crowns and the artillery cap), **Clear**, presets, and **Review army**. On phones a one-line summary links to the ledger.
+- **Review & deploy:** your army, the battlefield with victory and deployment notes, the enemy army, and a single **Deploy Army** button. An empty or illegal army cannot deploy and the page says why.
+- **Battle selection page** restyled in dark wood with illustrated Quick Battle and Custom Battle choices and a wax "Recommended for your first battle" badge.
+- **No rule changes.** Budgets, size limits, the artillery cap and `legalArmyV3` are unchanged; the new helpers only explain and assemble legal armies. Replays and challenges are unaffected.
+- **CSS consolidation:** `recruitment40b.css` deleted; every recruitment rule removed from `player.css` (291 → 159 lines); `battle-selection.css` rewritten to use the shared parchment buttons; one new route stylesheet, `gameplay/recruitment.css`, owns the muster. Disabled parchment buttons now use a legible faded ink. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#muster-custom-battle-recruitment).
+- **Tests:**
+  - `recruitment.test.ts` (12): class grouping, block reasons and their order, auto-complete legality under the crown and artillery limits, undo history cap, terrain features.
+  - New `e2e/recruitment.spec.ts` (4): stage navigation through one Deploy Army into the battle; block reasons, replace, undo, clear, the artillery cap and auto-complete; an empty army cannot deploy; no horizontal scrolling at 390 px.
+  - The legacy production suite (`field-command.spec.ts`) was updated to the staged flow and the new labels ("Army name", "Recruit …", "Replace with …").
+- **Video:** [echelon-m4-recruitment.mp4](phase40b/promo/echelon-m4-recruitment.mp4) (15.4 s, 1080p, H.264/AAC), built from the real before/after screenshots. Caption and provenance are in [promo/README.md](phase40b/promo/README.md).
+
+**Known limitations**
+- Battlefield previews still draw terrain as clean ellipses; richer, irregular terrain is M6 work and must stay inside the authoritative shapes.
+- Unit portraits are shared per regiment type; faction-specific uniforms are not drawn yet.

@@ -1,7 +1,17 @@
-# Custom Battle recruitment checkpoint
+# Custom Battle recruitment checkpoint (M4)
 
-The V2 Custom Battle entry now opens with battlefield choice, faction banners, formation limit, and opponent difficulty. Continue to recruitment for illustrated regiment cards, category tabs, budget, roster replacement/removal, and army presets. Review shows the chosen battlefield and army before deployment. Detailed statistics, doctrine, victory mode, seeded terrain, and budget controls remain available in expandable sections.
+Custom Battle is one staged flow for every ruleset (production V3 and the V5 preview):
 
-The desktop and mobile screenshots in this directory were captured in a headed Chromium browser at 1440 × 900 and 390 × 844. All six were inspected after the contrast correction. The Phase 40 baseline is in [`docs/phase40/after/army-builder.png`](../../phase40/after/army-builder.png). The map diagrams come from the authoritative terrain geometry but still need richer battlefield illustration. The legacy V3 draft keeps its single-page flow for saved challenges and replay compatibility.
+1. **Battlefield.** Illustrated map cards with terrain effects; army size, opponent and victory condition as segmented choices; budget, doctrine, opponent faction and map seed under Advanced options. V5 adds faction banners.
+2. **Recruit.** Regiment cards grouped Infantry / Ranged / Cavalry / Artillery, each with portrait, class, cost seal, role, four statistics and a block reason when it cannot be recruited. The army ledger stays visible with crowns, allowances, numbered slots, Undo, Auto-complete, Clear and presets.
+3. **Review & deploy.** Your army, the battlefield with victory and deployment notes, the enemy army and one Deploy Army button. Shared challenges open here.
+
+Files in this directory, captured by `web/scripts/capture-phase40b-recruitment.mjs` at 1440 × 900 and 390 × 844 against the Vite dev server (V5 preview):
+
+- `field-*.png`, `ledger-*.png`, `review-*.png`: the three stages, desktop and mobile.
+- `selection-desktop.png`: the battle selection page.
+- `before-m4/`: the same captures from before M4, used for the before/after video.
+
+The map diagrams come from the authoritative terrain geometry; richer, irregular terrain illustration is M6 work.
 
 This checkpoint changes UI flow and CSS only. It does not change battle rules, unit costs, replay contracts, training data, or model selection.

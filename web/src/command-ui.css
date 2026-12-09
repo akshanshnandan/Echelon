@@ -103,7 +103,8 @@ button:disabled { cursor: not-allowed; }
   color: #2b1f17;
 }
 .command-button:disabled, .parchment-button:disabled, .parchment-button[aria-disabled="true"] {
-  --paper-tone: var(--command-paper-weathered); color: #6c5d4b; text-shadow: none; filter: none;
+  /* Weathered paper and faded ink, but still legible (about 3.5:1 on the dimmed paper). */
+  --paper-tone: var(--command-paper-weathered); color: #4a3f33; text-shadow: none; filter: none; opacity: 1;
 }
 .command-button:disabled::before, .parchment-button:disabled::before, .parchment-button[aria-disabled="true"]::before { filter: saturate(.35) brightness(.82); }
 .command-button-primary, .parchment-button-primary { --paper-tone: var(--command-paper-light); }

@@ -52,7 +52,7 @@ Files and licences are in `web/public/fonts/` (`OFL-CormorantGaramond.txt`, `OFL
 | `.parchment-button-secondary` | Weathered, muted paper |
 | `.parchment-button-small` / `-large` | 36 px / 56 px variants |
 | Selected state | `aria-pressed="true"`, `aria-current="page"` or `"step"`, `aria-selected="true"`, or `.is-selected`. Draws a wax-burgundy rule. Use ARIA rather than the class wherever it applies. |
-| Disabled state | `:disabled` or `aria-disabled="true"`. Weathered, desaturated, no shadow. |
+| Disabled state | `:disabled` or `aria-disabled="true"`. Weathered, desaturated paper, no shadow, faded ink `#4A3F33` (still legible). |
 | `.command-button` | Legacy alias of `.parchment-button`, kept for existing markup |
 | `.brass-icon-button` | Square engraved-brass icon control for the battle HUD. Must have an `aria-label` and a tooltip. |
 | `.ink-link` | Quiet underlined text action on wood |
@@ -62,6 +62,22 @@ Files and licences are in `web/public/fonts/` (`OFL-CormorantGaramond.txt`, `OFL
 | `.war-dialog` / `.historical-dialog` | Parchment modal on a dark backdrop. Defined only in `headquarters.css` **(tested)**. |
 | `.site-header` + `.site-wordmark` | Main-site header: the ECHELON wordmark (a link to `./` that returns home), then Play, Multiplayer, AI Arena, Replays and Research. The active item carries `aria-current="page"`. Defined only in `headquarters.css` **(tested)**. |
 | `.interface-mode-setting` | Simple / Commander radio choice on paper slips (`InterfaceModeSetting.tsx`). The compact `InterfaceModeToggle` is a pressed-state button for menus. |
+
+### Muster (Custom Battle recruitment)
+
+All in `web/src/gameplay/recruitment.css`, scoped under `.muster`. Components are in `web/src/gameplay/RecruitmentParts.tsx`; pure rules (class grouping, block reasons, auto-complete, undo history, terrain features) are in `web/src/gameplay/recruitment.ts`.
+
+| Class | What it is |
+| --- | --- |
+| `.muster-steps` | The three stage buttons: Battlefield, Recruit, Review & deploy. The current stage uses `aria-current="step"`. |
+| `.battlefield-choice` | Illustrated map card: real `BattlefieldPreview` drawn from the authoritative terrain, plus name, one-line description and terrain tags with their effect. |
+| `.muster-segments` | Segmented choice (Army size, Opponent, Victory condition) using `aria-pressed`. |
+| `.muster-unit` | Regiment card: portrait, class icon, wax cost seal (`.muster-cost`), role, four stats, Recruit button and a collapsed Details panel (open by default in Commander Mode). A blocked card keeps its button pressable with `aria-disabled="true"` and shows the reason (`.muster-block`), so pressing it explains the block instead of doing nothing. |
+| `.muster-ledger` | The always-visible army ledger on dark wood: treasury bar, regiments/artillery/men allowances, numbered slots (select to replace, × to remove), Undo / Auto-complete / Clear, presets, and Review army. |
+| `.muster-review` | Order of battle: your army, the battlefield with victory and deployment notes, the enemy army, and exactly one Deploy Army button. |
+| `.muster-challenge-note` | A shared-challenge dispatch shown above every stage. |
+
+M4 removed `recruitment40b.css` and every recruitment rule from `player.css` (now 159 lines: field chart, battle and report only), and rewrote `battle-selection.css` to use the shared parchment buttons instead of its own button rules.
 
 **Simple and Commander Mode.** Read the preference with `useInterfaceMode()` from `web/src/interfaceMode.ts`. The mode controls presentation only. Simple Mode moves advanced controls into an accessible menu; it never removes them. Never pass the mode to the simulation, validators, replays or the multiplayer server.
 

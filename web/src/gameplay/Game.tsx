@@ -13,9 +13,9 @@ import { doctrine } from "./commander-v2";
 import { version4, type TacticalDoctrine } from "./rules-v4";
 import { coordinatedCommander, stableMovement, version5 } from "./rules-v5";
 import type { BattleMode } from "./rules-v5";
-import { archetypes, type Archetype } from "./battlefield-generator";
+import { archetypes, type Archetype, type GeneratedBattlefield } from "./battlefield-generator";
 import { automaticSpecial, factions, specialRegiments, validFactions, variantCost, type FactionId, type SpecialRegimentId } from "./factions";
-import { maps } from "./terrain";
+import { maps, type MapId } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
 import { MenuAudio } from "../MenuAudio";
@@ -25,8 +25,10 @@ import "./field.css";
 import "./player.css";
 import "./battle40b.css";
 import "./battle-selection.css";
-import "./recruitment40b.css";
-import { branches, FieldChart, Portrait } from "./PlayerManual";
+import "./recruitment.css";
+import { branches, Portrait } from "./PlayerManual";
+import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
+import { completeArmy, pushHistory, recruitBlock, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
 
 const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
   line: { role: "Hold the front line", strength: "Fires volleys at approaching troops.", weakness: "Archers can shoot from farther away." },
@@ -103,7 +105,8 @@ export function Game() {
   const [draftSlot, setDraftSlot] = useState<number>();
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [custom, setCustom] = useState(() => !!entry.challenge || new URLSearchParams(location.search).get("army") === "custom");
-  const [customStage, setCustomStage] = useState<"field" | "recruit" | "review">("field");
+  const [customStage, setCustomStage] = useState<"field" | "recruit" | "review">(() => entry.challenge ? "review" : "field");
+  const [history, setHistory] = useState<ArmySnapshot[]>([]);
   const [category, setCategory] = useState(0);
   const [ratedSessions] = useState(() => new WeakSet<Session>());
   const [, refreshRating] = useState(0);
@@ -195,37 +198,75 @@ export function Game() {
 
   const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : entry.preview ? version5 : version3;
   const catalog = ruleset === version ? catalogV1 : rulesV2;
-  const spend = setup.blue.reduce((sum, kind, index) => sum + (ruleset === version5 ?
-    variantCost(kind, setup.blueSpecial?.[index]) : catalog[kind].cost), 0);
-  const personnel = setup.blue.reduce((sum, kind, index) => sum + (ruleset === version5 && setup.blueSpecial?.[index] ?
-    specialRegiments[setup.blueSpecial[index]!].people : catalog[kind].people), 0);
+  const costAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
+    ruleset === version5 ? variantCost(army[index], specials?.[index]) : catalog[army[index]].cost;
+  const peopleAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
+    ruleset === version5 && specials?.[index] ? specialRegiments[specials[index]!].people : catalog[army[index]].people;
+  const nameAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
+    specials?.[index] ? specialRegiments[specials[index]!].name : catalog[army[index]].name;
+  const spend = setup.blue.reduce((sum, _, index) => sum + costAt(setup.blue, setup.blueSpecial, index), 0);
+  const personnel = setup.blue.reduce((sum, _, index) => sum + peopleAt(setup.blue, setup.blueSpecial, index), 0);
+  const redPersonnel = setup.red.reduce((sum, _, index) => sum + peopleAt(setup.red, setup.redSpecial, index), 0);
   const count = setup.blue.filter(artillery).length;
   const cap = Math.ceil(setup.size / 4);
   const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
   const legalSetup = validSetupForVersion(setup, ruleset);
-  const recruitLimit = (kind: UnitKind, special?: SpecialRegimentId) => {
-    const nextCost = spend + (special ? specialRegiments[special].cost : catalog[kind].cost) -
-      (replacing ? variantCost(replacing, setup.blueSpecial?.[draftSlot!]) : 0);
-    const nextArtillery = count + Number(artillery(kind)) - Number(!!replacing && artillery(replacing));
-    if (!replacing && setup.blue.length >= setup.size) return "Your roster is full. Remove a regiment or select its roster slot to replace it.";
-    if (nextCost > setup.budget) return `You need ${nextCost - setup.budget} more crowns for this regiment.`;
-    if (nextArtillery > cap) return `Artillery limit reached (${cap}). Remove or replace an artillery regiment.`;
-    return "";
+  const mapName = setup.generated ? "Generated battlefield" : maps[setup.map ?? "crossroads"];
+  const victory = { classic: "Hold the central objective", multiple: "Hold three strategic points", elimination: "Break the enemy army" }[setup.mode ?? "classic"];
+  const blockFor = (kind: UnitKind, special?: SpecialRegimentId) => recruitBlock({
+    cost: special ? specialRegiments[special].cost : catalog[kind].cost, isArtillery: artillery(kind),
+    replacing: replacing ? { cost: variantCost(replacing, setup.blueSpecial?.[draftSlot!]), artillery: artillery(replacing) } : undefined,
+    filled: setup.blue.length, size: setup.size, spend, budget: setup.budget, artilleryCount: count, cap,
+  });
+  // Every roster edit is undoable. Size and budget changes reset the history
+  // because an older roster may not be legal under the new limits.
+  const editArmy = (blue: UnitKind[], blueSpecial: Setup["blueSpecial"], text?: string) => {
+    setHistory(pushHistory(history, { blue: setup.blue, blueSpecial: setup.blueSpecial }));
+    setSetup({ ...setup, blue, blueSpecial });
+    setDraftSlot(undefined);
+    setNotice(text ? { text } : undefined);
   };
   const recruit = (kind: UnitKind, special?: SpecialRegimentId) => {
-    const reason = recruitLimit(kind, special);
-    if (reason) {
-      setNotice({ text: reason, error: true });
+    const block = blockFor(kind, special);
+    if (block) {
+      setNotice({ text: block.detail, error: true });
       return;
     }
     const blueSpecial = [...(setup.blueSpecial ?? [])];
     if (replacing) blueSpecial[draftSlot!] = special ?? null;
     else blueSpecial.push(special ?? null);
-    setSetup({ ...setup, blue: replacing ? setup.blue.map((existing, index) => index === draftSlot ? kind : existing) : [...setup.blue, kind],
-      ...(entry.preview ? { blueSpecial } : {}) });
-    setDraftSlot(undefined);
     const name = special ? specialRegiments[special].name : catalog[kind].name;
-    setNotice({ text: replacing ? `Replaced ${catalog[replacing].name} with ${name}.` : `Added ${name}.` });
+    editArmy(replacing ? setup.blue.map((existing, index) => index === draftSlot ? kind : existing) : [...setup.blue, kind],
+      entry.preview ? blueSpecial : setup.blueSpecial,
+      replacing ? `Replaced ${nameAt(setup.blue, setup.blueSpecial, draftSlot!)} with ${name}.` : `Recruited ${name}.`);
+  };
+  const remove = (index: number) => editArmy(setup.blue.filter((_, i) => i !== index),
+    setup.blueSpecial?.filter((_, i) => i !== index), `Removed ${nameAt(setup.blue, setup.blueSpecial, index)}.`);
+  const undo = () => {
+    const last = history.at(-1);
+    if (!last) return;
+    setHistory(history.slice(0, -1));
+    setSetup({ ...setup, blue: last.blue, blueSpecial: last.blueSpecial });
+    setDraftSlot(undefined);
+    setNotice({ text: "Undid the last change." });
+  };
+  const complete = () => {
+    const blue = completeArmy(setup.blue, setup.size, setup.budget, spend);
+    const added = blue.length - setup.blue.length;
+    if (!added) {
+      setNotice({ text: setup.blue.length >= setup.size ? "Your army is already complete." : "Not enough crowns left for another regiment.", error: true });
+      return;
+    }
+    editArmy(blue, entry.preview ? blue.map((_, index) => setup.blueSpecial?.[index] ?? null) : setup.blueSpecial,
+      `Auto-complete recruited ${added} ${added === 1 ? "regiment" : "regiments"} within your crowns and artillery limit.`);
+  };
+  const changeSize = (size: Size) => {
+    setDraftSlot(undefined); setNotice(undefined); setHistory([]);
+    const base = quick(size, setup.difficulty);
+    setSetup({ ...base, map: setup.map, generated: setup.generated, mode: setup.mode,
+      ...(entry.preview ? { doctrine: setup.doctrine ?? "balanced", blueFaction: setup.blueFaction,
+        redFaction: setup.redFaction, blueSpecial: automaticSpecial(base.blue, setup.blueFaction ?? "neutral", base.budget),
+        redSpecial: automaticSpecial(base.red, setup.redFaction ?? "neutral", base.budget) } : {}) });
   };
   const quickSetup = () => {
     const base = quick(setup.size, setup.difficulty);
@@ -233,18 +274,30 @@ export function Game() {
     return { ...base, map: setup.map, generated: setup.generated, mode: setup.mode, blueFaction, redFaction,
       blueSpecial: automaticSpecial(base.blue, blueFaction, base.budget), redSpecial: automaticSpecial(base.red, redFaction, base.budget) };
   };
-  return <main className={custom ? "field-paper recruitment" : "field-paper recruitment battle-selection"}>
+  const fieldChoices: { id: string; name: string; description: string; map: MapId; generated?: GeneratedBattlefield }[] = [
+    { id: "crossroads", name: maps.crossroads, description: "An open crossing with woods on every flank.", map: "crossroads" },
+    { id: "orchard", name: maps.orchard, description: "Orchards and marsh break up the line of advance.", map: "orchard" },
+    ...(entry.preview ? [{ id: "generated", name: "Generated field", description: "Seeded countryside. Change the seed under Advanced options.",
+      map: "crossroads" as MapId, generated: setup.generated ?? { seed: 1, archetype: "countryside" as Archetype } }] : []),
+  ];
+  const armyList = (army: readonly UnitKind[], specials: Setup["blueSpecial"]) => <ol className="muster-order">
+    {army.map((kind, index) => <li key={index}><Portrait kind={kind} /><span>{nameAt(army, specials, index)}</span>
+      <small><ClassIcon name={unitClass[kind]} />{unitClass[kind]}</small></li>)}
+  </ol>;
+  const blueFaction = factions[setup.blueFaction ?? "neutral"], redFaction = factions[setup.redFaction ?? "neutral"];
+  const smallButton = "parchment-button parchment-button-small";
+  return <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
       <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle" /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
       <a href="./?view=privacy">Privacy and analytics</a>
     </nav>
-    {custom ? <header className="army-entry army-entry-compact">
+    {custom ? <header className="muster-header">
       <h1>Recruit an army</h1>
-      <div className="field-actions">
-        {!entry.challenge && <button onClick={() => setCustom(false)}>Army options</button>}
-        <button onClick={() => start(quickSetup(), "quick")}>Quick Battle</button>
+      <div className="muster-header-actions">
+        {!entry.challenge && <button type="button" className={`${smallButton} parchment-button-secondary`} onClick={() => setCustom(false)}>Battle selection</button>}
+        <button type="button" className={`${smallButton} parchment-button-secondary`} onClick={() => start(quick(4), "tutorial")}>Field Training</button>
+        <button type="button" className={smallButton} onClick={() => start(quickSetup(), "quick")}>Quick Battle</button>
       </div>
-      <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
     </header> : <>
       <header className="selection-heading"><h1>Select a battle</h1></header>
       <div className="selection-modes">
@@ -253,7 +306,7 @@ export function Game() {
             <p className="selection-recommendation">Recommended for your first battle</p>
             <h2 id="quick-battle-title">Quick Battle</h2>
             <p>Take a prepared army straight to deployment.</p>
-            <button className="field-primary" data-hq-cue="deploy" onClick={() =>
+            <button className="field-primary parchment-button parchment-button-primary parchment-button-large" data-hq-cue="deploy" onClick={() =>
               start(quickSetup(), "quick")}>Quick Battle</button>
           </div>
         </section>
@@ -261,8 +314,8 @@ export function Game() {
           <div className="selection-copy">
             <h2 id="custom-battle-title">Custom Battle</h2>
             <p>Choose the battlefield and recruit your own army.</p>
-            <button aria-controls="custom-army" onClick={() => {
-              setCustom(true);
+            <button className="parchment-button parchment-button-large" aria-controls="custom-army" onClick={() => {
+              setCustom(true); setCustomStage("field");
               requestAnimationFrame(() => document.getElementById("battle-size")?.focus());
             }}>Build a custom army</button>
           </div>
@@ -270,85 +323,69 @@ export function Game() {
       </div>
       <section className="selection-training" aria-labelledby="field-training-title">
         <div><h2 id="field-training-title">Field Training</h2><p>Learn to select formations, issue orders, and take the objective.</p></div>
-        <button onClick={() => start(quick(4), "tutorial")}>Field Training</button>
+        <button className="parchment-button" onClick={() => start(quick(4), "tutorial")}>Field Training</button>
       </section>
     </>}
     {entry.invalid && <p role="alert">This Field Command challenge is invalid. Choose a new battle below.</p>}
-    <div id="custom-army" className="custom-army" data-stage={entry.preview ? customStage : undefined} hidden={!custom}>
-    {custom && entry.preview && <nav className="recruit-steps" aria-label="Custom Battle stages">
-      <button className="parchment-button" aria-current={customStage === "field" ? "step" : undefined} onClick={() => setCustomStage("field")}>Battlefield</button>
-      <button className="parchment-button" aria-current={customStage === "recruit" ? "step" : undefined} onClick={() => setCustomStage("recruit")}>Recruit</button>
-      <button className="parchment-button" aria-current={customStage === "review" ? "step" : undefined} onClick={() => setCustomStage("review")}>Review &amp; deploy</button>
+    <div id="custom-army" className="custom-army" data-stage={customStage} hidden={!custom}>
+    {custom && <nav className="muster-steps" aria-label="Custom Battle stages">
+      {(["field", "recruit", "review"] as const).map((stage, index) => <button key={stage} type="button"
+        className="parchment-button muster-step" aria-current={customStage === stage ? "step" : undefined} onClick={() => setCustomStage(stage)}>
+        <span className="muster-step-number" aria-hidden="true">{index + 1}</span>{{ field: "Battlefield", recruit: "Recruit", review: "Review & deploy" }[stage]}
+      </button>)}
     </nav>}
-    <div className="army-builder">
-    <section className="army-settings" aria-labelledby="army-settings-title">
+    {custom && entry.challenge && setup === entry.challenge.setup && <p className="muster-challenge-note">Shared challenge &middot; Field Command {ruleset.split("-").at(-1)}. Editing the setup starts a new v3 battle.</p>}
+    <section className="muster-panel muster-field army-settings" aria-labelledby="army-settings-title" hidden={customStage !== "field"}>
       <h2 id="army-settings-title">Choose the battlefield</h2>
       <div className="battlefield-choices" role="group" aria-label="Battlefield">
-        {Object.entries(maps).map(([id, name]) => <button className="battlefield-choice" key={id}
-          type="button" aria-pressed={!setup.generated && (setup.map ?? "crossroads") === id}
-          onClick={() => setSetup({ ...setup, map: id as Setup["map"], generated: undefined })}>
-          <FieldChart size={setup.size} map={id as Setup["map"]} mode={setup.mode} />
-          <strong>{name}</strong><span>{id === "crossroads" ? "Open crossing, woods on the flanks" : "Orchards and broken ground"}</span>
-          <small>Classic objective, strategic points, or elimination</small>
+        {fieldChoices.map(choice => <button className="battlefield-choice" key={choice.id} type="button"
+          aria-pressed={choice.generated ? !!setup.generated : !setup.generated && (setup.map ?? "crossroads") === choice.id}
+          onClick={() => setSetup({ ...setup, map: choice.map, generated: choice.generated })}>
+          <BattlefieldPreview size={setup.size} map={ruleset === version ? undefined : choice.map} generated={choice.generated} mode={setup.mode} />
+          <strong>{choice.name}</strong><span>{choice.description}</span>
+          <span className="terrain-tags">{terrainFeatures(setup.size, choice.map, choice.generated).map(feature =>
+            <span key={feature.kind} data-kind={feature.kind} title={feature.effect}><b>{feature.label}</b> {feature.effect}</span>)}</span>
         </button>)}
-        {entry.preview && <button className="battlefield-choice" type="button" aria-pressed={!!setup.generated}
-          onClick={() => setSetup({ ...setup, map: "crossroads", generated: { seed: 1, archetype: "countryside" } })}>
-          <FieldChart size={setup.size} map="crossroads" generated={setup.generated ?? { seed: 1, archetype: "countryside" }} mode={setup.mode} />
-          <strong>Generated field</strong><span>Seeded countryside terrain</span><small>Custom conditions available</small>
-        </button>}
       </div>
       {entry.preview && <div className="faction-banners" role="group" aria-label="Your faction">
         {Object.entries(factions).map(([id, faction]) => <button type="button" key={id} aria-pressed={(setup.blueFaction ?? "neutral") === id}
-          onClick={() => setSetup({ ...setup, blueFaction: id as FactionId, blueSpecial: [] })}>
+          onClick={() => { setHistory([]); setDraftSlot(undefined); setSetup({ ...setup, blueFaction: id as FactionId, blueSpecial: [] }); }}>
           <b style={{ borderColor: faction.color }}>{faction.sign}</b><span><strong>{faction.name}</strong><small>{faction.identity}</small></span>
         </button>)}
       </div>}
-      <div className="recruit-conditions">
-        {entry.preview && <p role="status">V2 tactical rules · verified replay compatible</p>}
-        <label>Formation limit <select id="battle-size" aria-label="Battle size" value={setup.size} onChange={event => {
-          setDraftSlot(undefined); setNotice(undefined);
-          const base = quick(+event.target.value as Size, setup.difficulty);
-          setSetup({ ...base, map: setup.map, generated: setup.generated, mode: setup.mode,
-            ...(entry.preview ? { doctrine: setup.doctrine ?? "balanced", blueFaction: setup.blueFaction,
-              redFaction: setup.redFaction, blueSpecial: automaticSpecial(base.blue, setup.blueFaction ?? "neutral", base.budget),
-              redSpecial: automaticSpecial(base.red, setup.redFaction ?? "neutral", base.budget) } : {}) });
-        }}>{sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
-        <label>Opponent <select value={setup.difficulty} onChange={event => setSetup({ ...setup, difficulty: event.target.value as Difficulty })}>
-          {difficulties.map(item => <option key={item}>{item}</option>)}</select></label>
-        <details className="recruit-advanced" open={!entry.preview || commander ? true : undefined}><summary>Advanced options</summary><div>
+      {entry.preview && <p className="faction-identity">{blueFaction.name}: {blueFaction.advantage}; {blueFaction.drawback}.</p>}
+      <div className="muster-conditions">
+        <fieldset className="muster-choice"><legend>Army size</legend><div className="muster-segments">
+          {sizes.map((size, index) => <button key={size} type="button" id={index === 0 ? "battle-size" : undefined}
+            aria-pressed={setup.size === size} onClick={() => changeSize(size)}>{size} <small>regiments</small></button>)}
+        </div></fieldset>
+        <fieldset className="muster-choice"><legend>Opponent</legend><div className="muster-segments">
+          {difficulties.map(item => <button key={item} type="button" aria-pressed={setup.difficulty === item}
+            onClick={() => setSetup({ ...setup, difficulty: item })}>{item}</button>)}
+        </div><small>{doctrine[setup.difficulty]}</small></fieldset>
+        {entry.preview && <fieldset className="muster-choice"><legend>Victory condition</legend><div className="muster-segments">
+          {([["classic", "Objective"], ["multiple", "Three points"], ["elimination", "Elimination"]] as const).map(([mode, label]) =>
+            <button key={mode} type="button" aria-pressed={(setup.mode ?? "classic") === mode}
+              onClick={() => setSetup({ ...setup, mode: mode as BattleMode })}>{label}</button>)}
+        </div><small>{victory}.</small></fieldset>}
+      </div>
+      <details className="recruit-advanced" open={commander || undefined}><summary>Advanced options</summary><div>
         {entry.preview && <label>Opponent doctrine <select aria-label="Opponent doctrine" value={setup.doctrine ?? "balanced"}
           onChange={event => setSetup({ ...setup, doctrine: event.target.value as TacticalDoctrine })}>
           {(["aggressive", "balanced", "defensive"] as const).map(item => <option key={item} value={item}>{item}</option>)}
         </select></label>}
-        {entry.preview && <>
-          <label>Your faction <select aria-label="Your faction" value={setup.blueFaction ?? "neutral"}
-            onChange={event => setSetup({ ...setup, blueFaction: event.target.value as FactionId, blueSpecial: [] })}>
-            {Object.entries(factions).map(([id, faction]) => <option key={id} value={id}>{faction.name}</option>)}
-          </select></label>
-          <label>Opponent faction <select aria-label="Opponent faction" value={setup.redFaction ?? "neutral"}
-            onChange={event => {
-              const redFaction = event.target.value as FactionId;
-              setSetup({ ...setup, redFaction, redSpecial: automaticSpecial(setup.red, redFaction, setup.budget) });
-            }}>
-            {Object.entries(factions).map(([id, faction]) => <option key={id} value={id}>{faction.name}</option>)}
-          </select></label>
-          <small className="faction-identity" style={{ color: factions[setup.blueFaction ?? "neutral"].color }}>
-            {factions[setup.blueFaction ?? "neutral"].sign} · {factions[setup.blueFaction ?? "neutral"].identity}{" "}
-            {factions[setup.blueFaction ?? "neutral"].advantage}; {factions[setup.blueFaction ?? "neutral"].drawback}.
-          </small>
-        </>}
-        {entry.preview && <label>Victory mode <select aria-label="Victory mode" value={setup.mode ?? "classic"}
-          onChange={event => setSetup({ ...setup, mode: event.target.value as BattleMode })}>
-          <option value="classic">Classic objective</option>
-          <option value="multiple">Three strategic points</option>
-          <option value="elimination">Elimination</option>
+        {entry.preview && <label>Opponent faction <select aria-label="Opponent faction" value={setup.redFaction ?? "neutral"}
+          onChange={event => {
+            const redFaction = event.target.value as FactionId;
+            setSetup({ ...setup, redFaction, redSpecial: automaticSpecial(setup.red, redFaction, setup.budget) });
+          }}>
+          {Object.entries(factions).map(([id, faction]) => <option key={id} value={id}>{faction.name}</option>)}
         </select></label>}
-        <label>Battlefield <select aria-label="Battle map" value={setup.generated ? "generated" : setup.map ?? "crossroads"} onChange={event =>
-          setSetup(event.target.value === "generated" ? { ...setup, map: "crossroads", generated: { seed: 1, archetype: "countryside" } } :
-            { ...setup, map: event.target.value as Setup["map"], generated: undefined })}>
-          {Object.entries(maps).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          {entry.preview && <option value="generated">Generated battlefield</option>}
-        </select></label>
+        <label>Crown budget <input aria-label="Crown budget" type="number" min={setup.size * 80} max={setup.size * 165} value={setup.budget}
+          onChange={event => { const budget = +event.target.value;
+            const red = draft("Bulwark", setup.size, budget);
+            setHistory([]);
+            setSetup({ ...setup, budget, red, redSpecial: automaticSpecial(red, setup.redFaction ?? "neutral", budget) }); }} /></label>
         {entry.preview && setup.generated && <>
           <label>Terrain <select aria-label="Terrain archetype" value={setup.generated.archetype}
             onChange={event => setSetup({ ...setup, generated: { ...setup.generated!, archetype: event.target.value as Archetype } })}>
@@ -360,32 +397,26 @@ export function Game() {
               if (Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff)
                 setSetup({ ...setup, generated: { ...setup.generated!, seed } });
             }} /></label>
-          <button type="button" onClick={() => setSetup({ ...setup, generated: { ...setup.generated!,
+          <button type="button" className={`${smallButton} parchment-button-secondary`} onClick={() => setSetup({ ...setup, generated: { ...setup.generated!,
             seed: Math.floor(Math.random() * 0x100000000) } })}>Regenerate map</button>
         </>}
-        </div></details>
-        <span><strong>{setup.budget}</strong> crowns budget</span>
-        <small>{doctrine[setup.difficulty]}</small>
+      </div></details>
+      <div className="muster-stage-actions">
+        <button type="button" className="parchment-button parchment-button-primary recruit-next" onClick={() => setCustomStage("recruit")}>Continue to recruitment</button>
       </div>
-      <details className="army-map-preview" open={setup.generated ? true : undefined}><summary>Battlefield preview</summary>
-        <FieldChart size={setup.size} map={ruleset === version ? undefined : setup.map ?? "crossroads"} generated={setup.generated} mode={setup.mode} />
-      </details>
-      {entry.challenge && setup === entry.challenge.setup && <p>Shared challenge &middot; Field Command {ruleset.split("-").at(-1)}. Editing the setup starts a new v3 battle.</p>}
-      {entry.preview && <button className="parchment-button parchment-button-primary recruit-next" onClick={() => setCustomStage("recruit")}>Continue to recruitment</button>}
     </section>
-    <section className="recruit-catalog" aria-labelledby="recruit-catalog-title">
+    <div className="muster-recruit" hidden={customStage !== "recruit"}>
+    <section className="muster-panel recruit-catalog" aria-labelledby="recruit-catalog-title">
       <div className="recruit-catalog-heading"><h2 id="recruit-catalog-title">Available regiments</h2>
-        <p>{replacing ? `Replacing ${catalog[replacing].name}. Choose its replacement.`
-          : setup.blue.length === setup.size ? "Roster full. Select a filled slot to replace it, or remove a regiment to make room."
-            : "Adding to your army. Choose a regiment to fill the next open slot."}</p></div>
-      <div className="recruit-feedback">
-        <p className="mobile-army-summary">{setup.budget - spend} crowns left &middot; {setup.size - setup.blue.length} slots open &middot; {cap - count} artillery left &middot; <a href="#army-review">Review army</a></p>
-        <div className="recruit-notice" data-error={notice?.error || undefined}>
-          <span role="alert">{notice?.error ? notice.text : ""}</span>
-          <span role="status">{notice && !notice.error ? notice.text : ""}</span>
-        </div>
+        <p>{replacing ? `Replacing ${nameAt(setup.blue, setup.blueSpecial, draftSlot!)}. Choose its replacement, or select the slot again to cancel.`
+          : setup.blue.length === setup.size ? "Your army is full. Select a regiment in your army to replace it."
+            : "Click Recruit to add a regiment to the next open slot."}</p></div>
+      <p className="mobile-army-summary">{setup.budget - spend} crowns left &middot; {setup.blue.length}/{setup.size} regiments &middot; <a href="#army-ledger">Your army</a></p>
+      <div className="recruit-notice" data-error={notice?.error || undefined}>
+        <span role="alert">{notice?.error ? notice.text : ""}</span>
+        <span role="status">{notice && !notice.error ? notice.text : ""}</span>
       </div>
-      <div className="recruit-tabs" role="tablist" aria-label="Regiment categories">
+      <div className="recruit-tabs historical-tabs" role="tablist" aria-label="Regiment categories">
         {branches.map((branch, index) => <button key={branch.name} type="button" role="tab" id={`regiment-tab-${index}`}
           aria-selected={index === category} aria-controls={`regiment-panel-${index}`} tabIndex={index === category ? 0 : -1}
           onClick={() => setCategory(index)} onKeyDown={event => {
@@ -396,104 +427,127 @@ export function Game() {
             event.preventDefault();
             setCategory(next);
             document.getElementById(`regiment-tab-${next}`)?.focus();
-          }}>{branch.name}</button>)}
+          }}><ClassIcon name={branch.name as RecruitClass} />{branch.name}
+          <small aria-hidden="true" title="Recruited">
+            {setup.blue.filter(kind => unitClass[kind] === branch.name).length}</small></button>)}
       </div>
-      {branches.map((branch, index) => <div key={branch.name} className="recruit-card-row" role="tabpanel"
+      {branches.map((branch, index) => <div key={branch.name} className="muster-units" role="tabpanel"
         id={`regiment-panel-${index}`} aria-labelledby={`regiment-tab-${index}`} hidden={index !== category}>
         {branch.units.map(kind => {
           const spec = catalog[kind], guide = regimentGuide[kind];
-          return <article className="recruit-card" key={kind}>
-            <Portrait kind={kind} />
-            <div className="regiment-card-content">
-              <h3>{spec.name}</h3>
-              <p><strong>{guide.role}</strong></p>
-              <p>{guide.strength} {guide.weakness}</p>
-              <button aria-label={`${replacing ? "Replace with" : "Add"} ${spec.name}, ${spec.role}, ${spec.cost} crowns`}
-                onClick={() => recruit(kind)}>{replacing ? "Replace" : "Add"} &middot; {spec.cost} crowns</button>
-              <details open={commander || undefined}><summary>Regiment statistics</summary>
-                <p>{spec.people} personnel &middot; {spec.morale} morale &middot; {spec.range} range &middot; {spec.cooldown}s reload
-                  &middot; {spec.ammo ? `${spec.ammo} ammunition` : "Melee"} &middot; {spec.health} toughness &middot; {spec.speed} pace</p>
-              </details>
-            </div>
-          </article>;
+          return <UnitCard key={kind} kind={kind} unitClass={unitClass[kind]} replacing={!!replacing} commander={commander}
+            block={blockFor(kind)} onRecruit={() => recruit(kind)}
+            info={{ ...spec, role: guide.role, strength: guide.strength, weakness: guide.weakness }} />;
         })}
-        {entry.preview && factions[setup.blueFaction ?? "neutral"].special && (() => {
-          const id = factions[setup.blueFaction ?? "neutral"].special as SpecialRegimentId;
+        {entry.preview && blueFaction.special && (() => {
+          const id = blueFaction.special as SpecialRegimentId;
           const regiment = specialRegiments[id];
           if (!branch.units.includes(regiment.base)) return null;
-          return <article className="recruit-card recruit-special" key={id}>
-            <Portrait kind={regiment.base} />
-            <div className="regiment-card-content">
-              <h3>{regiment.name}</h3><p><strong>{regiment.role}</strong></p>
-              <p>{regiment.strength} {regiment.weakness}</p>
-              <button onClick={() => recruit(regiment.base, id)}>
-                {replacing ? "Replace" : "Add"} · {regiment.cost} crowns</button>
-              <small>{factions[regiment.faction].name} · {regiment.people} personnel · {regiment.morale} morale</small>
-            </div>
-          </article>;
+          return <UnitCard key={id} kind={regiment.base} unitClass={unitClass[regiment.base]} replacing={!!replacing} commander={commander}
+            block={blockFor(regiment.base, id)} onRecruit={() => recruit(regiment.base, id)}
+            info={{ ...regiment, speed: catalog[regiment.base].speed, faction: factions[regiment.faction].name }} />;
         })()}
       </div>)}
     </section>
-    </div>
-    <section id="army-review" className="recruit-roster" aria-label="Army roster">
-      {customStage === "review" && <p className="review-battle-brief">{setup.generated ? "Generated battlefield" : maps[setup.map ?? "crossroads"]} · {setup.size} formations per side · {setup.difficulty} opponent · {setup.mode ?? "classic"} victory</p>}
-      <div className="recruit-roster-header"><h2>Review your army</h2><div className="recruit-presets">
-        {Object.keys(presets).map(preset => <button key={preset} onClick={() => {setDraftSlot(undefined); const blue = draft(preset, setup.size, setup.budget);
-          setSetup({ ...setup, blue, blueSpecial: automaticSpecial(blue, setup.blueFaction ?? "neutral", setup.budget) });}}>{preset}</button>)}
-        <button onClick={() => {setDraftSlot(undefined); setSetup({ ...setup, blue: [], blueSpecial: [] });}}>Clear</button>
-      </div></div>
-        <div className="recruit-limits" role="group" aria-label="Remaining recruitment allowances">
-          <span><b>{setup.budget - spend}</b> crowns left</span>
-          <span><b>{setup.size - setup.blue.length}</b> formation {setup.size - setup.blue.length === 1 ? "slot" : "slots"} open</span>
-          <span><b>{cap - count}</b> artillery {cap - count === 1 ? "slot" : "slots"} left</span>
-        </div>
-      <p>{setup.blue.length} friendly vs {setup.red.length} opposing formations</p>
-      <div className="recruit-lineup">{Array.from({ length: setup.size }, (_, index) => {
-        const kind = setup.blue[index];
-        return kind ? <div key={index} className="recruit-slot">
-          <button aria-pressed={draftSlot === index} onClick={() => { setDraftSlot(draftSlot === index ? undefined : index); setNotice(undefined); }}>
-            <Portrait kind={kind} /><span>{index + 1}. {setup.blueSpecial?.[index] ? specialRegiments[setup.blueSpecial[index]!].name : catalog[kind].name}</span>
-          </button>
-          <button className="recruit-remove" aria-label={`Remove formation ${index + 1}: ${catalog[kind].name}`}
-            onClick={() => { setDraftSlot(undefined); setSetup({ ...setup, blue: setup.blue.filter((_, i) => i !== index),
-              blueSpecial: setup.blueSpecial?.filter((_, i) => i !== index) }); setNotice({ text: `Removed ${catalog[kind].name}.` }); }}>&times;</button>
-        </div> : <div key={index} className="recruit-slot recruit-empty">Slot {index + 1}</div>;
-      })}</div>
-      <div className="recruit-roster-footer">
-        <span aria-live="polite"><b>{setup.blue.length}/{setup.size}</b> formations &middot; <b>{personnel}</b> personnel &middot; <b>{setup.budget - spend}</b> crowns left &middot; <b>{count}/{cap}</b> artillery</span>
-        {entry.preview && customStage === "recruit" && <button className="parchment-button parchment-button-primary" onClick={() => setCustomStage("review")}>Review army</button>}
-        {entry.preview && customStage === "review" && <button className="parchment-button" onClick={() => setCustomStage("recruit")}>Back to recruitment</button>}
-        <button id="deploy-army" className="field-primary" data-hq-cue="deploy" disabled={!legalSetup} onClick={() =>
-          start(setup, "draft", ruleset)} hidden={entry.preview && customStage !== "review"}>Deploy Army</button>
+    <aside id="army-ledger" className="muster-ledger" aria-labelledby="army-ledger-title">
+      <div className="muster-ledger-head"><h2 id="army-ledger-title">Your army</h2>
+        {entry.preview && <b className="muster-banner" style={{ borderColor: blueFaction.color }} title={blueFaction.name}>{blueFaction.sign}</b>}</div>
+      <div className="muster-treasury">
+        <p><b>{setup.budget - spend}</b> crowns left <small>of {setup.budget}</small></p>
+        <span className="muster-treasury-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, spend / setup.budget * 100)}%` }} /></span>
+        <ul className="recruit-limits" aria-label="Recruitment allowances">
+          <li><b>{setup.blue.length}/{setup.size}</b> regiments</li>
+          <li><b>{count}/{cap}</b> artillery</li>
+          <li><b>{personnel}</b> men</li>
+        </ul>
       </div>
-      {!legalSetup && <small>{setup.blue.length === 0 ? "Recruit at least one formation." :
-        "Keep both armies within the crown budget and artillery limit."}</small>}
+      <ol className="muster-slots">{Array.from({ length: setup.size }, (_, index) => {
+        const kind = setup.blue[index];
+        if (!kind) return <li key={index} className="muster-slot muster-slot-empty"><span>Open slot</span></li>;
+        const name = nameAt(setup.blue, setup.blueSpecial, index);
+        return <li key={index} className="muster-slot">
+          <button type="button" aria-pressed={draftSlot === index} title="Select to replace"
+            onClick={() => { setDraftSlot(draftSlot === index ? undefined : index); setNotice(undefined); }}>
+            <Portrait kind={kind} /><span>{index + 1}. {name}</span><small>{costAt(setup.blue, setup.blueSpecial, index)} crowns</small>
+          </button>
+          <button type="button" className="recruit-remove" aria-label={`Remove formation ${index + 1}: ${name}`} onClick={() => remove(index)}>&times;</button>
+        </li>;
+      })}</ol>
+      <div className="muster-ledger-tools">
+        <button type="button" className={`${smallButton} parchment-button-secondary`} disabled={!history.length} onClick={undo}>Undo</button>
+        <button type="button" className={`${smallButton} parchment-button-secondary`} disabled={setup.blue.length >= setup.size} onClick={complete}
+          title="Fill the open slots with a balanced mix you can afford">Auto-complete</button>
+        <button type="button" className={`${smallButton} parchment-button-secondary`} disabled={!setup.blue.length}
+          onClick={() => editArmy([], [], "Cleared your army.")}>Clear</button>
+      </div>
+      <div className="muster-presets" role="group" aria-label="Preset armies"><span>Presets</span>
+        {Object.keys(presets).map(preset => <button key={preset} type="button" className={`${smallButton} parchment-button-secondary`} onClick={() => {
+          const blue = draft(preset, setup.size, setup.budget);
+          editArmy(blue, automaticSpecial(blue, setup.blueFaction ?? "neutral", setup.budget), `Loaded the ${preset} preset.`);
+        }}>{preset}</button>)}
+      </div>
+      <div className="muster-stage-actions">
+        {!legalSetup && <small className="muster-block">{setup.blue.length === 0 ? "Recruit at least one regiment." :
+          "Keep your army within the crown budget and artillery limit."}</small>}
+        <button type="button" className="parchment-button parchment-button-primary" onClick={() => setCustomStage("review")}>Review army</button>
+      </div>
+    </aside>
+    </div>
+    <section id="army-review" className="muster-panel muster-review" aria-labelledby="army-review-title" hidden={customStage !== "review"}>
+      <header><h2 id="army-review-title">Order of battle</h2>
+        <p className="review-battle-brief">{mapName} · {setup.size} formations per side · {setup.difficulty} opponent · {setup.mode ?? "classic"} victory</p></header>
+      <div className="muster-review-grid">
+        <section className="muster-side" data-side="blue" aria-labelledby="review-blue-title">
+          <h3 id="review-blue-title">Your army</h3>
+          <p>{entry.preview ? `${blueFaction.name} · ` : ""}{setup.blue.length} regiments · {personnel} men · {spend} of {setup.budget} crowns</p>
+          {setup.blue.length ? armyList(setup.blue, setup.blueSpecial) : <p className="muster-block">No regiments recruited yet.</p>}
+        </section>
+        <figure className="muster-review-field">
+          <BattlefieldPreview size={setup.size} map={ruleset === version ? undefined : setup.map ?? "crossroads"} generated={setup.generated} mode={setup.mode} />
+          <figcaption><dl>
+            <div><dt>Battlefield</dt><dd>{mapName}</dd></div>
+            <div><dt>Victory</dt><dd>{victory}</dd></div>
+            <div><dt>Opponent</dt><dd>{setup.difficulty} general. {doctrine[setup.difficulty]}</dd></div>
+            <div><dt>Deployment</dt><dd>You deploy in the blue zone on the left; the enemy deploys on the right.</dd></div>
+          </dl></figcaption>
+        </figure>
+        <section className="muster-side" data-side="red" aria-labelledby="review-red-title">
+          <h3 id="review-red-title">Enemy army</h3>
+          <p>{entry.preview ? `${redFaction.name} · ` : ""}{setup.red.length} regiments · {redPersonnel} men</p>
+          {armyList(setup.red, setup.redSpecial)}
+        </section>
+      </div>
+      <footer className="muster-review-actions">
+        {!legalSetup && <p className="muster-block" role="alert">{setup.blue.length === 0 ? "Recruit at least one regiment before you deploy." :
+          "Keep your army within the crown budget and artillery limit before you deploy."}</p>}
+        <button type="button" className="parchment-button parchment-button-secondary" onClick={() => setCustomStage("recruit")}>Back to recruitment</button>
+        <button id="deploy-army" type="button" className="parchment-button parchment-button-primary parchment-button-large" data-hq-cue="deploy"
+          disabled={!legalSetup} onClick={() => start(setup, "draft", ruleset)}>Deploy Army</button>
+      </footer>
     </section>
     </div>
     <section className="recruit-tools" aria-label="Battle tools">
       <details className="field-presets"><summary>Saved armies</summary>
-        <div className="field-actions"><label>Preset name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
-          <button disabled={!legalSetup || !presetName.trim()} onClick={() => {
+        <div className="field-actions"><label>Army name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
+          <button type="button" className={smallButton} disabled={!legalSetup || !presetName.trim()} onClick={() => {
             const name = presetName.trim();
             store([{ name, size: setup.size, budget: setup.budget, blue: [...setup.blue], version: ruleset,
               blueFaction: setup.blueFaction, blueSpecial: setup.blueSpecial?.slice() },
               ...saved.filter(item => item.name !== name)].slice(0, 12));
             setPresetName("");
           }}>Save Army</button>
-          {saved.map(item => <span key={item.name}><button onClick={() => {
+          {saved.map(item => <span key={item.name} className="saved-army"><button type="button" className={`${smallButton} parchment-button-secondary`} onClick={() => {
             const red = draft("Bulwark", item.size, item.budget);
-            setCustom(true); setDraftSlot(undefined); setSetup({ ...setup, size: item.size, budget: item.budget,
+            setCustom(true); setCustomStage("recruit"); setDraftSlot(undefined); setHistory([]);
+            setSetup({ ...setup, size: item.size, budget: item.budget,
               blue: [...item.blue], blueFaction: item.blueFaction ?? "neutral", blueSpecial: item.blueSpecial?.slice() ?? [],
               red, redSpecial: automaticSpecial(red, setup.redFaction ?? "neutral", item.budget) });
-          }}>{item.name}</button><button aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>&times;</button></span>)}
+          }}>{item.name}</button><button type="button" className="recruit-remove" aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>&times;</button></span>)}
         </div>
       </details>
-      <details><summary>Advanced setup</summary><label>Budget <input type="number" min={setup.size * 80} max={setup.size * 165} value={setup.budget}
-        onChange={event => { setCustom(true); const budget = +event.target.value;
-          const red = draft("Bulwark", setup.size, budget);
-          setSetup({ ...setup, budget, red, redSpecial: automaticSpecial(red, setup.redFaction ?? "neutral", budget) }); }} /></label></details>
       <details><summary>Battle challenges</summary><div className="field-actions">
-        {challenges.map(challenge => <button title={challenge.brief} key={challenge.name} onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
+        {challenges.map(challenge => <button type="button" className={`${smallButton} parchment-button-secondary`} title={challenge.brief} key={challenge.name}
+          onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
       </div></details>
       <details open={location.hash === "#replay-upload"}><summary>Replay import</summary>
         <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
@@ -507,3 +561,4 @@ export function Game() {
     </section>
   </main>;
 }
+

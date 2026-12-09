@@ -161,6 +161,8 @@ function terrain(size: Size, map?: MapId, generated?: GeneratedBattlefield) {
   maps.set(key, canvas);
   return canvas;
 }
+/** The same cached terrain painting the battle uses, for read-only previews. */
+export const terrainImage = (size: Size, map?: MapId, generated?: GeneratedBattlefield) => terrain(size, map, generated);
 
 export type Overlay = {
   selected: number[];
