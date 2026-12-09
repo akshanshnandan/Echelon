@@ -133,16 +133,16 @@ function Online() {
   const invitation = new URL("multiplayer.html", location.href);
   if (room) invitation.searchParams.set("room", room.code);
   return <main className="online">
-    <header className="online-mast"><a href="./" aria-label="Echelon home">ECHELON</a><nav aria-label="Echelon navigation"><a href="./field-command.html?v2preview=1&quick=1">Play</a><a href="./field-command.html?v2preview=1&army=custom">Build</a><a href="./experimental/battlefield/?arena=v2">AI Arena</a><a href="./?view=replay">Replays</a></nav><span>PRIVATE MULTIPLAYER</span></header>
+    <header className="online-mast"><a className="site-wordmark" href="./" aria-label="Echelon home">Echelon</a><nav aria-label="Echelon navigation"><a href="./field-command.html?v2preview=1&quick=1">Play</a><a href="./multiplayer.html" aria-current="page">Multiplayer</a><a href="./experimental/battlefield/?arena=v2">AI Arena</a><a href="./?view=replays">Replays</a><a href="./?view=lab&tab=overview">Research</a></nav><span>PRIVATE MULTIPLAYER</span></header>
     {!room && <section className="online-landing">
       <h1>Private Multiplayer</h1><p>Invite a friend and command opposing armies in real time.</p>
       {!credentials ? <div className="online-entry">
-        <section><h2>Host a battle</h2><button className="gold" disabled={busy} onClick={() => void enter("create")}>Create private room</button></section>
+        <section><h2>Host a battle</h2><button className="parchment-button parchment-button-primary" disabled={busy} onClick={() => void enter("create")}>Create private room</button></section>
         <form onSubmit={event => { event.preventDefault(); void enter("join"); }}><h2>Join a battle</h2>
           <label>Invitation code<input value={joinCode} maxLength={12} autoComplete="off" onChange={event => setJoinCode(event.target.value.toUpperCase())} /></label>
-          <button disabled={busy || !/^[0-9A-F]{12}$/.test(joinCode.trim())}>Join room</button></form></div> :
+          <button className="parchment-button" disabled={busy || !/^[0-9A-F]{12}$/.test(joinCode.trim())}>Join room</button></form></div> :
         <><p>{offline ? "The room is unavailable. Reconnecting…" : "Connecting to your room…"}</p>
-          <button onClick={() => connect(null)}>Back to multiplayer</button></>}
+          <button className="parchment-button" onClick={() => connect(null)}>Back to multiplayer</button></>}
     </section>}
     {room && <header className="online-room-bar"><div><strong>Room {room.code}</strong><span className={room.side}>You command {room.side}</span></div>
       <div><button onClick={async () => {
@@ -156,8 +156,8 @@ function Online() {
     {room?.match && <Battle key={room.match.id} room={room} offline={offline} issue={action => void act({ type: "command", match: room.match!.id, action })} />}
     {room?.match?.frame.result && <section className="online-result"><h2>{room.match.frame.result.winner === null ? "Draw" :
       room.match.frame.result.winner === room.side ? "Victory" : "Defeat"}</h2><p>{room.match.frame.result.reason}</p>
-      <button onClick={() => void download()}>Download verified replay</button>
-      {room.side === "blue" ? <button className="gold" onClick={() => void act({ type: "lobby" })}>Return both players to lobby</button> :
+      <button className="parchment-button" onClick={() => void download()}>Download verified replay</button>
+      {room.side === "blue" ? <button className="parchment-button parchment-button-primary" onClick={() => void act({ type: "lobby" })}>Return both players to lobby</button> :
         <p>The host can return both players to the lobby.</p>}</section>}
   </main>;
 }
@@ -184,7 +184,7 @@ function Lobby({ room, act }: { room: RoomView; act: (body: unknown) => Promise<
       <label>Formation limit<select disabled={side !== "blue"} value={settings.size}
         onChange={event => void act({ type: "settings", size: Number(event.target.value), map: settings.map })}>
         {sizes.map(size => <option key={size} value={size}>{size} per side</option>)}</select></label>
-      {side === "blue" && <button className="gold" disabled={dirty || !seats.blue?.ready || !seats.red?.ready || !seats.red.connected}
+      {side === "blue" && <button className="parchment-button parchment-button-primary" disabled={dirty || !seats.blue?.ready || !seats.red?.ready || !seats.red.connected}
         onClick={() => void act({ type: "start" })}>Start match</button>}
     </section>
     <section className="online-panel">
@@ -196,8 +196,8 @@ function Lobby({ room, act }: { room: RoomView; act: (body: unknown) => Promise<
           const change = [...army]; change[index] = event.target.value as UnitKind | ""; setArmy(change);
         }}><option value="">Empty slot</option>{Object.entries(catalog).map(([id, unit]) =>
           <option key={id} value={id}>{unit.name} · {unit.cost} crowns</option>)}</select></label>)}</div>
-      <div className="online-buttons"><button disabled={!dirty || !legal} onClick={() => void act({ type: "army", army: formations })}>Save army</button>
-      <button className="gold" disabled={dirty || !legal} onClick={() => void act({ type: "ready", ready: !own.ready })}>
+      <div className="online-buttons"><button className="parchment-button" disabled={!dirty || !legal} onClick={() => void act({ type: "army", army: formations })}>Save army</button>
+      <button className="parchment-button parchment-button-primary" disabled={dirty || !legal} onClick={() => void act({ type: "ready", ready: !own.ready })}>
         {own.ready ? "Cancel ready" : "Ready to fight"}</button></div>
     </section>
   </div>;

@@ -13,6 +13,7 @@ import { generatedLabel } from "./battlefield-generator";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "./map";
 import { sample, type Recording } from "./recording";
 import type { Session } from "./session";
+import { installLeaveGuard, type LeaveGuard } from "./leaveGuard";
 import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
 
@@ -398,6 +399,14 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
 
+  const leaveGuard = useRef<LeaveGuard | null>(null);
+  useEffect(() => {
+    if (replay || !session) return;
+    const guard = installLeaveGuard(window, () => session.field.frame.phase !== "result");
+    leaveGuard.current = guard;
+    return () => { guard.dispose(); leaveGuard.current = null; };
+  }, [session, replay]);
+
   useEffect(() => {
     function down(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : undefined;
@@ -520,7 +529,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       <dialog ref={homeConfirm} className="war-dialog field-exit-dialog" aria-labelledby="field-exit-title">
         <h2 id="field-exit-title">Leave the battlefield?</h2>
         <p>Your current battle will end when you return to the main menu.</p>
-        <div className="field-exit-actions"><button onClick={() => homeConfirm.current?.close()}>Stay in battle</button><a href="./">Return to Echelon</a></div>
+        <div className="field-exit-actions"><button onClick={() => homeConfirm.current?.close()}>Stay in battle</button><a href="./" onClick={() => leaveGuard.current?.allow()}>Return to Echelon</a></div>
       </dialog>
       {menu && <aside className="field-menu-panel" aria-label="Battle menu">
         <button onClick={onExit}>{exitLabel}</button><button onClick={() => homeConfirm.current?.showModal()}>Main Menu</button>

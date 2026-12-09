@@ -5,7 +5,6 @@
 .recruitment:has(.custom-army:not([hidden])) .army-entry h1 { color: #e7d4ac; }
 .custom-army .recruit-steps { grid-column: 1 / -1; display: flex; gap: .4rem; align-items: center; border-bottom: 1px solid #9b8153; padding-bottom: .7rem; }
 .custom-army .recruit-steps button { flex: 1; max-width: 16rem; }
-.custom-army .recruit-steps [aria-current="step"] { border-color: #763d35; box-shadow: inset 0 0 0 2px #763d35a8, 0 2px 5px #0807048c; }
 .custom-army[data-stage="field"] { grid-template-columns: minmax(0,1fr); }
 .custom-army[data-stage="field"] :is(.recruit-catalog,.recruit-roster) { display: none; }
 .custom-army[data-stage="recruit"] .army-settings { display: none; }
@@ -22,20 +21,20 @@
 .recruitment .battlefield-choice .field-chart { max-width: none; }
 .recruitment .battlefield-choice .field-chart svg { width: 100%; height: 100%; }
 .battlefield-choice :is(strong,span,small) { margin-inline: .35rem; }
-.battlefield-choice strong { font: 700 1.6rem/1 var(--command-display); }
-.battlefield-choice span { font: 600 .85rem/1.25 var(--command-body); }
-.battlefield-choice small { color: #645039; font: 500 .72rem/1.25 var(--command-body); }
+.battlefield-choice strong { font: 700 1.6rem/1 var(--font-display); }
+.battlefield-choice span { font: 600 .85rem/1.25 var(--font-body); }
+.battlefield-choice small { color: #645039; font: 500 .72rem/1.25 var(--font-body); }
 .battlefield-choice[aria-pressed="true"] { border: 3px solid #763d35; padding: calc(.35rem - 2px) calc(.35rem - 2px) calc(.7rem - 2px); }
 .faction-banners { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .faction-banners button { display: flex; align-items: center; gap: .5rem; min-width: 11rem; flex: 1; text-align: left; background: #e0cca2; color: #382c21; border: 1px solid #8b714b; }
 .faction-banners button[aria-pressed="true"] { outline: 2px solid #763d35; outline-offset: -4px; }
-.faction-banners b { display: grid; place-items: center; flex: none; width: 2.3rem; height: 2.6rem; border: 3px double; font: 700 1rem var(--command-display); }
+.faction-banners b { display: grid; place-items: center; flex: none; width: 2.3rem; height: 2.6rem; border: 3px double; font: 700 1rem var(--font-display); }
 .faction-banners span { display: grid; gap: .1rem; }
-.faction-banners strong { font: 700 1.18rem var(--command-display); }
-.faction-banners small { font: 500 .68rem/1.2 var(--command-body); }
+.faction-banners strong { font: 700 1.18rem var(--font-display); }
+.faction-banners small { font: 500 .68rem/1.2 var(--font-body); }
 .recruitment .army-settings .recruit-conditions { border-top: 1px solid #9b8153; padding-top: .9rem; }
 .recruitment .recruit-advanced { grid-column: 1 / -1; border-top: 1px solid #9b8153; padding-top: .4rem; }
-.recruitment .recruit-advanced summary { cursor: pointer; font: 700 1.05rem var(--command-display); }
+.recruitment .recruit-advanced summary { cursor: pointer; font: 700 1.05rem var(--font-display); }
 .recruitment .recruit-advanced > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem; margin-top: .7rem; }
 .recruitment .recruit-advanced label { display: grid; gap: .2rem; }
 .recruitment .army-settings :is(select,input) { background: #e7d4ac; color: #382c21; border: 1px solid #8b714b; }
@@ -46,7 +45,7 @@
 .recruitment .recruit-catalog :is(h2,h3,.recruit-catalog-heading p) { color: #382c21; }
 .recruitment .recruit-catalog-heading p { font-size: .85rem; }
 .recruitment .recruit-tabs { border-bottom: 2px solid #9b8153; }
-.recruitment .recruit-tabs button { background: #b6a17d; color: #382c21; border: 1px solid #8b714b; border-bottom: 0; font: 700 1.1rem var(--command-display); }
+.recruitment .recruit-tabs button { background: #b6a17d; color: #382c21; border: 1px solid #8b714b; border-bottom: 0; font: 700 1.1rem var(--font-display); }
 .recruitment .recruit-tabs button[aria-selected="true"] { background: #e7d4ac !important; color: #382c21; border-bottom: 3px solid #763d35; }
 .recruitment article.recruit-card { background: #e2cda2; color: #382c21; border: 1px solid #9b8153; box-shadow: 0 3px 9px #34261930; }
 .recruitment .regiment-card-content p:nth-of-type(2) { display: none; }
@@ -54,16 +53,15 @@
 .recruitment .regiment-card-content button { background: url("/textures/parchment.png") center / 256px 128px, #e7d4ac; color: #382c21; border: 1px solid #8b714b; }
 .recruitment .recruit-roster { background: #28221c; color: #e7d4ac; border: 1px solid #9b8153; box-shadow: inset 0 1px #d6b66e2b; }
 .recruitment .recruit-roster :is(h2,small) { color: #e7d4ac; }
-.recruitment .recruit-roster-footer .field-primary { background: url("/textures/parchment.png") center / 256px 128px, #e7d4ac; color: #382c21; border: 2px solid #d6b66e; font: 700 1.45rem var(--command-display); }
-.review-battle-brief { margin-top: 0; color: #d6b66e; font: 700 1.1rem var(--command-display); }
-.recruitment:has(.custom-army:not([hidden])) :is(.army-entry,.army-settings,.recruit-steps,.battlefield-choices,.faction-banners,.recruit-catalog,.recruit-roster,.recruit-tools) button:not(.recruit-remove) {
+.recruitment .recruit-roster-footer .field-primary { background: url("/textures/parchment.png") center / 256px 128px, #e7d4ac; color: #382c21; border: 2px solid #d6b66e; font: 700 1.45rem var(--font-display); }
+.review-battle-brief { margin-top: 0; color: #d6b66e; font: 700 1.1rem var(--font-display); }
+.recruitment:has(.custom-army:not([hidden])) :is(.army-entry,.army-settings,.recruit-steps,.battlefield-choices,.faction-banners,.recruit-catalog,.recruit-roster,.recruit-tools) button:not(.recruit-remove):not(.parchment-button) {
   background: linear-gradient(180deg,#fff8d454,#6e4f2730),url("/textures/parchment.png") center / 256px 128px,#d6bf91 !important;
   color: #382c21 !important; border: 1px solid #947b57 !important;
   box-shadow: inset 0 2px #fff5cf86,inset 0 -2px #6d4c2e66,0 2px 5px #08070465;
   text-shadow: 0 1px #ffefc573;
 }
-.recruitment:has(.custom-army:not([hidden])) :is(.recruit-steps,.battlefield-choices,.faction-banners,.recruit-roster) button[aria-pressed="true"],
-.recruitment:has(.custom-army:not([hidden])) .recruit-steps button[aria-current="step"] {
+.recruitment:has(.custom-army:not([hidden])) :is(.recruit-steps,.battlefield-choices,.faction-banners,.recruit-roster) button[aria-pressed="true"]:not(.parchment-button) {
   border: 2px solid #763d35 !important; box-shadow: inset 0 0 0 2px #763d3570,0 3px 7px #08070470;
 }
 .recruitment:has(.custom-army:not([hidden])) .recruit-steps button:hover,

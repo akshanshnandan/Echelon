@@ -66,12 +66,10 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
         <div className="war-menu-secondary-actions" aria-label="Explore Echelon">
         <button onClick={() => open("manual")}>Field Manual</button>
         <button onClick={onReplays}>Replays</button>
-        <button onClick={() => open("settings")}>Settings</button>
         <button onClick={onResearch}>AI Research</button>
-        <button onClick={() => open("about")}>About Echelon</button>
-        <a href="https://github.com/akshanshnandan/Echelon/blob/feat/phase40b-directed-redesign/docs/phase38c/SDK.md" target="_blank" rel="noreferrer">Developer Guide ↗</a>
-        <a href="https://github.com/akshanshnandan/Echelon" target="_blank" rel="noreferrer">GitHub ↗</a>
         <button onClick={() => open("trailer")}>Watch Trailer</button>
+        <button onClick={() => open("settings")}>Settings</button>
+        <button onClick={() => open("about")}>About Echelon</button>
         {playtestSignup && <button onClick={() => { void track("multiplayer_interest"); open("playtest"); }}>V2 playtest signup</button>}
         </div>
       </nav>
@@ -80,7 +78,8 @@ export function LaunchHome({ onArena, onResearch, onReplays, onPrivacy, playtest
       onClose={() => { dialog.current?.querySelector("video")?.pause(); setPanel(undefined); }}>
       <button className="war-dialog-close" onClick={() => dialog.current?.close()}>Close</button>
       {panel === "manual" && <FieldBook />}
-      {panel === "about" && <><h2>About Echelon</h2><p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p><p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p></>}
+      {panel === "about" && <><h2>About Echelon</h2><p>Command formations in real-time historical battles, watch autonomous generals compete, and inspect the research behind them.</p><p>Battle outcomes come from Echelon's deterministic simulation. Trained-general showcases are verified recordings, not live model inference.</p>
+        <p className="war-about-links">Echelon is open source. <a className="ink-link" href="https://github.com/akshanshnandan/Echelon" target="_blank" rel="noreferrer">Source code on GitHub</a> · <a className="ink-link" href="https://github.com/akshanshnandan/Echelon/blob/feat/phase40b-directed-redesign/docs/phase38c/SDK.md" target="_blank" rel="noreferrer">Developer guide for AI generals</a></p></>}
       {panel === "settings" && <><h2>Settings</h2><p>Set the sound for your command table. Privacy choices are always yours.</p><MenuAudio listen={false} />
         <button onClick={() => { dialog.current?.close(); onPrivacy(); }}>Privacy and analytics</button></>}
       {panel === "playtest" && <section className="war-playtest">

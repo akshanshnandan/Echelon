@@ -269,7 +269,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
       ctx.beginPath(); ctx.arc(center.x, y, 8, 0, Math.PI * 2);
       ctx.strokeStyle = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
       ctx.lineWidth = .26; ctx.setLineDash([.65, .35]); ctx.stroke(); ctx.setLineDash([]);
-      if (!clean) { ctx.font = "bold 1.5px Georgia"; ctx.textAlign = "center"; ctx.fillStyle = ctx.strokeStyle;
+      if (!clean) { ctx.font = "bold 1.5px 'Cormorant Garamond', serif"; ctx.textAlign = "center"; ctx.fillStyle = ctx.strokeStyle;
         ctx.fillText(`POINT ${index + 1}`, center.x, y - 8.8); }
     }
   } else if (frame.objectives === undefined) {
@@ -282,7 +282,7 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
   ctx.setLineDash([0.35, 0.45]);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font = "bold 1.5px Georgia";
+  ctx.font = "bold 1.5px 'Cormorant Garamond', serif";
   ctx.textAlign = "center";
   ctx.fillStyle = shade;
   if (!clean) {
@@ -397,11 +397,11 @@ export function paint(canvas: HTMLCanvasElement, size: Size, camera: Camera, fra
     ctx.fillRect(-1.3, bar, 2.6, 0.23);
     ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
     ctx.fillRect(-1.3, bar, 2.6 * unit.morale / (map ? rulesV2 : catalog)[unit.kind].morale, 0.23);
-    ctx.font = `${Math.max(.98, 8 / scale)}px system-ui`;
+    ctx.font = `${Math.max(.98, 8 / scale)}px 'Source Sans 3', sans-serif`;
     ctx.fillStyle = color;
     ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, 0, -1.7);
     if (tactical) {
-      ctx.font = `${Math.max(0.9, 7 / scale)}px system-ui`;
+      ctx.font = `${Math.max(0.9, 7 / scale)}px 'Source Sans 3', sans-serif`;
       ctx.fillText(tactical.pendingFormation ? "↻" : tactical.formation === "square" ? "□" : tactical.formation === "column" ? "Ⅱ" : "═", 0, -2.55);
       if (tactical.lastEngagement && tactical.lastEngagement !== "front" && tick - tactical.lastEngagementTick < 9) {
         ctx.fillStyle = tactical.lastEngagement === "rear" ? "#ff9d80" : "#f5d28e";

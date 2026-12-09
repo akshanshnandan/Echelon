@@ -1,0 +1,82 @@
+# Echelon design system
+
+The single reference for how player-facing Echelon screens look. `DESIGN.md` describes the intent; this file describes the implementation. If a route needs something this file does not offer, add it here and to `web/src/command-ui.css` instead of styling it locally.
+
+## Where things live
+
+| File | Owns |
+| --- | --- |
+| `web/src/command-ui.css` | `@font-face`, every colour, type, spacing and control token, and the shared components below. Imported first by every entry point. |
+| `web/src/headquarters.css` | Main-site shell: the site header, the historical dialog (`.war-dialog`), footer, replay archive. Also the legacy `--hq-*` aliases. |
+| Route stylesheets (`launch.css`, `research40b.css`, `gameplay/*.css`, `multiplayer/online.css`, …) | Layout for one route only. They use tokens and must not redefine them. |
+| `web/experimental/battlefield/style.css` | The standalone Arena page. It declares the same two `@font-face` rules and `--font-*` tokens because it does not load `command-ui.css`. |
+
+`web/src/designSystem.test.ts` enforces the rules marked **(tested)** below.
+
+## Tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--command-ink` | `#191B1B` charcoal | Page background |
+| `--command-panel` | `#28221C` dark wood | Headers, frames, command table |
+| `--command-raised` | `#3A3025` | Raised wood controls |
+| `--command-paper` | `#D6BF91` aged parchment | Standard buttons, ledgers, dialogs |
+| `--command-paper-light` | `#E7D4AC` light parchment | Primary buttons, text on wood |
+| `--command-paper-weathered` | `#B6A17D` | Secondary buttons, disabled paper |
+| `--command-text` | `#382C21` dark ink | Text on parchment |
+| `--command-muted` | `#645039` | Secondary text on parchment |
+| `--command-brass` / `-bright` | `#9B8153` / `#D6B66E` | Rules, focus, active navigation |
+| `--command-burgundy` | `#763D35` wax | Selected and stamped states only |
+| `--command-iron` | `#3B3D3B` | Icon-button bodies |
+| `--command-friendly` / `-opposing` | `#739DBE` / `#B96A57` | Army ownership (always paired with a shape or label) |
+| `--space-1` … `--space-6` | 4, 8, 12, 16, 24, 32 px | Spacing |
+| `--control-height` (`-small`, `-large`) | 44 (36, 56) px | Hit targets. 44 px is the default minimum. |
+
+Each `--command-*`, `--hq-*` and `--font-*` token is defined exactly once across `web/src` **(tested)**.
+
+## Typography
+
+Two self-hosted OFL families, nothing else **(tested)**:
+
+- **Display:** Cormorant Garamond (variable 300–700), `var(--font-display)`. Use it for titles, headings, menu labels, navigation and parchment buttons.
+- **Body:** Source Sans 3 (variable 200–900), `var(--font-body)`. Use it for instructions, statistics and dense content. Use `font-variant-numeric: tabular-nums` for tables.
+
+Files and licences are in `web/public/fonts/` (`OFL-CormorantGaramond.txt`, `OFL-SourceSans3.txt`). No page loads Google Fonts **(tested)**. Stylesheets name families only through the two tokens **(tested)**. Canvas text uses the same two family names **(tested)**. Cormorant needs `lining-nums` for figures, and `command-ui.css` sets it on headings and body.
+
+## Components
+
+| Class | What it is |
+| --- | --- |
+| `.parchment-button` | Standard text action: aged paper with fibres, a torn `clip-path` edge, an inset printed rule, and dark ink. Has hover-lift, press, and the brass `:focus-visible` ring (the ring is drawn outside the clipped paper). |
+| `.parchment-button-primary` | Brighter paper with a double printed rule. Use one per view. |
+| `.parchment-button-secondary` | Weathered, muted paper |
+| `.parchment-button-small` / `-large` | 36 px / 56 px variants |
+| Selected state | `aria-pressed="true"`, `aria-current="page"` or `"step"`, `aria-selected="true"`, or `.is-selected`. Draws a wax-burgundy rule. Use ARIA rather than the class wherever it applies. |
+| Disabled state | `:disabled` or `aria-disabled="true"`. Weathered, desaturated, no shadow. |
+| `.command-button` | Legacy alias of `.parchment-button`, kept for existing markup |
+| `.brass-icon-button` | Square engraved-brass icon control for the battle HUD. Must have an `aria-label` and a tooltip. |
+| `.ink-link` | Quiet underlined text action on wood |
+| `.command-eyebrow` | Small uppercase label above a heading |
+| `.parchment-notice` | Temporary paper notice |
+| `.historical-tabs` | Tab row of parchment buttons |
+| `.war-dialog` / `.historical-dialog` | Parchment modal on a dark backdrop. Defined only in `headquarters.css` **(tested)**. |
+| `.site-header` + `.site-wordmark` | Main-site header: the ECHELON wordmark (a link to `./` that returns home), then Play, Multiplayer, AI Arena, Replays and Research. The active item carries `aria-current="page"`. Defined only in `headquarters.css` **(tested)**. |
+
+Reduced motion (`prefers-reduced-motion`) removes the lift and press transforms. Forced-colours mode replaces the paper with system colours and keeps the borders.
+
+## Navigation rules
+
+- Every screen has the wordmark at the upper left, and it returns home. Field Command uses `.field-brand` (draft) and `.field-home-brand` (battle).
+- The main site keeps its URL in step with the screen (`web/src/navigation.ts`), so Back and Forward move between Home, Replays, Research and the legacy simulators without leaving Echelon. The URLs are:
+  - `?view=replays`
+  - `?view=lab&tab=overview|arena|experiments`
+  - `?view=legacy`
+- Leaving an unfinished battle asks first. The in-app path uses the "Leave the battlefield?" dialog. Browser Back, closing the tab or typing a new address triggers the browser's own prompt (`web/src/gameplay/leaveGuard.ts`).
+
+## Rules for route stylesheets
+
+1. Use tokens. Do not introduce new hex values when a token fits.
+2. Do not restyle `.parchment-button`. When a route needs a blanket button style, exclude it with `:not(.parchment-button)`.
+3. Wrap broad defaults in `:where()`, so they lose to components and route rules (see `gameplay/player.css`).
+4. Do not add a stylesheet that overrides an older one. Edit or delete the older rule.
+5. Before deleting legacy CSS, check that the class is referenced by any source file. The M2 audit removed 170 unreferenced rules this way.

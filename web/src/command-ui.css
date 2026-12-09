@@ -1,58 +1,151 @@
-/* Echelon military papers: shared material tokens and standard controls. */
-:root {
-  --command-ink: #191b1b;
-  --command-panel: #28221c;
-  --command-raised: #3a3025;
-  --command-brass: #9b8153;
-  --command-brass-bright: #d6b66e;
-  --command-paper: #d6bf91;
-  --command-paper-light: #e7d4ac;
-  --command-paper-weathered: #b6a17d;
-  --command-text: #382c21;
-  --command-muted: #645039;
-  --command-rule: #7a674c;
-  --command-burgundy: #763d35;
-  --command-friendly: #739dbe;
-  --command-opposing: #b96a57;
-  --command-display: "Cormorant Garamond", Georgia, serif;
-  --command-body: "Segoe UI", Arial, sans-serif;
-  --paper-texture: url("/textures/parchment.png");
+/*
+ * Echelon design system: the single source for fonts, colour tokens and shared controls.
+ * Documented in docs/DESIGN_SYSTEM.md. Route stylesheets should consume these tokens and
+ * components instead of redefining colours, fonts or button materials.
+ */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-variable-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("/fonts/source-sans-3-variable-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
 }
 
+:root {
+  /* Materials */
+  --command-ink: #191b1b;            /* charcoal */
+  --command-panel: #28221c;          /* dark wood */
+  --command-raised: #3a3025;
+  --command-brass: #9b8153;          /* antique brass */
+  --command-brass-bright: #d6b66e;
+  --command-paper: #d6bf91;          /* aged parchment */
+  --command-paper-light: #e7d4ac;    /* light parchment */
+  --command-paper-weathered: #b6a17d;
+  --command-text: #382c21;           /* dark ink */
+  --command-muted: #645039;
+  --command-rule: #7a674c;
+  --command-burgundy: #763d35;       /* wax */
+  --command-iron: #3b3d3b;
+  /* Army ownership: distinguishable for common colour-vision deficiencies and paired with shape/labels. */
+  --command-friendly: #739dbe;
+  --command-opposing: #b96a57;
+
+  /* Typography: exactly two families. */
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", serif;
+  --font-body: "Source Sans 3", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --command-display: var(--font-display);
+  --command-body: var(--font-body);
+
+  /* Rhythm */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --control-height: 44px;
+  --control-height-small: 36px;
+  --control-height-large: 56px;
+
+  /* Paper */
+  --paper-texture: url("/textures/parchment.png");
+  --paper-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .045' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .23 0 0 0 0 .13 0 0 0 1.6 -.92'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Slightly torn, hand-cut edge shared by every parchment control. */
+  --paper-edge: polygon(0.5% 7%, 2.5% 0.8%, 18% 1.8%, 41% 0.4%, 63% 1.6%, 86% 0.3%, 98.6% 1.4%, 100% 9%, 99.4% 38%, 100% 66%, 99.2% 93%, 97.4% 100%, 78% 98.6%, 55% 100%, 31% 98.8%, 9% 100%, 1.4% 98.4%, 0 88%, 0.7% 55%, 0 27%);
+  --paper-tone: var(--command-paper);
+}
+
+html { font-family: var(--font-body); }
+body { font-variant-numeric: lining-nums; }
+h1, h2, h3 { font-variant-numeric: lining-nums; }
 button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
-:is(button, a, input, select, summary):focus-visible { outline: 3px solid var(--command-brass-bright); outline-offset: 3px; }
+:is(button, a, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--command-brass-bright); outline-offset: 3px; }
 button:disabled { cursor: not-allowed; }
 ::selection { background: var(--command-burgundy); color: var(--command-paper-light); }
 
-.command-panel, .wooden-frame { background: #28221c; border: 1px solid #746044; box-shadow: inset 0 1px #d6b66e2b, 0 12px 28px #0d0c0b82; }
+/* Dark wood frame for structural panels. */
+.command-panel, .wooden-frame { background: var(--command-panel); border: 1px solid #746044; box-shadow: inset 0 1px #d6b66e2b, 0 12px 28px #0d0c0b82; }
 
+/*
+ * Parchment button. The paper lives on ::before so the torn edge can be clipped without
+ * clipping the keyboard focus ring; the drop shadow is a filter on the unclipped button.
+ */
 .command-button, .parchment-button {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: .52rem 1rem; border: 1px solid #947b57;
-  border-radius: 2px 3px 2px 2px;
-  background: linear-gradient(180deg, #fff1c536, #6e4f2730), var(--paper-texture) center / 256px 128px, var(--command-paper);
-  color: var(--command-text); box-shadow: inset 0 2px #fff5cf86, inset 0 -3px #6d4c2e66, 0 2px 5px #0807048c;
-  font: 700 1.12rem/1 var(--command-display); letter-spacing: .01em;
-  text-decoration: none; text-align: center; text-shadow: 0 1px #ffefc573; cursor: pointer;
-  transition: filter .16s ease-out, box-shadow .16s ease-out, transform .16s ease-out;
+  --paper-tone: var(--command-paper);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .45em;
+  min-height: var(--control-height); padding: .55rem 1.15rem; border: 0; border-radius: 0; background: none;
+  color: var(--command-text); filter: drop-shadow(0 2px 2px #0806048f);
+  font: 700 1.12rem/1 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: .01em;
+  text-decoration: none; text-align: center; text-shadow: 0 1px #ffefc566; cursor: pointer;
+  transition: filter .16s ease-out, transform .16s ease-out;
 }
-.command-button::after, .parchment-button::after { content: ""; position: absolute; inset: 4px; border: 1px solid #634c2a48; pointer-events: none; }
-.command-button:hover:not(:disabled), .parchment-button:hover:not(:disabled) {
-  filter: brightness(1.08); box-shadow: inset 0 2px #fff5cfa8, inset 0 -3px #6d4c2e66, 0 4px 9px #080704a6;
+.command-button::before, .parchment-button::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--paper-edge);
+  background: linear-gradient(180deg, #fff3cc40, #00000000 45%, #5b3f1f2e), var(--paper-fibres) 0 0 / 240px 120px,
+    var(--paper-texture) center / 256px 128px, var(--paper-tone);
+  box-shadow: inset 0 2px #fff5cf80, inset 0 -3px #6d4c2e5c, inset 0 0 14px #6d4c2e33;
+  transition: filter .16s ease-out;
 }
-.command-button:active:not(:disabled), .parchment-button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 3px 5px #5a392e66, inset 0 -1px #fff5cf5e; }
-.command-button[aria-pressed="true"], .parchment-button[aria-pressed="true"],
-.command-button[aria-current="page"], .parchment-button[aria-current="page"] { border-color: var(--command-burgundy); box-shadow: inset 0 0 0 2px #763d3570, inset 0 -3px #6d4c2e66, 0 2px 5px #0807048c; }
-.command-button:disabled, .parchment-button:disabled { filter: saturate(.4) brightness(.86); color: #635747; }
-.command-button-primary, .parchment-button-primary { background: linear-gradient(180deg, #fff8d471, #a9803330), var(--paper-texture) center / 256px 128px, var(--command-paper-light); border-color: #d6b66e; }
-.command-button-secondary, .parchment-button-secondary { filter: saturate(.76) brightness(.91); }
-.command-eyebrow { color: var(--command-brass-bright); font: 700 .7rem/1.2 var(--command-body); letter-spacing: .12em; text-transform: uppercase; }
+.command-button::after, .parchment-button::after {
+  content: ""; position: absolute; inset: 5px 6px; border: 1px solid #634c2a40; pointer-events: none;
+}
+.command-button:hover:not(:disabled), .parchment-button:hover:not(:disabled) { transform: translateY(-1px); filter: drop-shadow(0 4px 4px #080704a6); }
+.command-button:hover:not(:disabled)::before, .parchment-button:hover:not(:disabled)::before { filter: brightness(1.07); }
+.command-button:active:not(:disabled), .parchment-button:active:not(:disabled) { transform: translateY(1px); filter: drop-shadow(0 1px 1px #080704a6); }
+.command-button:active:not(:disabled)::before, .parchment-button:active:not(:disabled)::before { filter: brightness(.93); }
+/* Selected / current: a wax-red printed rule and a small seal mark. */
+:is(.command-button, .parchment-button):is([aria-pressed="true"], [aria-current="page"], [aria-current="step"], [aria-selected="true"], .is-selected)::after {
+  border: 2px solid var(--command-burgundy);
+}
+:is(.command-button, .parchment-button):is([aria-pressed="true"], [aria-current="page"], [aria-current="step"], [aria-selected="true"], .is-selected) {
+  color: #2b1f17;
+}
+.command-button:disabled, .parchment-button:disabled, .parchment-button[aria-disabled="true"] {
+  --paper-tone: var(--command-paper-weathered); color: #6c5d4b; text-shadow: none; filter: none;
+}
+.command-button:disabled::before, .parchment-button:disabled::before, .parchment-button[aria-disabled="true"]::before { filter: saturate(.35) brightness(.82); }
+.command-button-primary, .parchment-button-primary { --paper-tone: var(--command-paper-light); }
+.command-button-primary::after, .parchment-button-primary::after { border: 1px solid #8a6a3a99; box-shadow: inset 0 0 0 2px #f3e5c2a6, inset 0 0 0 3px #9b815366; }
+.command-button-secondary, .parchment-button-secondary { --paper-tone: var(--command-paper-weathered); }
+.parchment-button-small { min-height: var(--control-height-small); padding: .35rem .8rem; font-size: .98rem; }
+.parchment-button-large { min-height: var(--control-height-large); padding: .7rem 1.6rem; font-size: 1.45rem; }
 
-.parchment-notice { background: var(--paper-texture) center / 256px 128px, var(--command-paper); color: var(--command-text); border: 1px solid #826841; box-shadow: 0 5px 18px #16100d66; }
+/* Small tactical icon controls: engraved brass on iron. */
+.brass-icon-button {
+  display: inline-grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0;
+  border: 1px solid #6f5a38; border-radius: 3px; color: #f1dfb2;
+  background: radial-gradient(circle at 35% 28%, #ffffff1f, transparent 55%), linear-gradient(180deg, #4a4339, #2a2723);
+  box-shadow: inset 0 1px #d6b66e55, inset 0 -2px #0000006e, 0 2px 4px #0006; cursor: pointer;
+  transition: filter .14s ease-out, transform .14s ease-out;
+}
+.brass-icon-button:hover:not(:disabled) { filter: brightness(1.16); }
+.brass-icon-button:active:not(:disabled) { transform: translateY(1px); }
+.brass-icon-button:is([aria-pressed="true"], .is-selected) { border-color: var(--command-brass-bright); color: #fff2cc; box-shadow: inset 0 0 0 2px #763d35, inset 0 1px #d6b66e55; }
+.brass-icon-button:disabled { opacity: .5; }
+.brass-icon-button svg { width: 22px; height: 22px; }
+
+/* Quiet text action on dark wood, for secondary navigation. */
+.ink-link { display: inline-flex; align-items: center; min-height: 36px; padding: .2rem .35rem; border: 0; background: none;
+  color: #dac9a6; font: 600 .82rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; }
+.ink-link:hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
+
+.command-eyebrow { color: var(--command-brass-bright); font: 700 .72rem/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Paper surfaces */
+.parchment-notice { background: var(--paper-fibres) 0 0 / 240px 120px, var(--paper-texture) center / 256px 128px, var(--command-paper); color: var(--command-text); border: 1px solid #826841; box-shadow: 0 5px 18px #16100d66; }
 .historical-tabs { display: flex; gap: .35rem; border-bottom: 2px solid var(--command-brass); }
 .historical-tabs :is(button,a) { border-radius: 2px 2px 0 0; }
 .historical-tabs [aria-selected="true"] { border-bottom: 3px solid var(--command-burgundy); }
 .historical-dialog { background: var(--paper-texture) center / 256px 128px, var(--command-paper); color: var(--command-text); border: 3px double var(--command-rule); box-shadow: 0 24px 65px #090808b3; }
 .historical-dialog::backdrop { background: #14100dcc; }
 
-@media (prefers-reduced-motion: reduce) { .command-button, .parchment-button { transition: none; } .command-button:active:not(:disabled), .parchment-button:active:not(:disabled) { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .command-button, .parchment-button, .brass-icon-button { transition: none; }
+  :is(.command-button, .parchment-button, .brass-icon-button):is(:hover, :active):not(:disabled) { transform: none; }
+}
+@media (forced-colors: active) {
+  .command-button, .parchment-button { border: 2px solid ButtonText; }
+  .command-button::before, .parchment-button::before { display: none; }
+}

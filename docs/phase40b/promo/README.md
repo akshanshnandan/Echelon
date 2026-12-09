@@ -103,6 +103,23 @@ The closing card says the battlefield redesign is still in progress.
 
 > Rebuilding Echelon's interface, one screen at a time. Fewer buttons, parchment orders, illustrated regiments. Next up: the battlefield itself. Real screenshots. playechelon.org
 
+## M2 checkpoint: design system before and after
+
+- **File:** [echelon-m2-design-system.mp4](echelon-m2-design-system.mp4). 15.40 s, 1920 × 1080, 30 FPS, H.264 High, AAC LC stereo at 48 kHz.
+- **SHA-256:** `70c4eca3756b37cb9ac72e9680c20f726e0817de7cfcfb529e72e7f853845a5f`
+- **Built by:** `ECHELON_BEFORE_AFTER=m2 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m2-design-system.mp4`
+
+| Screen | Before (Phase 40 baseline) | Now (M2) |
+| --- | --- | --- |
+| Main menu | `docs/phase40/before/home-desktop.png` | `docs/phase40b/design-system/home-desktop.png` |
+| Replay archive | `docs/phase40/before/replays.png` | `docs/phase40b/design-system/replays-desktop.png` |
+
+The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The battle screen is still excluded until M5.
+
+**X caption (207 characters)**
+
+> Echelon now speaks one visual language: parchment orders, two typefaces, one header on every page, and a Back button that stays in the game. Battle HUD is next. Real before/after screenshots. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

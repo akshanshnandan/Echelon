@@ -12,7 +12,7 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | --- | --- | --- | --- |
 | M0 | Recover AI Overview WIP, stabilise tests, enable CI | Done (this checkpoint) | see Git log |
 | M1 | Promotional video review and two extra short videos | Done | see Git log |
-| M2 | Reference analysis, design system consolidation, navigation, homepage | Reference analysis done; design system next | |
+| M2 | Reference analysis, design system consolidation, navigation, homepage | Done | see Git log |
 | M3 | Simple Mode and Commander Mode | Planned | |
 | M4 | Recruitment and deployment | Partly done in 40B (staged V2 recruitment) | `e72c01f` and earlier |
 | M5 | Battle HUD and after-action report | Partly done in 40B (compact HUD) | |
@@ -59,3 +59,26 @@ Full provenance, timelines and captions: [phase40b/promo/README.md](phase40b/pro
 ## M2 · Reference analysis
 
 - [phase40b/REFERENCE_ANALYSIS.md](phase40b/REFERENCE_ANALYSIS.md) compares Shogun 2, Napoleon, Rome II and Empire battle and recruitment patterns with NN/g guidance, and lists ten principles Echelon adopts. It relied on manuals and text summaries rather than first-hand screenshot study.
+
+## M2 · Design system and navigation
+
+The design system is documented in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Screenshots are in [phase40b/design-system/](phase40b/design-system/); regenerate them with `node web/scripts/capture-phase40b-design-system.mjs`.
+
+**Done**
+- **Two typefaces, self-hosted:** Cormorant Garamond for display and Source Sans 3 for body text. Both are OFL-licensed `woff2` files in `web/public/fonts/`. Google Fonts is no longer loaded. Every route, canvas label and the Arena now use `var(--font-display)` / `var(--font-body)`.
+- **One foundation:** `web/src/command-ui.css` holds the tokens (owner palette), the parchment button and its primary, secondary, selected, disabled, focus, hover and pressed states, brass icon buttons, notices, tabs and dialogs. `headquarters.css` alone owns the site header and `.war-dialog`. A second navy `:root` theme in `headquarters.css` was removed.
+- **Less CSS:** 170 unused rules removed (`style.css` 1156 → 865 lines; `phase12.css`, `field.css` and `player.css` also smaller). Broad control defaults in `player.css` now use `:where()` so they no longer override route styles. Multiplayer `online.css` was merged from two contradictory blocks into one wood-toned file, and its main actions use the parchment button. The replay archive toolbar uses parchment buttons, and its duplicated rules were merged.
+- **Navigation:** every page has the same header: an **ECHELON** wordmark that returns home, then Play, Multiplayer, AI Arena, Replays and Research (formerly "Learn"). The active page is marked. The Build and GitHub header links are gone; Source code moved to the footer and the About dialog.
+- **Browser history:** the site shell writes `?view=…` into the URL (`web/src/navigation.ts`), so Back and Forward move between Echelon screens and links can be shared.
+- **Leaving a battle:** an unfinished battle asks for confirmation before the tab closes or reloads (`gameplay/leaveGuard.ts`). This adds to the existing in-game "Leave the battlefield?" dialog.
+- **Homepage:** four primary parchment actions (Quick Battle largest). The secondary row is trimmed to Field Manual, Replays, AI Research, Watch Trailer, Settings and About.
+- **Tests:** new `navigation.test.ts` (3) and `leaveGuard.test.ts` (2). `designSystem.test.ts` now also checks that each token is defined once and that the header and dialog have a single owner. Three e2e specs were updated for the new header.
+
+**Verification**
+- Vitest: 133/133 passed. `tsc`: clean. Production build: passed.
+- Production e2e: 24 passed, 13 skipped (unified-only or opt-in), 2 failed on the first run. Both failures were stale selectors ("Learn"; the wordmark is now a link); both now pass.
+- Unified preview e2e (`phase40`, `unified-preview`): 10/10 passed.
+
+**Known limitations**
+- The battle HUD (coach notice, command buttons), the replay playback controls and the multiplayer lobby and battle layouts still use their older styles. They are scheduled for M5 and M7.
+- The recruitment map cards still use oval terrain (M4/M6).

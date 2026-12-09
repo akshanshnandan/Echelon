@@ -20,10 +20,27 @@ const font = await b64(resolve(web, "public/fonts/cormorant-garamond-700-latin.w
 const paper = await b64(resolve(web, "public/textures/parchment.png"));
 
 // Each comparison: [title, before capture, after capture].
-export const PAIRS = [
-  ["Main menu", "docs/phase40/before/home-desktop.png", "docs/phase40b/home-desktop.png"],
-  ["Recruitment", "docs/phase40/before/army-builder.png", "docs/phase40b/recruitment/ledger-desktop.png"],
-];
+// ECHELON_BEFORE_AFTER=m2 selects the design-system checkpoint set.
+const SETS = {
+  default: {
+    pairs: [
+      ["Main menu", "docs/phase40/before/home-desktop.png", "docs/phase40b/home-desktop.png"],
+      ["Recruitment", "docs/phase40/before/army-builder.png", "docs/phase40b/recruitment/ledger-desktop.png"],
+    ],
+    closeTitle: "Next: the battlefield",
+    closeText: "Soldiers, terrain and a cleaner battle HUD · work in progress",
+  },
+  m2: {
+    pairs: [
+      ["Main menu", "docs/phase40/before/home-desktop.png", "docs/phase40b/design-system/home-desktop.png"],
+      ["Replay archive", "docs/phase40/before/replays.png", "docs/phase40b/design-system/replays-desktop.png"],
+    ],
+    closeTitle: "One material language",
+    closeText: "Parchment orders, two typefaces, one header · battle HUD next",
+  },
+};
+const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;
+export const PAIRS = SET.pairs;
 const HOLD = 2.8, WIPE = 0.8, CLOSE = 3.4;
 
 const css = `
@@ -56,7 +73,7 @@ function slides() {
         html: `<div class="head">Echelon redesign · ${title}</div><img class="shot" src="__SRC__"><div class="tag ${kind}">${label}</div>` });
     }
   });
-  list.push({ name: "close", seconds: CLOSE, html: `<div class="center"><h1>Next: the battlefield</h1><p>Soldiers, terrain and a cleaner battle HUD · work in progress</p><div class="brand">ECHELON<small>playechelon.org</small></div></div>` });
+  list.push({ name: "close", seconds: CLOSE, html: `<div class="center"><h1>${SET.closeTitle}</h1><p>${SET.closeText}</p><div class="brand">ECHELON<small>playechelon.org</small></div></div>` });
   return list;
 }
 

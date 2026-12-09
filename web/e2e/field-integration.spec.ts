@@ -22,7 +22,7 @@ test("links the production Field Command entry from home, setup and replays", as
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://playechelon.org/field-command.html");
   await page.getByRole("link", { name: "Research Laboratory" }).click();
   await expect(page).toHaveURL(/view=lab/);
-  await expect(page.getByRole("button", { name: "Learn", exact: true })).toHaveClass(/nav-active/);
+  await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveClass(/nav-active/);
   await page.getByRole("button", { name: "Open Legacy Simulators", exact: true }).click();
   await expect(page.getByRole("link", { name: "Play Field Command" })).toHaveAttribute("href", "./field-command.html");
   await page.getByRole("button", { name: "Replays", exact: true }).click();

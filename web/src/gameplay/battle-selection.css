@@ -33,7 +33,7 @@
 }
 
 .battle-selection .selection-heading h1 {
-  font: 700 clamp(2.7rem, 5vw, 5rem)/.92 var(--hq-display);
+  font: 700 clamp(2.7rem, 5vw, 5rem)/.92 var(--font-display);
   color: #f8e4b6;
   text-shadow: 0 3px 16px #0a0d14;
 }
@@ -90,7 +90,7 @@
 
 .selection-copy h2 {
   margin: 0;
-  font: 700 clamp(2.3rem, 4.2vw, 4.75rem)/.95 var(--hq-display);
+  font: 700 clamp(2.3rem, 4.2vw, 4.75rem)/.95 var(--font-display);
   color: #f8e4b6;
   text-shadow: 0 2px 8px #111721;
 }
@@ -105,7 +105,7 @@
   background: #252a37;
   color: #fae9c6;
   box-shadow: var(--hq-engraved);
-  font: 700 1.35rem/1.1 var(--hq-display);
+  font: 700 1.35rem/1.1 var(--font-display);
   transition: background-color 160ms ease, transform 160ms ease;
 }
 

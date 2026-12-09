@@ -33,7 +33,7 @@
 .battle-roster-section .field-orderbar > button, .battle-roster-section .field-orderbar summary {
   min-height: 32px; padding: .22rem .5rem; white-space: nowrap; border: 1px solid #967e58;
   background: var(--paper-texture) center / 256px 128px, var(--command-paper);
-  color: var(--command-text); font: 700 .92rem/1 var(--command-display);
+  color: var(--command-text); font: 700 .92rem/1 var(--font-display);
   box-shadow: inset 0 1px #fff3cf9c, inset 0 -2px #72553577;
 }
 .battle-roster-section .field-orderbar > button:not(:disabled):hover, .battle-roster-section .field-orderbar summary:hover { filter: brightness(1.08); }
@@ -48,7 +48,7 @@
 .field-roster .battle-regiment[aria-pressed=true] { background: #5b392f; border-color: var(--command-brass-bright); box-shadow: inset 0 0 0 2px var(--command-brass-bright); }
 .field-roster .battle-regiment img { width: 100%; height: 53px; object-fit: cover; object-position: center 22%; }
 .field-roster .battle-regiment :is(span,small) { font-size: .68rem; line-height: 1; padding: .14rem .12rem; }
-.field-roster .battle-regiment .regiment-card-name { font-family: var(--command-display); font-size: .81rem; font-weight: 700; }
+.field-roster .battle-regiment .regiment-card-name { font-family: var(--font-display); font-size: .81rem; font-weight: 700; }
 .field-roster .battle-regiment .regiment-card-detail { display: none; }
 .field-roster .battle-regiment .regiment-card-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .field-roster .battle-regiment progress { display: block; height: 3px; margin: 0; }

@@ -6,24 +6,17 @@
 .war-menu-scene { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#151312fa 0%,#1a1714ef 25%,#1a1714a8 43%,#1a171431 74%), url("/launch/field-command.jpg") 65% center / cover no-repeat; }
 .war-menu-plate { width: min(25rem, 100%); }
 .war-menu-plate > img { width: 58px; height: 58px; margin: 0 0 .4rem; filter: sepia(.5) brightness(1.24); }
-.war-menu h1 { margin: 0; color: #eddbb3; font: 700 clamp(4.5rem, 7vw, 7rem)/.88 var(--command-display); letter-spacing: -.02em; text-shadow: 0 4px 12px #000b; }
-.war-menu-plate > .war-menu-intro { margin: .55rem 0 1.65rem; color: #dccaa6; font: 600 .84rem/1.4 var(--command-body); letter-spacing: .12em; text-transform: uppercase; }
+.war-menu h1 { margin: 0; color: #eddbb3; font: 700 clamp(4.5rem, 7vw, 7rem)/.88 var(--font-display); letter-spacing: -.02em; text-shadow: 0 4px 12px #000b; }
+.war-menu-plate > .war-menu-intro { margin: .55rem 0 1.65rem; color: #dccaa6; font: 600 .84rem/1.4 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
 .war-menu nav { display: grid; gap: 1.1rem; }
 .war-menu-primary-actions { display: grid; gap: .55rem; }
 .war-menu nav .war-menu-primary-actions :is(a,button) { width: 100%; min-height: 53px; font-size: 1.52rem; }
 .war-menu nav .war-menu-primary-actions .war-menu-primary { min-height: 64px; font-size: 1.8rem; }
 .war-menu-secondary-actions { display: flex; flex-wrap: wrap; gap: .1rem .6rem; padding-top: .8rem; border-top: 1px solid #bb9e694d; }
-.war-menu nav .war-menu-secondary-actions :is(a,button) { min-height: 37px; padding: .2rem .32rem; border: 0; background: transparent; color: #dac9a6; font: 600 .78rem/1.2 var(--command-body); text-decoration: none; box-shadow: none; cursor: pointer; }
+.war-menu nav .war-menu-secondary-actions :is(a,button) { min-height: 37px; padding: .2rem .32rem; border: 0; background: transparent; color: #dac9a6; font: 600 .78rem/1.2 var(--font-body); text-decoration: none; box-shadow: none; cursor: pointer; }
 .war-menu nav .war-menu-secondary-actions :is(a,button):hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
 .war-menu-footer { justify-content: center; }
 .war-menu-footer > :is(span,.hq-audio,button:first-of-type) { display: none; }
-.war-dialog { max-width: min(70rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); overflow: auto; padding: clamp(1rem, 2.5vw, 2rem); background: url("/textures/parchment.png") center / 256px 128px, #d6bf91; border: 3px double #80633b; border-radius: 2px; color: var(--command-text); box-shadow: 0 28px 70px #070604cf; }
-.war-dialog::backdrop { background: #14110ed1; }
-.war-dialog h2 { color: var(--command-text); font: 700 2.5rem/1 var(--command-display); }
-.war-dialog > p { max-width: 65ch; color: var(--command-text); }
-.war-dialog :is(button,.field-manual button) { min-height: 44px; }
-.war-dialog-close { float: right; }
-.war-dialog video { display: block; max-width: 100%; height: auto; clear: both; }
 .war-playtest { max-width: 34rem; }
 .war-playtest form { display: grid; gap: .9rem; margin: 1rem 0; }
 .war-playtest-email { display: grid; gap: .35rem; }
