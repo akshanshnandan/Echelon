@@ -77,4 +77,10 @@ describe("design system", () => {
       expect(owners.map(path => relative(src, path))).toEqual(["headquarters.css"]);
     }
   });
+
+  it("leaves research tab buttons to the shared parchment button", () => {
+    // M7: three conflicting route rule sets once made the unselected "Recorded battles" tab ink on charcoal.
+    const restyled = /\.(?:research-tabs|arena-mode-tabs)[^{]*\bbutton\b[^{]*\{/;
+    expect(files(src, /\.css$/).filter(path => restyled.test(read(path))).map(path => relative(src, path))).toEqual([]);
+  });
 });

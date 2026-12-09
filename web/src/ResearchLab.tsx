@@ -51,6 +51,8 @@ const archives = [
   { label: "Defensive vs evolved", path: "/research/defensive_vs_cem.json" },
   { label: "PPO-A vs balanced", path: "/research/ppo_a0_vs_balanced.json" },
 ];
+/** Research tabs share the design-system parchment button; unselected tabs use the muted paper. */
+export const tabClass = (selected:boolean) => `parchment-button parchment-button-small${selected?"":" parchment-button-secondary"}`;
 const percent = (value:number) => `${(value*100).toFixed(1)}%`;
 async function readJson<T>(path:string):Promise<T> {
   const response = await fetch(path);
@@ -125,7 +127,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
   return <main className="content-wrap research-lab page-enter">
     <header className="research-heading"><div><p className="eyebrow">Military intelligence · Echelon</p><h1>Can AI learn to command an army?</h1>
       <p>Meet the programmed and trained generals, watch verified battles, and examine the evidence behind their decisions.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
-    <nav className="research-tabs" aria-label="AI Laboratory views">{(["overview","arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={view===tab?"selected":""} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab==="overview"?"AI Overview":tab==="experiments"?"Research Lab":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
+    <nav className="research-tabs" aria-label="AI Laboratory views">{(["overview","arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={tabClass(view===tab)} aria-pressed={view===tab} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab==="overview"?"AI Overview":tab==="experiments"?"Research Lab":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
     {view==="overview" && <section className="intelligence-dossier" aria-label="AI Overview">
       <div className="dossier-lead"><span className="command-eyebrow">Dispatch 01 · Intelligence office</span><h2>Generals by design and by experience</h2><p>Programmed generals follow tactical rules written by people. Trained generals choose from learned policies built through simulated practice. Echelon records their orders so you can see what happened without guessing at private reasoning.</p></div>
       <div className="dossier-commanders">
@@ -135,7 +137,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
       <div className="dossier-actions"><button className="parchment-button parchment-button-primary" onClick={()=>setView("arena")}>Watch the generals</button><button className="parchment-button" onClick={()=>setView("experiments")}>Open Research Lab</button><button className="parchment-button" onClick={()=>setView("registry")}>Model records</button></div>
       <p className="dossier-provenance">Recorded trained-general playback is a verified replay, not live inference. The live arena uses programmed generals unless a local setup explicitly enables learned models. The candidate general was trained in the Field Command arena environment. The Research Lab tab also reports a separate Command v4 simulator study with different rules and results.</p>
     </section>}
-    {view==="arena" && <div className="arena-mode-tabs"><button className={arenaMode==="live"?"selected":""} onClick={()=>setArenaMode("live")}>Live competition</button><button className={arenaMode==="archive"?"selected":""} onClick={()=>setArenaMode("archive")}>Recorded battles</button></div>}
+    {view==="arena" && <div className="arena-mode-tabs"><button className={tabClass(arenaMode==="live")} aria-pressed={arenaMode==="live"} onClick={()=>setArenaMode("live")}>Live competition</button><button className={tabClass(arenaMode==="archive")} aria-pressed={arenaMode==="archive"} onClick={()=>setArenaMode("archive")}>Recorded battles</button></div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {!error && loading && <p role="status">Loading verified research artifacts…</p>}
     {view==="arena" && arenaMode==="live" && <LiveArena/>}

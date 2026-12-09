@@ -29,11 +29,6 @@ input[type="range"] { accent-color: var(--gold); }
 .field-paper h2 { margin-top: 0; }
 .field-paper input[type="number"] { width: 6rem; }
 .field-import { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.field-touch-hint { display: none; }
-@media (pointer: coarse) {
-  .field-touch-hint { display: inline; }
-  .field-mouse-hint { display: none; }
-}
 .field-table { overflow-x: auto; }
 .field-paper table { width: 100%; border-collapse: collapse; text-align: left; }
 .field-paper caption { text-align: left; font-size: 1.25rem; margin-bottom: 0.6rem; }

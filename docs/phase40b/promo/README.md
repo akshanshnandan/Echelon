@@ -164,6 +164,22 @@ The "Now" frames come from `web/scripts/capture-phase40b-design-system.mjs`. The
 
 > Echelon's regiments are now soldiers instead of boxes: they march, fire volleys, cross bayonets and scatter when they rout, all driven by the real simulation. Woods and roads look natural too. Same rules, same replays. playechelon.org
 
+## M7 checkpoint: one war council
+
+- **File:** [echelon-m7-war-council.mp4](echelon-m7-war-council.mp4). 26.60 s, 1920 × 1080, 30 FPS, H.264 High (yuv420p), AAC LC stereo at 48 kHz, 3.25 MB.
+- **SHA-256:** `e19d924b672b74542e76d1ec36e47baf1f493fa8cb45c60b9cb66aab7c14f2f6`
+- **Built by:** `ECHELON_BEFORE_AFTER=m7 node web/scripts/make-phase40b-before-after.mjs docs/phase40b/promo/echelon-m7-war-council.mp4`
+- **Source frames:** before and after captures of the same routes on the unified preview server:
+  - multiplayer: `docs/phase40b/multiplayer/before-m7/` → `docs/phase40b/multiplayer/`, captured by `capture-phase40b-multiplayer.mjs` (a real two-browser match, with orders accepted by the server);
+  - Arena: `docs/phase40b/arena/before-m7/` → `docs/phase40b/arena/`;
+  - research: `docs/phase40b/research-hq/before-m7/` → `docs/phase40b/research-hq/`.
+
+  The Arena and research battles are recorded replays, not live inference. No mock-ups.
+
+**X caption (227 characters)**
+
+> Echelon's multiplayer now uses the same battle screen as single-player, the lobby fits on one screen, and the AI Arena and research pages share the parchment-and-wood look. Same server, same rules, same replays. playechelon.org
+
 ## Version 1 (kept)
 
 - **File:** [echelon-learning-x.mp4](echelon-learning-x.mp4). 25 s, 1920 × 1080, H.264 and AAC.

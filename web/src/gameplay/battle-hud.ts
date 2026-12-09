@@ -28,10 +28,10 @@ export function regimentState(unit: Unit, frame: Pick<Frame, "tick" | "phase">, 
 export type Notice = { id: number; tick: number; text: string; tone: "good" | "bad" | "info" };
 type Name = (unit: Unit) => string;
 
-function describe(event: Event, units: readonly Unit[], name: Name): Omit<Notice, "id" | "tick"> | undefined {
+function describe(event: Event, units: readonly Unit[], name: Name, own: Side): Omit<Notice, "id" | "tick"> | undefined {
   const unit = event.unit === undefined ? undefined : units[event.unit];
   if (!unit) return undefined;
-  const ours = unit.side === "blue";
+  const ours = unit.side === own;
   const who = `${ours ? "Your" : "Enemy"} ${name(unit)}`;
   const good = (mine: boolean) => (mine === ours ? "good" : "bad");
   switch (event.type) {
@@ -46,16 +46,16 @@ function describe(event: Event, units: readonly Unit[], name: Name): Omit<Notice
   }
 }
 
-/** Notices for events in the last `seconds` of battle time, newest first. */
+/** Notices for events in the last `seconds` of battle time, newest first. `own` is the player's army. */
 export function battleNotices(events: readonly Event[], units: readonly Unit[], tick: number, name: Name,
-  seconds = 4, limit = 3): Notice[] {
+  seconds = 4, limit = 3, own: Side = "blue"): Notice[] {
   const since = tick - seconds / stepSeconds;
   const notices: Notice[] = [];
   for (let index = events.length - 1; index >= 0 && notices.length < limit; index--) {
     const event = events[index];
     if (event.tick > tick) continue;
     if (event.tick <= since) break;
-    const notice = describe(event, units, name);
+    const notice = describe(event, units, name, own);
     if (notice) notices.push({ id: event.id, tick: event.tick, ...notice });
   }
   return notices;
@@ -65,15 +65,16 @@ export type Moment = { id: number; tick: number; time: string; text: string; ton
 
 /** The decisive moments of a finished battle for the after-action report. */
 export function keyMoments(events: readonly Event[], units: readonly Unit[], name: Name,
-  result?: { winner: Side | null; reason: string }, limit = 8): { moments: Moment[]; more: number } {
+  result?: { winner: Side | null; reason: string }, limit = 8, own: Side = "blue"): { moments: Moment[]; more: number } {
   const all: Moment[] = [];
+  const enemy = own === "blue" ? "red" : "blue";
   for (const event of events) {
     if (event.type === "begin") all.push({ id: event.id, tick: event.tick, time: clock(event.tick), text: "Battle joined", tone: "info" });
     else if (event.type === "result") all.push({ id: event.id, tick: event.tick, time: clock(event.tick),
-      text: result?.winner === "blue" ? "Victory" : result?.winner === "red" ? "Defeat" : "Battle ended", tone:
-        result?.winner === "blue" ? "good" : result?.winner === "red" ? "bad" : "info" });
+      text: result?.winner === own ? "Victory" : result?.winner === enemy ? "Defeat" : "Battle ended", tone:
+        result?.winner === own ? "good" : result?.winner === enemy ? "bad" : "info" });
     else if (["route", "rally", "destroyed"].includes(event.type)) {
-      const notice = describe(event, units, name);
+      const notice = describe(event, units, name, own);
       if (notice) all.push({ id: event.id, tick: event.tick, time: clock(event.tick), ...notice });
     }
   }

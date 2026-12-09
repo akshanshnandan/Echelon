@@ -72,6 +72,16 @@ const SETS = {
     closeTitle: "Soldiers on the field",
     closeText: "Regiments of soldiers, natural woods and roads · same rules, same replays",
   },
+  m7: {
+    pairs: [
+      ["Multiplayer battle", "docs/phase40b/multiplayer/before-m7/battle-1920.png", "docs/phase40b/multiplayer/battle-1920.png"],
+      ["Multiplayer lobby", "docs/phase40b/multiplayer/before-m7/lobby-1920.png", "docs/phase40b/multiplayer/lobby-1920.png"],
+      ["Tournament Arena", "docs/phase40b/arena/before-m7/arena-1920.png", "docs/phase40b/arena/arena-1920.png"],
+      ["Research headquarters", "docs/phase40b/research-hq/before-m7/arena-recorded-1440.png", "docs/phase40b/research-hq/arena-recorded-1440.png"],
+    ],
+    closeTitle: "One war council",
+    closeText: "Multiplayer, Arena and research share the battle screen and parchment orders",
+  },
 };
 const SET = SETS[process.env.ECHELON_BEFORE_AFTER ?? "default"] ?? SETS.default;
 export const PAIRS = SET.pairs;

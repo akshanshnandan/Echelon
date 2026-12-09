@@ -649,7 +649,7 @@ export default function App() {
 
       {view === "lab" && <>
         {labStart === "experiments" && <nav className="content-wrap legacy-access" aria-label="Research tools">
-          <button onClick={() => setView("play")}>Open Legacy Simulators</button>
+          <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => setView("play")}>Open Legacy Simulators</button>
         </nav>}
         <ResearchLab key={labStart} initialView={labStart} />
       </>}

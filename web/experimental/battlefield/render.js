@@ -111,7 +111,7 @@ export function spriteRenderer(canvas){
   function draw(map,frame,visual,camera){
     const {width,height}=canvas, {scale,pitch,x,y}=camera;
     const screen=(a,b)=>[(a-x)*scale+width/2,(b-y)*scale*pitch+height/2];
-    ctx.fillStyle="#21292a";ctx.fillRect(0,0,width,height);
+    ctx.fillStyle="#241f1a";ctx.fillRect(0,0,width,height);
     const [left,top]=screen(0,0);
     ctx.drawImage(terrainTile(map),left,top,map.width*scale,map.height*scale*pitch);
     for(const point of objectives(map,frame)){
@@ -149,7 +149,7 @@ export function spriteRenderer(canvas){
 
 export function webglRenderer(canvas){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-  renderer.setClearColor("#21292a");
+  renderer.setClearColor("#241f1a");
   const scene=new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#fff0ce","#52645a",2.25));
   const sun=new THREE.DirectionalLight("#ffe2b1",2);

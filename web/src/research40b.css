@@ -6,13 +6,9 @@
 .app-shell .research-lab .research-heading h1 { max-width: 18ch; font: 700 clamp(2.8rem,5vw,4.5rem)/.95 var(--font-display); color: var(--command-paper-light); }
 .app-shell .research-lab .research-heading p:not(.eyebrow) { max-width: 40rem; margin: .7rem 0 0; color: var(--command-paper-weathered); font-size: .95rem; }
 .app-shell .research-lab .research-heading a { color: var(--command-paper-light); font-size: .8rem; }
-.app-shell .research-lab .research-tabs { display: flex; gap: .35rem; margin: 1rem 0 2rem; padding-bottom: .15rem; border-bottom: 1px solid #816b49; overflow-x: auto; flex-wrap: nowrap; }
-.app-shell .research-lab .research-tabs button, .app-shell .research-lab .arena-mode-tabs button {
-  flex: none; min-height: 41px; padding: .42rem .85rem; border: 1px solid #937a55; border-radius: 2px 2px 0 0;
-  background: var(--paper-texture) center / 256px 128px, var(--command-paper-weathered); color: var(--command-text);
-  font: 700 1.05rem var(--font-display); box-shadow: inset 0 1px #fff0c465, inset 0 -2px #6d4c2e66;
-}
-.app-shell .research-lab .research-tabs button.selected, .app-shell .research-lab .arena-mode-tabs button.selected { background: var(--paper-texture) center / 256px 128px, var(--command-paper-light); border-bottom: 3px solid var(--command-burgundy); box-shadow: inset 0 1px #fff3d9; color: var(--command-text); }
+/* Tabs are .parchment-button controls from command-ui.css; only the row layout lives here. */
+.app-shell .research-lab .research-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 2rem; padding-bottom: .5rem; border-bottom: 1px solid #816b49; }
+.app-shell .research-lab .arena-mode-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.6rem 0 1.4rem; }
 .intelligence-dossier { display: grid; gap: 1.6rem; }
 .dossier-lead { max-width: 53rem; }
 .dossier-lead h2 { margin: .3rem 0 .55rem; color: var(--command-paper-light); font: 700 clamp(2.3rem,4vw,3.4rem)/1 var(--font-display); }
@@ -52,7 +48,6 @@
 .app-shell .research-lab .registry-list button.selected { box-shadow: inset 0 0 0 2px var(--command-burgundy); }
 .app-shell .research-lab .registry-detail h3 { color: var(--command-paper-light); }
 .app-shell .research-lab .arena-config { background: #28221c; border-color: #746044; }
-.app-shell .research-lab :is(.arena-config button,.arena-status button,.live-arena>button) { background: var(--paper-texture) center / 256px 128px, var(--command-paper-light); border-color: #a68a60; color: var(--command-text); font: 700 1.1rem var(--font-display); }
 .app-shell .research-lab .research-details > summary { color: var(--command-brass-bright); }
 .app-shell .research-lab .research-data-link { color: var(--command-brass-bright); }
 .app-shell .research-lab .research-chart { background: #d6bf91; border: 1px solid #826c4c; }

@@ -75,6 +75,52 @@ test("private room survives a guest reload in a second browser context", async (
   } finally { await guestContext.close(); }
 });
 
+test("multiplayer reuses the single-player battle layout and accepts orders", async ({ browser, page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/multiplayer.html");
+  await page.getByRole("button", { name: "Create private room" }).click();
+  await expect(page.getByRole("heading", { name: "Battle room" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start match" })).toBeDisabled();
+  const invite = await page.getByRole("link", { name: "Invitation link" }).getAttribute("href");
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    const guest = await guestContext.newPage();
+    await guest.goto(invite!);
+    await guest.getByRole("button", { name: "Join room" }).click();
+    await expect(guest.getByRole("heading", { name: "Battle room" })).toBeVisible();
+    // The guest sees only the chosen field and cannot change it.
+    await expect(guest.locator(".online-field .battlefield-choice")).toHaveCount(1);
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.getByRole("button", { name: "Ready to fight" }).click();
+    await guest.getByRole("button", { name: "Ready to fight" }).click();
+    await expect(guest.getByRole("button", { name: "Cancel ready" })).toBeVisible();
+    await page.getByRole("button", { name: "Start match" }).click();
+
+    const canvas = page.getByLabel("Multiplayer battlefield");
+    await expect(canvas).toBeVisible();
+    const box = (await canvas.boundingBox())!;
+    expect(box.width * box.height).toBeGreaterThan(1440 * 900 * 0.55);
+    await expect(page.locator(".battle-roster-section").getByRole("button", { name: /^1\./ })).toBeVisible();
+    await page.getByRole("button", { name: "Select all" }).click();
+    await canvas.click({ button: "right", position: { x: box.width / 2, y: box.height / 2 } });
+    await page.waitForTimeout(600);
+    await expect(page.getByText("That order is unavailable here.")).toHaveCount(0);
+
+    // Simple Mode keeps advanced orders behind one disclosure; the Menu switches modes mid-battle.
+    await expect(page.getByRole("button", { name: "Bayonet" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Commander Mode" }).click();
+    await expect(page.getByRole("button", { name: "Commander Mode" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Bayonet" })).toBeVisible();
+
+    await expect(guest.locator(".online-battle")).toBeVisible();
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  } finally { await guestContext.close(); }
+  expect(errors).toEqual([]);
+});
+
 test("mobile preview stays within its viewport", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

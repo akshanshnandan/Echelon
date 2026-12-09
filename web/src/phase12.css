@@ -51,7 +51,7 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .unit-artwork {width:64px;height:64px;display:block;}
 .market-card strong,.roster-slot {color:#243336;}
 .market-card small,.ai-preview small,.classic-roster small {color:#5c675f;}
-.market-card button {background:#2c4b58;color:#f2e3c5;border-radius:0;}
+.market-card button {background:var(--command-raised);color:#f2e3c5;border-radius:0;}
 .roster-list {border-color:#b6aa88;}
 .roster-slot {border-color:#b7aa87;}
 .roster-unit {display:flex;align-items:center;gap:7px;}
@@ -79,24 +79,24 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .formation-symbol {border-radius:0;}
 .command-column .panel,.replay-notes {background:#263639;}
 .command-column h2,.replay-notes h2 {font-family:var(--font-display);}
-.replay-toolbar button:not(.parchment-button),.replay-controls button,.result-actions button {border-radius:0;background:#2a4853;}
+.replay-toolbar button:not(.parchment-button),.replay-controls button,.result-actions button {border-radius:0;background:var(--command-raised);}
 
 /* The live field and the replay theater use the same map and formation artwork. */
 .command-view {padding:30px 0 75px;color:#efe4c9;}
 .war-header {display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:18px;}
 .war-header h1 {font-size:clamp(45px,5vw,70px);margin:5px 0;line-height:1;}
-.war-header p {margin:8px 0 0;color:#b9c5b8;font-size:15px;}
+.war-header p {margin:8px 0 0;color:var(--command-paper-weathered);font-size:15px;}
 .war-clock {display:flex;flex-direction:column;align-items:flex-end;border-left:1px solid #82795e;padding-left:28px;min-width:128px;}
 .war-clock span {font-size:10px;letter-spacing:.18em;color:#d6b779;}
 .war-clock strong {font:600 44px var(--font-display);line-height:1;}
 .war-clock small {font-size:22px;}
 .war-tutorial {display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#e7d9b8;color:#293d42;border-left:5px solid #ceaa67;padding:12px 16px;margin-bottom:12px;font-size:13px;}
 .war-tutorial strong {letter-spacing:.12em;font-size:11px;}
-.war-tutorial button {margin-left:auto;background:#294858;color:#f2e6ce;border:0;padding:7px 14px;}
-.war-topbar {display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border:1px solid #6b7461;border-bottom:0;background:#263638;padding:10px 14px;}
+.war-tutorial button {margin-left:auto;background:var(--command-raised);color:#f2e6ce;border:0;padding:7px 14px;}
+.war-topbar {display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border:1px solid var(--command-rule);border-bottom:0;background:var(--command-panel);padding:10px 14px;}
 .war-time-controls,.war-camera-controls {display:flex;align-items:center;gap:7px;}
-.war-topbar button,.war-topbar select,.war-order-grid button,.war-victory button,.command-replay-controls button,.command-replay-controls select {border:1px solid #8d8d70;color:#ebdfc2;background:#28434c;border-radius:0;padding:9px 13px;font-weight:700;font-size:12px;letter-spacing:.06em;}
-.war-topbar button:hover,.war-order-grid button:hover,.command-replay-controls button:hover {border-color:#e7c987;color:#ffe7aa;}
+.war-topbar button,.war-topbar select,.war-order-grid button,.war-victory button,.command-replay-controls select {border:1px solid var(--command-rule);color:#ebdfc2;background:var(--command-raised);border-radius:0;padding:9px 13px;font-weight:700;font-size:12px;letter-spacing:.06em;}
+.war-topbar button:hover,.war-order-grid button:hover {border-color:#e7c987;color:#ffe7aa;}
 .war-topbar button.active,.war-order-grid button.active {background:#d3b174;color:#213234;border-color:#efd493;}
 .war-topbar label {font-size:10px;letter-spacing:.13em;color:#d2b77d;display:flex;align-items:center;gap:8px;}
 .war-camera-controls span {min-width:46px;text-align:center;font-size:12px;}
@@ -106,13 +106,13 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .war-formation {cursor:pointer;}
 .war-formation:focus-visible {outline:none;filter:drop-shadow(0 0 7px #ffdd86);}
 .war-formation.routed {opacity:.42;filter:grayscale(.9);}
-.control-groups {display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#263638;border-top:1px solid #657668;padding:5px 7px;color:#d5b373;font-size:11px;}
-.control-groups button {display:flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid #748071;background:#344849;color:#f2e4c3;min-width:35px;justify-content:center;}
+.control-groups {display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:var(--command-panel);border-top:1px solid #657668;padding:5px 7px;color:#d5b373;font-size:11px;}
+.control-groups button {display:flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--command-rule);background:var(--command-raised);color:#f2e4c3;min-width:35px;justify-content:center;}
 .control-groups button:hover {border-color:#ffe6a0;}
 .control-groups small {font-size:9px;color:#c4ccb9;}
 .shortcut-hint {margin-left:auto;color:#b8c6b8;font-size:10px;}
-.formation-bar {display:flex;gap:5px;overflow-x:auto;background:#263638;padding:6px;max-width:100%;scrollbar-width:thin;}
-.formation-bar button {flex:0 0 auto;min-width:92px;max-width:132px;padding:5px 7px;background:#344849;color:#f2e4c3;border:1px solid #748071;text-align:left;cursor:pointer;}
+.formation-bar {display:flex;gap:5px;overflow-x:auto;background:var(--command-panel);padding:6px;max-width:100%;scrollbar-width:thin;}
+.formation-bar button {flex:0 0 auto;min-width:92px;max-width:132px;padding:5px 7px;background:var(--command-raised);color:#f2e4c3;border:1px solid var(--command-rule);text-align:left;cursor:pointer;}
 .formation-bar button.active {border-color:#ffe6a0;background:#576c67;}
 .formation-bar button:disabled {opacity:.45;cursor:default;}
 .formation-bar strong,.formation-bar small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -140,10 +140,10 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 @keyframes targetPulse {50%{opacity:.25;}}
 @keyframes impactFade {from{opacity:1;stroke-width:7;}to{opacity:0;stroke-width:1;}}
 @keyframes orderMarch {to{stroke-dashoffset:-18;}}
-.war-map-foot {display:flex;justify-content:space-between;align-items:center;gap:8px;background:#263638;color:#eadbb8;padding:10px 14px;font-size:10px;letter-spacing:.11em;}
+.war-map-foot {display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--command-panel);color:#eadbb8;padding:10px 14px;font-size:10px;letter-spacing:.11em;}
 .war-map-foot b {font-size:15px;color:#eac784;}
 .war-side {display:flex;flex-direction:column;gap:10px;min-width:0;}
-.war-side section {background:#263638;border:1px solid #6c7665;padding:17px;}
+.war-side section {background:var(--command-panel);border:1px solid var(--command-rule);padding:17px;}
 .war-side h2,.war-victory h2,.command-replay-panel h2 {font:600 34px var(--font-display);margin:8px 0 16px;line-height:1;}
 .war-order-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
 .war-order-grid button {padding:10px 4px;font-size:11px;}
@@ -156,7 +156,7 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .inspector-bars i,.inspector-bars b {display:block;height:5px;background:#89ae7a;}
 .inspector-bars b {background:#d4b271;}
 .war-dispatch {flex:1;}
-.war-dispatch p,.replay-events p {font-size:12px;color:#bfccb9;margin:7px 0;border-top:1px solid #566458;padding-top:7px;}
+.war-dispatch p,.replay-events p {font-size:12px;color:var(--command-paper-weathered);margin:7px 0;border-top:1px solid var(--command-rule);padding-top:7px;}
 .war-dispatch time,.replay-events time {color:#e5c17d;margin-right:8px;}
 .war-dispatch p.war-alert {color:#ffb5a0;}
 .war-victory {margin-top:17px;padding:24px;background:#e2d4b2;color:#263a3b;border:2px solid #c9a66a;}
@@ -164,18 +164,18 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .war-victory .eyebrow {color:#86663d;}
 .war-victory button {margin:5px 8px 0 0;}
 .command-replay {display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;}
-.replay-theater-head {display:flex;justify-content:space-between;gap:10px;background:#273737;color:#e9d6ab;padding:12px;font-size:11px;letter-spacing:.12em;}
-.replay-agent-label {margin:0;padding:10px 12px;background:#263638;color:#f2e5c8;font-size:12px;line-height:1.4;}
-.command-replay-panel {background:#263638;border:1px solid #73806a;padding:18px;min-width:0;}
+.replay-theater-head {display:flex;justify-content:space-between;gap:10px;background:var(--command-panel);color:#e9d6ab;padding:12px;font-size:11px;letter-spacing:.12em;}
+.replay-agent-label {margin:0;padding:10px 12px;background:var(--command-panel);color:#f2e5c8;font-size:12px;line-height:1.4;}
+.command-replay-panel {background:var(--command-panel);border:1px solid var(--command-rule);padding:18px;min-width:0;}
 .command-replay-panel h2 {font-size:38px;}
-.command-replay-panel p {color:#bac7b9;}
+.command-replay-panel p {color:var(--command-paper-weathered);}
 .command-replay-controls {display:flex;flex-wrap:wrap;gap:5px;margin:20px 0;}
 .command-replay-controls label {display:flex;align-items:center;gap:5px;font-size:12px;}
 .command-replay-panel input[type=range] {width:100%;accent-color:#d8b777;}
 .replay-time-labels {display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;color:#cfb77f;}
 .command-replay-panel h3 {font:600 24px var(--font-display);margin:24px 0 8px;}
 .replay-events {min-height:190px;}
-.command-replay-panel .replay-source {font-size:12px;line-height:1.4;color:#a9b8a9;}
+.command-replay-panel .replay-source {font-size:12px;line-height:1.4;color:var(--command-paper-weathered);}
 @media(max-width:1100px) { .landing-battle {max-width:920px;width:100%;} .war-layout,.command-replay {grid-template-columns:1fr;} .war-side {display:grid;grid-template-columns:repeat(3,1fr);} }
 @media(max-width:760px) { .home,.content-wrap {width:calc(100% - 28px);} .home {padding-top:35px;} .war-header {align-items:start;} .war-header h1 {font-size:48px;} .war-header p {display:none;} .war-clock {min-width:80px;padding-left:10px;} .war-clock strong {font-size:34px;} .war-topbar {padding:7px;} .war-camera-controls {flex-wrap:wrap;} .war-side {display:flex;} .war-map-foot {font-size:8px;padding:8px;} .war-tutorial {align-items:start;flex-direction:column;gap:5px;} .war-tutorial button {margin-left:0;} .landing-battle-top,.landing-battle-bottom {font-size:9px;} }
 @media(max-width:420px) { .war-header h1 {font-size:40px;} .war-clock {display:none;} .war-topbar button,.war-topbar select {padding:8px;} }

@@ -25,7 +25,6 @@
 .war-playtest-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .war-playtest-privacy { font-size: .85rem; line-height: 1.5; }
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
-.legacy-access button { padding: .5rem .8rem; border: 1px solid var(--command-rule); border-radius: 2px; background: #28221c; color: var(--command-paper-light); }
 @media (max-width: 650px) {
   .war-menu { min-height: 100svh; align-items: flex-start; padding: 1.15rem 1.2rem 1.8rem; }
   .war-menu-scene { background: linear-gradient(180deg,#17130fb3 0%,#17130fe6 70%,#17130ff5 100%), url("/launch/field-command.jpg") 60% center / cover no-repeat; }

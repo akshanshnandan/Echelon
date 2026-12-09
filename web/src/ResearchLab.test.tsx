@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { OVERVIEW_GENERALS, ResearchLab } from "./ResearchLab";
+import { OVERVIEW_GENERALS, ResearchLab, tabClass } from "./ResearchLab";
 
 afterEach(() => {
   cleanup();
@@ -35,12 +35,29 @@ describe("AI Overview dossier", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
     render(<ResearchLab initialView="overview" />);
     const tabs = screen.getByRole("navigation", { name: "AI Laboratory views" });
-    expect(within(tabs).getByRole("button", { name: "AI Overview" }).className).toBe("selected");
+    expect(within(tabs).getByRole("button", { name: "AI Overview" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Open Research Lab" }));
-    expect(within(tabs).getByRole("button", { name: "Research Lab" }).className).toBe("selected");
+    expect(within(tabs).getByRole("button", { name: "Research Lab" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("region", { name: "AI Overview" })).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Loading verified research artifacts");
     fireEvent.click(within(tabs).getByRole("button", { name: "AI Overview" }));
     expect(screen.getByRole("region", { name: "AI Overview" })).toBeTruthy();
+  });
+});
+
+describe("research view tabs", () => {
+  it("are design-system parchment buttons: muted when unselected, pressed when selected", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<ResearchLab initialView="overview" />);
+    const tabs = within(screen.getByRole("navigation", { name: "AI Laboratory views" })).getAllByRole("button");
+    expect(tabs).toHaveLength(5);
+    for (const tab of tabs) {
+      expect(tab.classList.contains("parchment-button")).toBe(true);
+      expect(tab.classList.contains("parchment-button-small")).toBe(true);
+      const selected = tab.textContent === "AI Overview";
+      expect(tab.getAttribute("aria-pressed")).toBe(String(selected));
+      expect(tab.classList.contains("parchment-button-secondary")).toBe(!selected);
+    }
+    expect(tabClass(true)).not.toContain("secondary");
   });
 });

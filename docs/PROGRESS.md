@@ -16,8 +16,8 @@ Living status document for the player-first rebuild and grand strategy initiativ
 | M3 | Simple Mode and Commander Mode | Done | `03363d2` |
 | M4 | Recruitment and deployment | Done | `b869de7` |
 | M5 | Battle HUD and after-action report | Done | `54c89de` |
-| M6 | Battlefield graphics, soldiers, benchmark | Done | see Git log |
-| M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | AI Overview done in M0 | |
+| M6 | Battlefield graphics, soldiers, benchmark | Done | `71aa55e` |
+| M7 | Multiplayer war council, Arena, AI Overview, Research Lab, remaining routes | Done | see Git log |
 | M8 | Player-first usability review | Planned | |
 | M9–M15 | Multiplayer reliability, tactical depth, live AI, campaign, release | Planned | |
 
@@ -190,3 +190,41 @@ Screenshots, benchmark and details: [phase40b/graphics/README.md](phase40b/graph
 - At the full-field zoom of a 25v25 battle, figures are about 8 px tall and read as blocks. Zoom in for detail.
 - One shared soldier model: no per-faction headgear or cavalry variants beyond horse colour.
 - The multiplayer HUD is still separate (M7).
+
+## M7 · Multiplayer war council, Arena and research headquarters
+
+Screenshots and details:
+- Multiplayer: [phase40b/multiplayer/README.md](phase40b/multiplayer/README.md)
+- Arena and research headquarters: [phase40b/arena/README.md](phase40b/arena/README.md)
+
+The pre-M7 screens are kept in each folder's `before-m7/`.
+
+**Done**
+- **One battle screen.** Multiplayer battles use the single-player layout: the top bar, the command table, regiment cards, the order deck, the minimap, notices, and Simple and Commander modes. The server is still authoritative; the client only turns clicks into commands (`multiplayer/orders.ts`).
+- **Compact lobby.** Two seats with ready states, small field cards next to the army size, and one line explaining why Start match is unavailable. A guest sees only the field the host chose. The phone layout has no horizontal scroll.
+- **Result wording.** Multiplayer results now use the FieldV5 reasons. The old "Crossroads secured" label never matched anything the engine returns.
+- **Tournament Arena.** The navy dashboard is replaced by one consolidated stylesheet that imports `command-ui.css`: a wood masthead, parchment ledgers, parchment and brass buttons, and a wood-and-brass battle frame. The recent-matches table is now folded away. The renderer backdrop changed to dark earth (presentation only).
+- **Research headquarters.**
+  - The view tabs and the Live/Recorded switch are parchment buttons with `aria-pressed`. Three contradictory tab rule sets were deleted (`researchLab.css`, `headquarters.css`, `research40b.css`); they had made the unselected "Recorded battles" tab unreadable.
+  - Start live battle, Pause/Resume, Download verified recording and Open Legacy Simulators are parchment buttons.
+  - The recorded-battle panel and the legacy `phase12.css` palette moved from teal to the wood and brass tokens. The old hex values were replaced in place, not overridden.
+- **Wordmark.** The header wordmark is now the title-case brass "Echelon" on every route. Before, the main site used spaced uppercase "ECHELON".
+- **No rule, protocol, engine, recording or research-data change.**
+- **Tests.**
+  - New `multiplayer/orders.test.ts` and `multiplayer/lobby.test.ts`.
+  - New two-browser e2e test in `unified-preview.spec.ts`: host at 1440 × 900 and touch guest at 390 × 844. It covers ready gating, the guest's field card, no phone overflow, the battlefield covering more than 55% of the screen, accepted orders, and the Simple/Commander switch.
+  - `ResearchLab.test.tsx` asserts that the tabs are parchment buttons with the correct pressed state.
+  - `designSystem.test.ts` fails if any stylesheet restyles research tab buttons again.
+- **Video:** [echelon-m7-war-council.mp4](phase40b/promo/echelon-m7-war-council.mp4) (26.6 s, 1080p, H.264/AAC), made from the real before and after captures. Caption and provenance: [promo/README.md](phase40b/promo/README.md).
+
+**Verification**
+- tsc clean. Vitest 189/189 (36 files). pytest 194 passed, 1 skipped.
+- `build`, `build:unified-preview` and `build:online` succeeded.
+- Production e2e: 35 passed, 14 skipped (unified-only or opt-in). Unified preview e2e (phase40, unified-preview, interface-mode): 16/16. `research.spec.ts` passes against the production build (3 passed, 1 opt-in skipped). It cannot run against the unified preview, where "AI Arena" in the header is a link to the standalone Arena rather than a button.
+- Legacy: field-integration 3/3; field config 14 passed, 2 skipped; dev-only v5 preview checks 2/2.
+
+**Known limitations**
+- The legacy simulators (`?view=legacy`) still have teal segmented mode buttons from `style.css`. They are a research tool, not a player route.
+- On phones the multiplayer order bar scrolls sideways, as in single-player.
+- Multiplayer still polls the server (M9).
+- The Arena's "Experimental learning results" panel still shows the original PPO pilot data. This is accurate but dated.

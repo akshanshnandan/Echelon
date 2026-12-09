@@ -28,20 +28,9 @@ import "./battle-selection.css";
 import "./recruitment.css";
 import { branches, Portrait } from "./PlayerManual";
 import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
-import { completeArmy, pushHistory, recruitBlock, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
+import { completeArmy, pushHistory, recruitBlock, regimentGuide, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
 import { casualties, clock, keyMoments, survival } from "./battle-hud";
 import { regimentName } from "./BattleHud";
-
-const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
-  line: { role: "Hold the front line", strength: "Fires volleys at approaching troops.", weakness: "Archers can shoot from farther away." },
-  elite: { role: "Hold under pressure", strength: "Tougher than line infantry and starts with higher morale.", weakness: "Costs more and fires at a shorter range." },
-  pike: { role: "Stop cavalry charges", strength: "Pikes are most effective when facing charging cavalry.", weakness: "Has to get close to fight." },
-  archer: { role: "Shoot from behind your line", strength: "Outranges infantry volleys.", weakness: "Vulnerable when enemies close the distance." },
-  light: { role: "Reach exposed sides quickly", strength: "The fastest regiment can swing around a slow line.", weakness: "Pikemen are dangerous from the front." },
-  heavy: { role: "Charge exposed troops", strength: "Hits hard and has more staying power than light cavalry.", weakness: "Expensive, and frontal charges struggle against pikes." },
-  field: { role: "Support the line with cannon fire", strength: "Moves and reloads faster than heavy artillery.", weakness: "Cannot fire on targets that are too close or from inside woods." },
-  siege: { role: "Fire on distant formations", strength: "The longest attack range and the hardest cannon hit.", weakness: "Slow to move and reload, with a wide gap at close range." },
-};
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
 const quick = (size: Size, difficulty: Difficulty = "Cadet"): Setup => ({
@@ -314,7 +303,7 @@ export function Game() {
   const smallButton = "parchment-button parchment-button-small";
   return <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
     <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle" /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
+      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a><MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" /><a href="./?view=lab&amp;tab=experiments">Research Laboratory</a>
       <a href="./?view=privacy">Privacy and analytics</a>
     </nav>
     {custom ? <header className="muster-header">

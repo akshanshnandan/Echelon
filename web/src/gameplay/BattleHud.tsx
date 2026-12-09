@@ -1,5 +1,5 @@
 import { catalog as rulesV1, mounted } from "./catalog";
-import { distance, stepSeconds, type Frame, type Unit, version } from "./field";
+import { distance, stepSeconds, type Frame, type Side, type Unit, version } from "./field";
 import { inspectUnit, version3, type FieldVersion, type UnitInspection, type UnitV3 } from "./rules-v3";
 import { rulesV2 } from "./rules-v2";
 import { groundAt, patches, type MapId } from "./terrain";
@@ -53,13 +53,14 @@ function unitReading(unit: Unit, frame: Frame, size: Size, map: MapId | undefine
     withdrawing, charge: chargeStatus(unit, frame.tick, reading, map && groundAt(patches(size, map), unit)) };
 }
 
-export function mayRally(unit: Unit, frame: Frame) {
-  return frame.phase === "battle" && unit.side === "blue" && unit.alive && unit.routing && !unit.rallied
-    && !frame.units.some(enemy => enemy.side === "red" && enemy.alive && !enemy.routing && distance(enemy, unit) < 13);
+/** Whether `own` may rally this routed formation: it must be clear of fit enemies. */
+export function mayRally(unit: Unit, frame: Frame, own: Side = "blue") {
+  return frame.phase === "battle" && unit.side === own && unit.alive && unit.routing && !unit.rallied
+    && !frame.units.some(enemy => enemy.side !== own && enemy.alive && !enemy.routing && distance(enemy, unit) < 13);
 }
 
-export function RegimentInspection({ unit, frame, size, map, brief, ruleset, simple }: {
-  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; ruleset: FieldVersion; simple?: boolean;
+export function RegimentInspection({ unit, frame, size, map, brief, ruleset, simple, own = "blue" }: {
+  unit?: Unit; frame: Frame; size: Size; map?: MapId; brief?: boolean; ruleset: FieldVersion; simple?: boolean; own?: Side;
 }) {
   if (!unit) return <div className="regiment-inspection"><strong>Regiment orders</strong><small>Select a formation to inspect it.</small></div>;
   const info = unitReading(unit, frame, size, map, ruleset);
@@ -69,7 +70,7 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset, sim
     <strong>{info.spec.name}</strong>
     {ruleset === version5 && <small style={{ color: factions[(unit as UnitV5).faction].color }}>
       {factions[(unit as UnitV5).faction].sign} · {factions[(unit as UnitV5).faction].name}</small>}
-    <small>{unit.side === "red" ? "Enemy observation · " : ""}{info.spec.role}</small>
+    <small>{unit.side !== own ? "Enemy observation · " : ""}{info.spec.role}</small>
     <span title="Fit troops can still fight. Morale measures resolve, and ammunition is the supply of shots left.">{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
     {(info.activity || info.reload > 0) && <span>{[info.activity, info.reload > 0 ? `Ready in ${info.reload.toFixed(1)}s` : ""].filter(Boolean).join(" · ")}</span>}
     {!simple && <>{info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
@@ -88,7 +89,7 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset, sim
       value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}
     {!brief && <>
       <span>{unit.killed} killed &middot; {unit.wounded} wounded</span>
-      {unit.side === "blue" && <span>{unit.orders.length} orders{info.order
+      {unit.side === own && <span>{unit.orders.length} orders{info.order
         ? info.target ? ` · Engage ${info.target}` : " · Move" : ""}</span>}
     </>}</>}
   </div>;

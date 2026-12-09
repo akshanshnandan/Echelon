@@ -12,7 +12,19 @@ export const unitClass: Record<UnitKind, RecruitClass> = {
   light: "Cavalry", heavy: "Cavalry", field: "Artillery", siege: "Artillery",
 };
 
-export type Block = { code: "full" | "crowns" | "artillery"; short: string; detail: string };
+/** Plain-language role, strength and weakness for each regiment, shown on recruitment cards. */
+export const regimentGuide: Record<UnitKind, { role: string; strength: string; weakness: string }> = {
+  line: { role: "Hold the front line", strength: "Fires volleys at approaching troops.", weakness: "Archers can shoot from farther away." },
+  elite: { role: "Hold under pressure", strength: "Tougher than line infantry and starts with higher morale.", weakness: "Costs more and fires at a shorter range." },
+  pike: { role: "Stop cavalry charges", strength: "Pikes are most effective when facing charging cavalry.", weakness: "Has to get close to fight." },
+  archer: { role: "Shoot from behind your line", strength: "Outranges infantry volleys.", weakness: "Vulnerable when enemies close the distance." },
+  light: { role: "Reach exposed sides quickly", strength: "The fastest regiment can swing around a slow line.", weakness: "Pikemen are dangerous from the front." },
+  heavy: { role: "Charge exposed troops", strength: "Hits hard and has more staying power than light cavalry.", weakness: "Expensive, and frontal charges struggle against pikes." },
+  field: { role: "Support the line with cannon fire", strength: "Moves and reloads faster than heavy artillery.", weakness: "Cannot fire on targets that are too close or from inside woods." },
+  siege: { role: "Fire on distant formations", strength: "The longest attack range and the hardest cannon hit.", weakness: "Slow to move and reload, with a wide gap at close range." },
+};
+
+export type Block = { code: "full" | "crowns" | "artillery" | "locked"; short: string; detail: string };
 
 /** Explains why a regiment cannot be recruited, or returns null when it can. */
 export function recruitBlock({ cost, isArtillery, replacing, filled, size, spend, budget, artilleryCount, cap }: {

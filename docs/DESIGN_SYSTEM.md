@@ -9,7 +9,7 @@ The single reference for how player-facing Echelon screens look. `DESIGN.md` des
 | `web/src/command-ui.css` | `@font-face`, every colour, type, spacing and control token, and the shared components below. Imported first by every entry point. |
 | `web/src/headquarters.css` | Main-site shell: the site header, the historical dialog (`.war-dialog`), footer, replay archive. Also the legacy `--hq-*` aliases. |
 | Route stylesheets (`launch.css`, `research40b.css`, `gameplay/*.css`, `multiplayer/online.css`, …) | Layout for one route only. They use tokens and must not redefine them. |
-| `web/experimental/battlefield/style.css` | The standalone Arena page. It declares the same two `@font-face` rules and `--font-*` tokens because it does not load `command-ui.css`. |
+| `web/experimental/battlefield/style.css` | The standalone Tournament Arena page. Since M7 it starts with `@import "../../src/command-ui.css"` (this resolves in both the Vite unified build and `serve.mjs`), so it shares the tokens, fonts and buttons. The file holds the Arena layout only: wood masthead, parchment ledgers, ink tables and the wood-and-brass theatre frame. |
 
 `web/src/designSystem.test.ts` enforces the rules marked **(tested)** below.
 
@@ -60,7 +60,7 @@ Files and licences are in `web/public/fonts/` (`OFL-CormorantGaramond.txt`, `OFL
 | `.parchment-notice` | Temporary paper notice |
 | `.historical-tabs` | Tab row of parchment buttons |
 | `.war-dialog` / `.historical-dialog` | Parchment modal on a dark backdrop. Defined only in `headquarters.css` **(tested)**. |
-| `.site-header` + `.site-wordmark` | Main-site header: the ECHELON wordmark (a link to `./` that returns home), then Play, Multiplayer, AI Arena, Replays and Research. The active item carries `aria-current="page"`. Defined only in `headquarters.css` **(tested)**. |
+| `.site-header` + `.site-wordmark` | Main-site header: the title-case brass "Echelon" wordmark, matching `.field-brand`, `.field-home-brand` and the Arena masthead (a link to `./` that returns home), then Play, Multiplayer, AI Arena, Replays and Research. The active item carries `aria-current="page"`. Defined only in `headquarters.css` **(tested)**. |
 | `.interface-mode-setting` | Simple / Commander radio choice on paper slips (`InterfaceModeSetting.tsx`). The compact `InterfaceModeToggle` is a pressed-state button for menus. |
 
 ### Muster (Custom Battle recruitment)
@@ -76,6 +76,8 @@ All in `web/src/gameplay/recruitment.css`, scoped under `.muster`. Components ar
 | `.muster-ledger` | The always-visible army ledger on dark wood: treasury bar, regiments/artillery/men allowances, numbered slots (select to replace, × to remove), Undo / Auto-complete / Clear, presets, and Review army. |
 | `.muster-review` | Order of battle: your army, the battlefield with victory and deployment notes, the enemy army, and exactly one Deploy Army button. |
 | `.muster-challenge-note` | A shared-challenge dispatch shown above every stage. |
+
+Multiplayer (`web/src/multiplayer/`) reuses the muster and battle styles. `online.css` only covers the multiplayer landing, lobby seats and field cards, and must not import `gameplay/field.css`, which holds global button rules.
 
 M4 removed `recruitment40b.css` and every recruitment rule from `player.css`, and rewrote `battle-selection.css` to use the shared parchment buttons instead of its own button rules.
 
@@ -105,6 +107,10 @@ The battle canvas is painted by `paint()` in `web/src/gameplay/map.ts` for singl
 - **Terrain art stays inside the rules.** Woods, marsh and roads are clipped to the authoritative ellipse from `terrain.ts`; pure geometry for this lives in `terrain-art.ts`. Terrain must stay deterministic for the same battlefield.
 - **Overlays stay quiet.** Show type icons only when figures are too small to read; keep text a readable on-screen size at every zoom; selection, orders and targeting use the light brass stroke.
 - **No black margins.** Space around the field shows dimmed ground.
+
+### Research headquarters
+
+`research40b.css` lays out the AI Overview, Arena, Head to head, Research Lab and Model registry views. The view tabs and the Live/Recorded switch are plain `.parchment-button-small` controls: secondary paper when unselected, `aria-pressed="true"` when selected (see `tabClass` in `ResearchLab.tsx`). M7 deleted the three conflicting tab and Arena-button rule sets from `researchLab.css`, `headquarters.css` and `research40b.css`. Those rules had made the unselected "Recorded battles" tab dark ink on charcoal.
 
 ## Navigation rules
 

@@ -32,7 +32,7 @@ if(v2){
   document.querySelector("main h1").textContent="The V2 Arena";
   document.querySelector(".intro p").textContent="Choose two handcrafted generals, then watch the recorded tactical battle.";
   const showcase=document.createElement("button");
-  showcase.type="button";showcase.textContent="Watch verified showcase";
+  showcase.type="button";showcase.className="parchment-button";showcase.textContent="Watch verified showcase";
   showcase.onclick=async()=>{
     try{
       const response=await fetch("/arena-local/v2/showcase");
@@ -42,7 +42,7 @@ if(v2){
   };
   el("match-form").append(showcase);
   const candidates=document.createElement("button");
-  candidates.type="button";candidates.textContent="Watch trained general (recorded)";
+  candidates.type="button";candidates.className="parchment-button";candidates.textContent="Watch trained general (recorded)";
   candidates.onclick=async()=>{
     try{
       const response=await fetch("/arena-local/v2/candidate-showcase");
@@ -359,6 +359,11 @@ async function loadLearningResults(){
     note.textContent="Offline pilot results are currently unavailable.";
   }
 }
+function collapsible(title,content){
+  const node=document.createElement("details"),summary=document.createElement("summary");
+  summary.textContent=title;node.append(summary,content);
+  return node;
+}
 function table(head,rows){
   const node=document.createElement("table"), header=node.createTHead().insertRow(), body=node.createTBody();
   for(const value of head){const cell=document.createElement("th");cell.scope="col";cell.textContent=value;header.append(cell);}
@@ -380,9 +385,9 @@ fetch(v2?"/arena-local/v2/benchmark":"/arena-local/benchmark").then(async respon
         const data=bench.matchup[row.id][other.id];
         return data?data.wins+"/"+data.draws+"/"+data.losses:"—";
       })])),
-      table(["Development seed","Map","Size","Blue","Red","Winner"],bench.matches.slice(-12).map(({scenario,winner})=>
+      collapsible("Recent development matches",table(["Development seed","Map","Size","Blue","Red","Winner"],bench.matches.slice(-12).map(({scenario,winner})=>
         [scenario.seed,scenario.map,scenario.size,tacticalNames[scenario.swapped?scenario.red:scenario.blue],
-          tacticalNames[scenario.swapped?scenario.blue:scenario.red],winner??"draw"])));
+          tacticalNames[scenario.swapped?scenario.blue:scenario.red],winner??"draw"]))));
     return;
   }
   el("group").replaceChildren(...bench.groups.map(g=>option(g.id,g.id==="equal-budget-v1"?"V3 · Equal action budget":"V3 · Native reference")));
