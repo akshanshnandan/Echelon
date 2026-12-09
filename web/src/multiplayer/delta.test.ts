@@ -43,7 +43,7 @@ describe("multiplayer view deltas", () => {
     }
     // Deltas are what makes push cheaper than re-sending the view every tick.
     expect(patched / full).toBeLessThan(0.5);
-  });
+  }, 120_000); // a whole battle of per-seat views: ~2 s idle, 38 s on a loaded machine
 
   it("never carries enemy orders that the seat's own view hides", () => {
     let now = 0;

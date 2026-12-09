@@ -16,7 +16,8 @@ if (replayPath) {
   const replay = verifyOnline(JSON.parse(readFileSync(replayPath, "utf8")));
   console.log("Verified " + replay.digest);
 } else {
-  const rooms = new Rooms();
+  // Experimental field-command-v6 rules for every new battle (PROTOCOL.md §11); off unless explicitly enabled.
+  const rooms = new Rooms(Date.now, process.env.ECHELON_MULTIPLAYER_RULESET === "v6" ? "v6" : "v5");
   const windows: Budgets = new Map();
   // Optional WebSocket push transport beside polling (PROTOCOL.md §9); off unless explicitly enabled.
   const sockets = process.env.ECHELON_MULTIPLAYER_WS === "1" ? createOnlineSocket(rooms, windows) : undefined;
@@ -134,7 +135,7 @@ if (replayPath) {
       if (input.version === "arena-v2-match-v1") {
         return json(res, 200, await runArena({ kind: "verify-arena", recording: input as ArenaReplay }));
       }
-      if (input.version === "field-v5-online-v1") {
+      if (input.version === "field-v5-online-v1" || input.version === "field-v6-online-v1") {
         return json(res, 200, await runArena({ kind: "verify-online", recording: input as MatchRecording }));
       }
       throw new RoomError(400, "Unsupported recording version");

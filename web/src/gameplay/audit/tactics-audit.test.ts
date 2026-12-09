@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { runAudit } from "./tactics-audit";
+import { compareRulesets, runAudit } from "./tactics-audit";
 
 // Set ECHELON_AUDIT_OUT=<path> to write the full measurement set used by
 // docs/workstreams/b-tactics.md. The assertions pin the documented v5
@@ -38,4 +38,15 @@ describe("workstream B controlled gameplay audit (v5, no rule changes)", () => {
     expect(audit.routRecovery.secondRallyPossible).toBe(false);
     expect(audit.commanderBatch.ralliesTotal).toBe(0);
   }, 120_000);
+
+  // Set ECHELON_AUDIT_V6_OUT=<path> to write the v5-vs-v6 comparison (eight commander batches,
+  // a few minutes) summarised in docs/workstreams/b-tactics.md section 7.
+  it.skipIf(!process.env.ECHELON_AUDIT_V6_OUT)("compares field-command-v6-experimental with v5", () => {
+    const comparison = compareRulesets();
+    writeFileSync(process.env.ECHELON_AUDIT_V6_OUT!, JSON.stringify(comparison, null, 2));
+    // With every change switched off, v6 must reproduce the v5 batch exactly.
+    const { ruleset: _ruleset, blueWins: _blueWins, ...allOff } = comparison.allOff;
+    const { detail: _detail, ...v5 } = comparison.v5.commanderBatch;
+    expect(allOff).toEqual(v5);
+  }, 1_800_000);
 });

@@ -109,18 +109,24 @@ only ship as a new versioned ruleset (§7).
    engagement. Manual rally helps attentive humans but
    punishes multitasking. *Candidate v6:* automatic regroup once a routed unit is clear of enemies
    for a period, at reduced morale, at most once — compared against v5 by controlled runs.
+   *Status:* `autoRegroup` in `field-command-v6-experimental` (§7).
 7. **Artillery out-earns its cost.** 11 % of formations, 36 % of losses (field gun cost 130 vs line
    100). Per minute in isolation it is only 1.46× line infantry; the excess comes from range 27
    letting it fire for most of the battle unopposed. *Candidate v6:* range falloff or ammunition
    cap, measured with the same batch.
+   *Status:* `artilleryFalloff` in v6 (§7): artillery share of losses 36 % → 30 %.
 8. **Squares shelter cavalry as well as infantry.** A square halves the charge damage (21 vs 41)
    but its own fire is ×0.55, so cavalry takes **fewer** losses attacking a square (6) than a line
    (10). Squares should punish cavalry that stays engaged. *Candidate v6:* no fire penalty for
    squares against mounted targets.
+   *Status:* `squareVolley` in v6 (§7): cavalry losses against a square 6 → 11.
 9. **Flanks matter only when pinned; cavalry flank charges equal frontal ones.** Targets pivot to
    face a flank threat in 1.6 s. *Candidate v6:* resolve the charge sector at charge start, and/or
    slow pivoting while engaged frontally.
+   *Status:* `chargeSector` in v6 (§7): flank charge 41 → 46 infantry losses (rear stays 51).
+   Pivot speed is unchanged.
 10. **Rifles range bug** (21 advertised, 17 actual). *v6:* honour `specialRegiments.rifles.range`.
+    *Status:* `specialRange` in v6 (§7): rifles now fire to 21.
 
 Lower impact: fatigue is mild in firefights (−9 % damage at 10 energy); wavering has no mechanical
 effect; no ammunition resupply (14 % run dry); no cohesion stat; no elevation or line of sight.
@@ -140,6 +146,10 @@ These are documented but not proposed — none showed a large effect in the meas
   Seat tokens travel in the first message, never in the URL. Details: PROTOCOL.md §9.
 * D5: order acknowledgement and rejection reasons are additive response fields; the 422 error
   prefix is unchanged so older clients still recognise it.
+* D6: the five rule changes for items 6–10 ship together as `field-command-v6-experimental`. It
+  is opt-in for online rooms only (`ECHELON_MULTIPLAYER_RULESET=v6`) and stays off by default.
+  Single player, arena-v2 and every older version are unchanged. Each change can be switched off
+  separately for measurement. Recordings always replay with all five on.
 
 ## 6. Tests and measurements
 
@@ -157,12 +167,76 @@ These are documented but not proposed — none showed a large effect in the meas
 | Full web suite: `tsc -b`, `vitest` (44 files / 220 tests), `build`, `build:unified-preview`, `build:online` | pass | this checkpoint |
 | `pytest` web subset (`test_web_load_probe`, `test_proxy_rate_boundary`, `test_command_v4`, `test_command_result`, `test_command_recording_v5_web`) | 26 passed | this checkpoint |
 | Archived online replay `docs/phase37a/demo-replay.json` through `node dist-online/server.js` | `Verified b7a11d2f…` (same digest as on eb2b527) | this checkpoint |
+| `field-v6.test.ts` (all changes off = v5 tick for tick; v6 recording verifies only as v6; each change moves its controlled finding and is a no-op when off) | 9 pass | v6 checkpoint |
+| `match-v6.test.ts` (v6 online match and room replay verify as `field-v6-online-v1` and fail as v5; v5 stays the default with an unchanged recording shape; `ruleset` is only in v6 room views) | 4 pass | v6 checkpoint |
+| v5-vs-v6 comparison (`ECHELON_AUDIT_V6_OUT`, 8 commander batches, about 2 min), incl. all-off v6 batch == v5 batch | pass, `b-tactics-v6-comparison.json` | v6 checkpoint |
+| Full web suite at the v6 checkpoint: `tsc -b`, `vitest` (46 files / 233 tests + 1 env-gated skip), `build`, `build:unified-preview`, `build:online`; pytest subset 26 passed; demo replay `Verified b7a11d2f…` (unchanged) | pass. Long whole-battle tests now carry explicit 120 s timeouts (verifier-2 #132) | v6 checkpoint |
 | Two-browser multiplayer e2e `scripts/demo-multiplayer.mjs` | was already broken on eb2b527 (it predates the button-based lobby); script updated, `ECHELON_DEMO_QUERY=?transport=ws` runs the host on the socket. Rerun pending a quiet machine slot | this checkpoint |
 
 ## 7. Ruleset changes
 
-None yet. The production rules are unchanged at this checkpoint. Any later change will be listed
-here with its version string, the flag that enables it, and its effect on prior comparisons.
+Production rules are **unchanged**. `field-command-v5` (and stable-v1 movement) stays the default
+everywhere. It remains the only ruleset for single player, arena-v2 and the online default.
+
+**`field-command-v6-experimental`** (`web/src/gameplay/rules-v6.ts`, `field-v6.ts`, `FieldV6 extends FieldV5`)
+
+* *Enable:* only on the online server, with `ECHELON_MULTIPLAYER_RULESET=v6`. Rooms then start
+  `FieldV6` battles. Their views carry `ruleset: "v6"`, and finished replays carry version
+  `field-v6-online-v1`. `verifyOnline` and the server's arena verify endpoint (`POST /arena-local/verify`) accept both versions and
+  re-simulate each with its own ruleset. A dev build's replay reader also opens single-player v6
+  recordings (`version: "field-command-v6-experimental"`). The single-player UI cannot start a v6
+  battle yet.
+* *Unit state:* v6 adds two unit fields, `regroupClear` (ticks clear of enemies while routing) and
+  `chargeSector` (sector locked at charge launch). These exist only in v6 frames. The
+  observation/action schema of v1–v5 is unchanged.
+
+| Change (`RulesV6Changes`) | Rule | Controlled run v5 → v6 |
+| --- | --- | --- |
+| `autoRegroup` (item 6) | A routing unit that has never rallied and has no active enemy within 13 for 75 consecutive ticks (15 s) regroups at morale 35, at most once. The rally counts as its one rally, so a manual rally afterwards is refused | Lone routed unit after 600 ticks: still routing at morale 25 → regrouped at tick 75, morale 35. A routed unit with an enemy at 8 never regroups |
+| `artilleryFalloff` (item 7) | Beyond half its maximum range, an artillery shot's damage falls linearly, down to ×0.6 at maximum range (field gun: from 13.5 to 27) | Field gun vs line, losses/min: gap 8 and 14: 105 → 105; gap 20: 105 → 102; gap 26: 105 → 91. Siege at 25: 104 → 84 |
+| `squareVolley` (item 8) | A square that has finished forming fires at full strength (×1, not ×0.55) at mounted targets. It still takes half charge damage | Cavalry charging a square: cavalry losses 6 → 11; infantry losses 21 → 21. Line: unchanged (10) |
+| `chargeSector` (item 9) | A cavalry charge keeps the sector it was launched from. The impact uses the worse (for the defender) of the launch sector and the current one, so pivoting during the approach no longer turns a flank charge into a frontal one. Squares are always charged from the front | Infantry losses to a charge: front 41 → 41; flank 41 → **46**; rear 51 → 51; square 21 → 21 |
+| `specialRange` (item 10) | Rifles (and any special regiment with a longer listed range) fire to their listed range while they have ammunition | Rifles' maximum firing gap 17 → 21. `inspectUnit` now shows 21, so the display matches the rules |
+
+Commander batch (same 21 scripted battles as §1: 18 at size 8 + 3 at size 15, fixed seeds;
+`docs/workstreams/b-tactics-v6-comparison.json`):
+
+| Metric | v5 | v6 (all) | autoRegroup only | artilleryFalloff only | squareVolley only | chargeSector only | specialRange only |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Artillery share of losses (11 % of units) | 36 % | **30 %** | 34 % | 32 % | 35 % | 36 % | 36 % |
+| Rallies / routed units left routing | 0 / 275 | **281 / 183** | 270 / 158 | 0 / 269 | 0 / 279 | 0 / 275 | 0 / 275 |
+| Route events per battle | 13.1 | 22.1 | 20.4 | 12.8 | 13.3 | 13.1 | 13.1 |
+| Charges per battle / hit rate | 5.3 / 0.60 | 8.3 / 0.59 | 8.5 / 0.60 | 5.3 / 0.60 | 5.3 / 0.60 | 5.3 / 0.60 | 5.3 / 0.60 |
+| Loss share front / flank / rear | 86 / 11 / 3 % | 85 / 11 / 3 % | 85 / 12 / 3 % | 86 / 11 / 4 % | 86 / 11 / 3 % | 86 / 11 / 3 % | 86 / 11 / 3 % |
+| Mean battle seconds | 185.9 | 203.2 | 202.5 | 183.2 | 180.0 | 185.9 | 185.9 |
+| End: time limit / crossroads / army broken | 8 / 6 / 7 | 10 / 4 / 7 | 10 / 4 / 7 | 7 / 6 / 8 | 7 / 6 / 8 | 8 / 6 / 7 | 8 / 6 / 7 |
+| Blue wins (of 21) | 14 | 14 | 13 | 13 | 14 | 14 | 14 |
+
+What this shows:
+
+* `autoRegroup` changes AI battles the most. Regrouped units fight again, so there are more
+  route events and charges, and battles last longer. This is the intended "second engagement"
+  effect.
+* `artilleryFalloff` brings artillery's share of losses down. With every change on it reaches
+  30 %, which is still above its 11 % of units. Item 7 is reduced, not solved.
+* `chargeSector` and `specialRange` change almost nothing in the batch. The scripted commander
+  rarely launches flank charges, and no stock preset fields rifles. Their evidence is the
+  controlled runs above. They fix rules that were wrong for human players.
+* Side balance on this batch is unchanged (14/21 blue wins in both).
+* *Caveat:* 21 deterministic battles with one shipped commander. This is a sanity check, not a
+  balance proof (§8).
+
+*Effect on prior comparisons:*
+
+* v1–v5 rules, v5 single-player recordings, `field-v5-online-v1` online recordings and every
+  published v5 number are unchanged. The archived `docs/phase37a/demo-replay.json` still verifies
+  with digest `b7a11d2f…`, and the v5 audit test still pins the §4 findings.
+* The only edit to older code is a pure refactor in `FieldV4.shot`. The sector and own-fire
+  expressions moved into two protected hooks (`attackSector`, `ownFireModifier`) that V6
+  overrides, with identical arithmetic. Proof: the v5 replay digest, the existing v4/v5 tests,
+  and `FieldV6` with every change off matching v5 tick for tick and batch for batch.
+* v6 results are **not comparable** with v5 batch or training results. Any agent evaluated on v6
+  needs its own v6 baseline.
 
 ## 8. Open questions
 
@@ -170,4 +244,10 @@ here with its version string, the flag that enables it, and its effect on prior 
   or should the v6 comparison also include scripted human-like plans? (Commander work belongs to
   `ai-generals`, not yet launched.)
 * Should automatic regroup (item 6) apply to single player and multiplayer at once, or start as
-  an opt-in mode?
+  an opt-in mode? *Current answer:* online opt-in only (D6). Wiring v6 into single player needs a
+  setup option in `Battle.tsx`/`Game.tsx`, which are shared UI files.
+* Promote v6 (or a subset) to the default? That needs human playtests on v6 rooms. If it happens,
+  it would be a new production version string, not an in-place edit of v5.
+* Item 7 remains partly open (30 % of losses from 11 % of units). Should the next step be an
+  ammunition cap or a cost change? That should be decided with a stronger or more varied
+  commander.

@@ -4,7 +4,7 @@ import { stepSeconds, type Event, type Frame, type Side } from "../gameplay/fiel
 import { legalArmyV3 } from "../gameplay/rules-v3";
 import { stableMovement, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "./match";
-import type { CommandAck, MatchRecording, RoomSettings, RoomView, Seat } from "./protocol";
+import type { CommandAck, MatchRecording, OnlineRuleset, RoomSettings, RoomView, Seat } from "./protocol";
 import { describeFeedback, type BattleCommand } from "../gameplay/order-feedback";
 
 const sides = ["blue", "red"] as const;
@@ -43,7 +43,8 @@ export class RoomError extends Error {
 
 export class Rooms {
   private readonly rooms = new Map<string, Room>();
-  constructor(private readonly now = Date.now) {}
+  /** `ruleset` applies to every battle this server starts (v5 unless the operator opts in to v6). */
+  constructor(private readonly now = Date.now, readonly ruleset: OnlineRuleset = "v5") {}
 
   private player(side: Side, size: RoomSettings["size"]): Player {
     return { token: randomBytes(32).toString("base64url"), ready: false, seen: this.now(),
@@ -94,6 +95,8 @@ export class Rooms {
     })), match: match ? { id: room.serial, frame: match.field.frame,
       events: match.field.events.slice(-48).filter(event => match.field.frame.tick - event.tick < 40) } : null });
     if (view.match?.frame.phase === "battle") hideIntent(view.match.frame, side, view.match.events);
+    // Only non-default rules are announced, so the default v5 wire format is unchanged.
+    if (this.ruleset !== "v5") view.ruleset = this.ruleset;
     return view;
   }
 
@@ -156,7 +159,7 @@ export class Rooms {
         if ([...this.rooms.values()].filter(item => item.match?.field.frame.phase === "battle").length >= maxMatches)
           throw new RoomError(503, "Too many battles are running");
         room.match = new OnlineMatch({ ...room.settings, budget: budgetFor(room.settings.size),
-          difficulty: "Officer", movement: stableMovement, blue: room.seats.blue!.army, red: room.seats.red!.army });
+          difficulty: "Officer", movement: stableMovement, blue: room.seats.blue!.army, red: room.seats.red!.army }, this.ruleset);
         room.serial++;
         room.nextTick = this.now() + stepSeconds * 1000;
         break;

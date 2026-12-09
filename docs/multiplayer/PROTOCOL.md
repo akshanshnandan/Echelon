@@ -56,6 +56,7 @@ type Seat = { army: UnitKind[]; ready: boolean; connected: boolean };
 type RoomView = { code: string; side: "blue" | "red"; settings: RoomSettings;
   seats: Partial<Record<Side, Seat>>;
   match: null | { id: number; frame: Frame; events: Event[] } };   // events: last 48 within 40 ticks
+  // [B-addition] optional `ruleset?: "v6"` and `version: "field-v6-online-v1"`, only on a v6 server (§11)
 type MatchRecording = { version: "field-v5-online-v1"; setup: Setup;
   commands: { tick: number; side: Side; action: Command }[]; final: Frame; digest: string };
 ```
@@ -318,3 +319,23 @@ Reading the numbers:
 
 Reproduce: `cd web; npm run build:online; node scripts/load-multiplayer.mjs --rooms 8 --size 15 --seconds 30
 --port 8795 --transport ws [--drop 3000]`.
+
+## 11. Experimental ruleset rooms [B-addition, opt-in, not deployed]
+
+By default, online play uses only `field-command-v5`, and everything above is unchanged. A server started
+with `ECHELON_MULTIPLAYER_RULESET=v6` creates every room with `field-command-v6-experimental` (`FieldV6`;
+rules and measurements in `docs/workstreams/b-tactics.md` §7). Any other value, or no value, means v5. The
+setting applies per server process, not per room.
+
+| What | v5 server (default) | v6 server |
+| --- | --- | --- |
+| `RoomView.ruleset` | absent (the wire format is unchanged) | `"v6"` |
+| `MatchRecording.version` | `"field-v5-online-v1"` | `"field-v6-online-v1"` |
+| Frame units | v5 fields | v5 fields + `regroupClear`, `chargeSector` |
+| Commands, actions, errors, transports | unchanged | identical (the same `Command` set; the WebSocket deltas carry the extra fields like any other) |
+
+`verifyOnline` maps the recording version to its ruleset and re-simulates it. A v6 replay relabelled as v5
+(or the other way round) fails with "Online replay mismatch", and an unknown version fails with "Unsupported
+online recording". Whichever ruleset it runs, the server's `/arena-local/verify` endpoint accepts both
+versions. Clients that ignore `ruleset` still work, but they cannot tell the player which rules apply.
+Showing that label is a client follow-up.

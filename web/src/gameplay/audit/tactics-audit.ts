@@ -1,29 +1,48 @@
 /**
  * Controlled, deterministic gameplay audit for Workstream B.
  *
- * Every scenario builds a fresh FieldV5 (the production online ruleset, with
- * stable movement), places formations explicitly, runs a fixed number of ticks
- * and reports measurements. Nothing here changes engine rules; it only reads
- * the simulation so findings in docs/workstreams/b-tactics.md are reproducible.
+ * Every scenario builds a fresh field of the selected ruleset (FieldV5, the production online
+ * ruleset with stable movement, unless `runAudit`/`withRuleset` select another such as v6),
+ * places formations explicitly, runs a fixed number of ticks and reports measurements. Nothing here
+ * changes engine rules; it only reads the simulation so findings in docs/workstreams/b-tactics.md
+ * are reproducible.
  */
 import { budgetFor, catalog, draft, type Size, type UnitKind } from "../catalog";
 import { commandV5 } from "../commander-v5";
 import type { Action, Setup } from "../field";
 import { FieldV5 } from "../field-v5";
+import { FieldV6 } from "../field-v6";
 import type { SpecialRegimentId } from "../factions";
 import { coordinatedCommander, stableMovement, type BattleMode, type UnitV5 } from "../rules-v5";
 import { engagementSector, type Formation } from "../rules-v4";
+import type { RulesV6Changes } from "../rules-v6";
 import { groundAt } from "../terrain";
 
 type Placement = Partial<Pick<UnitV5, "x" | "y" | "facing" | "energy" | "morale" | "ready" | "formation">>;
 type Sector = "front" | "flank" | "rear";
 const round = (n: number, digits = 2) => Math.round(n * 10 ** digits) / 10 ** digits;
 
+export type AuditRuleset = { name: string; make: (setup: Setup) => FieldV5 };
+export const v5Ruleset: AuditRuleset = { name: "field-command-v5-experimental + stable-v1 movement (production online ruleset)",
+  make: setup => new FieldV5(setup) };
+/** Experimental v6; `changes` switches individual changes for ablation (recordings always use all). */
+export const v6Ruleset = (changes: Partial<RulesV6Changes> = {}): AuditRuleset => ({
+  name: "field-command-v6-experimental + stable-v1 movement" + (Object.keys(changes).length ? " " + JSON.stringify(changes) : ""),
+  make: setup => new FieldV6(setup, changes) });
+let ruleset = v5Ruleset;
+
+/** Runs `run` with every scenario built on `next` (synchronous, restored afterwards). */
+export function withRuleset<T>(next: AuditRuleset, run: () => T): T {
+  const previous = ruleset;
+  ruleset = next;
+  try { return run(); } finally { ruleset = previous; }
+}
+
 function field(blue: UnitKind[], red: UnitKind[], extra: Partial<Setup> = {}) {
   const setup: Setup = { size: 4, budget: budgetFor(4), blue, red, difficulty: "Officer", map: "crossroads",
     // Controlled scenarios use elimination so the classic objective timer never ends a measurement early.
     doctrine: "balanced", movement: stableMovement, mode: "elimination", ...extra };
-  const instance = new FieldV5(setup);
+  const instance = ruleset.make(setup);
   instance.dispatch({ type: "begin" });
   return instance;
 }
@@ -142,8 +161,10 @@ export function routRecovery(ticks = 600) {
   routed.routed = 1;
   for (let i = 0; i < ticks; i++) instance.step();
   const routingAfterTicks = routed.routing;
+  const autoRegroupTick = firstEvent(instance, event => event.type === "rally" && event.unit === 0);
+  const moraleAfterTicks = round(routed.morale);
   const manual = instance.dispatch({ type: "rally", ids: [0] });
-  return { ticks, routingAfterTicks, position: { x: routed.x, y: routed.y },
+  return { ticks, routingAfterTicks, autoRegroupTick, moraleAfterTicks, position: { x: routed.x, y: routed.y },
     moraleBeforeManualRally: 25, manualRallyAccepted: manual, moraleAfterRally: routed.morale,
     secondRallyPossible: (() => { routed.routing = true; return instance.dispatch({ type: "rally", ids: [0] }); })() };
 }
@@ -257,9 +278,10 @@ export function commanderBatch() {
     detail: battles };
 }
 
-export function runAudit() {
-  return {
-    ruleset: "field-command-v5-experimental + stable-v1 movement (production online ruleset)",
+/** Every controlled scenario (no commander batch): fast enough for per-change tests. */
+export function controlledAudit(rules: AuditRuleset = v5Ruleset) {
+  return withRuleset(rules, () => ({
+    ruleset: rules.name,
     directionalFire: (["front", "flank", "rear"] as const).map(sector => directionalFire(sector)),
     pinnedAttack: (["front", "flank", "rear"] as const).map(sector => pinnedAttack(sector)),
     cavalryCharge: [
@@ -271,11 +293,36 @@ export function runAudit() {
       firepower("line", 10), firepower("elite", 10), firepower("archer", 15), firepower("archer", 15, "line", "rifles"),
       firepower("field", 20), firepower("field", 20, "column"), firepower("field", 20, "square"), firepower("siege", 25),
     ],
+    artilleryByRange: [8, 14, 20, 26].map(gap => firepower("field", gap)),
     fatigue: [100, 70, 40, 10].map(energy => fatigueDuel(energy)),
     effectiveRange: [effectiveRange(null), effectiveRange("rifles")],
     routRecovery: routRecovery(),
     selectAll: ["Vanguard", "Bulwark", "Outriders"].map(preset => selectAllCommands(preset)),
     groupPace: groupPace(),
-    commanderBatch: commanderBatch(),
+  }));
+}
+
+export function runAudit(rules: AuditRuleset = v5Ruleset) {
+  return { ...controlledAudit(rules), commanderBatch: withRuleset(rules, commanderBatch) };
+}
+
+/**
+ * v5 against v6 and against v6 with one change at a time (ablation), for b-tactics.md §7. Heavy:
+ * eight commander batches. Run via ECHELON_AUDIT_V6_OUT in tactics-audit.test.ts.
+ */
+export function compareRulesets() {
+  const changes = ["autoRegroup", "artilleryFalloff", "squareVolley", "chargeSector", "specialRange"] as const;
+  const only = (change: (typeof changes)[number]) =>
+    v6Ruleset(Object.fromEntries(changes.map(key => [key, key === change])) as Partial<RulesV6Changes>);
+  const summary = (rules: AuditRuleset) => {
+    const { detail, ...batch } = withRuleset(rules, commanderBatch);
+    const blueWins = detail.filter(battle => battle.winner === "blue").length;
+    return { ruleset: rules.name, ...batch, blueWins };
+  };
+  return {
+    v5: runAudit(v5Ruleset),
+    v6: runAudit(v6Ruleset()),
+    ablation: changes.map(change => ({ change, ...summary(only(change)) })),
+    allOff: summary(v6Ruleset(Object.fromEntries(changes.map(key => [key, false])) as Partial<RulesV6Changes>)),
   };
 }

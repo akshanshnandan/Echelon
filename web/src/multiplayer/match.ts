@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { FieldV5 } from "../gameplay/field-v5";
+import { FieldV6 } from "../gameplay/field-v6";
 import { battleLimitSeconds, dimensions, stepSeconds, type Setup, type Side } from "../gameplay/field";
 import { stableMovement } from "../gameplay/rules-v5";
-import type { Command, MatchRecording } from "./protocol";
+import { onlineRulesets, type Command, type MatchRecording, type OnlineRuleset } from "./protocol";
 import { orderFeedback, type BattleCommand, type OrderFeedback } from "../gameplay/order-feedback";
 
 const feedbackTypes: BattleCommand["type"][] = ["order", "advance", "defend", "withdraw", "hold", "skirmish",
@@ -18,9 +19,11 @@ export class OnlineMatch {
   readonly field: FieldV5;
   private readonly commands: MatchRecording["commands"] = [];
 
-  constructor(setup: Setup) {
+  /** `ruleset` v6 is the experimental field-command-v6 (opt-in); v5 stays the default. */
+  constructor(setup: Setup, readonly ruleset: OnlineRuleset = "v5") {
     if (setup.movement !== stableMovement || ![4, 8, 15].includes(setup.size)) throw Error("Unsupported online rules");
-    this.field = new FieldV5(setup);
+    if (!Object.hasOwn(onlineRulesets, ruleset)) throw Error("Unsupported online rules");
+    this.field = ruleset === "v6" ? new FieldV6(setup) : new FieldV5(setup);
     this.field.dispatch({ type: "begin" });
   }
 
@@ -75,7 +78,7 @@ export class OnlineMatch {
 
   recording(): MatchRecording {
     if (!this.field.frame.result) throw Error("Match is still running");
-    const body = { version: "field-v5-online-v1" as const, setup: this.field.setup, commands: this.commands,
+    const body = { version: onlineRulesets[this.ruleset], setup: this.field.setup, commands: this.commands,
       final: this.field.frame };
     const digest = createHash("sha256").update(JSON.stringify({ ...body, events: this.field.events })).digest("hex");
     return structuredClone({ ...body, digest });
@@ -83,9 +86,10 @@ export class OnlineMatch {
 }
 
 export function verifyOnline(recording: MatchRecording) {
-  if (recording.version !== "field-v5-online-v1" || !Array.isArray(recording.commands) || recording.commands.length > 4000)
+  const ruleset = (Object.keys(onlineRulesets) as OnlineRuleset[]).find(key => onlineRulesets[key] === recording.version);
+  if (!ruleset || !Array.isArray(recording.commands) || recording.commands.length > 4000)
     throw Error("Unsupported online recording");
-  const match = new OnlineMatch(recording.setup);
+  const match = new OnlineMatch(recording.setup, ruleset);
   let index = 0;
   const max = battleLimitSeconds(recording.setup.size) / stepSeconds;
   while (match.field.frame.phase === "battle" && match.field.frame.tick < max) {

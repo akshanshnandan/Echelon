@@ -256,7 +256,7 @@ describe("multiplayer WebSocket transport", () => {
     const replay = await a.next("replay");
     expect((replay.recording as { version: string }).version).toBe("field-v5-online-v1");
     expect(sockets.stats().deltas).toBeGreaterThan(10);
-  });
+  }, 120_000);
 
   it("negotiates permessage-deflate and compresses large messages", async () => {
     const { rooms, port, sockets } = await setup();
