@@ -1,0 +1,46 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { Rooms } from "./rooms";
+import type { UnitV5 } from "../gameplay/rules-v5";
+
+function battle() {
+  let now = 0;
+  const rooms = new Rooms(() => now);
+  const blue = rooms.create(), red = rooms.join(blue.code);
+  rooms.act(blue.code, blue.token, { type: "settings", size: 8, map: "crossroads" });
+  for (const seat of [blue, red]) rooms.act(seat.code, seat.token, { type: "ready", ready: true });
+  rooms.act(blue.code, blue.token, { type: "start" });
+  const advance = (ms: number) => { now += ms; rooms.pump(); };
+  return { rooms, blue, red, advance };
+}
+
+describe("multiplayer views hide enemy intent", () => {
+  it("hides the opponent's orders and charge targets during the battle but not after it", () => {
+    const { rooms, blue, red, advance } = battle();
+    const frame = rooms.view(red.code, red.token).match!.frame;
+    const redIds = frame.units.filter(unit => unit.side === "red").map(unit => unit.id);
+    rooms.act(red.code, red.token, { type: "command", match: 1, action: { type: "order", ids: redIds, point: { x: 70, y: 40 } } });
+    const cavalry = frame.units.find(unit => unit.side === "red" && (unit.kind === "light" || unit.kind === "heavy"))!;
+    const far = frame.units.filter(unit => unit.side === "blue").sort((a, b) =>
+      Math.hypot(b.x - cavalry.x, b.y - cavalry.y) - Math.hypot(a.x - cavalry.x, a.y - cavalry.y))[0];
+    rooms.act(red.code, red.token, { type: "command", match: 1, action: { type: "charge", ids: [cavalry.id], target: far.id } });
+    const own = rooms.view(red.code, red.token).match!.frame;
+    expect(own.units.filter(unit => unit.side === "red" && unit.alive).every(unit => unit.orders.length > 0)).toBe(true);
+    expect((own.units.find(unit => unit.id === cavalry.id) as UnitV5).chargeApproachTarget).toBe(far.id);
+    const seen = rooms.view(blue.code, blue.token).match!.frame;
+    expect(seen.units.filter(unit => unit.side === "red").every(unit => unit.orders.length === 0)).toBe(true);
+    expect((seen.units.find(unit => unit.id === cavalry.id) as UnitV5).chargeApproachTarget).toBeNull();
+    // Positions, strength and visible activity are shared; the server itself still holds the true orders.
+    expect(seen.units.map(unit => [unit.x, unit.y, unit.alive, unit.facing])).toEqual(own.units.map(unit => [unit.x, unit.y, unit.alive, unit.facing]));
+    expect(rooms.view(red.code, red.token).match!.frame.units.filter(unit => unit.side === "red" && unit.alive)
+      .every(unit => unit.orders.length > 0)).toBe(true);
+    for (let i = 0; i < 1500 && rooms.view(blue.code, blue.token).match!.frame.phase === "battle"; i++) {
+      advance(200);
+      if (i % 20 === 0) rooms.view(red.code, red.token);
+    }
+    // After the result both seats see the full frame, identical to the verified replay.
+    const result = rooms.view(blue.code, blue.token).match!.frame;
+    expect(result.phase).toBe("result");
+    expect(result).toEqual(rooms.replay(blue.code, blue.token).final);
+  });
+});
