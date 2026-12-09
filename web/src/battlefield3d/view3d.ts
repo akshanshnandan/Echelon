@@ -14,7 +14,33 @@ import { qualityPresets, type ArmyLayer, type BattlefieldSetup, type CameraPose,
 
 export type SkyLayer = { object: THREE.Object3D; sunDirection: THREE.Vector3; sunColor: THREE.ColorRepresentation;
   ambientSky: THREE.ColorRepresentation; ambientGround: THREE.ColorRepresentation; fogColor: THREE.ColorRepresentation;
+  sunIntensity?: number; ambientIntensity?: number;
   fogDensity?: number; update?(camera: THREE.Camera): void; dispose(): void };
+
+/**
+ * Colour grade applied inside tone mapping (no extra render pass): ACES filmic, then a gentle
+ * Imperial-art grade - warm amber highlights, slightly cooler umber shadows, a touch more
+ * saturation and contrast. Materials that opt out of tone mapping (sky, HUD overlays) are untouched.
+ */
+const gradeChunk = /* glsl */ `vec3 CustomToneMapping( vec3 color ) {
+  color = ACESFilmicToneMapping( color );
+  float luma = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
+  vec3 shadows = vec3( 0.985, 0.99, 1.015 ), highlights = vec3( 1.035, 1.0, 0.94 );
+  color *= mix( shadows, highlights, smoothstep( 0.08, 0.75, luma ) );
+  color = mix( vec3( luma ), color, 1.03 );
+  color = clamp( ( color - 0.5 ) * 1.05 + 0.5, 0.0, 1.0 );
+  return color;
+}`;
+let gradeInstalled: boolean | undefined;
+/** Installs the grade once; false when three's chunk lacks the expected CustomToneMapping stub. */
+export function gradeAvailable() {
+  if (gradeInstalled !== undefined) return gradeInstalled;
+  const chunk = THREE.ShaderChunk.tonemapping_pars_fragment;
+  const custom = /vec3 CustomToneMapping\( vec3 color \) \{[^}]*\}/;
+  gradeInstalled = custom.test(chunk);
+  if (gradeInstalled) THREE.ShaderChunk.tonemapping_pars_fragment = chunk.replace(custom, gradeChunk);
+  return gradeInstalled;
+}
 
 export type LayerFactories = {
   terrain?: (ctx: { setup: BattlefieldSetup; settings: QualitySettings }) => TerrainLayer;
@@ -53,6 +79,7 @@ export class Battlefield3DView {
   private sun: THREE.DirectionalLight;
   private hemi: THREE.HemisphereLight;
   private labels: HTMLCanvasElement;
+  private vignette: HTMLDivElement;
   private labelContext: CanvasRenderingContext2D | null;
   private size = { width: 0, height: 0 };
   private started = performance.now();
@@ -71,8 +98,8 @@ export class Battlefield3DView {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.settings.antialias, powerPreference: "high-performance", stencil: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.settings.pixelRatio));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMapping = gradeAvailable() ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = this.settings.shadowMap > 0;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -85,14 +112,15 @@ export class Battlefield3DView {
     this.scene.background = new THREE.Color(this.sky?.fogColor ?? "#c9c2ad");
     this.scene.fog = new THREE.Fog(new THREE.Color(this.sky?.fogColor ?? "#c9c2ad"), 200, 900);
 
-    this.hemi = new THREE.HemisphereLight(this.sky?.ambientSky ?? "#d9e2ef", this.sky?.ambientGround ?? "#5b5136", 1.15);
+    this.hemi = new THREE.HemisphereLight(this.sky?.ambientSky ?? "#d9e2ef", this.sky?.ambientGround ?? "#5b5136", this.sky?.ambientIntensity ?? 1.15);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(this.sky?.sunColor ?? "#ffe2b8", 2.4);
+    this.sun = new THREE.DirectionalLight(this.sky?.sunColor ?? "#ffe2b8", this.sky?.sunIntensity ?? 2.4);
     this.sun.castShadow = this.settings.shadowMap > 0;
     if (this.sun.castShadow) {
       this.sun.shadow.mapSize.set(this.settings.shadowMap, this.settings.shadowMap);
       this.sun.shadow.bias = -0.0004;
       this.sun.shadow.normalBias = 0.03;
+      this.sun.shadow.radius = 2;
     }
     this.scene.add(this.sun, this.sun.target);
 
@@ -113,6 +141,14 @@ export class Battlefield3DView {
     this.labels.setAttribute("aria-hidden", "true");
     canvas.insertAdjacentElement("afterend", this.labels);
     this.labelContext = this.labels.getContext("2d");
+    // Soft vignette (CSS, no render cost) that frames the scene like the Imperial art; it never
+    // reaches the centre of the screen, so tactical information is not obscured.
+    this.vignette = document.createElement("div");
+    this.vignette.className = "battlefield3d-vignette";
+    this.vignette.setAttribute("aria-hidden", "true");
+    Object.assign(this.vignette.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: "0",
+      background: "radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(28,18,8,.26) 100%)" });
+    canvas.insertAdjacentElement("afterend", this.vignette);
     canvas.dataset.renderer = "3d";
     canvas.addEventListener("pointerdown", this.onTouchDown);
     canvas.addEventListener("pointermove", this.onTouchMove);
@@ -313,6 +349,7 @@ export class Battlefield3DView {
     this.canvas.removeEventListener("pointercancel", this.onTouchUp);
     delete this.canvas.dataset.renderer;
     this.labels.remove();
+    this.vignette.remove();
     this.army?.dispose(); this.effects?.dispose(); this.overlays.dispose(); this.terrain.dispose(); this.sky?.dispose();
     this.renderer.dispose();
     // Release the GPU context only when the canvas is gone (graphics switch, leaving the battle).

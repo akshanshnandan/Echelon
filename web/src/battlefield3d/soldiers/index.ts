@@ -9,6 +9,7 @@ import * as THREE from "three";
 import type { FactionId } from "../../gameplay/factions";
 import type { Side } from "../../gameplay/field";
 import type { ArmyLayer, FrameInput, LayerContext } from "../types";
+import { ContactShadows } from "./contact";
 import { createSoldierMaterials } from "./materials";
 import { buildModel } from "./models";
 import {
@@ -21,7 +22,9 @@ type Bucket = {
 };
 
 const corpseCaps = { low: 150, medium: 260, high: 400 } as const;
-const lodDistance = { low: 14, medium: 24, high: 34 } as const;
+// Hi-detail models reach further than before so angled and close views read as full regiments.
+const lodDistance = { low: 18, medium: 30, high: 44 } as const;
+const contactOpacity = { low: .62, medium: .5, high: .46 } as const;
 
 export function createArmyLayer(ctx: LayerContext): ArmyLayer {
   return new SoldierArmy(ctx);
@@ -45,6 +48,7 @@ class SoldierArmy implements ArmyLayer {
   private readonly indexOf = (id: number | undefined) => id === undefined ? -1 : this.ids.get(id) ?? -1;
   private counts = { figures: 0, horses: 0, guns: 0, drawCalls: 0 };
   private currentTime = 0;
+  private contact?: ContactShadows;
 
   constructor(private readonly ctx: LayerContext) {
     this.object.name = "army";
@@ -91,6 +95,8 @@ class SoldierArmy implements ArmyLayer {
   private rebuildMeshes(need: { model: ModelId; side: Side; faction: FactionId; count: number }[]) {
     this.disposeMeshes();
     const shadows = this.ctx.settings.shadowMap > 0;
+    this.contact = new ContactShadows(need.reduce((sum, e) => sum + e.count, 0), contactOpacity[this.ctx.settings.quality] ?? .5);
+    this.object.add(this.contact.mesh);
     need.forEach((e, k) => {
       this.bucketIndex.set(`${e.model}|${e.side}|${e.faction}`, k);
       for (const hi of [true, false]) {
@@ -166,6 +172,8 @@ class SoldierArmy implements ArmyLayer {
     const cx = camera.position.x, cz = camera.position.z, cy = camera.position.y;
     const lod = lodDistance[this.ctx.settings.quality] ?? 24, lod2 = lod * lod;
     let figures = 0, horses = 0, guns = 0;
+    const contact = this.contact;
+    contact?.begin();
     for (let i = 0; i < this.regiments.length; i++) {
       const reg = this.regiments[i], fb = this.figureBuckets[i];
       for (let n = 0; n < reg.figures.length; n++) {
@@ -175,6 +183,7 @@ class SoldierArmy implements ArmyLayer {
         const b = this.buckets[2 * fb[n] + (dx * dx + dz * dz + dy * dy < lod2 ? 0 : 1)];
         if (!b || b.count >= b.cap) continue;
         write(b, fig.x, fig.y, fig.z, fig.facing, fig.scale, fig.state, fig.start, fig.cycle, fig.flags + fig.seed);
+        contact?.add(fig.model, fig.x, fig.y, fig.z, fig.facing, fig.scale);
         if (fig.model === "gun") guns++; else { figures++; if (reg.info.horse) horses++; }
       }
     }
@@ -187,7 +196,7 @@ class SoldierArmy implements ArmyLayer {
       const fade = Number.isFinite(c.fadeStart) ? Math.min(1, (time - c.fadeStart) / corpseFade) : 0;
       write(b, c.x, c.y - fade * 0.14, c.z, c.facing, c.scale, STATE.fall, c.start, 0, c.seed);
     }
-    let drawCalls = 0;
+    let drawCalls = contact?.end() ?? 0;
     for (const b of this.buckets) {
       b.mesh.count = b.count;
       b.mesh.visible = b.count > 0;
@@ -202,6 +211,7 @@ class SoldierArmy implements ArmyLayer {
 
   private hideAll() {
     for (const b of this.buckets) { b.count = 0; b.mesh.count = 0; b.mesh.visible = false; }
+    if (this.contact) { this.contact.begin(); this.contact.end(); }
     this.counts.figures = this.counts.horses = this.counts.guns = this.counts.drawCalls = 0;
   }
 
@@ -212,6 +222,7 @@ class SoldierArmy implements ArmyLayer {
 
   private disposeMeshes() {
     for (const b of this.buckets) { this.object.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.dispose(); }
+    if (this.contact) { this.object.remove(this.contact.mesh); this.contact.dispose(); this.contact = undefined; }
     this.buckets = [];
     this.bucketIndex.clear();
   }

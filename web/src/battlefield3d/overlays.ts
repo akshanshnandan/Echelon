@@ -34,6 +34,12 @@ const colors = {
 export const eyeScale = (eye: { x: number; y: number; z: number; reference: number }, x: number, y: number, heightAt: HeightSampler) =>
   Math.min(1.4, Math.max(0.04, Math.hypot(x - eye.x, y - eye.y, heightAt(x, y) - eye.z) / Math.max(1e-6, eye.reference)));
 
+/** Opacity factor of the regiment side tint by camera distance: 0 within ~14 units, 1 beyond ~45. */
+export const tintFade = (distance: number) => {
+  const t = Math.min(1, Math.max(0, (distance - 14) / 31));
+  return t * t * (3 - 2 * t);
+};
+
 /** A dynamic batch of flat ribbons that follow the ground. */
 export class RibbonBatch {
   readonly mesh: THREE.Mesh;
@@ -221,7 +227,10 @@ export class OverlayLayer {
       const tint = unit.side === "blue" ? colors.blueTint : colors.redTint;
       const faded: RGBA = unit.routing ? [tint[0], tint[1], tint[2], tint[3] * .5] : tint;
       if (!clean) {
-        t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .35]);
+        // The side tint helps at tactical distances; up close the uniforms and contact shadows carry
+        // it, so the plate fades out instead of reading as a pale board under the ranks.
+        const near = this.ribbons.eye ? tintFade(Math.hypot(unit.x - this.ribbons.eye.x, unit.y - this.ribbons.eye.y, this.heightAt(unit.x, unit.y) - this.ribbons.eye.z)) : 1;
+        if (near > .01) t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .35 * near]);
         // Facing chevron ahead of the regiment.
         const f = { x: Math.cos(unit.facing), y: Math.sin(unit.facing) }, s = { x: -f.y, y: f.x };
         const tip = { x: unit.x + f.x * (depth / 2 + .55), y: unit.y + f.y * (depth / 2 + .55) };

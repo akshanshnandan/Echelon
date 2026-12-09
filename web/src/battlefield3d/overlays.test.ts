@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RibbonBatch, eyeScale } from "./overlays";
+import { RibbonBatch, eyeScale, tintFade } from "./overlays";
 
 const flat = () => 0;
 const positions = (batch: RibbonBatch, count: number) =>
@@ -58,5 +58,14 @@ describe("3D overlay ribbons", () => {
     expect(width(far)).toBeCloseTo(Math.hypot(63, 1) / 50, 4);
     expect(eyeScale({ x: 0, y: 0, z: 0, reference: 10 }, 0, 0, flat)).toBe(0.04);
     expect(eyeScale({ x: 0, y: 0, z: 0, reference: 10 }, 100, 0, flat)).toBe(1.4);
+  });
+
+  it("fades regiment side tints out at close range so ranks are not sat on a pale plate", () => {
+    expect(tintFade(10)).toBe(0);
+    expect(tintFade(50)).toBe(1);
+    let previous = 0;
+    for (let d = 10; d <= 50; d += 2) { const f = tintFade(d); expect(f).toBeGreaterThanOrEqual(previous); previous = f; }
+    expect(tintFade(30)).toBeGreaterThan(0.2);
+    expect(tintFade(30)).toBeLessThan(0.8);
   });
 });
