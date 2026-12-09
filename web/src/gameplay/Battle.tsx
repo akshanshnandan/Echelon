@@ -665,8 +665,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           {graphicsModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
         {graphics !== "2d" && <>
           <button className={paper} title="Look straight down at the battlefield" onClick={() => { present({ cinematic: false }); view3d.current?.preset("overhead"); }}>Overhead</button>
-          <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled"); }}>Angled</button>
-          <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground"); }}>Ground</button>
+          <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled", selected.current[0]); }}>Angled</button>
+          <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground", selected.current[0]); }}>Ground</button>
           <button className={paper} title="Follow the selected regiment (F)" disabled={!selected.current.length}
             onClick={() => { present({ cinematic: false }); view3d.current?.followUnit(selected.current[0]); }}>Follow</button>
           <button className="brass-icon-button" aria-label="Rotate left (Q)" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>

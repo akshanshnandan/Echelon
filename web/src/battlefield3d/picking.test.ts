@@ -215,6 +215,21 @@ describe("3D RTS camera", () => {
     expect(r.follow).toBeUndefined();
   });
 
+  it("angled and ground presets centre on a focus point (the selected regiment); overhead and fit stay centred", () => {
+    const r = rig();
+    const before = { ...r.goal.target };
+    r.preset("ground");
+    expect(r.goal.target).toEqual(before);
+    r.preset("ground", { x: 12, y: 70 });
+    expect(r.goal.target).toEqual({ x: 12, y: 70 });
+    r.preset("angled", { x: 80, y: 20 });
+    expect(r.goal.target).toEqual({ x: 80, y: 20 });
+    r.preset("ground", { x: -500, y: 40 });
+    expect(r.goal.target.x).toBeGreaterThan(-20);
+    r.preset("overhead", { x: 12, y: 70 });
+    expect(r.goal.target).toEqual({ x: r.bounds.width / 2, y: r.bounds.height / 2 });
+  });
+
   it("pose position is the orbit around the target", () => {
     const p = poseToPosition({ target: { x: 10, y: 20 }, distance: 10, yaw: 0, pitch: Math.PI / 2 }, flat);
     expect(p.x).toBeCloseTo(10);

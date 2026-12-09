@@ -296,7 +296,11 @@ export class Battlefield3DView {
   }
   rotate(delta: number) { this.rig.rotate(delta); }
   tilt(delta: number) { this.rig.tilt(delta); }
-  preset(name: CameraPreset) { this.rig.preset(name); }
+  /** Named view; angled and ground views centre on the given regiment when it is still on the field. */
+  preset(name: CameraPreset, focusId?: number) {
+    const unit = focusId === undefined ? undefined : this.frame?.units.find(u => u.id === focusId && u.alive);
+    this.rig.preset(name, unit ? { x: unit.x, y: unit.y } : undefined);
+  }
   setPose(pose: Partial<CameraPose>, immediate = false) { this.rig.setPose(pose, immediate); }
   /** Follows a regiment until the player pans; returns false if it is gone. */
   followUnit(id: number | undefined) {

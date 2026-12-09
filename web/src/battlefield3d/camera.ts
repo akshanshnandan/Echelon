@@ -73,7 +73,8 @@ export class RtsCamera {
   get maxDistance() { return this.fit() * 1.35; }
   get minDistance() { return 2.2; }
 
-  preset(name: CameraPreset) {
+  /** Applies a named view. Angled and ground views centre on `focus` (e.g. the selected regiment) when given. */
+  preset(name: CameraPreset, focus?: Point) {
     const center = { x: this.bounds.width / 2, y: this.bounds.height / 2 };
     this.follow = undefined;
     if (name === "reset" || name === "fit") {
@@ -87,6 +88,7 @@ export class RtsCamera {
     if (name === "overhead") { this.goal.distance = this.refit(); this.goal.target = center; }
     else if (name === "angled") this.goal.distance = Math.min(this.goal.distance, this.refit() * .6);
     else this.goal.distance = 9;
+    if (focus && name !== "overhead") this.goal.target = this.clampTarget(focus);
     this.fitted = 0;
   }
 
