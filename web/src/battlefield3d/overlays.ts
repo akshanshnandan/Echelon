@@ -27,7 +27,7 @@ const colors = {
   select: rgba("#fff0bc", .95), order: rgba("#ffedb9", .85), blueTint: rgba("#8fc4ec", .38), redTint: rgba("#f1a08a", .38),
   slot: rgba("#f5e5b7", .9), blocked: rgba("#ff9985", .95), rangeBlue: rgba("#fae2a7", .8), rangeRed: rgba("#ffb1a0", .8),
   chargeReady: rgba("#f4d58d", .95), chargeAway: rgba("#b8d8c7", .85), earthwork: rgba("#d8b787", .9), pending: rgba("#e8ddb8", .75),
-  hover: rgba("#fff7da", .6),
+  hover: rgba("#fff7da", .6), deployEdge: rgba("#a9dcf0", .7),
 };
 
 /** Width factor for a ribbon point seen from `eye`: distance / reference, clamped to [0.04, 1.4]. */
@@ -141,12 +141,16 @@ export class RibbonBatch {
   dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 
-/** A subdivided, terrain-conforming flat patch used for static zones (deployment, objectives). */
-function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => Point, nu: number, nv: number, color: string, opacity: number) {
-  const positions: number[] = [], index: number[] = [];
+/**
+ * A subdivided, terrain-conforming flat patch used for static zones (deployment, objectives).
+ * `feather` fades the outermost row of cells to transparent so the zone has no hard plate edge.
+ */
+export function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => Point, nu: number, nv: number, color: string, opacity: number, feather = false) {
+  const positions: number[] = [], index: number[] = [], colours: number[] = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const p = shape(i / nu, j / nv);
     positions.push(p.x, heightAt(p.x, p.y) + lift * .6, p.y);
+    colours.push(1, 1, 1, feather ? Math.min(1, i, nu - i, j, nv - j) : 1);
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
     const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
@@ -154,9 +158,10 @@ function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => P
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  if (feather) geometry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 4));
   geometry.setIndex(index);
   const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+    vertexColors: feather, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = 5;
   return mesh;
@@ -172,6 +177,7 @@ export class OverlayLayer {
   readonly ribbons: RibbonBatch;
   readonly tints: RibbonBatch;
   private deploy: THREE.Mesh;
+  private deployZone: Point[];
   private objectiveDiscs: THREE.Mesh[] = [];
   private objectiveCenters: Point[];
   private objectiveRadius: number;
@@ -182,7 +188,11 @@ export class OverlayLayer {
     this.tints = new RibbonBatch(heightAt, 30000);
     this.tints.mesh.renderOrder = 6;
     this.object.add(this.tints.mesh, this.ribbons.mesh);
-    this.deploy = groundPatch(heightAt, (u, v) => ({ x: 2 + u * (width / 4 - 2), y: 2 + v * (height - 4) }), 12, 24, "#8acce4", .16);
+    // Deployment zone: a light feathered wash (no hard plate) plus a thin dashed outline drawn as a
+    // ribbon each deploy frame, so the exact legal boundary stays readable.
+    const x0 = 2, x1 = width / 4, y0 = 2, y1 = height - 2;
+    this.deployZone = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    this.deploy = groundPatch(heightAt, (u, v) => ({ x: x0 + u * (x1 - x0), y: y0 + v * (y1 - y0) }), 12, 24, "#8acce4", .13, true);
     this.object.add(this.deploy);
     const center = centerOf(setup.size);
     this.objectiveCenters = multiple ? [-1, 0, 1].map(i => ({ x: center.x, y: center.y + height * i * .22 })) : [center];
@@ -204,6 +214,7 @@ export class OverlayLayer {
     const showObjectives = frame.objectives?.length === 3 || frame.objectives === undefined;
     const r = this.ribbons, t = this.tints;
     r.begin(); t.begin();
+    if (this.deploy.visible) r.polyline(this.deployZone, .1, colors.deployEdge, true, [.9, .55]);
     // Objective rings are ribbons so their outline keeps its on-screen weight when zoomed in.
     this.objectiveDiscs.forEach((disc, i) => {
       const owner = owners[i] ?? null;
@@ -230,7 +241,7 @@ export class OverlayLayer {
         // The side tint helps at tactical distances; up close the uniforms and contact shadows carry
         // it, so the plate fades out instead of reading as a pale board under the ranks.
         const near = this.ribbons.eye ? tintFade(Math.hypot(unit.x - this.ribbons.eye.x, unit.y - this.ribbons.eye.y, this.heightAt(unit.x, unit.y) - this.ribbons.eye.z)) : 1;
-        if (near > .01) t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .35 * near]);
+        if (near > .01) t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .28 * near]);
         // Facing chevron ahead of the regiment.
         const f = { x: Math.cos(unit.facing), y: Math.sin(unit.facing) }, s = { x: -f.y, y: f.x };
         const tip = { x: unit.x + f.x * (depth / 2 + .55), y: unit.y + f.y * (depth / 2 + .55) };

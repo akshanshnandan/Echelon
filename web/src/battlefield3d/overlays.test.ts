@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RibbonBatch, eyeScale, tintFade } from "./overlays";
+import { RibbonBatch, eyeScale, groundPatch, tintFade } from "./overlays";
 
 const flat = () => 0;
 const positions = (batch: RibbonBatch, count: number) =>
@@ -67,5 +67,16 @@ describe("3D overlay ribbons", () => {
     for (let d = 10; d <= 50; d += 2) { const f = tintFade(d); expect(f).toBeGreaterThanOrEqual(previous); previous = f; }
     expect(tintFade(30)).toBeGreaterThan(0.2);
     expect(tintFade(30)).toBeLessThan(0.8);
+  });
+
+  it("feathers the deployment wash to transparent at its border (no hard plate edge)", () => {
+    const patch = groundPatch(flat, (u, v) => ({ x: u * 10, y: v * 20 }), 4, 8, "#8acce4", .13, true);
+    const pos = patch.geometry.getAttribute("position"), col = patch.geometry.getAttribute("color");
+    expect(col.itemSize).toBe(4);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), border = x === 0 || x === 10 || z === 0 || z === 20;
+      expect(col.getW(i)).toBe(border ? 0 : 1);
+    }
+    expect(groundPatch(flat, (u, v) => ({ x: u, y: v }), 2, 2, "#fff", .1).geometry.getAttribute("color")).toBeUndefined();
   });
 });
