@@ -4,24 +4,26 @@ Nothing here has been posted. The owner decides what goes out, and when.
 
 ## Trailer One: "The Battle of Intelligence"
 
-**Video:** `Echelon-media\trailers\echelon-t1-battle-of-intelligence-v3.mp4`
-**15 s cut:** `…-v3-cut15.mp4` (14.7 s: hook + 0/64, then 70/72, qualifier, end card; `render/cut.ps1 -Segments "0-5.8,17.4-26.6"`)
-**Promo still:** `Echelon-media\trailers\t1-social\echelon-t1-still-1920x1080.png` / `-1200x675.png` (frame 435 = 14.5 s, blue cuirassiers, seed 81001)
-**Package:** `Echelon-media\trailers\t1-social\` (cut, stills, caption, ideas, credits)
+**Video:** `Echelon-media\trailers\echelon-t1-battle-of-intelligence-v4.mp4`
+**15 s cut:** `…-v4-cut15.mp4` (14.7 s: hook + 0/64, then 62/64 distinct games, qualifier, end card; `render/cut.ps1 -Segments "0-5.8,17.4-26.6"`)
+**Promo still:** `Echelon-media\trailers\t1-social-v4\echelon-t1-still-1920x1080.png` / `-1200x675.png` (frame 435 = 14.5 s, blue cuirassiers, seed 81001)
+**Package:** `Echelon-media\trailers\t1-social-v4\` (cut, stills, caption, ideas, credits)
+
+> **v4 correction (2026-12-09).** v3 showed "70 WINS / 72 HELD-OUT MATCHES". On fixed Crossroads, seeds 81001 and 81003 produce identical games, so 70/72 double-counts. Deduplicated by replay digest, the result is **62 wins in 64 distinct games** (`docs/workstreams/c-ai-claims.md`, `scripts/audit_ai_claims.py`). v4 shows that figure. Do not post v3 or the `t1-social\` package. The pilot's "0 WINS / 64" is still true (0 of 56 distinct).
 
 **X caption** (it must keep the qualification):
 
 > My first RTS AI lost all 64 held-out battles.
 >
-> A different approach to decisions won 70 of 72, vs. four handcrafted AI generals (the action setup and evaluation also changed).
+> A different approach to decisions won 62 of 64 distinct held-out games, vs. four handcrafted AI generals (the action setup and evaluation also changed).
 >
-> Every battle shot is a real replay, re-rendered. Open source: playechelon.org
+> Every battle shot is a real replay. Open source: playechelon.org
 
-(~254 characters; ~262 as X counts the link.)
+(265 characters; 273 as X counts the link, under the 280 limit.)
 
-Do not say "trained longer", "beats humans", or "superhuman". If the post links the 500k continuation (61/72), give it the same qualification.
+Do not say "trained longer", "beats humans", or "superhuman". Never use a bare "70/72"; if it appears at all, write "70 of 72 evaluation battles (62 of 64 distinct games)". If the post links the 500k continuation, write "61 of 72 (53 of 64 distinct)" with the same qualification.
 
-**Alt text:** "Re-rendered real replays of a Napoleonic-era battle. A blue AI-controlled army first loses, then wins with cavalry charges and volleys. On-screen text: 0 wins / 64 matches; 70 wins / 72 held-out matches vs four handcrafted AI generals."
+**Alt text:** "Re-rendered real replays of a Napoleonic-era battle. A blue AI-controlled army first loses, then wins with cavalry charges and volleys. On-screen text: 0 wins / 64 matches; 62 wins / 64 distinct held-out games vs four handcrafted AI generals."
 
 ## Trailer Two: "The War Never Sleeps" (concept)
 
@@ -52,7 +54,7 @@ Do not add release dates, "Coming Soon", or feature promises. Keep the concept l
 
 Publish these alongside each post: in the post body, the first reply, or a linked credits page. Only files actually used in each mix are listed.
 
-**Trailer One (v3):**
+**Trailer One (v3 and v4, same mix):**
 - "Horse Gallop Loop" (gallop_01, gallop_02), recorded by Alan McKinney (alanmcki) and edited by AntumDeluge (OpenGameArt.org), CC BY 3.0. https://opengameart.org/content/horse-gallop-loop
 
 **Trailer Two:**

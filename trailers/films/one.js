@@ -4,6 +4,8 @@
 //   material-100k-81001.json    candidate-action policy, 100k checkpoint (Blue) vs a handcrafted general, held-out seed 81001 -> Blue won t393
 // The director only chooses which tick to show, from where, and how fast. Figures are representative (one figure ~2-3 men).
 // v2 edit (verifier #71): motion in frame 1, shorter pivot, more combat, qualifier on its own beat, 2.6 s end card.
+// v4 (#175/#177): headline is 62/64 DISTINCT games (seeds 81001 and 81003 replay identically on fixed Crossroads, so
+// the original 70/72 double-counts); #119 polish on three cameras + qualifier size. Shot timing/ticks unchanged -> audio sync kept.
 import * as THREE from "three";
 import { createWorld, looks, clamp, mix, smooth } from "../engine/world.js";
 import { createArmy } from "../engine/army.js";
@@ -78,8 +80,10 @@ export async function createFilm({ canvas, width, height, data, log }) {
     { name: "blue cavalry charges", t0: 13.4, t1: 15.8, track: "win", k0: 155, k1: 164.5, shadow: 10,
       // riding with the blue horse from behind its flank, the red cavalry ahead of them
       cam: (f, k) => { const c3 = C("win", 3, k), f3 = fac("win", 3, 158);
-        return { pos: rel(c3, f3, mix(-2.3, -1.7, f), 1.9, .5, terrainH), look: up(rel(c3, f3, 2.2, -.3, 0, terrainH), .34), fov: 34, shake: .022 }; } },
-    { name: "the enemy wing breaks (overhead)", t0: 15.8, t1: 17.4, track: "win", k0: 194, k1: 226, shadow: 18, lk: { exposure: 1.3 },
+        // v4 (verifier #119): swung further onto the flank so the horses read in three-quarter, not as blocky rumps
+        return { pos: rel(c3, f3, mix(-1.3, -.7, f), 2.5, .55, terrainH), look: up(rel(c3, f3, 2.4, -.4, 0, terrainH), .34), fov: 34, shake: .022 }; } },
+    // v4 (verifier #119): a higher sun for the overhead only, so long tree/hill shadows don't band the frame
+    { name: "the enemy wing breaks (overhead)", t0: 15.8, t1: 17.4, track: "win", k0: 194, k1: 226, shadow: 18, lk: { exposure: 1.14, sunElev: 42 },
       cam: f => { const c = new THREE.Vector3(mix(56, 57.4, f), 0, 31.5); const a = mix(-.5, -.3, f);
         return { pos: new THREE.Vector3(c.x + Math.cos(a) * 4.5, 10.5, c.z + Math.sin(a) * 4.5 + 4.5), look: c, fov: 34, shake: .003 }; } },
     { name: "blue cavalry routs the red horse", t0: 17.4, t1: 19.4, track: "win", k0: 228, k1: 244, shadow: 10, lk: { exposure: 1.25 },
@@ -88,7 +92,8 @@ export async function createFilm({ canvas, width, height, data, log }) {
         return { pos: rel(c3, f3, mix(-1.2, .3, f), 3.6, .7, terrainH), look: up(rel(c3, f3, 2.2, -.2, 0, terrainH), .3), fov: 30, shake: .018 }; } },
     { name: "the enemy line routs", t0: 19.4, t1: 21.4, track: "win", k0: 374, k1: 393, shadow: 12,
       cam: (f, k) => { const c0 = C("win", 0, 380), f0 = fac("win", 0, 380);
-        return { pos: rel(c0, f0, mix(-2.4, -2.0, f), mix(-1.4, -1.25, f), .45, terrainH), look: up(C("win", 4, Math.min(k, 386)), .22), fov: 28, shake: .008 }; } },
+        // v4 (verifier #119): off the end of the blue line instead of behind it, so the card sits over faces and muskets
+        return { pos: rel(c0, f0, mix(-.7, -.3, f), mix(-3.5, -3.1, f), .5, terrainH), look: up(lerpV(rel(c0, f0, 1, 0, 0, terrainH), C("win", 4, Math.min(k, 386)), .45), .3), fov: 30, shake: .008 }; } },
     { name: "the field is held", t0: 21.4, t1: 24.0, track: "win", k0: 393, k1: 410, shadow: 22, lk: { exposure: 1.2 },
       // crane up and back over the victorious blue line
       cam: f => { const c0 = C("win", 0, 393), f0 = fac("win", 0, 393); const e = ease.inOut(f);
@@ -109,8 +114,9 @@ export async function createFilm({ canvas, width, height, data, log }) {
     const cam = s.cam(f, k); const hh = handheld(t, cam.shake ?? 0, 3);
     const pos = armies[s.track].clearance(cam.pos.clone().add(new THREE.Vector3(hh.x, hh.y, hh.z)), k);
     applyCamera(camera, pos, cam.look, cam.fov, hh.roll * .2, terrainH, .05);
-    world.focusShadows(cam.look.x, cam.look.z, s.shadow ?? 25);
+    // look first: focusShadows aims the sun from world.sunDir, so a per-shot sun angle must be set before it (v4 fix)
     world.applyLook(s.lk ? { ...look, ...s.lk } : look, t);
+    world.focusShadows(cam.look.x, cam.look.z, s.shadow ?? 25);
     const lk = s.lk ? { ...look, ...s.lk } : look;
     fxs[s.track].update(k, camera, { sunColor: lk.sun, sunIntensity: lk.sunI, sunDir: world.sunDir, sky: lk.hemiSky, skyI: lk.hemiI, fog: lk.fog, fogDensity: lk.fogD });
     orderGroup.visible = !!s.orders;
@@ -130,9 +136,9 @@ export async function createFilm({ canvas, width, height, data, log }) {
     { t0: 3.6, t1: 6.45, y: .5, band: 1, rule: 320, lines: [{ text: "0 WINS / 64 MATCHES", size: 104, weight: 700, color: "#e7c472" }] },
     { t0: 6.85, t1: 9.9, y: .2, band: 1.1, lines: [{ text: "A DIFFERENT APPROACH", size: 76, weight: 700 }, { text: "TO DECISIONS.", size: 76, weight: 700 },
       { text: "gold arcs = orders the AI general actually issued", size: 40, weight: 600, font: "Source Sans 3", spacing: .03, color: "#ffd98a", gap: 6 }] },
-    { t0: 17.55, t1: 21.25, y: .3, band: 1.2, rule: 360, lines: [{ text: "70 WINS / 72", size: 116, weight: 700, color: "#e7c472" }, { text: "HELD-OUT MATCHES", size: 58, weight: 600, gap: 8 }] },
+    { t0: 17.55, t1: 21.25, y: .3, band: 1.2, rule: 360, lines: [{ text: "62 WINS / 64", size: 116, weight: 700, color: "#e7c472" }, { text: "DISTINCT HELD-OUT GAMES", size: 56, weight: 600, gap: 8 }] },
     { t0: 21.5, t1: 23.9, y: .5, band: 1.2, lines: [{ text: "VS. FOUR HANDCRAFTED", size: 70, weight: 700 }, { text: "AI GENERALS", size: 70, weight: 700, gap: 10 },
-      { text: "The action setup and evaluation also changed.", size: 44, weight: 600, font: "Source Sans 3", spacing: .02, color: "#efe2c4" }] },
+      { text: "The action setup and evaluation also changed.", size: 52, weight: 600, font: "Source Sans 3", spacing: .02, color: "#efe2c4" }] },
     { t0: 24.1, t1: 26.5, y: .47, fadeIn: .5, fadeOut: .3, band: .8, rule: 380, lines: [{ text: "ECHELON", size: 156, weight: 700, spacing: .32 }, { text: "playechelon.org", size: 50, weight: 600, font: "Source Sans 3", spacing: .12, gap: 26, color: "#f1e2bb" }] },
   ];
   const tags = [
