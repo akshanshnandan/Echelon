@@ -47,7 +47,7 @@ const client = (x, y) => page.evaluate(([x, y]) => window.__echelon3d.toClient(x
 const effects = () => page.evaluate(() => window.__echelon3d.stats().effects);
 const wheel = async (x, y, ticks, delay = 90) => {
   await page.mouse.move(x, y);
-  for (let i = 0; i < Math.abs(ticks); i++) { await page.mouse.wheel(0, ticks < 0 ? -100 : 100); await page.waitForTimeout(delay); }
+  for (let i = 0; i < Math.abs(ticks); i++) { await page.mouse.wheel(0, ticks > 0 ? -100 : 100); /* positive ticks zoom in (wheel up) */ await page.waitForTimeout(delay); }
 };
 const hold = async (key, ms) => { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); };
 const middleDrag = async (from, to, steps = 24, modifier) => {
@@ -124,12 +124,19 @@ try {
   await page.waitForTimeout(300);
   await mark("box selected");
 
-  // Right-click the nearest enemy regiment: an attack order for the selection.
+  // Right-click the nearest enemy regiment: an attack order for the selection. Pull back with the
+  // wheel first until the target is on screen (the close selection view may not show it).
   all = await units();
   const red = all.filter(u => u.side === "red" && u.alive);
   const front = centroid(blue.slice(0, 4));
   const target = red.slice().sort((a, b) => Math.hypot(a.x - front.x, a.y - front.y) - Math.hypot(b.x - front.x, b.y - front.y))[0];
-  p = await client(target.x, target.y);
+  const view = await page.locator(".field-battle canvas[tabindex]").first().evaluate(c => { const r = c.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+  for (let i = 0; i < 8; i++) {
+    p = await client(target.x, target.y);
+    if (p.visible && p.x > view.l + 40 && p.x < view.r - 40 && p.y > view.t + 40 && p.y < view.b - 60) break;
+    await wheel((view.l + view.r) / 2, (view.t + view.b) / 2, -2, 120);
+    await page.waitForTimeout(500);
+  }
   await page.mouse.click(p.x, p.y, { button: "right" });
   await page.waitForTimeout(600);
   await shot("03-attack-order", "Right-click attack order on enemy regiment");
@@ -145,6 +152,7 @@ try {
   // close enough that the close-up shows both sides, not a long-range cannonade.
   await page.waitForFunction(() => { const e = window.__echelon3d?.stats().effects; return !!e && (e.smoke > 6 || e.sparks > 0); },
     null, { timeout: 240000, polling: 400 }).catch(() => console.log("[record] no combat effects within 240 s"));
+  if (!(await page.evaluate(() => !!window.__echelon3d))) throw new Error("the 3D view is gone (battle over?) before combat");
   for (let i = 0; i < 60; i++) { const pair = await closestPair(); if (!pair || pair.d < 9) break; await page.waitForTimeout(500); }
   await mark(`combat started (speed ${await speed("1")})`);
 
@@ -152,7 +160,11 @@ try {
   await centreOnContact();
   await mark("clip: centred on the contact");
   const c = await centre();
-  await wheel(c.x, c.y, 8, 160);
+  // Wheel in until the camera is close enough to read the firing line (pose read only to stop).
+  for (let i = 0; i < 20; i++) {
+    if (await page.evaluate(() => window.__echelon3d.rig.goal.distance) < 11) break;
+    await wheel(c.x, c.y, 1, 160);
+  }
   await hold("z", 250);
   await page.waitForTimeout(400);
   await centreOnContact();
@@ -172,7 +184,7 @@ try {
     if (n % 3 === 0) await centreOnContact();
     if (n === 4) { await shot("05-orbit", "Orbiting the firing line with Q/E keys"); await mark("clip: orbit"); }
     if (n === 7) { await hold("z", 200); await mark("clip: lower"); }
-    if (n === 9) { await wheel(c.x, c.y, -3, 200); await page.waitForTimeout(500); await shot("06-pulled-back", "Pulled back with the wheel mid-fight"); await mark("clip: pulled back"); }
+    if (n === 9) { await wheel(c.x, c.y, -5, 200); await page.waitForTimeout(500); await shot("06-pulled-back", "Pulled back with the wheel mid-fight"); await mark("clip: pulled back"); }
   }
   await mark("clip: end of hold");
   console.log(JSON.stringify({ stats: await page.evaluate(() => window.__echelon3d.stats()), effects: await effects() }));

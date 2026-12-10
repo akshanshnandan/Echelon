@@ -329,12 +329,56 @@ other jobs, so treat CPU percentages as upper bounds.
   includes waiting for the next animation frame.
 * **Bundle (production build):** three.js and the 3D layers live in a lazy chunk
   `battlefield3d-*.js` of 619 kB (169 kB gzip), downloaded only when a 3D preset is chosen.
+  After M-A2 part 1 the chunk is 643 kB (178 kB gzip).
   `fieldCommand` 85 kB, `index` 126 kB, `module` 364 kB are unchanged in size from before.
 * **Headless:** in headless Chromium WebGL is software-rendered (SwiftShader) and runs at a few
   FPS; those numbers say nothing about real hardware and were not used.
 * **Use the dev server for size runs.** `quick=1&size=N` is honoured only when `localPreview()`
   is true (dev mode, or `VITE_LOCAL_EXPERIMENTAL=1` on localhost). A `vite preview` build silently
   falls back to 4v4, so size-labelled numbers from a preview build are invalid.
+
+### M-A2 part 1 (field, formations, smoke) — honest cost
+
+Run on 2026-12-10, same machine and method as above. It was not quiet: another game was running and
+using the same integrated GPU (about 3.6 GB), and other agents were busy. So the absolute FPS are
+much lower than the M-A1 table and are **not comparable to it**. Raw data:
+[a-3d-benchmark-ws-a-3d-ma2-headed.json](a-3d-benchmark-ws-a-3d-ma2-headed.json). This run came
+before the scatter trim described below.
+
+| Preset | 4v4 FPS | 8v8 FPS | 15v15 FPS | 25v25 FPS |
+|---|---|---|---|---|
+| Low | 51 | 46 | 52 | 34 |
+| Medium | 48 | 41 | 26 | 24 |
+| High | 42 | 35 | 35 | 27 |
+
+* Draw calls are 34–46. Load times are 2.5–5 s. Input latency p50 is 32–100 ms, which rises with
+  main-thread contention.
+* The only valid comparison is an **interleaved A/B on the same machine**. It runs M-A1
+  (`e9f7988`, a detached worktree on port 5199) and this branch (port 5182) one after the other,
+  on the high preset. Raw data: `a-3d-benchmark-ab2-*.json`.
+
+  | Run | 8v8 FPS | 8v8 render CPU p50 | 25v25 FPS | 25v25 render CPU p50 |
+  |---|---|---|---|---|
+  | M-A1, runs 1 and 2 | 42.3 / 41.6 | 5.4 / 5.7 ms | 31.4 / 33.9 | 8.1 / 7.3 ms |
+  | M-A2 part 1, runs 1 and 2 (after the trim) | 38.2 / 48.4 | 6.5 / 5.7 ms | 22.8 / 30.4 | 8.7 / 8.0 ms |
+
+  * At 8v8 the two branches are level within the noise.
+  * At 25v25 this branch costs about 10–25% FPS under contention. At that size the main thread was
+    90% busy in both branches.
+* **Where the cost comes from.** A CPU profile shows more idle time on this branch than on M-A1, so
+  the extra cost is on the GPU. At 8v8 high there are 729k triangles, against 511k for M-A1.
+  * The additions are the ground scatter (shrubs, which also cast shadows, plus tussocks, flowers
+    and stones) and the fuller tree crowns.
+  * An in-page toggle test found no single culprit. Hiding the scatter, the trees, the shadows, the
+    smoke or the ground textures each won back only a few FPS.
+* **Scatter trim (this commit), visual only:**
+  * Tussock blades and flower stems are now open-ended, because their caps are never visible.
+  * Each flower clump has five heads instead of six.
+  * The result is 28 instead of 56 triangles per tussock, and 75 instead of 130 per flower
+    clump.
+  * `scatter.test.ts` now enforces a triangle budget for each clump.
+* On a quiet machine we expect M-A1's 60 FPS vsync cap. Re-run `benchmark-3d.mjs` on one before
+  release.
 
 ### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
 
@@ -346,6 +390,15 @@ Battle.tsx calls it exactly as before.
 | Headed, dev server | 1.4 | 1.7 | 2.0 | **2.7** | 2.8 | 60 |
 | Headless, dev server, run 1 | 1.8 | 2.6 | 3.1 | 4.6 | 4.5 | 37–42 |
 | Headless, dev server, run 2 | 1.5 | 2.5 | 3.5 | 4.5 | 4.4 | 34–45 |
+| M-A2 part 1, headed, run 1 (2026-12-10, contended) | 3.8 | 3.1 | 4.2 | 6.6 | 7.1 | 1–60 |
+| **M-A1 `e9f7988`**, headed, interleaved, same session | 3.2 | 4.5 | 4.7 | 8.4 | 6.3 | 38–59 |
+| M-A2 part 1, headed, run 2, interleaved | 2.2 | 2.9 | 5.2 | 8.4 | 6.9 | 49–60 |
+
+**M-A2 part 1 runs (2026-12-10).** The 2D paint code is still byte-identical to `eb2b527`. Yet on
+the busy machine the accepted M-A1 build gave the same 25v25 p95, 8.4 ms, in the same session. So
+the gate miss comes from contention (another game was using the GPU and CPU), not from this
+branch. In run 1, the 4v4 pass dropped to 1 FPS for a moment, which shows how loaded the machine
+was. Files: `docs/phase40b/graphics/benchmark-ws-a-3d-ma2-headed*.json`.
 
 The headed run passes the gate (baseline 2.5 ms). The headless runs exceed it, but they ran
 while other agents loaded the machine: even 4v4 dropped to ~40 FPS with a 50 ms frame p95,

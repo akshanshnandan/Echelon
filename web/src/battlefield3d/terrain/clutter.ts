@@ -14,18 +14,20 @@ export function scatterGeometry(kind: ScatterKind): THREE.BufferGeometry {
     const blade = (y: number) => new THREE.Color("#3e5226").lerp(new THREE.Color("#a7a35e"), Math.min(1, Math.max(0, y / scatterHeight.tussock)));
     for (let i = 0; i < 7; i++) {
       const a = i / 7 * Math.PI * 2 + random() * .5, lean = .25 + random() * .35, h = scatterHeight.tussock * (.7 + random() * .3);
-      parts.push({ geometry: new THREE.ConeGeometry(.022, h, 4), color: blade,
+      // Open-ended: the base cap sits in the turf and is never seen (halves the triangles).
+      parts.push({ geometry: new THREE.ConeGeometry(.022, h, 4, 1, true), color: blade,
         matrix: transform(Math.cos(a) * .03, h / 2 * Math.cos(lean), Math.sin(a) * .03, Math.sin(a) * lean, 0, -Math.cos(a) * lean) });
     }
   } else if (kind === "flowers") {
     // Green stems with white heads; the instance colour gives the heads their hue (stems just darken).
-    for (let i = 0; i < 6; i++) {
+    // Stems are open-ended (their caps are hidden by the head and the turf).
+    for (let i = 0; i < 5; i++) {
       const a = random() * Math.PI * 2, d = .025 + random() * .06, h = (scatterHeight.flowers - .01) * (.65 + random() * .35);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
-      parts.push({ geometry: new THREE.CylinderGeometry(.004, .006, h, 3), color: "#4d6a2c", matrix: transform(x, h / 2, z) });
+      parts.push({ geometry: new THREE.CylinderGeometry(.004, .006, h, 3, 1, true), color: "#4d6a2c", matrix: transform(x, h / 2, z) });
       parts.push({ geometry: new THREE.OctahedronGeometry(.016, 0), color: "#ffffff", matrix: transform(x, h, z, 0, a, 0, 1, .6, 1) });
     }
-    parts.push({ geometry: new THREE.ConeGeometry(.05, .035, 5), color: "#4f6b2e", matrix: transform(0, .017, 0) });
+    parts.push({ geometry: new THREE.ConeGeometry(.05, .035, 5, 1, true), color: "#4f6b2e", matrix: transform(0, .017, 0) });
   } else if (kind === "stone") {
     parts.push({ geometry: new THREE.DodecahedronGeometry(.1, 0), color: "#ffffff", matrix: transform(0, .025, 0, .3, .7, .1, 1.25, .7, 1) });
   } else {

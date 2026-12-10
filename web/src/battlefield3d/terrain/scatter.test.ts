@@ -41,6 +41,16 @@ describe("ground scatter (visual only)", () => {
     expect(shrub.boundingBox!.max.y).toBeLessThanOrEqual(scatterHeight.shrub * 1.15);
   });
 
+  it("keeps each clump within its triangle budget (thousands are instanced per field)", () => {
+    const budget: Record<ScatterKind, number> = { tussock: 28, flowers: 90, stone: 36, shrub: 60 };
+    for (const kind of Object.keys(budget) as ScatterKind[]) {
+      const geometry = scatterGeometry(kind);
+      const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute("position").count) / 3;
+      expect(triangles, kind).toBeGreaterThan(0);
+      expect(triangles, kind).toBeLessThanOrEqual(budget[kind]);
+    }
+  });
+
   it("keeps undergrowth inside the woods ellipses, thickest along their edges", () => {
     for (const s of all) {
       const plan = planTerrain(s);

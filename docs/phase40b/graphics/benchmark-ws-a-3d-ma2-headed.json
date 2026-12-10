@@ -1,0 +1,62 @@
+{
+  "label": "ws-a-3d-ma2-headed",
+  "base": "http://127.0.0.1:5182",
+  "viewport": "1920x1080",
+  "deviceScaleFactor": 1,
+  "speed": 2,
+  "seconds": 8,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "headless": false,
+  "results": [
+    {
+      "size": 4,
+      "zoom": 1,
+      "paints": 9,
+      "paintMedianMs": 2,
+      "paintP95Ms": 3.8,
+      "frameMedianMs": 1000,
+      "frameP95Ms": 1016.8,
+      "fps": 1
+    },
+    {
+      "size": 8,
+      "zoom": 1,
+      "paints": 481,
+      "paintMedianMs": 1.9,
+      "paintP95Ms": 3.1,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 16.9,
+      "fps": 60
+    },
+    {
+      "size": 15,
+      "zoom": 1,
+      "paints": 479,
+      "paintMedianMs": 3,
+      "paintP95Ms": 4.2,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 16.8,
+      "fps": 59.75
+    },
+    {
+      "size": 25,
+      "zoom": 1,
+      "paints": 412,
+      "paintMedianMs": 4.5,
+      "paintP95Ms": 6.6,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 33.4,
+      "fps": 51.38
+    },
+    {
+      "size": 25,
+      "zoom": 2.4,
+      "paints": 443,
+      "paintMedianMs": 4,
+      "paintP95Ms": 7.1,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 33.4,
+      "fps": 55.25
+    }
+  ]
+}
