@@ -261,6 +261,55 @@ entry is unchanged.
 - Lower on Phase 38C development (opened earlier, reporting only). It won 26/32 on that grid (seeds
   71001–71002, Crossroads and Orchard), against 29/32 for the 100k general.
 
+### Live evaluation of `field-candidates-mixed-200k` (browser inference path)
+
+The live pools were already opened (90001–90008 and 90101–90108; reporting only, never selection). The
+games are the same as the 100k entry's, so the two compare game for game. The scripted baselines are
+identical across both runs, which serves as a sanity check.
+- Command: `cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live|play --out ...`.
+- Artifacts: [c-ai-eval-live-mixed.json](c-ai-eval-live-mixed.json) and
+  [c-ai-eval-play-mixed.json](c-ai-eval-play-mixed.json). Each artifact checks the registry hash before playing.
+
+| Opponent and configuration | mixed-200k | 100k | Scripted general in the same seat |
+| --- | --- | --- | --- |
+| Arena generals, 4 Vanguard | 74/80 | 73/80 | n/a |
+| Scripted, 4 Vanguard | **48/60** | 59/60 | 21 wins, 18 draws |
+| Scripted, 4 Outriders | **41/60** | 47/60 | 26 wins, 8 draws |
+| Scripted, 4 Bulwark | **19/60** | 0/60 | 10 wins, 40 draws |
+| Scripted, 8 Vanguard | **8/24** | 5/24 | 12/24 |
+| Scripted, 15 Vanguard | **0/24** | 0/24 | 12/24 |
+| Play configuration (policy fields Vanguard) | **81/90** | 80/90 | 43 wins, 10 draws |
+
+**How to read it:**
+- **Losses.** Against Play's scripted general, mixed-200k is **worse** than the 100k general with 4 Vanguard
+  (48 vs 59) and with 4 Outriders (41 vs 47). At 8 and 15 regiments it still loses to the scripted general,
+  which wins 12/24 in the same seat.
+- **Gains.** Bulwark rises from 0/60 to 19/60, and size 8 from 5/24 to 8/24. Both are far smaller gains than on
+  the frozen test against the Arena generals.
+- So the mixed training improved play against the opponents it trained against, the four Arena generals.
+  Against Play's coordinated scripted general, an opponent it never trained against, it traded Vanguard
+  strength for partial Bulwark competence.
+- **Play configuration.** In the configuration Play actually uses, the two policies are effectively tied
+  (81 vs 80 of 90). By opposing roster: against Vanguard 25/30 (100k 29), against Bulwark 26/30 (25),
+  against Outriders 30/30 (26).
+- **Registry.** The registry keeps `supportedSizes: [4]` and the Vanguard army. The 8- and 15-regiment results
+  do not justify offering more.
+
+**Runtime health:**
+- 0 rejected commands, 0 illegal selections and 0 fallbacks, across 4,048 Arena decisions, 16,618
+  live-grid scripted decisions and 5,084 Play-grid decisions.
+- Per-decision latency (onnxruntime-web wasm, 1 thread):
+
+| Games | p50 | p95 |
+| --- | --- | --- |
+| Arena | 0.53 ms | 7.1 ms |
+| Scripted | 0.32 ms | 1.6 ms |
+| Play | 0.36 ms | 2.1 ms |
+
+- Both runs overlapped battlefield-3d's browser benchmark job on the same host. These latencies are therefore
+  upper-bound measurements. They do not compare with M-C1's quiet-host figures, and they say nothing about
+  the 100k model.
+
 ## 5. Bundle measurement
 
 **Method.** Both builds use `npx vite build --mode unified-preview`. That mode is a superset of the default build and adds the Arena entry. They come from the same tree.
