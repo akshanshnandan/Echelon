@@ -55,11 +55,12 @@
   background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
     var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat; }
 /* Disclosure marks: summaries are flex rows, so draw the marker ourselves. */
-.muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details) > summary { list-style: none; gap: .4rem; }
-.muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details) > summary::-webkit-details-marker { display: none; }
-.muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details) > summary::before { content: ""; width: 0; height: 0;
+/* The tool plates also appear on the battle selection page, so their marker is not scoped to the muster. */
+:is(.muster .recruit-advanced, .recruit-tools details, .muster .muster-unit details) > summary { list-style: none; gap: .4rem; }
+:is(.muster .recruit-advanced, .recruit-tools details, .muster .muster-unit details) > summary::-webkit-details-marker { display: none; }
+:is(.muster .recruit-advanced, .recruit-tools details, .muster .muster-unit details) > summary::before { content: ""; width: 0; height: 0;
   border-block: .3em solid transparent; border-left: .42em solid currentColor; transition: transform .15s ease-out; }
-.muster :is(.recruit-advanced, .recruit-tools details, .muster-unit details)[open] > summary::before { transform: rotate(90deg); }
+:is(.muster .recruit-advanced, .recruit-tools details, .muster .muster-unit details)[open] > summary::before { transform: rotate(90deg); }
 .recruitment .muster-panel :is(h2, h3, legend, summary, label) { color: var(--command-text); }
 .recruitment .muster-panel h2 { margin: 0 0 .7rem; font: 700 clamp(1.8rem, 2.6vw, 2.5rem)/1.05 var(--font-display); }
 .muster-panel :is(select, input:not([type=range])) { min-height: 40px; padding: .35rem .5rem; background: var(--command-paper-light);

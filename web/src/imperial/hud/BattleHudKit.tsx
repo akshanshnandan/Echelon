@@ -6,6 +6,9 @@ import { Crest } from "../Crest";
 import { imperialHref } from "../routes";
 import "./hud.css";
 
+/** Joins the kit class with an optional caller class (Battle.tsx keeps its e2e and capture hooks on kit elements). */
+const cx = (base: string, extra?: string) => extra ? `${base} ${extra}` : base;
+
 export type HudCommandIcon = "move" | "attack" | "hold" | "retreat" | "charge" | "bayonet" | "stop" | "rally"
   | "advance" | "defend" | "entrench" | "skirmish" | "queue" | "formation";
 
@@ -63,12 +66,12 @@ export function LeaveBattleDialog({ dialogRef, destination, exitLabel, onStay, o
 export interface HudSideProgress { side: "blue" | "red"; label: string; text: string; value: number; max: number }
 
 /** Central objective plaque: field name, phase and clock, then the brass progress race or army strength. */
-export function HudObjective({ title, status, clock, label, value, hint, sides, strength }: {
+export function HudObjective({ title, status, clock, label, value, hint, sides, strength, className }: {
   title: ReactNode; status: string; clock: string; mode?: "objective" | "multiple" | "elimination";
   label: string; value: ReactNode; hint?: string;
-  sides?: HudSideProgress[]; strength?: { you: number; opponent: number };
+  sides?: HudSideProgress[]; strength?: { you: number; opponent: number }; className?: string;
 }) {
-  return <div className="imp-hud-objective">
+  return <div className={cx("imp-hud-objective", className)}>
     <div className="imp-hud-objective__title">
       <strong>{title}</strong>
       <small><span>{status}</span> · <span className="field-clock">{clock}</span></small>
@@ -124,16 +127,20 @@ const portraits: Record<string, ReactNode> = {
   artillery: <><circle cx="17" cy="32" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M17 32l20-10 2 4-20 9z" /><path d="M10 39h28" strokeWidth="1.6" stroke="currentColor" /></>,
 };
 
-/** Illustrated regiment card: engraved portrait, name, strength and morale. Wrap custom content as children. */
+/**
+ * Illustrated regiment card: engraved portrait, name, strength and morale. Wrap custom content as children.
+ * `tone` is passed through as data-tone (the roster colours state by tone).
+ */
 export function HudRegimentCard({ id, name, kind, side = "blue", alive, total, morale, status, selected, hovered, group, disabled,
-  onPick, onInspect, title, children }: {
+  onPick, onInspect, title, tone, className, children }: {
   id: number; name: string; kind: RegimentKind; side?: "blue" | "red"; alive: number; total: number; morale: number;
   status: string; selected?: boolean; hovered?: boolean; group?: string; disabled?: boolean;
-  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; title?: string; children?: ReactNode;
+  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; title?: string; tone?: string; className?: string;
+  children?: ReactNode;
 }) {
   const art = portraitFor(kind);
-  return <button type="button" className="imp-hud-card" aria-pressed={!!selected} disabled={disabled ?? alive <= 0}
-    data-side={side} data-hovered={hovered || undefined} title={title}
+  return <button type="button" className={cx("imp-hud-card", className)} aria-pressed={!!selected} disabled={disabled ?? alive <= 0}
+    data-side={side} data-tone={tone} data-hovered={hovered || undefined} title={title}
     onClick={event => onPick(event.shiftKey)} onFocus={() => onInspect(id)} onBlur={() => onInspect()}
     onMouseEnter={() => onInspect(id)} onMouseLeave={() => onInspect()}>
     <span className="imp-hud-card__art" aria-hidden="true">
@@ -159,18 +166,18 @@ export function CommandBar({ label = "Formation orders", children }: { label?: s
   return <div className="imp-hud-commands" role="toolbar" aria-label={label}>{children}</div>;
 }
 
-export function CommandButton({ icon, label, hint, pressed, disabled, title, onClick, ariaLabel }: {
+export function CommandButton({ icon, label, hint, pressed, disabled, title, onClick, ariaLabel, className }: {
   icon?: HudCommandIcon; label: ReactNode; hint?: string; pressed?: boolean; disabled?: boolean; title?: string;
-  onClick: () => void; ariaLabel?: string;
+  onClick: () => void; ariaLabel?: string; className?: string;
 }) {
-  return <button type="button" className="imp-hud-command" aria-pressed={pressed} disabled={disabled}
+  return <button type="button" className={cx("imp-hud-command", className)} aria-pressed={pressed} disabled={disabled}
     title={title} aria-label={ariaLabel} onClick={onClick}>
     {icon && <HudIcon name={icon} />}<span>{label}</span>{hint && <kbd>{hint}</kbd>}
   </button>;
 }
 
-export function CommandMenu({ label, title, children }: { label: ReactNode; title?: string; children: ReactNode }) {
-  return <details className="imp-hud-command-menu">
+export function CommandMenu({ label, title, className, children }: { label: ReactNode; title?: string; className?: string; children: ReactNode }) {
+  return <details className={cx("imp-hud-command-menu", className)}>
     <summary className="imp-hud-command" title={title}><span>{label}</span></summary>
     <div className="imp-hud-command-menu__list">{children}</div>
   </details>;
@@ -188,10 +195,10 @@ export function MinimapFrame({ open, onToggle, children }: { open: boolean; onTo
 export interface UnitStat { label: string; value: ReactNode; tone?: "good" | "warn" | "bad" }
 
 /** Parchment dispatch for the selected regiment. Pass RegimentInspection as children if preferred. */
-export function UnitDetailsPanel({ title, subtitle, stats = [], children }: {
-  title?: ReactNode; subtitle?: ReactNode; stats?: UnitStat[]; children?: ReactNode;
+export function UnitDetailsPanel({ title, subtitle, stats = [], className, children }: {
+  title?: ReactNode; subtitle?: ReactNode; stats?: UnitStat[]; className?: string; children?: ReactNode;
 }) {
-  return <section className="imp-hud-details" aria-label="Selected regiment">
+  return <section className={cx("imp-hud-details", className)} aria-label="Selected regiment">
     {title && <h3 className="imp-hud-details__title">{title}</h3>}
     {subtitle && <p className="imp-hud-details__subtitle">{subtitle}</p>}
     {stats.length > 0 && <dl className="imp-hud-details__stats">
@@ -201,12 +208,17 @@ export function UnitDetailsPanel({ title, subtitle, stats = [], children }: {
   </section>;
 }
 
+export interface HudLayoutClassNames { root?: string; top?: string; stage?: string; deck?: string }
+
 /**
  * Optional grid shell: wooden top bar, battlefield stage, command table.
  * Publishes the measured band heights as `--hud-top` / `--hud-bottom` (px) on the layout element, so the
  * battle screen can use them as camera insets when the bands overlay the canvas (0px when `clean`).
+ * `classNames` appends caller classes to the root and each slot (e.g. `.field-hud`, `.field-stage`).
  */
-export function BattleHudLayout({ top, stage, bottom, clean }: { top: ReactNode; stage: ReactNode; bottom?: ReactNode; clean?: boolean }) {
+export function BattleHudLayout({ top, stage, bottom, clean, classNames = {} }: {
+  top: ReactNode; stage: ReactNode; bottom?: ReactNode; clean?: boolean; classNames?: HudLayoutClassNames;
+}) {
   const shell = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = shell.current;
@@ -222,9 +234,9 @@ export function BattleHudLayout({ top, stage, bottom, clean }: { top: ReactNode;
     for (const band of root.querySelectorAll(":scope > .imp-hud-top, :scope > .imp-hud-deck")) observer.observe(band);
     return () => observer.disconnect();
   }, [clean, bottom !== undefined]);
-  return <div ref={shell} className="imp-hud-layout" data-clean={clean || undefined}>
-    <header className="imp-hud-top">{top}</header>
-    <section className="imp-hud-stage">{stage}</section>
-    {bottom && <footer className="imp-hud-deck">{bottom}</footer>}
+  return <div ref={shell} className={cx("imp-hud-layout", classNames.root)} data-clean={clean || undefined}>
+    <header className={cx("imp-hud-top", classNames.top)}>{top}</header>
+    <section className={cx("imp-hud-stage", classNames.stage)}>{stage}</section>
+    {bottom && <footer className={cx("imp-hud-deck", classNames.deck)}>{bottom}</footer>}
   </div>;
 }

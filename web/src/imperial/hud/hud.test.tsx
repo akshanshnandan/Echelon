@@ -18,6 +18,27 @@ describe("Battle HUD kit", () => {
     expect(shell.style.getPropertyValue("--hud-bottom")).toBe("0px");
     height.mockRestore();
   });
+
+  it("appends caller hook classes and passes the regiment tone through", () => {
+    const { container } = render(<BattleHudLayout classNames={{ root: "field-hud", top: "field-control", stage: "field-stage", deck: "battle-command-deck" }}
+      top={<HudObjective className="hook-objective" title="Orchard Vale" status="Battle" clock="1:00" label="Objective" value="Held" />}
+      stage={<UnitDetailsPanel className="hook-details" title="Line infantry" />}
+      bottom={<>
+        <HudRegimentCard className="battle-regiment" tone="warn" id={1} name="1. Line infantry" kind="infantry" alive={50} total={60}
+          morale={.7} status="Holding" onPick={vi.fn()} onInspect={vi.fn()} />
+        <CommandButton className="hook-command" label="Hold" onClick={vi.fn()} />
+        <CommandMenu className="hook-menu" label="More orders"><span>Rally</span></CommandMenu>
+      </>} />);
+    for (const [kit, hook] of [["imp-hud-layout", "field-hud"], ["imp-hud-top", "field-control"], ["imp-hud-stage", "field-stage"],
+      ["imp-hud-deck", "battle-command-deck"], ["imp-hud-objective", "hook-objective"], ["imp-hud-details", "hook-details"],
+      ["imp-hud-card", "battle-regiment"], ["imp-hud-command-menu", "hook-menu"]]) {
+      expect(container.querySelector(`.${kit}.${hook}`), `${kit} + ${hook}`).not.toBeNull();
+    }
+    expect(screen.getByRole("button", { name: "Hold" }).className).toBe("imp-hud-command hook-command");
+    const card = screen.getByRole("button", { name: /^1\. Line infantry/ });
+    expect(card.getAttribute("data-tone")).toBe("warn");
+    expect(card.getAttribute("aria-pressed")).toBe("false");
+  });
   it("brand asks the caller to confirm leaving instead of navigating", () => {
     const onHome = vi.fn();
     render(<HudBrand onHome={onHome} />);

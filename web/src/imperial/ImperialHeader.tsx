@@ -18,12 +18,12 @@ export function ImperialWordmark({ href = imperialHref("home"), onClick, compact
   </a>;
 }
 
-/** Interface-sound toggle (the menu cues are opt-in and off by default). */
+/** Interface-sound toggle (the menu cues are opt-in and off by default). The name stays fixed; aria-pressed carries the state. */
 export function SoundToggle() {
   const [settings, update] = useMenuAudioPreferences();
   const on = settings.enabled && settings.volume > 0;
   return <EngravedIconButton icon={on ? "horn" : "horn-off"} pressed={on} data-audio-toggle=""
-    label={on ? "Interface sounds on" : "Interface sounds off"}
+    label="Interface sounds"
     onClick={() => update({ enabled: !on, volume: settings.volume > 0 ? settings.volume : .3 })} />;
 }
 

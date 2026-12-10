@@ -345,7 +345,7 @@ export function Game() {
             <h2 id="quick-battle-title">Quick Battle</h2>
             <p>Take a prepared army straight to deployment.</p>
             <button className="field-primary parchment-button parchment-button-primary parchment-button-large" data-hq-cue="deploy" onClick={() =>
-              start(quickSetup(), "quick")}>Quick Battle</button>
+              start(quickSetup(), "quick")}>March to deployment</button>
           </div>
         </section>
         <section className="selection-mode selection-custom" aria-labelledby="custom-battle-title">

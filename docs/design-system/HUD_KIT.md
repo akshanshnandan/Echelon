@@ -76,6 +76,14 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
   because e2e tests use them.
 - `MinimapFrame`: `open`, `onToggle`, children = the existing minimap element (keeps
   `.battle-minimap-frame` and the "Show map" / "Hide map" text).
+- **Hook classes (#428).** `HudRegimentCard`, `CommandButton`, `CommandMenu`, `HudObjective` and
+  `UnitDetailsPanel` take `className`, which is appended to the kit class. `BattleHudLayout` takes
+  `classNames={{root, top, stage, deck}}`. Battle.tsx uses them to keep the e2e and capture hooks
+  (`.battle-regiment`, `.battle-command-deck`, `.battle-roster-section`, `.field-hud`, `.field-control`,
+  `.field-stage`). `HudRegimentCard` also passes `tone` through as `data-tone`. The legacy
+  `battle.css` rules on those hook classes will also match the kit elements. Once the wiring lands,
+  imperial-ui removes or adapts the rules that it makes obsolete, so that the kit styling wins
+  without specificity overrides.
 
 ## Acceptance (for the M-A wiring commit)
 
