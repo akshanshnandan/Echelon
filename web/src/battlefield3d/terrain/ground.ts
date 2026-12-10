@@ -11,6 +11,7 @@ import type { Relief } from "./heightfield";
 import { groundMaterial, trackColour } from "./groundMaterial";
 import { fieldDistance, meadowColour, meadowContour, rutOffset, trackOutline, trackSamples } from "./meadow";
 import { mulberry } from "./noise";
+import { bandAlpha, meadowZoneColour, planFieldDressing } from "./fieldDressing";
 import { puddleOutline, type FieldCell, type Puddle } from "./placement";
 import { ground, type RoadTrack, type TerrainPlan } from "./plan";
 
@@ -131,6 +132,30 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
       context.fillStyle = g;
       if (vertical) context.fillRect(x0, y0, .8, length); else context.fillRect(x0, y0, length, .8);
     }
+  }
+  // Field-interior dressing (M-A3, fieldDressing.ts): broad dry/lush drifts, mown or grazed
+  // swathes of alternating bands and bare soil patches, so the open interior is not one flat green.
+  const dressing = planFieldDressing(plan, mulberry(plan.seed ^ 0x5eed5));
+  for (const m of dressing.meadows) innerWash(m.x, m.y, m.r, meadowZoneColour[m.tone], m.squash);
+  for (const d of dressing.drifts) innerWash(d.x, d.y, d.r, d.dry ? "rgba(178,166,92,.17)" : "rgba(50,70,34,.15)", d.squash);
+  for (const s of dressing.swathes) {
+    const across = s.vertical ? s.w : s.h, along = s.vertical ? s.h : s.w;
+    const count = Math.max(2, Math.floor(across / s.band));
+    for (let k = 0; k < count; k++) {
+      const rgb = k % 2 === 0 ? "200,192,122" : "44,62,32", alpha = bandAlpha(k, count);
+      const x0 = s.vertical ? s.x + k * s.band : s.x, y0 = s.vertical ? s.y : s.y + k * s.band;
+      const x1 = s.vertical ? x0 : x0 + along, y1 = s.vertical ? y0 + along : y0;
+      const g = context.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.15, `rgba(${rgb},${alpha.toFixed(3)})`);
+      g.addColorStop(.85, `rgba(${rgb},${alpha.toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      context.fillStyle = g;
+      if (s.vertical) context.fillRect(x0, y0, s.band, along); else context.fillRect(x0, y0, along, s.band);
+    }
+  }
+  for (const p of dressing.soil) {
+    // Warm worn earth with a softer trodden core, so patches read as soil rather than smudges.
+    for (const b of p.blobs) innerWash(b.x, b.y, b.r, "rgba(146,118,76,.28)", .75);
+    innerWash(p.x, p.y, p.r * .4, "rgba(112,88,56,.22)", .8);
   }
   // Worn, trampled earth in the deployment areas and patchy bare spots.
   for (const fx of [.12, .88]) for (let i = 0; i < 9; i++)

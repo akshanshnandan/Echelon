@@ -1,7 +1,7 @@
 // Pure URL <-> view mapping for the main site shell, so the browser Back and
 // Forward buttons move between Echelon screens instead of leaving the site.
 
-export type AppView = "home" | "play" | "replay" | "lab";
+export type AppView = "home" | "play" | "replay" | "lab" | "campaign" | "settings";
 export type LabTab = "arena" | "experiments" | "overview";
 
 export interface Location {
@@ -21,6 +21,7 @@ export function locationFromSearch(search: string): Location {
   if (query.has("challenge") || view === "legacy") return { view: "play", tab };
   if (view === "lab") return { view: "lab", tab };
   if (view === "replays" || view === "replay") return { view: "replay", tab };
+  if (view === "campaign" || view === "settings") return { view, tab };
   return { view: "home", tab };
 }
 
@@ -29,6 +30,7 @@ export function searchFor(view: AppView, tab: LabTab): string {
   if (view === "play") return "?view=legacy";
   if (view === "replay") return "?view=replays";
   if (view === "lab") return `?view=lab&tab=${tab}`;
+  if (view === "campaign" || view === "settings") return `?view=${view}`;
   return "";
 }
 

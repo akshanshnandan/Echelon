@@ -314,7 +314,7 @@ export class OverlayLayer {
         const p = projectToScreen(camera, c.x, this.heightAt(c.x, c.y - this.objectiveRadius) + .2, c.y - this.objectiveRadius - .6, width, height);
         if (p.depth > 1) return;
         const owner = owners[i] ?? null;
-        ctx.font = "600 13px 'Cormorant Garamond', serif";
+        ctx.font = "600 13px 'Cinzel', serif";
         ctx.lineWidth = 3; ctx.strokeStyle = "#1b201bcc";
         ctx.fillStyle = owner === "blue" ? "#b8deef" : owner === "red" ? "#ffc0a7" : "#f4e3ae";
         const text = this.objectiveCenters.length === 3 ? `POINT ${i + 1}` : "CENTRAL OBJECTIVE";
@@ -341,7 +341,7 @@ export class OverlayLayer {
         ctx.fillRect(p.x - plateW / 2 - 1, plateY - 1, plateW + 2, plateH + 2);
         ctx.fillStyle = unit.side === "blue" ? "#7fb6d8" : "#d9806a";
         ctx.fillRect(p.x - plateW / 2, plateY, plateW, plateH);
-        ctx.font = "600 10px 'Source Sans 3', sans-serif";
+        ctx.font = "600 10px 'EB Garamond', sans-serif";
         ctx.fillStyle = "#14181a";
         ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, plateY + plateH - 2.5);
       }
@@ -351,13 +351,13 @@ export class OverlayLayer {
       ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
       ctx.fillRect(p.x - barWidth / 2, p.y, barWidth * Math.max(0, Math.min(1, morale)), barHeight);
       if (marker === "glyph") {
-        ctx.font = "13px 'Source Sans 3', sans-serif";
+        ctx.font = "13px 'EB Garamond', sans-serif";
         ctx.fillStyle = color;
         ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, p.y - 4);
       }
       const tactical = unit as Partial<UnitV4>;
       if (tactical.lastEngagement && tactical.lastEngagement !== "front" && tick - (tactical.lastEngagementTick ?? -99) < 9) {
-        ctx.font = "600 11px 'Source Sans 3', sans-serif";
+        ctx.font = "600 11px 'EB Garamond', sans-serif";
         ctx.fillStyle = tactical.lastEngagement === "rear" ? "#ff9d80" : "#f5d28e";
         ctx.fillText(tactical.lastEngagement.toUpperCase(), p.x, p.y - (marker === "plate" ? 22 : 16));
       }

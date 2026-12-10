@@ -234,7 +234,7 @@ function drawGraph(){
   const maxControl=Math.max(1,...record.frames.map(f=>Math.max(f.control.blue,f.control.red)));
   for(const [index, side] of ["blue","red"].entries()){
     ctx.strokeStyle=index?"#ed9d81":"#9fcbf5";ctx.fillStyle=ctx.strokeStyle;
-    ctx.font="13px 'Source Sans 3', sans-serif";ctx.fillText(side+" army",index*88+8,15);
+    ctx.font="13px 'EB Garamond', serif";ctx.fillText(side+" army",index*88+8,15);
     for(const key of ["personnel","control"]){
       ctx.setLineDash(key==="control"?[5,4]:[]);ctx.beginPath();
       record.frames.forEach((f,i)=>{

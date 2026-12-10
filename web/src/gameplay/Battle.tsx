@@ -332,6 +332,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     let destination: Camera | undefined;
     const observer = new ResizeObserver(() => { redraw.current = true; refresh(n => n + 1); });
     if (canvas.current) observer.observe(canvas.current);
+    // Canvas labels use the self-hosted webfonts; repaint once they finish loading so a slow
+    // first load never settles on the fallback face.
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    const fontsLoaded = () => { redraw.current = true; };
+    fonts?.addEventListener?.("loadingdone", fontsLoaded);
+    void fonts?.ready?.then(fontsLoaded);
     const animate = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
@@ -434,7 +440,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       request = requestAnimationFrame(animate);
     };
     request = requestAnimationFrame(animate);
-    return () => { cancelAnimationFrame(request); observer.disconnect(); audio.running(false); };
+    return () => { cancelAnimationFrame(request); observer.disconnect(); fonts?.removeEventListener?.("loadingdone", fontsLoaded); audio.running(false); };
     // The mounted battle owns one simulation and animation loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
@@ -473,6 +479,10 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       // F follows the selected regiment, or in replays the inspected one.
       const followed = selected.current[0] ?? pin.current;
       if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && followed !== undefined) view3d.current.followUnit(followed);
+      if (view3d.current && key === "g" && !event.ctrlKey && !event.metaKey && !event.altKey && followed !== undefined) {
+        if (presentationRef.current.cinematic) present({ cinematic: false });
+        view3d.current.generalEye(followed);
+      }
       if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r" || (experimental && key === "b"))) {
         event.preventDefault(); selectOrder(key === "c" ? "charge" : key === "b" ? "bayonet" : "withdraw");
       }
@@ -640,6 +650,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <button className={paper} title="Look straight down at the battlefield" onClick={() => { present({ cinematic: false }); view3d.current?.preset("overhead"); }}>Overhead</button>
           <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled", selected.current[0] ?? pin.current); }}>Angled</button>
           <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground", selected.current[0] ?? pin.current); }}>Ground</button>
+          <button className={paper} title="General's eye: ride behind the selected regiment, looking along its front (G)" disabled={selected.current[0] === undefined && pin.current === undefined}
+            onClick={() => { present({ cinematic: false }); view3d.current?.generalEye(selected.current[0] ?? pin.current); }}>General's eye</button>
           <button className={paper} title="Follow the selected regiment (F)" disabled={!selected.current.length}
             onClick={() => { present({ cinematic: false }); view3d.current?.followUnit(selected.current[0]); }}>Follow</button>
           <button className="brass-icon-button" aria-label="Rotate left (Q)" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>
@@ -688,7 +700,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         </div>
         <p><strong>Desktop.</strong> Select friendly formations, then right-click the ground to move or an enemy to attack. Press Space to pause and scroll to zoom.</p>
         <p><strong>Touch.</strong> Tap a friendly regiment, tap Order, then tap its destination or target. Use Pause and the zoom buttons.</p>
-        <ControlsHelp tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
+        <ControlsHelp replay={replay} tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
         <p>Troops attack automatically when an enemy is in range and their weapons are ready. Place your troops inside the blue zone during deployment. <strong>Begin Battle</strong> locks in deployment and starts the clock.</p>
         <div className="briefing-actions">
           <button className="parchment-button parchment-button-primary" onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>

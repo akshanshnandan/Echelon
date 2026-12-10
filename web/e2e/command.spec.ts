@@ -53,7 +53,7 @@ test("Command tap controls fit a mobile viewport", async ({ page }) => {
 
 test("archived AI duel plays from version 5 recording", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Replays" }).click();
+  await page.getByRole("link",{name:"Replays",exact:true}).click();
   await page.getByText("Watch a sample battle").click();
   await page.getByRole("button", { name: "Open recorded AI duel" }).click();
   await expect(page.getByText(/command-general-balanced \(Blue\) vs command-cem-seed0-gen5/)).toBeVisible();

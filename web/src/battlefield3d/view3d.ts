@@ -237,7 +237,9 @@ export class Battlefield3DView {
     }
 
     this.sky?.update?.(this.camera);
-    this.terrain.update?.(time, this.camera, target);
+    // Trees are cut away around the sight line to the look target, or, while General's eye rides
+    // with a regiment (looking ahead of it), around the line to the regiment itself.
+    this.terrain.update?.(time, this.camera, this.rig.subject() ?? target);
     const input: FrameInput = { frame, tick, recent, overlay, time, dt, camera: this.camera };
     this.army?.update(input);
     this.effects?.update(input);
@@ -306,6 +308,20 @@ export class Battlefield3DView {
     this.rig.preset(name, unit ? { x: unit.x, y: unit.y } : undefined);
   }
   setPose(pose: Partial<CameraPose>, immediate = false) { this.rig.setPose(pose, immediate); }
+  /**
+   * General's eye: a near-ground view from just behind the regiment, looking along its facing,
+   * riding along with it until the player pans. Returns false if the regiment is gone.
+   */
+  generalEye(id: number | undefined) {
+    const find = () => (id === undefined ? undefined : this.frame?.units.find(u => u.id === id && u.alive));
+    const unit = find();
+    if (!unit) return false;
+    this.rig.general({ x: unit.x, y: unit.y }, unit.facing, () => {
+      const u = find();
+      return u ? { x: u.x, y: u.y } : undefined;
+    });
+    return true;
+  }
   /** Follows a regiment until the player pans; returns false if it is gone. */
   followUnit(id: number | undefined) {
     if (id === undefined) { this.rig.follow = undefined; return false; }

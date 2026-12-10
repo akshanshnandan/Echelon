@@ -32,7 +32,7 @@ class ArtProvenanceTest(unittest.TestCase):
         self.assertTrue(f"({count} files)" in self.text, f"research file count should read ({count} files)")
 
     def test_open_questions_and_no_licence_are_stated(self):
-        for marker in ("Q1", "Q2", "Q3", "Q4", "no LICENSE file"):
+        for marker in ("Q1", "Q2", "Q3", "Q4", "Q5", "no LICENSE file"):
             self.assertTrue(marker in self.text, f"missing {marker!r}")
 
     def test_listed_public_files_exist(self):

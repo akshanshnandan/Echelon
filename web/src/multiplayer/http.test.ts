@@ -45,6 +45,21 @@ describe("multiplayer HTTP polling transport", () => {
     expect((await call("000000000000/state", { token: blue.token })).status).toBe(404);
   });
 
+  it("offers spectator credentials only on seamless servers", async () => {
+    const off = await serve(new Rooms());
+    const room = (await off("create", { body: {} })).body;
+    expect(await off("spectate", { body: { code: room.code } })).toMatchObject({ status: 404, body: { error: "Unknown multiplayer endpoint" } });
+    await new Promise<void>(done => server!.close(() => done()));
+    const on = await serve(new Rooms(Date.now, "v5", { seamless: true }));
+    const host = (await on("create", { body: {} })).body;
+    const watcher = await on("spectate", { body: { code: host.code } });
+    expect(watcher).toMatchObject({ status: 200, body: { code: host.code, role: "spectator" } });
+    expect((await on(host.code + "/state", { token: watcher.body.token })).body).toMatchObject({ side: null, match: null });
+    expect(await on(host.code + "/action", { token: watcher.body.token, body: { type: "ready", ready: true } }))
+      .toMatchObject({ status: 403, body: { error: "Spectators cannot give orders" } });
+    expect((await on("spectate", { body: { code: "nope" } })).status).toBe(400);
+  });
+
   it("resumes a seat from any client holding the token and pauses while everyone is away", async () => {
     let now = 1_000_000;
     const rooms = new Rooms(() => now);

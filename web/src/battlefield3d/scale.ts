@@ -25,3 +25,17 @@ export function regimentFootprint(kind: UnitKind, layout: Layout): { front: numb
 
 /** Field facing angle (atan2 in field x/y) to a three.js rotation about +Y for a +X-forward model. */
 export const yawFromFacing = (facing: number) => -facing;
+
+/** Ticks a volley takes to roll from one flank of the line to the other (fire by files). */
+export const volleyRippleTicks = 0.6;
+
+/**
+ * Presentation-only delay, in ticks after the authoritative volley event, at which the file at
+ * `lateral` (field units across the facing, +lateral = the line's right as drawn) discharges.
+ * The muzzle flashes (effects) and each musketeer's recoil (soldiers) both use it, so flash and
+ * recoil coincide and the volley ripples down the line instead of popping at random.
+ */
+export function volleyDelay(lateral: number, half: number) {
+  if (!(half > 0)) return 0;
+  return volleyRippleTicks * Math.min(1, Math.max(0, (half - lateral) / (2 * half)));
+}

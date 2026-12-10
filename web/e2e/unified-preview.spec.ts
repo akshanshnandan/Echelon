@@ -7,11 +7,13 @@ test("unified preview routes V2 play, recruitment and Arena on one origin", asyn
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   await page.goto("/");
-  const menu = page.getByRole("navigation", { name: "Game menu" });
-  await expect(menu.getByRole("link", { name: "Quick Battle" })).toHaveAttribute("href", /v2preview=1&quick=1/);
-  await expect(menu.getByRole("link", { name: "Custom Battle" })).toHaveAttribute("href", /v2preview=1&army=custom/);
+  const menu = page.getByRole("navigation", { name: "Main menu" });
   await expect(menu.getByRole("link", { name: "AI Arena" })).toHaveAttribute("href", /experimental\/battlefield/);
-  await menu.getByRole("link", { name: "Custom Battle" }).click();
+  await menu.getByRole("button", { name: "Play", exact: true }).click();
+  const play = page.getByRole("dialog", { name: "Choose your battle" });
+  await expect(play.getByRole("link", { name: "Quick Battle" })).toHaveAttribute("href", /v2preview=1&quick=1/);
+  await expect(play.getByRole("link", { name: "Custom Battle" })).toHaveAttribute("href", /v2preview=1&army=custom/);
+  await play.getByRole("link", { name: "Custom Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.goto("/field-command.html?v2preview=1&quick=1");
   await page.getByRole("button", { name: "Begin Battle" }).click();

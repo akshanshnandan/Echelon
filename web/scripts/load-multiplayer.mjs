@@ -1,6 +1,9 @@
 // Real-network load measurement for the multiplayer server (docs/multiplayer/PROTOCOL.md).
 // Usage: npm run build:online && node scripts/load-multiplayer.mjs --rooms 8 --size 15 --seconds 30 --port 8795 [--transport http|ws] [--drop ms] [--probe]
+//   [--clock legacy|catchup] [--maxBattles n] [--stress workers]
 // --drop (ws only): every client kills its own TCP connection about this often, reconnects and resends unanswered orders.
+// --clock / --maxBattles (M-B3): server tick policy (ECHELON_MULTIPLAYER_CLOCK) and battle cap (ECHELON_MULTIPLAYER_MAX_BATTLES,
+// default 8). --stress n runs n busy-loop processes beside the server to imitate a contended host.
 // Spawns dist-online/server.js with opt-in telemetry, drives N rooms with two seats each over real sockets and
 // prints one JSON object. Each room uses its own loopback source address so per-IP budgets mirror real players.
 import { spawn } from "node:child_process";
@@ -20,8 +23,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const server = spawn(process.execPath, ["dist-online/server.js"], { cwd: root,
   env: { ...process.env, PORT: String(port), ECHELON_MULTIPLAYER_METRICS: "1", ECHELON_START_PYTHON: "", ECHELON_WEB_UPSTREAM: "",
-    ECHELON_MULTIPLAYER_WS: transport === "ws" ? "1" : process.env.ECHELON_MULTIPLAYER_WS ?? "" },
+    ECHELON_MULTIPLAYER_WS: transport === "ws" ? "1" : process.env.ECHELON_MULTIPLAYER_WS ?? "",
+    ECHELON_MULTIPLAYER_CLOCK: args.clock ?? process.env.ECHELON_MULTIPLAYER_CLOCK ?? "",
+    ECHELON_MULTIPLAYER_MAX_BATTLES: args.maxBattles ?? process.env.ECHELON_MULTIPLAYER_MAX_BATTLES ?? "",
+    ECHELON_MULTIPLAYER_SEAMLESS: args.seamless || args.spectators ? "1" : process.env.ECHELON_MULTIPLAYER_SEAMLESS ?? "" },
   stdio: ["ignore", "pipe", "inherit"] });
+const stressors = Array.from({ length: Number(args.stress ?? 0) }, () =>
+  spawn(process.execPath, ["-e", "for(;;){}"], { stdio: "ignore" }));
 const samples = [];
 let listening;
 const ready = new Promise(resolveReady => { listening = resolveReady; });
@@ -39,7 +47,7 @@ server.stdout.on("data", chunk => {
 const agents = new Map();
 function call(method, path, { token, body, source = "127.0.0.1" } = {}) {
   if (!agents.has(source)) agents.set(source, new Agent({ keepAlive: true, localAddress: source }));
-  return new Promise((done, fail) => {
+  return new Promise(done => {
     const started = performance.now();
     const payload = body === undefined ? undefined : JSON.stringify(body);
     const req = request({ host: "127.0.0.1", port, method, path, agent: agents.get(source), headers: {
@@ -54,7 +62,10 @@ function call(method, path, { token, body, source = "127.0.0.1" } = {}) {
           rawBytes: Buffer.byteLength(text) });
       });
     });
-    req.on("error", fail);
+    // A reset connection (e.g. an overloaded server closing a kept-alive socket) is counted like an HTTP error
+    // (`errors["net-ECONNRESET"]`) and the client polls again, as the browser does, instead of ending the run.
+    req.on("error", error => done({ status: "net-" + (error.code ?? "error"), body: {}, ms: performance.now() - started,
+      wireBytes: 0, rawBytes: 0 }));
     req.end(payload);
   });
 }
@@ -266,6 +277,38 @@ function wsConnect(path, source, onMessage, onClose, onError) {
   };
 }
 
+/**
+ * [M-B3] `--spectators k [--joinAt s]`: halfway through the run (or at s seconds), k spectators join every room late (so the delayed copy
+ * has to catch up from tick 0 while the live battles run) and poll `state` once a second, as the client does.
+ */
+async function runSpectators(rooms, count) {
+  const result = { joined: 0, statuses: {}, stateMs: [], catchUpMs: [], errors: {} };
+  if (!count) return result;
+  const deadline = performance.now() + seconds * 1000;
+  await new Promise(next => setTimeout(next, Number(args.joinAt ?? seconds / 2) * 1000));
+  await Promise.all(rooms.flatMap(room => Array.from({ length: count }, async () => {
+    const [[blue]] = room.seats;
+    const joined = performance.now();
+    const reply = await call("POST", "/api/multiplayer/spectate", { body: { code: blue.code }, source: room.source });
+    result.statuses[reply.status] = (result.statuses[reply.status] ?? 0) + 1;
+    if (reply.status !== 200) return;
+    result.joined++;
+    let caughtUp = false;
+    while (performance.now() < deadline) {
+      const cycle = performance.now();
+      const state = await call("GET", `/api/multiplayer/${blue.code}/state`, { token: reply.body.token, source: room.source });
+      if (state.status !== 200) result.errors[state.status] = (result.errors[state.status] ?? 0) + 1;
+      else {
+        result.stateMs.push(state.ms);
+        if (!caughtUp && state.body.spectator && !state.body.spectator.catchingUp) { caughtUp = true; result.catchUpMs.push(performance.now() - joined); }
+      }
+      const wait = 1000 - (performance.now() - cycle);
+      if (wait > 0) await new Promise(next => setTimeout(next, wait));
+    }
+  })));
+  return result;
+}
+
 async function probe() {
   const result = { createStatuses: {}, startStatuses: {} };
   for (let index = 0; index < 40; index++) {
@@ -284,7 +327,9 @@ try {
   const setupMs = performance.now() - setupStarted;
   const sample = async () => { const count = samples.length; while (samples.length === count) await new Promise(next => setTimeout(next, 50)); return samples.at(-1); };
   const before = await sample();
+  const watching = runSpectators(active, Number(args.spectators ?? 0));
   const stats = transport === "ws" ? await runWs(active) : await runHttp(active);
+  const spectators = await watching;
   const after = await sample();
   const steady = samples.filter(sample => sample.at >= before.at && sample.at <= after.at);
   const wall = (after.at - before.at) / 1000;
@@ -294,6 +339,16 @@ try {
       rssMbMax: Math.round(Math.max(...steady.map(sample => sample.rss)) / 1048576 * 10) / 10,
       heapMbMax: Math.round(Math.max(...steady.map(sample => sample.heapUsed)) / 1048576 * 10) / 10,
       pumpMsMean: Math.round((after.pumpMs - before.pumpMs) / Math.max(1, after.pumps - before.pumps) * 1000) / 1000 },
+    // M-B3 tick health. lag* are cumulative since server start (setup is a few seconds); realTime is live ticks
+    // stepped per room per second over the measured window divided by the nominal 5/s (1.0 = real time).
+    ticks: { clock: after.clock, realTime: Math.round((after.ticks - before.ticks) / Math.max(1, rooms.filter(room => !room.error).length) / wall / 5 * 1000) / 1000,
+      lagP50: after.lagP50, lagP95: after.lagP95, lagP99: after.lagP99, lagMax: after.lagMax,
+      droppedMs: after.droppedMs - before.droppedMs, deferred: after.deferred - before.deferred,
+      shadowTicks: (after.shadowTicks ?? 0) - (before.shadowTicks ?? 0), shadowFailures: after.shadowFailures, roomFailures: after.roomFailures },
+    spectators: { perRoom: Number(args.spectators ?? 0), joined: spectators.joined, statuses: spectators.statuses, errors: spectators.errors,
+      stateMs: { p50: quantile(spectators.stateMs, .5), p95: quantile(spectators.stateMs, .95) },
+      catchUpMs: { p50: quantile(spectators.catchUpMs, .5), max: quantile(spectators.catchUpMs, 1) } },
+    stress: Number(args.stress ?? 0),
     clients: active.length * 2 };
   if (transport === "http") Object.assign(output, {
     stateMs: { p50: quantile(stats.stateMs, .5), p95: quantile(stats.stateMs, .95), p99: quantile(stats.stateMs, .99) },
@@ -324,5 +379,6 @@ try {
   console.log(JSON.stringify(output, null, 1));
 } finally {
   for (const agent of agents.values()) agent.destroy();
+  for (const stressor of stressors) stressor.kill();
   server.kill();
 }

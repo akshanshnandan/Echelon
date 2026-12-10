@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createCutawayUniforms, cutawayDiscards, cutawayWeight, ditherThreshold, setCutaway, sightTarget } from "./cutaway";
+import { createCutawayUniforms, cutawayDefaults, cutawayDiscards, cutawayFragment, cutawayWeight, ditherThreshold, setCutaway, sightTarget } from "./cutaway";
 
 // Camera 14 units from a target on flat ground at y = 0, pitch ~.32 rad (the live 8v8 case).
 const target = { x: 0, y: 0, z: 0 };
@@ -14,14 +14,15 @@ describe("tree cut-away predicate", () => {
   });
 
   it("leaves trees well to the side of the sight line alone, with a smooth 1-unit edge", () => {
-    expect(cutawayWeight({ x: 5, y: 1, z: 0 }, camera, target)).toBe(0);
-    expect(cutawayWeight({ x: -4.1, y: 1, z: 6 }, camera, target)).toBe(0);
-    const edge = cutawayWeight({ x: 3.5, y: 1, z: 0 }, camera, target);
+    const r = cutawayDefaults.radius + cutawayDefaults.widen;
+    expect(cutawayWeight({ x: r + 1, y: 1, z: 0 }, camera, target)).toBe(0);
+    expect(cutawayWeight({ x: -6.5, y: 1, z: 6 }, camera, target)).toBe(0);
+    const edge = cutawayWeight({ x: r, y: 1, z: 0 }, camera, target);
     expect(edge).toBeGreaterThan(.3);
     expect(edge).toBeLessThan(.7);
     // Monotone fall-off across the edge.
     let previous = 1;
-    for (let x = 2.9; x <= 4.1; x += .1) {
+    for (let x = r - .6; x <= r + .6; x += .1) {
       const w = cutawayWeight({ x, y: 1, z: 0 }, camera, target);
       expect(w).toBeLessThanOrEqual(previous + 1e-9);
       previous = w;
@@ -35,6 +36,16 @@ describe("tree cut-away predicate", () => {
     const lineY = camera.y * t, z = camera.z * t;
     expect(cutawayWeight({ x: 0, y: 1.2, z }, camera, target)).toBe(0);
     expect(cutawayWeight({ x: 1, y: lineY + .2, z }, camera, target)).toBeCloseTo(1, 5);
+  });
+
+  it("widens towards the focus so a whole regiment frontage stays clear, but stays narrow by the camera", () => {
+    // 6 units either side of the focus (a 12-unit frontage seen from General's eye) is cut...
+    expect(cutawayWeight({ x: 6, y: 1, z: 0 }, camera, target)).toBeCloseTo(1, 5);
+    expect(cutawayWeight({ x: -6, y: 2, z: .5 }, camera, target)).toBeCloseTo(1, 5);
+    // ...while the same offset next to the camera, high in the sight line, is left standing.
+    expect(cutawayWeight({ x: 6, y: camera.y, z: camera.z * .95 }, camera, target)).toBe(0);
+    // The GLSL mirrors the widening.
+    expect(cutawayFragment).toContain(`${cutawayDefaults.widen.toFixed(2)} * (1. - cutT)`);
   });
 
   it("cuts anything within ~4 units of the camera", () => {

@@ -6,7 +6,9 @@
 //   23 unit scales);
 // - fine grain at two scales (2.3 and 9.7 units) so the ground stays crisp close to the camera;
 // - on the field, a road mask (R track, G ruts) that is sharpened per pixel, so the cart track
-//   has crisp, slightly ragged edges and ruts at any zoom although the baked map is coarser.
+//   has crisp, slightly ragged edges and ruts at any zoom although the baked map is coarser;
+// - visual-only swells (M-A3): a shading-normal tilt from a ~36-unit noise height, so open
+//   ground reads as gently rolling without moving a vertex (picking and placement unaffected).
 import * as THREE from "three";
 import { lattice, periodicFbm, periodicNoise } from "./noise";
 
@@ -110,6 +112,29 @@ const fragmentBody = /* glsl */ `
 }
 `;
 
+/** Visual-only ground swells: amplitude (field units) and feature scale of the shading-only relief. */
+export const swell = { amplitude: 2.6, scale: 290, step: 1.8 } as const;
+
+const normalBody = /* glsl */ `
+#include <normal_fragment_maps>
+{
+  // Visual-only swells: gentle light and shade from a low-frequency height in field space. Only
+  // the shading normal changes; the mesh, picking, movement and figure placement all keep the
+  // authoritative heightfield.
+  vec2 sq = mat2(.28, -.96, .96, .28) * vField;
+  vec2 sOff = vec2(.23, .81);
+  float sE = ${swell.step.toFixed(2)};
+  float sxp = texture2D(groundVariation, (sq + vec2(sE, 0.)) / ${swell.scale.toFixed(1)} + sOff).r;
+  float sxm = texture2D(groundVariation, (sq - vec2(sE, 0.)) / ${swell.scale.toFixed(1)} + sOff).r;
+  float szp = texture2D(groundVariation, (sq + vec2(0., sE)) / ${swell.scale.toFixed(1)} + sOff).r;
+  float szm = texture2D(groundVariation, (sq - vec2(0., sE)) / ${swell.scale.toFixed(1)} + sOff).r;
+  vec2 sGrad = vec2(sxp - sxm, szp - szm) * (${swell.amplitude.toFixed(2)} / (2.0 * sE));
+  // Back from the rotated sampling axes to field x/z (transpose of the rotation).
+  sGrad = vec2(.28 * sGrad.x - .96 * sGrad.y, .96 * sGrad.x + .28 * sGrad.y);
+  normal = normalize(normal + (viewMatrix * vec4(-sGrad.x, 0.0, -sGrad.y, 0.0)).xyz);
+}
+`;
+
 /**
  * Ground material with the shared detail shader. `mask` (field only) is an RGB texture in the
  * same UV space as `map`: R = cart track, G = wheel ruts, painted with soft edges.
@@ -130,7 +155,8 @@ export function groundMaterial(map: THREE.Texture | undefined, mask?: THREE.Text
     }
     shader.vertexShader = vertexDeclarations + shader.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n  vField = position.xz;");
-    shader.fragmentShader = (mask ? "#define GROUND_MASK\n" : "") + fragmentDeclarations + shader.fragmentShader.replace("#include <map_fragment>", fragmentBody);
+    shader.fragmentShader = (mask ? "#define GROUND_MASK\n" : "") + fragmentDeclarations + shader.fragmentShader
+      .replace("#include <map_fragment>", fragmentBody).replace("#include <normal_fragment_maps>", normalBody);
   };
   material.customProgramCacheKey = () => mask ? "echelon-ground-mask" : "echelon-ground";
   return material;

@@ -1,4 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Home menu -> Settings page -> Privacy section -> full privacy details panel. */
+async function openPrivacyFromSettings(page: Page) {
+  await page.getByRole("navigation",{name:"Main menu"}).getByRole("link",{name:"Settings", exact:true}).click();
+  await page.getByRole("tab",{name:"Privacy", exact:true}).click();
+  await page.getByRole("button",{name:"Read privacy details"}).click();
+}
 test.use({userAgent:"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"});
 
 test("analytics waits for consent and sends only after opt-in", async ({page}) => {
@@ -20,8 +27,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
   await page.getByRole("link",{name:"Echelon home",exact:true}).click();
   await expect.poll(() => outbound.length).toBeGreaterThan(0);
   expect(outbound.some((url) => /\/(e|batch)\//.test(url))).toBe(true);
-  await page.getByRole("button",{name:"Settings", exact:true}).click();
-  await page.getByRole("button",{name:"Privacy and analytics"}).click();
+  await openPrivacyFromSettings(page);
   await expect(page.getByRole("status").filter({hasText:"Analytics: on"})).toBeVisible();
   await page.getByRole("button",{name:"Turn analytics off"}).click();
   await expect(page.getByRole("status").filter({hasText:"Analytics: off"})).toBeVisible();
@@ -37,8 +43,7 @@ test("analytics waits for consent and sends only after opt-in", async ({page}) =
 
 test("feedback needs no account and Classic session loss has recovery", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Settings", exact:true}).click();
-  await page.getByRole("button",{name:"Privacy and analytics"}).click();
+  await openPrivacyFromSettings(page);
   await expect(page.getByRole("region",{name:"Privacy and analytics"})).toContainText("off by default");
   await page.getByRole("button",{name:"Close"}).click();
   await page.getByRole("button",{name:"Give feedback"}).click();
