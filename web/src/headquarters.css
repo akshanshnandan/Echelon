@@ -82,10 +82,71 @@
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
 
 #root > .app-shell { background-color: var(--hq-charcoal); }
-.app-shell .setup-layout :is(h1,h2) { font-family: var(--font-display); }
-.app-shell .setup-layout .panel { border-radius: 0; background: #ebddbb; color: #282a26; border-color: var(--hq-rule); }
-.app-shell .setup-layout .market-card { border-radius: 0; border-width: 0 0 1px; }
-.app-shell .setup-layout .segmented > button { min-height: 44px; }
+/* Original simulator setup (/?view=legacy): two parchment orders (HistoricalPanel) on the dark field.
+   Ruleset plates are parchment with the chosen one in crimson leather; fields use .imp-input;
+   the single start command is ImperialButton. */
+.app-shell .setup-layout .setup-heading { margin: 0 0 clamp(1.4rem, 3vw, 2.4rem); }
+.app-shell .setup-layout .setup-columns { gap: clamp(1.2rem, 2.4vw, 2.2rem); align-items: start; }
+.app-shell .setup-layout .imp-panel__title { font-size: clamp(1.35rem, 1.7vw, 1.75rem); }
+.app-shell .setup-layout .imp-panel p { color: var(--command-text); font: 400 1.05rem/1.5 var(--font-body); }
+.app-shell .setup-layout .setup-launch { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; }
+.app-shell .setup-layout .imp-panel a:not(.imp-btn) { color: #6b1a14; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.app-shell .setup-layout .segmented { gap: .7rem; margin: 1.3rem 0 1.6rem; padding: 0; border: 0; background: none; }
+.app-shell .setup-layout .segmented > button {
+  min-height: 4.2rem; padding: .7rem .9rem; border: 2px solid #8b6a3a; border-radius: 0; text-align: left;
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment-light) center / 384px, var(--command-paper-light);
+  color: #2b1b10; font: 700 1.12rem/1.2 var(--font-display); letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px #fff3d466, inset 0 0 16px #6b4a2440, 0 2px 0 #2a1a0d40;
+}
+.app-shell .setup-layout .segmented > button small {
+  display: block; margin-top: .3rem; color: #4b3520; font: italic 400 .98rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none;
+}
+.app-shell .setup-layout .segmented > button.active {
+  border-color: #c8a05c; background: var(--texture-crimson) center / 320px, var(--command-burgundy); color: var(--command-gold-light);
+  box-shadow: inset 0 0 0 1px #e3bf7666, inset 0 0 18px #1a0504b3, 0 2px 0 #0d0805;
+}
+.app-shell .setup-layout .segmented > button.active small { color: #efd7a6; }
+.app-shell .setup-layout :is(.segmented > button, .market-card button, .roster-slot button):focus-visible { outline: 3px solid var(--command-burgundy); outline-offset: 2px; }
+.app-shell .setup-layout .field-grid { gap: 1.1rem 1.4rem; }
+.app-shell .setup-layout .field-grid label { color: #4a2e18; font: 700 .9rem/1.2 var(--font-display); letter-spacing: .1em; }
+.app-shell .setup-layout .resource-row { margin: 0 0 1rem; padding-bottom: .9rem; border-bottom: 1px solid #8b724d80; }
+.app-shell .setup-layout .resource-row strong { color: #5a1610; font: 700 clamp(1.7rem, 2.2vw, 2.2rem)/1 var(--font-display); }
+.app-shell .setup-layout :is(.resource-row span, .mini-heading, .deploy-label) { color: #4a2e18; font: 700 .875rem/1.25 var(--font-display); letter-spacing: .12em; }
+.app-shell .setup-layout .unit-market { gap: 0; }
+.app-shell .setup-layout .market-card { min-height: 0; padding: .7rem .4rem; border: 0; border-bottom: 1px solid #8b724d66; border-radius: 0; background: none; box-shadow: none; }
+.app-shell .setup-layout .market-icon { width: 64px; height: 64px; border-radius: 0; background: #e8d2a3; border: 2px solid #a68143; box-shadow: inset 0 0 0 1px #fff3d4, 0 1px 3px #2a1a0d66; }
+.app-shell .setup-layout .market-icon .unit-artwork { width: 56px; height: 56px; }
+.app-shell .setup-layout .market-card strong { color: #2b1b10; font: 700 1.2rem/1.2 var(--font-display); letter-spacing: .04em; }
+.app-shell .setup-layout :is(.market-card small, .ai-preview small, .classic-roster small) { display: block; color: #4b3520; font: 400 .98rem/1.4 var(--font-body); }
+.app-shell .setup-layout .market-card button {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid #a68143; border-radius: 0;
+  background: var(--texture-crimson) center / 320px, var(--command-burgundy); color: var(--command-gold-light);
+  font: 700 1.6rem/1 var(--font-display); box-shadow: inset 0 0 0 1px #e3bf7666, 0 2px 0 #0d0805;
+}
+.app-shell .setup-layout .roster-list { margin-top: 1.3rem; min-height: 0; }
+.app-shell .setup-layout .roster-slot { align-items: center; padding: .3rem .25rem; border-bottom: 1px solid #8b724d55; color: #2b1b10; font: 600 1rem/1.2 var(--font-display); letter-spacing: .06em; }
+.app-shell .setup-layout .roster-slot button { min-height: 44px; padding: 0 .4rem; border: 0; background: none; color: #6b1a14; font: 600 .98rem/1 var(--font-body); text-decoration: underline; text-underline-offset: .2em; }
+.app-shell .setup-layout .setup-preset { margin-top: 1rem; }
+.app-shell .setup-layout :is(.ai-preview, .classic-roster) {
+  min-height: 0; margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid #8b724d80; border-radius: 0;
+  background: #fff3d42e; box-shadow: inset 0 0 18px #6b4a2433; color: var(--command-text);
+}
+.app-shell .setup-layout .ai-preview p { margin: .5rem 0; color: #2b1b10; font-weight: 600; }
+.app-shell .setup-layout .classic-roster div { margin: 1rem 0; color: #4a1410; font: 700 1.25rem/1.3 var(--font-display); }
+.app-shell .setup-layout .classic-roster div span { color: #a68143; }
+.app-shell .setup-layout .form-error { color: #5a1610; background: #701d1814; border: 1px solid #701d18; border-radius: 0; font: 600 1rem/1.4 var(--font-body); }
+.app-shell .setup-layout .deploy-label { margin-top: 1.4rem; text-align: center; }
+.app-shell .setup-layout .start-button { width: 100%; margin-top: .6rem; }
+.app-shell .setup-layout .challenge-share { color: var(--command-text); font: 400 1rem/1.4 var(--font-body); }
+@media (max-width: 760px) {
+  .app-shell .setup-layout .segmented { flex-direction: column; }
+  .app-shell .setup-layout .segmented > button { min-height: 3.4rem; }
+}
+@media (max-width: 560px) {
+  .app-shell .setup-layout .field-grid { grid-template-columns: 1fr; }
+  .app-shell .setup-layout .market-icon { width: 52px; height: 52px; }
+  .app-shell .setup-layout .market-icon .unit-artwork { width: 44px; height: 44px; }
+}
 .hq-audio { text-align: start; }
 .hq-audio summary { cursor: pointer; min-height: 44px; padding-block: .65rem; color: var(--hq-brass); }
 .hq-audio-controls { display: grid; gap: .7rem; padding-block: .45rem .8rem; }
@@ -147,4 +208,4 @@
   body { cursor: url("/cursors/pointer.png") 2 1, auto; }
   :is(input[type=text],input[type=number],textarea,[contenteditable=true]) { cursor: text; }
 }
-.app-shell .setup-layout :is(.resource-row span,.roster-panel .mini-heading) { color: #4e554b; }
+

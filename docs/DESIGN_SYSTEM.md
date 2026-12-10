@@ -179,6 +179,16 @@ The battle canvas is painted by `paint()` in `web/src/gameplay/map.ts` for singl
 
 `App.tsx` replay view + `headquarters.css` (`.app-shell:has(.replay-page)`). The golden-hour painting, veiled behind a laurelled `PageHeading` ("Battle archive"); a wood command strip (`.replay-toolbar`) with Upload JSON replay (crimson), Open Field Command replay and the "Watch a sample battle" disclosure (a parchment menu); then `ArchiveLedger` while no recording is open, or the replay itself once one is.
 
+### Research overview and study panels
+
+`ResearchLab.tsx` + `research40b.css`. The AI Overview dossier is a wood `HistoricalPanel` holding the five generals (period portraits with an engraved emblem; the emblem becomes a small corner seal under 1100 px) beside a parchment `HistoricalPanel` with the findings and a `dl.dossier-record`. Results are always written in words, "70 of 72 (62 of 64 distinct)", never as a bare ratio. The Research Lab, Head to head and Model registry views sit in wood study panels with brass corners (`--corner-size` is set locally, because it is only defined on `.imp-panel`).
+
+### Original simulator setup
+
+`Setup.tsx` (`?view=legacy`, `?challenge=`) + the `.setup-layout` block in `headquarters.css`. A `PageHeading` (eyebrow "Original simulator") over two parchment `HistoricalPanel`s: Rules of engagement and the formation panel. The ruleset group (`.segmented`, Classic / Expanded / Command) is three parchment plates; the chosen one is crimson leather. Fields carry `.imp-input`. Recruit buttons are small crimson squares in brass, Remove is an ink link, Use balanced preset and Copy challenge link are compact `ParchmentButton`s, and Begin battle is the single `ImperialButton`. `phase12.css` keeps only layout for these classes. Under 760 px the plates stack; under 560 px the fields go to one column.
+
+The full list of routes, their headers and their styling state is in [design-system/ROUTES.md](design-system/ROUTES.md).
+
 ## Navigation rules
 
 - Every interior non-battle screen opens with `ImperialHeader`; its wordmark returns to the current environment's home with a relative URL (`routes.ts`, never a hardcoded production origin). Battles keep the compact HUD; Field Command's report view keeps `.field-home-brand`.

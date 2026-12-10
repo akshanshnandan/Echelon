@@ -220,21 +220,9 @@ footer .brand {
   color: #aabdb7;
   text-transform: uppercase;
 }
-.field-grid select,
-.field-grid input {
-  margin-top: 9px;
-  width: 100%;
-  height: 45px;
-  background: #102027;
-  border: 1px solid #4a615e;
-  border-radius: 5px;
-  color: #e9f0e9;
-  padding: 0 12px;
-  outline: none;
-}
-.field-grid select:focus,
-.field-grid input:focus {
-  border-color: #d8ae68;
+/* Setup fields use the shared .imp-input material (imperial.css). */
+.field-grid .imp-input {
+  margin-top: .4rem;
 }
 .resource-row {
   display: flex;

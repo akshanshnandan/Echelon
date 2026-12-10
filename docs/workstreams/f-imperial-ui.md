@@ -42,3 +42,7 @@ Recruitment ledger, multiplayer War Council, AI Arena, replays archive, Settings
 - **Battle archive** (f05e765): laurelled `PageHeading`, wood command strip, and the new `ArchiveLedger`, a parchment register of the four recordings that ship with Echelon, with View replay buttons. It shows no invented match history.
 - **Settings ledger**: laurelled heading over the hero painting, ruled index with engraved tab icons, crimson section bands, ruled rows, and a footer with Restore defaults (interface and sound only; analytics consent untouched). Side-by-side comparison sheets are made with `web/scripts/compose-comparison.mjs`.
 - Fix for verifier #205 (d94b7ca): the battlefield repaints once the webfonts load; the m8 leave-dialog check is now a contrast ratio.
+- **Settings ledger** (1a1410e) and **replays archive toolbar** (2522973): archive toolbar on wood; the Armies column was removed from the archive.
+- **Arena and header polish** (4225bb6), **verifier #300 fixes** (609f9b0).
+- **Research / AI Overview** (91d7518): generals roster on wood, parchment research record, wood study panels with brass corners. Results are written in words, never as a bare 70/72.
+- **Original simulator setup and route inventory** (group 7): `Setup.tsx` rebuilt on `PageHeading`, `HistoricalPanel`, `ImperialButton`, `ParchmentButton` and `.imp-input`; its old colour rules were deleted from `phase12.css` and `style.css`. Route inventory: [docs/design-system/ROUTES.md](../design-system/ROUTES.md).
