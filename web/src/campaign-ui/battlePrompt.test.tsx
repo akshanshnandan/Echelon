@@ -93,9 +93,13 @@ describe("battle prompt on the campaign page", { timeout: 120_000 }, () => {
     const session = war();
     render(<CampaignDevPage initialSession={session} />);
     plotMarch();
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
     fireEvent.click(screen.getByRole("button", { name: "End turn" }));
 
     const dialog = screen.getByRole("dialog", { name: "Battle of Brennholt" });
+    // The first action takes focus without scrolling a tall phone dialog away from its title.
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(within(dialog).getByRole("region", { name: /^Attacker: Kingdom of Valdoria/ })).toBeTruthy();
     expect(within(dialog).getByRole("region", { name: /^Defender: Brenn Confederacy/ })).toBeTruthy();

@@ -12,7 +12,11 @@ const roleLabel: Record<BattleRole, string> = { attacker: "Attacker", defender: 
 /** Modal shell: focuses the first action on open and keeps Tab inside the dialog. */
 function BattleDialog({ labelledBy, describedBy, children }: { labelledBy: string; describedBy?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { ref.current?.querySelector<HTMLButtonElement>("[data-autofocus]")?.focus(); }, []);
+  // Focus the first action without scrolling to it, so a tall dialog on a phone opens at its title (verifier #553.2).
+  useEffect(() => {
+    ref.current?.querySelector<HTMLButtonElement>("[data-autofocus]")?.focus({ preventScroll: true });
+    if (ref.current) ref.current.scrollTop = 0;
+  }, []);
   const trap = (e: ReactKeyboard) => {
     if (e.key !== "Tab" || !ref.current) return;
     const items = [...ref.current.querySelectorAll<HTMLElement>("button:not(:disabled)")];
