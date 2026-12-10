@@ -168,7 +168,31 @@ encoding, so it is a new model on the old encoding, not a new encoding.
 
 ## 5. Bundle measurement
 
-Pending. A `vite build` comparison against the M-C1 build will be added here.
+**Method.** Both builds use `npx vite build --mode unified-preview`. That mode is a superset of the default build and adds the Arena entry. They come from the same tree.
+- Baseline: `web/src/live-ai` and `web/experimental/battlefield/main.js` checked out at b94d43f (M-C1). Nothing else under `web/` changed between b94d43f and b13f0c4 (`git diff --stat b94d43f b13f0c4 -- web`).
+- Current: b13f0c4.
+- Report: [c-ai-bundle-mc2.json](c-ai-bundle-mc2.json), from
+  `cd web; node scripts/compare-bundles.mjs <mc1 dist> <mc2 dist> --out ../docs/workstreams/c-ai-bundle-mc2.json`.
+  The script now also measures nested HTML entries (the Arena) and lists each entry's chunks.
+- "Initial JS" means the entry `<script>` plus every `<link rel="modulepreload">`.
+
+| Entry (initial JS) | M-C1 raw / gzip | M-C2 raw / gzip | Delta raw / gzip |
+| --- | --- | --- | --- |
+| field-command.html (Play) | 434,610 / 140,666 | 429,942 / 140,027 | **−4,668 / −639** |
+| index.html | 374,791 / 113,660 | 374,922 / 114,020 | +131 / +360 |
+| multiplayer.html | 380,251 / 123,798 | 380,529 / 124,926 | +278 / +1,128 |
+| experimental/battlefield/index.html (Arena) | 1,112,929 / 179,410 | 1,125,546 / 184,650 | **+12,617 / +5,240** |
+
+**Reading it honestly:**
+- **Play.** The Play entry only shrinks by 4.7 KB raw. M-C1 added +17.7 KB, so Play still carries about 13 KB raw over the pre-live-AI build. What stays eager:
+  - `registry.js`: 5.7 KB raw / 2.1 KB gzip. This is the manifest the picker needs.
+  - `play.js`: 6.9 KB raw / 2.7 KB gzip. This is `PolicySession` and the picker glue that Game.tsx imports.
+  - `fieldCommand.js` itself shrank by 17.5 KB.
+  - Rolldown also split `recording.js` (43 KB) out of `recruitment.js`. It is preloaded either way, so that is a move, not a cost.
+- **Only on choosing the learned general.** `runtime.js` and `network.js` (6.2 KB raw together: policy commander, observation encoder, candidate menu) load lazily. So do onnxruntime-web (`ort.wasm.bundle.min.js`, 74 KB, plus the wasm binary) and the 198 KB ONNX model, which were already lazy in M-C1.
+- **Index and multiplayer** grow by about 0.1–0.3 KB raw, because of the new shared `rolldown-runtime.js` chunk (1.1 KB). The gzip increase is bigger because one more small file is counted.
+- **Arena.** The Arena grows by 12.6 KB raw / 5.2 KB gzip. It now statically imports `arena-menu.ts`, so it can list learned generals, along with the registry and the handcrafted-general module (now a shared chunk). Running a learned match imports `live-ai/arena.ts` lazily.
+- **All assets** grew by 11.3 KB raw in total (45,628,245 → 45,639,591).
 
 ## 6. Public Arena copy
 

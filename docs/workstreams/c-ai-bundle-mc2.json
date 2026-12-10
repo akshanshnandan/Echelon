@@ -1,0 +1,265 @@
+{
+ "schemaVersion": 1,
+ "baseline": "b94d43f (M-C1) web/src/live-ai + experimental/battlefield/main.js, npx vite build --mode unified-preview",
+ "current": "b13f0c4 (M-C2), npx vite build --mode unified-preview",
+ "totals": {
+  "baseline": {
+   "raw": 45628245,
+   "gzip": 18741905
+  },
+  "current": {
+   "raw": 45639591,
+   "gzip": 18748936
+  }
+ },
+ "added": [
+  {
+   "asset": "assets/general.js",
+   "path": "assets/general-SHpJJ6hY.js",
+   "raw": 2438,
+   "gzip": 1247
+  },
+  {
+   "asset": "assets/network.js",
+   "path": "assets/network-CDZWrutD.js",
+   "raw": 5327,
+   "gzip": 2625
+  },
+  {
+   "asset": "assets/play.js",
+   "path": "assets/play-Dpp_FVlK.js",
+   "raw": 6882,
+   "gzip": 2667
+  },
+  {
+   "asset": "assets/recording.js",
+   "path": "assets/recording-w5SUyIYb.js",
+   "raw": 43282,
+   "gzip": 13544
+  },
+  {
+   "asset": "assets/registry.js",
+   "path": "assets/registry-DWO0l3v0.js",
+   "raw": 5704,
+   "gzip": 2070
+  },
+  {
+   "asset": "assets/rolldown-runtime.js",
+   "path": "assets/rolldown-runtime-COiEfhsA.js",
+   "raw": 1116,
+   "gzip": 627
+  },
+  {
+   "asset": "assets/runtime.js",
+   "path": "assets/runtime-BCjFoNO1.js",
+   "raw": 896,
+   "gzip": 512
+  }
+ ],
+ "removed": [],
+ "changed": [
+  {
+   "asset": "assets/recruitment.js",
+   "rawDelta": -43125,
+   "gzipDelta": -12758,
+   "raw": 17092
+  },
+  {
+   "asset": "assets/fieldCommand.js",
+   "rawDelta": -17503,
+   "gzipDelta": -6509,
+   "raw": 85556
+  },
+  {
+   "asset": "assets/arena.js",
+   "rawDelta": 6500,
+   "gzipDelta": 3089,
+   "raw": 588432
+  },
+  {
+   "asset": "assets/api.js",
+   "rawDelta": -2680,
+   "gzipDelta": -970,
+   "raw": 230352
+  },
+  {
+   "asset": "assets/terrain.js",
+   "rawDelta": 1612,
+   "gzipDelta": 663,
+   "raw": 14608
+  },
+  {
+   "asset": "field-command.html",
+   "rawDelta": 313,
+   "gzipDelta": 63,
+   "raw": 2903
+  },
+  {
+   "asset": "multiplayer.html",
+   "rawDelta": 163,
+   "gzipDelta": 34,
+   "raw": 1160
+  },
+  {
+   "asset": "experimental/battlefield/index.html",
+   "rawDelta": 153,
+   "gzipDelta": 34,
+   "raw": 6281
+  },
+  {
+   "asset": "index.html",
+   "rawDelta": 87,
+   "gzipDelta": 18,
+   "raw": 2466
+  },
+  {
+   "asset": "assets/multiplayer.js",
+   "rawDelta": 73,
+   "gzipDelta": 22,
+   "raw": 51548
+  },
+  {
+   "asset": "assets/MenuAudio.js",
+   "rawDelta": 44,
+   "gzipDelta": 27,
+   "raw": 2819
+  },
+  {
+   "asset": "assets/index.js",
+   "rawDelta": 39,
+   "gzipDelta": 13,
+   "raw": 126027
+  },
+  {
+   "asset": "assets/battlefield3d.js",
+   "rawDelta": 13,
+   "gzipDelta": 7,
+   "raw": 124885
+  },
+  {
+   "asset": "assets/ort.wasm.bundle.min.js",
+   "rawDelta": 13,
+   "gzipDelta": 6,
+   "raw": 74322
+  },
+  {
+   "asset": "assets/browser.js",
+   "rawDelta": -1,
+   "gzipDelta": 0,
+   "raw": 955
+  }
+ ],
+ "initialJavaScript": {
+  "field-command.html": {
+   "baseline": {
+    "raw": 434610,
+    "gzip": 140666,
+    "chunks": [
+     "assets/fieldCommand.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/MenuAudio.js",
+     "assets/map.js",
+     "assets/recruitment.js"
+    ]
+   },
+   "current": {
+    "raw": 429942,
+    "gzip": 140027,
+    "chunks": [
+     "assets/fieldCommand.js",
+     "assets/rolldown-runtime.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/MenuAudio.js",
+     "assets/map.js",
+     "assets/recording.js",
+     "assets/recruitment.js",
+     "assets/registry.js",
+     "assets/play.js"
+    ]
+   },
+   "rawDelta": -4668,
+   "gzipDelta": -639
+  },
+  "index.html": {
+   "baseline": {
+    "raw": 374791,
+    "gzip": 113660,
+    "chunks": [
+     "assets/index.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/MenuAudio.js"
+    ]
+   },
+   "current": {
+    "raw": 374922,
+    "gzip": 114020,
+    "chunks": [
+     "assets/index.js",
+     "assets/rolldown-runtime.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/MenuAudio.js"
+    ]
+   },
+   "rawDelta": 131,
+   "gzipDelta": 360
+  },
+  "multiplayer.html": {
+   "baseline": {
+    "raw": 380251,
+    "gzip": 123798,
+    "chunks": [
+     "assets/multiplayer.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/map.js",
+     "assets/recruitment.js"
+    ]
+   },
+   "current": {
+    "raw": 380529,
+    "gzip": 124926,
+    "chunks": [
+     "assets/multiplayer.js",
+     "assets/rolldown-runtime.js",
+     "assets/terrain.js",
+     "assets/api.js",
+     "assets/map.js",
+     "assets/recording.js",
+     "assets/recruitment.js"
+    ]
+   },
+   "rawDelta": 278,
+   "gzipDelta": 1128
+  },
+  "experimental/battlefield/index.html": {
+   "baseline": {
+    "raw": 1112929,
+    "gzip": 179410,
+    "chunks": [
+     "assets/arena.js",
+     "assets/terrain.js",
+     "assets/map.js",
+     "assets/three.module.js"
+    ]
+   },
+   "current": {
+    "raw": 1125546,
+    "gzip": 184650,
+    "chunks": [
+     "assets/arena.js",
+     "assets/terrain.js",
+     "assets/map.js",
+     "assets/three.module.js",
+     "assets/general.js",
+     "assets/registry.js"
+    ]
+   },
+   "rawDelta": 12617,
+   "gzipDelta": 5240
+  }
+ }
+}
