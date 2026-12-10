@@ -66,7 +66,7 @@ flowchart LR
 |---|---|
 | `types.ts` | Contracts: `BattlefieldSetup`, `QualitySettings` + `qualityPresets`, `FrameInput`, `TerrainLayer`/`ArmyLayer`/`EffectsLayer`, `CameraPose`, `CameraPreset` |
 | `view3d.ts` | `Battlefield3DView`: renderer, lights, fog, shadows, layers, camera, picking API, touch gestures, stats, dispose |
-| `camera.ts` | `RtsCamera`: smoothed orbit rig (pan/zoom-to-cursor/rotate/pitch), presets, follow, battlefield fit, terrain collision |
+| `camera.ts` | `RtsCamera`: smoothed orbit rig (pan/zoom-to-cursor/rotate/pitch), presets, follow, battlefield fit, terrain collision, landscape reach (the eye stays inside the modelled ring, `TerrainLayer.extent`) |
 | `picking.ts` | Pure ray/heightfield picking, projection, unit picking and screen-box selection |
 | `overlays.ts` | Ground-conforming selection rings, order paths, slots, ranges, charge targets, deploy zone, objectives; label canvas (morale bars, icons, objective names, drag box) |
 | `graphics.ts` | Graphics setting (`2d`, `3d-low`, `3d-medium`, `3d-high`), URL override, WebGL detection (three.js-free) |
@@ -94,6 +94,14 @@ Battle.tsx does. In the live game, adding `&renderer=3d-high` to the URL selects
 session and exposes the view as `window.__echelon3d` for automation. The lab exposes
 `window.__lab = { view, session, advance(sec), select(ids), pause(), setPace() }`.
 
+`web/scripts/record-3d-battle.mjs <size> <preset>` records a live battle as a 1280×720 webm
+driven only by real input (wheel zoom, middle-drag pan, Alt+middle-drag orbit, Q/E/Z keys,
+click and box select, right-click attack). It reads `__echelon3d.rig.pose` only to log the camera
+pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`. Env:
+`ECHELON_HEADED=1` (needed for real GPU rendering), `ECHELON_CAPTURE_DIR`,
+`ECHELON_CAPTURE_PREFIX`, `ECHELON_HOLD` (seconds of combat to keep, default 30).
+`capture-3d-battle.mjs` takes fixed-pose stills (it may set poses directly).
+
 ## 3. Live game integration
 
 * **Setting.** View menu → *Graphics*: 2D tactical (default), 3D · Low, 3D · Medium, 3D · High.
@@ -109,6 +117,109 @@ session and exposes the view as `window.__echelon3d` for automation. The lab exp
   to zoom, twist to rotate and drag to pan.
 * **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
   before (benchmark gate below).
+
+### Replays and other screens (M-A2)
+
+* **Single-player replays already render in 3D.** "Watch Replay" and the replay import both open
+  Battle.tsx with a `recording`, so the same Graphics setting applies. Seeking backwards resets the
+  soldier layer (it notices the tick going down or strength going up) and clears the effects
+  schedule, so no smoke or roundshot from the old position is left behind. In a replay a click
+  inspects (pins) a regiment. **F** follows the pinned unit, and Angled/Ground centre on it.
+  `web/scripts/capture-3d-replay.mjs` plays a quick battle, opens its replay and takes stills.
+* **`useBattlefield3D(canvas, { setup, multiple, invalidate, onFallback })`** is the reusable
+  React seam (`battlefield3d/useBattlefield3D.ts`, tested). It owns the Graphics setting, loads
+  three.js lazily, falls back to 2D when WebGL fails, sets the automation hook and disposes the
+  view. It returns `{ graphics, chooseGraphics, view, want3d }`. Any screen keeps its own input
+  and orders. Each frame it calls `view.current.render(frame, tick, events, overlay, camera)` when
+  a view exists, or `paint(...)` when `!want3d.current`.
+* **Online battle.** OnlineBattle.tsx uses the same hook. Server frames, events and overlays
+  (queued paths, destination slots, charge targets) go to `render` unchanged. Picking is done with
+  the 3D ground raycast and screen-space box selection, and orders still go through
+  `prepareCommand`/`send`. Landed in 190601a. Viewing
+  online recordings (`field-v5-online-v1`, commands + digest) needs the recording re-simulated in
+  the browser first; that is a follow-up with the multiplayer workstream.
+
+### Presentation polish (M-A2)
+
+* **Lighting** (`terrain/sky.ts`). There are two lighting moods. *Golden* (default) has a low
+  sun, about 22°, from the south-west, giving long raking shadows. *Day* is the M-A1 light. Each
+  palette sets its own sun and ambient intensity.
+* **Grade** (`view3d.ts`). It runs inside three's tone mapping (ACES), so there is no extra pass.
+  It warms the highlights, cools the shadows slightly, adds 3% saturation and applies a mild
+  contrast curve that pivots on *linear* mid-grey (0.18). The first version applied
+  `(c−0.5)·k+0.5` to linear values. That crushed everything below linear 0.024 to black, which is
+  why shadows were pure black and grass had no blue channel. A CSS vignette darkens the edges
+  only.
+* **Contact shadows** (`soldiers/contact.ts`). One instanced draw puts a soft blob under every
+  standing figure, horse and gun. It also works on Low, which has no shadow map.
+* **LOD and colours.** The hi-detail LOD distances are now 18/30/44, so close views read as full
+  regiments. Standards are larger: infantry 1.25×0.95 on a 3.7 pole, cavalry 0.95×0.72 on 3.3.
+* **Overlays.** The deployment zone is a feathered wash with a thin dashed edge on the exact legal
+  boundary, instead of a hard pale rectangle. Regiment side tints are lighter (.28) and fade out at
+  close range.
+* **Terrain.**
+  * The ground material (`terrain/groundMaterial.ts`) is seamless, with higher-frequency grass
+    variation.
+  * A pasture margin and a weathered post-and-rail fence (`terrain/meadow.ts`) blend the playable
+    field into the surrounding country. They lie outside the authoritative boundary and are drawn
+    only when the preset has the surround.
+  * There is also a rutted cart track, a loam floor under woods, and lighter hedges.
+  * All of this is visual only: boundaries and movement are unchanged.
+* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead, Fit
+  and Reset stay centred on the field.
+
+### Field, formations and smoke (M-A2 part 1)
+
+* **Field variation** (`terrain/ground.ts`, `groundMaterial.ts`, 76c9da9). Field interiors get
+  low-frequency meadow/grazed/trodden variation, so the open centre no longer reads as one flat
+  colour.
+* **Ground scatter** (`terrain/scatter.ts`, `clutter.ts`, tested). Grass tussocks, wildflower
+  clusters and field stones are instanced and gather in noise-driven patches. They are
+  deterministic per setup and scaled by the preset's foliage factor. The tested rules:
+  * Scatter only sits on open ground inside the boundary and stays clear of the drawn cart track.
+  * It is never taller than about a third of a figure (≤ .14), so it never hides a soldier.
+* **Denser woods with undergrowth** (`terrain/placement.ts`, `scatter.ts`). Shrubs and brambles
+  grow under the canopy, with their whole footprint inside the woods ellipse, so a wood never
+  looks bigger than the area that gives cover. Woods covered by marsh (earlier patches win in
+  `groundAt`) correctly get none.
+* **Wide-zoom readability** (`overlays.ts`, `soldiers/presentation.ts`, c395a49).
+  * Real formations stay visible at fit/overview zoom. Beyond 50 units, figures, contact shadows
+    and corpses scale smoothly up to 1.6× (`farFigureBoost`).
+  * Side tints strengthen with distance (`tintFar`).
+  * In battles of up to 30 regiments, a staff-and-plate marker (side colour, type glyph, ↯ when
+    routing) stands above each block when it is too small on screen. Close views show the
+    regiment itself without the plate.
+  * All of this is presentation only: picking and orders use the same authoritative positions.
+* **Wispy, sun-lit smoke** (`effects/textures.ts`, `effects/index.ts`, c12c735).
+  * Smoke puffs sample one of four procedural wisp variants from a 2×2 atlas: blob lobes plus
+    fbm erosion, with transparent cell borders so mipmaps don't bleed. The variant is stable for
+    each puff.
+  * The scene sun lights the puffs: a faint warm cast, plus forward-scattered glow on thin edges
+    when looking towards the sun.
+  * Flashes, budgets, the opacity cap (.3) and the event → effect mapping are unchanged.
+* **Firing-line life** (`soldiers/presentation.ts` `figureFlags`, `materials.ts`, e7d677b).
+  * Pike blocks level their pikes in the front two ranks only. The ranks behind hold theirs
+    raised at the port during melee and charge.
+  * About 60% of routing foot rankers (stable per man) are drawn without their weapon. They
+    re-arm when the regiment rallies.
+  * Per-figure volley stagger and musket recoil already existed and were kept.
+
+### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
+
+The trailer engine (`trailers/engine/*`, `films/*`) is original project code. We copied ideas
+and code into the live renderer and credited them in each commit message. We did **not** merge
+the branch.
+
+| Trailer source | Taken into the live renderer | Status |
+|---|---|---|
+| `engine/fx.js` `smokeAtlas` L8-46 | Wispy 4-variant smoke atlas. Re-done without a 2D canvas, so it is testable | c12c735 |
+| `engine/fx.js` smoke lighting L216-220 | Sun-tinted, forward-scattered smoke | c12c735 |
+| `engine/army.js` L336-358 | Pike rank levelling; weapons thrown away on rout | e7d677b |
+| `engine/army.js` volley stagger and recoil | Already present (`fig.seed*.22 + rank*.12`; `exp(-t*9)` kick) | kept |
+| `engine/army.js` L40-90 two-segment knees | Planned for M-A3 (hi-LOD only) | not yet |
+| `scenes.js` L305-321 spoked rolling wheels; `films/two.js` L161-177 double flash, smoke jet, ground blast | Planned for M-A3 | not yet |
+| Sky palettes (overcast/dusk), fbm clouds, grass sway, handheld shake | Candidates; camera shake is not suitable for a playable RTS | not taken |
+| Trailer audio | Not used. Three files are CC BY-SA, and the CC BY files would need credits | not taken |
 
 ## 4. Quality presets and budgets
 
@@ -218,12 +329,56 @@ other jobs, so treat CPU percentages as upper bounds.
   includes waiting for the next animation frame.
 * **Bundle (production build):** three.js and the 3D layers live in a lazy chunk
   `battlefield3d-*.js` of 619 kB (169 kB gzip), downloaded only when a 3D preset is chosen.
+  After M-A2 part 1 the chunk is 643 kB (178 kB gzip).
   `fieldCommand` 85 kB, `index` 126 kB, `module` 364 kB are unchanged in size from before.
 * **Headless:** in headless Chromium WebGL is software-rendered (SwiftShader) and runs at a few
   FPS; those numbers say nothing about real hardware and were not used.
 * **Use the dev server for size runs.** `quick=1&size=N` is honoured only when `localPreview()`
   is true (dev mode, or `VITE_LOCAL_EXPERIMENTAL=1` on localhost). A `vite preview` build silently
   falls back to 4v4, so size-labelled numbers from a preview build are invalid.
+
+### M-A2 part 1 (field, formations, smoke) — honest cost
+
+Run on 2026-12-10, same machine and method as above. It was not quiet: another game was running and
+using the same integrated GPU (about 3.6 GB), and other agents were busy. So the absolute FPS are
+much lower than the M-A1 table and are **not comparable to it**. Raw data:
+[a-3d-benchmark-ws-a-3d-ma2-headed.json](a-3d-benchmark-ws-a-3d-ma2-headed.json). This run came
+before the scatter trim described below.
+
+| Preset | 4v4 FPS | 8v8 FPS | 15v15 FPS | 25v25 FPS |
+|---|---|---|---|---|
+| Low | 51 | 46 | 52 | 34 |
+| Medium | 48 | 41 | 26 | 24 |
+| High | 42 | 35 | 35 | 27 |
+
+* Draw calls are 34–46. Load times are 2.5–5 s. Input latency p50 is 32–100 ms, which rises with
+  main-thread contention.
+* The only valid comparison is an **interleaved A/B on the same machine**. It runs M-A1
+  (`e9f7988`, a detached worktree on port 5199) and this branch (port 5182) one after the other,
+  on the high preset. Raw data: `a-3d-benchmark-ab2-*.json`.
+
+  | Run | 8v8 FPS | 8v8 render CPU p50 | 25v25 FPS | 25v25 render CPU p50 |
+  |---|---|---|---|---|
+  | M-A1, runs 1 and 2 | 42.3 / 41.6 | 5.4 / 5.7 ms | 31.4 / 33.9 | 8.1 / 7.3 ms |
+  | M-A2 part 1, runs 1 and 2 (after the trim) | 38.2 / 48.4 | 6.5 / 5.7 ms | 22.8 / 30.4 | 8.7 / 8.0 ms |
+
+  * At 8v8 the two branches are level within the noise.
+  * At 25v25 this branch costs about 10–25% FPS under contention. At that size the main thread was
+    90% busy in both branches.
+* **Where the cost comes from.** A CPU profile shows more idle time on this branch than on M-A1, so
+  the extra cost is on the GPU. At 8v8 high there are 729k triangles, against 511k for M-A1.
+  * The additions are the ground scatter (shrubs, which also cast shadows, plus tussocks, flowers
+    and stones) and the fuller tree crowns.
+  * An in-page toggle test found no single culprit. Hiding the scatter, the trees, the shadows, the
+    smoke or the ground textures each won back only a few FPS.
+* **Scatter trim (this commit), visual only:**
+  * Tussock blades and flower stems are now open-ended, because their caps are never visible.
+  * Each flower clump has five heads instead of six.
+  * The result is 28 instead of 56 triangles per tussock, and 75 instead of 130 per flower
+    clump.
+  * `scatter.test.ts` now enforces a triangle budget for each clump.
+* On a quiet machine we expect M-A1's 60 FPS vsync cap. Re-run `benchmark-3d.mjs` on one before
+  release.
 
 ### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
 
@@ -235,6 +390,15 @@ Battle.tsx calls it exactly as before.
 | Headed, dev server | 1.4 | 1.7 | 2.0 | **2.7** | 2.8 | 60 |
 | Headless, dev server, run 1 | 1.8 | 2.6 | 3.1 | 4.6 | 4.5 | 37–42 |
 | Headless, dev server, run 2 | 1.5 | 2.5 | 3.5 | 4.5 | 4.4 | 34–45 |
+| M-A2 part 1, headed, run 1 (2026-12-10, contended) | 3.8 | 3.1 | 4.2 | 6.6 | 7.1 | 1–60 |
+| **M-A1 `e9f7988`**, headed, interleaved, same session | 3.2 | 4.5 | 4.7 | 8.4 | 6.3 | 38–59 |
+| M-A2 part 1, headed, run 2, interleaved | 2.2 | 2.9 | 5.2 | 8.4 | 6.9 | 49–60 |
+
+**M-A2 part 1 runs (2026-12-10).** The 2D paint code is still byte-identical to `eb2b527`. Yet on
+the busy machine the accepted M-A1 build gave the same 25v25 p95, 8.4 ms, in the same session. So
+the gate miss comes from contention (another game was using the GPU and CPU), not from this
+branch. In run 1, the 4v4 pass dropped to 1 FPS for a moment, which shows how loaded the machine
+was. Files: `docs/phase40b/graphics/benchmark-ws-a-3d-ma2-headed*.json`.
 
 The headed run passes the gate (baseline 2.5 ms). The headless runs exceed it, but they ran
 while other agents loaded the machine: even 4v4 dropped to ~40 FPS with a 50 ms frame p95,
@@ -248,6 +412,18 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   reversed yaw over flat and hilly ground; first-hill hits; above-horizon fallback; regiment
   picking at any angle (and never behind the camera); rotated box select; camera fit tightness,
   blue-left default orientation, pan directions, drag-pan, zoom-to-cursor anchor, zoom clamps,
-  terrain collision, presets and follow.
+  terrain collision, landscape reach (wide/low/edge poses never put the eye beyond the modelled
+  ground), presets and follow.
 * `battlefield3d/graphics.test.ts`: setting parsing, URL override, WebGL fallback, preset budgets.
-* Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`).
+* `battlefield3d/useBattlefield3D.test.tsx`: 2D never loads the 3D module; a 3D choice persists,
+  builds one view at that quality and disposes it on switching back; a failed start falls back to
+  2D with a message; without WebGL the choice is remembered but 2D is kept.
+* Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`). M-A2 part 1 added:
+  * `terrain/scatter.test.ts`: scatter is deterministic, stays on open ground inside the boundary
+    and off the cart track, never exceeds .14 in height, and scales with the foliage factor.
+    Undergrowth stays wholly inside its woods ellipse, and marsh-covered woods get none.
+  * `effects/textures.test.ts`: the smoke atlas is deterministic, has 4 distinct cells with
+    transparent borders, and gives each puff a stable variant (all 4 are used).
+  * `soldiers/presentation.test.ts` (`figureFlags`): about 60% of routing foot rankers drop their
+    weapons (stable per man) and re-arm on rally, cavalry are never disarmed, and only pike
+    ranks ≥ 2 hold at the port in melee and charge.

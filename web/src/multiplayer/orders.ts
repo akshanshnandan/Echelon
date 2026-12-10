@@ -10,9 +10,21 @@ import { inspectUnit } from "../gameplay/rules-v3";
 import { infantryFormation, type UnitV4 } from "../gameplay/rules-v4";
 import { rulesV2 } from "../gameplay/rules-v2";
 import { version5, type UnitV5 } from "../gameplay/rules-v5";
+import { version6 } from "../gameplay/rules-v6";
+import type { FieldVersion } from "../gameplay/rules-v3";
 import { groundAt, patches, type MapId } from "../gameplay/terrain";
 import { describeFeedback, destinationSlots, orderFeedback, type BattleCommand } from "../gameplay/order-feedback";
-import type { Command } from "./protocol";
+import type { Command, OnlineRuleset } from "./protocol";
+
+/** The field rules a room's battles use, for inspection and labels; rooms without a `ruleset` run v5. */
+export function fieldVersionFor(ruleset?: OnlineRuleset): FieldVersion {
+  return ruleset === "v6" ? version6 : version5;
+}
+
+/** A short player-facing label for non-default rules ("" for the default v5). */
+export function rulesetLabel(ruleset?: OnlineRuleset) {
+  return ruleset === "v6" ? "Experimental rules v6" : "";
+}
 
 export type OrderMode = "move" | "attack" | "charge" | "bayonet" | "withdraw" | "advance" | "defend";
 /** Modes whose order is a point on the ground rather than an enemy. */

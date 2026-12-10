@@ -61,6 +61,8 @@ describe("50-turn AI-vs-AI soak", () => {
     expect(count("battle")).toBeGreaterThan(0);
     expect(count("recruited")).toBeGreaterThan(0);
     expect(count("captured") + count("siege")).toBeGreaterThan(0);
+    // The scripted AI budgets upkeep, so nobody's regiments desert for want of pay.
+    expect(count("unpaid")).toBe(0);
 
     if (process.env.CAMPAIGN_LOG) {
       const lines = session.history.slice(0, 10).flatMap(record =>
@@ -85,6 +87,10 @@ describe("50-turn AI-vs-AI soak", () => {
   }, 120_000);
 
   it("stays legal across several seeds", () => {
-    for (const seed of [1, 2, 3]) expect(soak(seed, 30).rejected).toBe(0);
+    for (const seed of [1, 2, 3]) {
+      const { session, rejected } = soak(seed, 30);
+      expect(rejected).toBe(0);
+      expect(session.history.flatMap(r => r.events).filter(e => e.type === "unpaid")).toEqual([]);
+    }
   }, 120_000);
 });

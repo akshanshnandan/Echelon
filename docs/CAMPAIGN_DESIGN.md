@@ -1,8 +1,9 @@
 # Grand Campaign design (Workstream D)
 
-Status: **M-D1 complete: a headless, deterministic campaign core.** It has no UI, no server and no
-persistence service yet. The code is in `web/src/campaign/` and is separate from the battle engine
-(`web/src/gameplay/`), the viewer, training and recording.
+Status: **M-D1 complete: a headless, deterministic campaign core. M-D2 adds a hidden, dev-only parchment
+map (section 7) and upkeep budgeting in the scripted AI.** There is no server and no persistence service
+yet. The core is in `web/src/campaign/` and is separate from the battle engine (`web/src/gameplay/`), the
+viewer, training and recording. The map UI is in `web/src/campaign-ui/` and holds no rules.
 
 Everything named in the campaign (nations, provinces, cities) is fictional. The map makes no historical
 claim.
@@ -20,7 +21,7 @@ claim.
 | `bridge.ts` | The `TacticalBridge` contract, the outcome checker and the fast `analyticBridge`. |
 | `bridge-sim.ts` | `simBridge`, which fights the battle in the real battle engine. Node/server only. |
 | `save.ts` | Versioned saves, sessions and full replay verification. |
-| `ai.ts` | A trivial scripted AI used by soak tests. It is not the strategic AI. |
+| `ai.ts` | A trivial scripted AI used by soak tests. It is not the strategic AI. It budgets upkeep (see below). |
 | `rng.ts`, `digest.ts` | Seeded streams, canonical JSON and a dependency-free SHA-256 (same result in the browser and Node). |
 
 `index.ts` exports everything except `bridge-sim.ts`. That adapter pulls in the arena runner and
@@ -163,10 +164,22 @@ it runs itself; it never takes a client-reported result.
   side fields, in stack order, the regiments that make a legal size-15 army (`legalArmyV3`). The rest
   wait in reserve and take no losses.
 - **Strength.** Under-strength regiments fight at full engine strength. Their losses are scaled back
-  in proportion: `remaining = floor(strength × alive / initial)`.
-- **Terrain and generals.** Terrain picks the map only (plains → crossroads, otherwise orchard).
-  Fortress and terrain bonuses apply only in the analytic resolver and in sieges. Generals are fixed:
-  the attacker is aggressive and the defender defensive.
+  in proportion: `remaining = floor(strength × alive / initial)`. This is the most important limit:
+  - A regiment at 30% strength fights exactly as hard as a fresh one, so a worn-down stack wins
+    battles in `simBridge` that it would lose in `analyticBridge`. The two bridges can therefore give
+    different winners for the same encounter, which is why the bridge id is part of every save.
+  - Scaling losses back keeps the campaign's invariant (strength never grows) but is not a simulation
+    of a weak regiment: an engine regiment that lost half its men costs the campaign regiment half of
+    what it had left.
+  - The Arena V2 runner takes rosters by regiment kind only, with no per-regiment starting strength, and the battle engine is frozen
+    (AGENTS.md), so this is not patched here. The fix belongs in Workstream B's `resolveBattle`, which
+    should accept per-regiment strength; until then campaign balance is tuned on `analyticBridge`.
+- **Terrain and generals.** Terrain picks the map only (plains → crossroads, otherwise orchard). That
+  is the one clean pre-battle deployment choice the Arena runner offers; it has no map for hills,
+  forest, marsh or mountains, and no input for a fortification, so fortress and terrain bonuses apply
+  only in the analytic resolver and in sieges. Generals are fixed: the attacker is aggressive and the
+  defender defensive. A defensive general for the fort holder would be a policy choice, but the
+  defender already gets it, so nothing more is wired in M-D2.
 - **Speed.** Battles take real CPU time, so soaks and most tests use `analyticBridge`.
 
 **Swapping in B's resolver later.** Once `resolveBattle` lands, a new adapter with a new id replaces
@@ -249,14 +262,66 @@ A player can hand their nation to an AI general while offline.
 - **Deterministic.** The commander's choices are a pure function of the public state, the mandate and a
   seeded stream, so replays reproduce them exactly.
 
-## 7. Visual direction for M-D2 (parchment map)
+## 7. Parchment campaign map (M-D2, dev-only prototype)
 
-The owner's campaign-map reference image is not in the repository. M-D2 will follow `DESIGN.md` and
-the design-system strip of the 01b composite sheet in `docs/design-references`:
+The owner's campaign-map reference image is not in the repository. The map follows `DESIGN.md`, the
+palette in `docs/design-references/README.md` and, for tokens only, the 08 design-system strip:
 
-- **Look:** a parchment map surface, brass frames and controls, crimson for war and selection, and dark
-  wood panels.
-- **Provinces:** drawn from the scenario's `x`/`y` lattice coordinates. Ownership is shown by heraldic
-  colour, fortresses and cities by icons.
-- **Read-only renderer.** The UI reads campaign state and recordings; it never resolves turns or
-  battles itself.
+- **Look:** a parchment map surface with a fibre filter and vignette, hand-inked province borders,
+  brass frames, crimson for war, routes and selection, and dark wood plates.
+- **Provinces:** drawn from the scenario's `x`/`y` lattice coordinates (`geometry.ts`). Interior
+  lattice corners and edge midpoints get a deterministic wobble, so shared borders are identical for
+  both neighbours. Impassable borders are drawn as heavy dotted ridges.
+- **Symbols:** heraldic colour wash per owner, terrain marks, city houses (one per size step), a tower
+  for a fort, a star fort for a fortress, a gold crown on capitals, a crimson dashed ring for a siege
+  and shield-shaped army banners showing the regiment count.
+
+**Access.** The page renders only on a Vite dev server (`import.meta.env.DEV`) and only with
+`?campaign-dev=1` in the address, for example `http://127.0.0.1:5186/?campaign-dev=1`. It is off by
+default, has no navigation link and is not mentioned in public copy. A production build drops the
+branch in `main.tsx`.
+
+**No rules in the UI.** `web/src/campaign-ui/` only keeps UI state (selection, route being plotted,
+draft orders) and calls the core:
+
+| UI piece | Core calls |
+| --- | --- |
+| Map and tokens | `world.ownerOf`, `world.armiesAt`, `world.besieged` |
+| Route plotting | adjacency from the scenario; legality from `pathProblem` |
+| Orders sheet | `recruitProblem`, and `validateOrders` for the verdict on every draft order |
+| Ledger | `world.nationIncome`, `world.nationUpkeep`, `world.recruitCost`, the last turn's ledger |
+| Diplomacy dialog | `world.relation`, `diplomacyProblem`, and the acceptance functions as a forecast |
+| End turn | `scriptedOrderSet` for the other nations, then `playTurn` with `analyticBridge` |
+| Save / Load | `saveCampaign` / `loadCampaign` |
+
+The player's nation can be switched in the turn bar; the other nations are played by the scripted AI.
+The page never imports `bridge-sim.ts`.
+
+**Input and small screens.** Only the player's own army banners take clicks. Foreign banners let
+clicks through to the province beneath, so an occupied enemy province can still be chosen as a march
+target. A province holding one of your own banners is chosen by clicking off the banner, or by
+focusing the province and pressing Enter. Below 640px the map keeps a fixed 720px scale and pans
+sideways inside its frame, with a one-line hint. Shrinking it to the viewport would make the province
+labels about 5px tall.
+
+**Imperial kit swap.** The imperial HUD kit is not on `integration/next` yet, so the map uses only the
+shared `--command-*` tokens under a `cmp-` prefix. Once the kit lands, the panels map one for one:
+`HistoricalPanel` (panels), `ParchmentLedger` (treasury table), `MilitaryDispatch` (orders sheet),
+`ImperialDialog`, `WaxSeal` and `FactionStandard` (diplomacy), `ImperialButton` and `ParchmentButton`
+(buttons), and `CommandBar`/`HudTimeControls`/`MinimapFrame` (turn bar and map frame).
+
+### Scripted AI upkeep budgeting (M-D2)
+
+Unpaid upkeep makes regiments desert, and in M-D1 the soak logged 39 such events in 50 turns. The
+scripted AI now budgets:
+
+- **Income at risk:** the income of unbesieged provinces holding, or next to, an enemy army. A siege or
+  capture there would stop that income before upkeep is paid.
+- **Disbanding:** before anything else, the AI disbands its weakest armies, never the last one, until
+  `treasury + income − income at risk − upkeep ≥ 0`. Disbanded armies get no move order.
+- **Recruiting from surplus only:** a regiment is raised only if, after its upkeep, income minus income
+  at risk still exceeds upkeep by `max(2, ceil(income / 8))`, and at least `max(20, 2 × upkeep)` gold
+  stays in the treasury.
+
+This changes only the scripted AI's choices. The rules and the core are unchanged, so M-D1 digests for
+any given order history are unchanged; soak digests differ because the AI now issues different orders.

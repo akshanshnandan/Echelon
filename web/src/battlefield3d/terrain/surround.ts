@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { Relief } from "./heightfield";
 import { mergeParts, transform, type Part } from "./geometry";
 import { mulberry } from "./noise";
+import type { FenceRun } from "./meadow";
 import type { Building, Hedge } from "./placement";
 
 /** Gable roof prism along local x: `length` long, `width` across, `rise` high, base at y. */
@@ -81,10 +82,12 @@ export function hedgeGeometry() {
 }
 
 export function hedgeMesh(hedges: readonly Hedge[], relief: Relief, shadows: boolean) {
-  const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true });
+  // A little emissive fill stands in for light scattering through leaves, so a hedge seen
+  // against the low sun reads as dark green foliage rather than a black slab.
+  const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, flatShading: true, emissive: "#18210f" });
   const mesh = new THREE.InstancedMesh(hedgeGeometry(), material, hedges.length);
   const random = mulberry(3301), matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
-  const base = new THREE.Color("#3e5530");
+  const base = new THREE.Color("#47613a");
   hedges.forEach((h, i) => {
     matrix.compose(new THREE.Vector3(h.x, relief.ground(h.x, h.y) - .1, h.y), q.setFromAxisAngle(up, h.vertical ? Math.PI / 2 : 0),
       new THREE.Vector3(h.length, h.height + .1, .75));
@@ -98,6 +101,56 @@ export function hedgeMesh(hedges: readonly Hedge[], relief: Relief, shadows: boo
   mesh.receiveShadow = shadows;
   mesh.computeBoundingSphere();
   mesh.name = "hedges";
+  return mesh;
+}
+
+/** Nominal length of one post-and-rail bay; runs are split into whole bays. */
+const bayLength = 2;
+
+/** One bay of low post-and-rail fence along local x, from -1 to 1 (posts at both ends). */
+export function fenceBayGeometry() {
+  const wood = "#ffffff";
+  return mergeParts([
+    { geometry: new THREE.BoxGeometry(.06, .34, .06), color: wood, matrix: transform(-1, .12, 0) },
+    { geometry: new THREE.BoxGeometry(.06, .34, .06), color: wood, matrix: transform(1, .12, 0) },
+    { geometry: new THREE.BoxGeometry(2, .035, .03), color: wood, matrix: transform(0, .13, 0, 0, 0, .02) },
+    { geometry: new THREE.BoxGeometry(2, .035, .03), color: wood, matrix: transform(0, .24, 0, 0, 0, -.015) },
+  ]);
+}
+
+/**
+ * Broken boundary fence (scenery just outside the field, see meadow.ts boundaryFence): one
+ * instanced mesh of weathered bays. It suggests the edge; the rules, not the fence, stop units.
+ */
+export function fenceMesh(runs: readonly FenceRun[], relief: Relief, shadows: boolean) {
+  const bays: { x: number; y: number; length: number; vertical: boolean }[] = [];
+  for (const run of runs) {
+    const n = Math.max(1, Math.round(run.length / bayLength)), length = run.length / n;
+    for (let k = 0; k < n; k++) {
+      const offset = -run.length / 2 + length * (k + .5);
+      bays.push({ x: run.vertical ? run.x : run.x + offset, y: run.vertical ? run.y + offset : run.y, length, vertical: run.vertical });
+    }
+  }
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+  const mesh = new THREE.InstancedMesh(fenceBayGeometry(), material, Math.max(1, bays.length));
+  mesh.count = bays.length;
+  const random = mulberry(4409), matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
+  const weathered = [new THREE.Color("#7d6c58"), new THREE.Color("#8b8070"), new THREE.Color("#6c5d4b")];
+  bays.forEach((bay, i) => {
+    const half = bay.length / 2;
+    const ends = bay.vertical ? [[bay.x, bay.y - half], [bay.x, bay.y + half]] : [[bay.x - half, bay.y], [bay.x + half, bay.y]];
+    const base = Math.min(...ends.map(([x, y]) => relief.ground(x, y)), relief.ground(bay.x, bay.y)) - .04;
+    matrix.compose(new THREE.Vector3(bay.x, base, bay.y), q.setFromAxisAngle(up, (bay.vertical ? Math.PI / 2 : 0) + (random() - .5) * .04),
+      new THREE.Vector3(half, .9 + random() * .2, 1));
+    mesh.setMatrixAt(i, matrix);
+    mesh.setColorAt(i, color.copy(weathered[Math.floor(random() * weathered.length)]).multiplyScalar(.9 + random() * .2));
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.castShadow = shadows;
+  mesh.receiveShadow = shadows;
+  mesh.computeBoundingSphere();
+  mesh.name = "boundary-fence";
   return mesh;
 }
 

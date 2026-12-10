@@ -11,6 +11,7 @@ import { completeArmy, recruitBlock, regimentGuide, terrainFeatures, unitClass, 
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import type { RoomView } from "./protocol";
+import { rulesetLabel } from "./orders";
 
 const small = "parchment-button parchment-button-small";
 const descriptions: Record<MapId, string> = {
@@ -77,7 +78,7 @@ export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave }: 
     </nav>
     <header className="muster-header online-lobby-header">
       <div>
-        <p className="command-eyebrow">Private multiplayer · Room {room.code}</p>
+        <p className="command-eyebrow">Private multiplayer · Room {room.code}{rulesetLabel(room.ruleset) ? ` · ${rulesetLabel(room.ruleset)}` : ""}</p>
         <h1>Battle room</h1>
       </div>
       <div className="muster-header-actions online-invite">

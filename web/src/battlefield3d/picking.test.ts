@@ -183,6 +183,29 @@ describe("3D RTS camera", () => {
     expect(r.goal.distance).toBeCloseTo(r.maxDistance);
   });
 
+  it("keeps the eye inside the modelled landscape at wide, low and edge poses", () => {
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.3, 4000);
+    const reach = 60;
+    const r = new RtsCamera(camera, bounds, flat, reach);
+    let pulledIn = 0;
+    for (let yaw = 0; yaw < Math.PI * 2; yaw += 0.3) for (const pitch of [0.07, 0.3, 0.78]) for (const tx of [-12, 95, 202]) {
+      r.setPose({ yaw, pitch, distance: r.maxDistance, target: { x: tx, y: 65 } }, true);
+      r.update(0.016);
+      const eye = r.camera.position;
+      expect(eye.x).toBeGreaterThanOrEqual(-reach - 1e-6);
+      expect(eye.x).toBeLessThanOrEqual(bounds.width + reach + 1e-6);
+      expect(eye.z).toBeGreaterThanOrEqual(-reach - 1e-6);
+      expect(eye.z).toBeLessThanOrEqual(bounds.height + reach + 1e-6);
+      if (r.pose.distance < r.maxDistance - 1) pulledIn++;
+    }
+    expect(pulledIn).toBeGreaterThan(0);
+    // An unconstrained view (centre, steep, inside reach) keeps its distance and its goal.
+    r.setPose({ yaw: defaultYaw, pitch: 1.4, distance: 80, target: { x: 95, y: 65 } }, true);
+    r.update(0.016);
+    expect(r.pose.distance).toBeCloseTo(80);
+    expect(r.goal.distance).toBeCloseTo(80);
+  });
+
   it("never puts the eye under the terrain, even at ground level over hills", () => {
     const steep: HeightSampler = (x, y) => 6 * Math.sin(x * 0.2) * Math.sin(y * 0.2) + 6;
     const r = rig(steep);
@@ -213,6 +236,21 @@ describe("3D RTS camera", () => {
     expect(Math.hypot(r.pose.target.x - 50, r.pose.target.y - 30)).toBeLessThan(0.1);
     r.panView(1, 0);
     expect(r.follow).toBeUndefined();
+  });
+
+  it("angled and ground presets centre on a focus point (the selected regiment); overhead and fit stay centred", () => {
+    const r = rig();
+    const before = { ...r.goal.target };
+    r.preset("ground");
+    expect(r.goal.target).toEqual(before);
+    r.preset("ground", { x: 12, y: 70 });
+    expect(r.goal.target).toEqual({ x: 12, y: 70 });
+    r.preset("angled", { x: 80, y: 20 });
+    expect(r.goal.target).toEqual({ x: 80, y: 20 });
+    r.preset("ground", { x: -500, y: 40 });
+    expect(r.goal.target.x).toBeGreaterThan(-20);
+    r.preset("overhead", { x: 12, y: 70 });
+    expect(r.goal.target).toEqual({ x: r.bounds.width / 2, y: r.bounds.height / 2 });
   });
 
   it("pose position is the orbit around the target", () => {
