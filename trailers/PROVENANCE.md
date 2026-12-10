@@ -31,6 +31,7 @@ Source: branch `recovery/phase38c-interrupted`, commit `c62e1b8`, at `docs/phase
 
 - **"0 WINS / 64 MATCHES"**: the Phase 38B pilot's held-out result (`docs/phase38c/README.md`: "lost all 64 held-out games").
 - **"70 WINS / 72 HELD-OUT MATCHES"**: the 100k candidate checkpoint against the four handcrafted generals on held-out seeds 81001–81003 (`docs/phase38c/README.md`). The qualifier gets its own beat right after the number (0:21.5–0:23.9): "VS. FOUR HANDCRAFTED AI GENERALS" and "The action setup and evaluation also changed." The provenance footer also says "vs HANDCRAFTED AI" throughout the improved section.
+- **Distinct-game audit** (`docs/workstreams/c-ai-claims.md` D1/D2, commit `0f6c544` on `feat/ws-c-live-ai`). On the fixed Crossroads map, seeds 81001 and 81003 produce byte-identical games, so the /72 total counts some games twice. Counted once each, 70/72 is **62/64 distinct games**, and the pilot's 0/64 is **0/56**. The owner approved v3 with the published figures on screen, and the distinct-game numbers go in the post copy (`Echelon-media\marketing\t1\POSTS.md`, Reply 1).
 - **Not used:** the 500k continuation (61/72). The trailer makes **no claim that longer training caused the gain**: the action representation and the evaluation grid both changed between the pilot and the candidate policy.
 - Every Trailer One battle frame carries a provenance tag (REAL REPLAY · policy · seed · outcome) and a "BLUE = THE LEARNED AI GENERAL" key. The 2.5 s end card carries neither.
 

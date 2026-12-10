@@ -7,7 +7,7 @@ This directory holds the source for the two promotional trailers. Rendered frame
 | One: "The Battle of Intelligence" (26.6 s) | `films/one.js` | Genuine replays, re-rendered with cinematic cameras | [one/SHOTLIST.md](one/SHOTLIST.md) |
 | Two: "The War Never Sleeps" (53 s) | `films/two.js` | Concept / future vision, labelled on every frame | [two/SHOTLIST.md](two/SHOTLIST.md) |
 
-Provenance, licences and honesty rules: [PROVENANCE.md](PROVENANCE.md). Audio assets: [audio/ASSETS.md](audio/ASSETS.md), [audio/SFX_SOURCES.md](audio/SFX_SOURCES.md). Captions and follow-up ideas: [SOCIAL.md](SOCIAL.md).
+Provenance, licences and honesty rules: [PROVENANCE.md](PROVENANCE.md). Audio assets: [audio/ASSETS.md](audio/ASSETS.md), [audio/SFX_SOURCES.md](audio/SFX_SOURCES.md). Captions and follow-up ideas: [SOCIAL.md](SOCIAL.md). Credits to publish with the trailers: [CREDITS.md](CREDITS.md).
 
 ## Layout
 

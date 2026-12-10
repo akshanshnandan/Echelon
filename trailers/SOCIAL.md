@@ -2,6 +2,8 @@
 
 Nothing here has been posted. The owner decides what goes out, and when.
 
+The ready-to-post X launch package lives outside git, at `C:\Users\aksha\Desktop\Echelon-media\marketing\`. It contains captions, replies, ALT texts, attribution and a 14-day calendar. The permanent credits page is [CREDITS.md](CREDITS.md). Audit nuance for Trailer One: 70/72 is 62/64 distinct games, and the pilot's 0/64 is 0/56 (see PROVENANCE.md). Put this in the reply copy.
+
 ## Trailer One: "The Battle of Intelligence"
 
 **Video:** `Echelon-media\trailers\echelon-t1-battle-of-intelligence-v3.mp4`
