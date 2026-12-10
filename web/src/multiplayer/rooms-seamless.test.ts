@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Rooms, type RoomOptions } from "./rooms";
 import type { RoomView } from "./protocol";
 
@@ -72,12 +72,24 @@ describe("spectator seat", () => {
     }
     const final = rooms.view(red.code, red.token).match!.frame;
     expect(final.result).toBeTruthy();
-    expect(rooms.watch(blue.code, watcher.token).match!.frame.result).toBeFalsy();
+    const before = rooms.watch(blue.code, watcher.token);
+    expect(before.match!.frame.result).toBeFalsy();
+    // No spoiler: the votes and the live tick stay hidden until the delayed feed shows the result.
+    expect(rooms.view(blue.code, blue.token).room?.rematch).toEqual({ blue: false, red: false });
+    expect(before.room?.rematch).toBeUndefined();
+    expect(before.spectator.behindTicks).toBe(10);
     expect(() => rooms.replay(blue.code, watcher.token)).toThrow(/after the battle/);
-    advance(2200);
-    const delayed = rooms.watch(blue.code, watcher.token).match!.frame;
+    advance(1000);
+    expect(rooms.watch(blue.code, watcher.token).spectator.behindTicks).toBe(10);
+    advance(1200);
+    const after = rooms.watch(blue.code, watcher.token);
+    const delayed = after.match!.frame;
     expect(delayed).toEqual(final);
-    expect(rooms.replay(blue.code, watcher.token).digest).toBe(rooms.replay(blue.code, blue.token).digest);
+    expect(after.room?.rematch).toEqual({ blue: false, red: false });
+    expect(after.spectator.behindTicks).toBe(0);
+    const replay = rooms.replay(blue.code, watcher.token);
+    expect(replay.digest).toBe(rooms.replay(blue.code, blue.token).digest);
+    expect(rooms.replay(blue.code, watcher.token)).toBe(replay);
   });
 
   it("catches up when joining mid-battle, and caps the number of spectators", () => {
@@ -93,6 +105,44 @@ describe("spectator seat", () => {
     expect(view.match!.frame.tick).toBe(live + 5 - 5);
     rooms.spectate(blue.code);
     expect(() => rooms.spectate(blue.code)).toThrow(/no spectator places/);
+  });
+
+  it("drops only the spectator copy if it ever diverges, and keeps the live battle running", () => {
+    const { rooms, blue, start, advance } = room();
+    const watcher = rooms.spectate(blue.code);
+    start();
+    advance(4000);
+    const live = (rooms as never as { rooms: Map<string, { match: { commandLog: unknown[] } }> }).rooms.get(blue.code)!.match;
+    const shadowTick = rooms.watch(blue.code, watcher.token).match!.frame.tick;
+    // Corrupt the log the copy replays: an order the engine refuses, at a tick the copy has not reached.
+    (live.commandLog as unknown[]).push({ tick: shadowTick + 1, side: "blue", action: { type: "order", ids: [999], point: { x: 1, y: 1 } } });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const tick = rooms.view(blue.code, blue.token).match!.frame.tick;
+    advance(1000);
+    expect(errors).toHaveBeenCalledWith(expect.stringMatching(/diverged and was dropped/), expect.any(Error));
+    errors.mockRestore();
+    expect(rooms.stats()).toMatchObject({ shadowFailures: 1, roomFailures: 0, shadows: 0 });
+    expect(rooms.watch(blue.code, watcher.token).match).toBeNull();
+    expect(rooms.view(blue.code, blue.token).match!.frame.tick).toBe(tick + 5);
+  });
+});
+
+describe("server robustness", () => {
+  it("closes only the room that fails, and the other battles keep their pace", () => {
+    const { rooms, blue, red, start, advance } = room();
+    const other = rooms.create(), guest = rooms.join(other.code);
+    for (const seat of [other, guest]) rooms.act(seat.code, seat.token, { type: "ready", ready: true });
+    rooms.act(other.code, other.token, { type: "start" });
+    start();
+    const broken = (rooms as never as { rooms: Map<string, { match: { step(): void } }> }).rooms.get(blue.code)!.match;
+    broken.step = () => { throw Error("boom"); };
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    advance(1000, [blue, red, other, guest].filter(seat => seat.code === other.code));
+    expect(errors).toHaveBeenCalledWith(expect.stringMatching(/failed and was closed/), expect.any(Error));
+    errors.mockRestore();
+    expect(() => rooms.view(blue.code, blue.token)).toThrow(/expired or does not exist/);
+    expect(rooms.view(other.code, other.token).match!.frame.tick).toBe(5);
+    expect(rooms.stats().roomFailures).toBe(1);
   });
 });
 
@@ -111,6 +161,10 @@ describe("disconnect pause", () => {
     expect(later.match!.frame.tick).toBe(tick);
     expect(later.room!.pause!.remainingMs).toBeLessThan(paused.room!.pause!.remainingMs);
     expect(later.room!.pause!.remainingMs).toBeGreaterThan(20_000);
+    // No free planning time for the seat that stayed: its orders wait for the battle too.
+    expect(() => rooms.act(blue.code, blue.token, order(1, [0], 50, 30))).toThrow(/paused while your opponent reconnects/);
+    // The returning seat may order at once; the battle resumes on the next pump.
+    rooms.act(red.code, red.token, order(1, [4], 50, 34));
     advance(1000);
     const back = rooms.view(red.code, red.token);
     expect(back.room?.pause).toBeUndefined();
@@ -136,13 +190,14 @@ describe("disconnect pause", () => {
 describe("rematch", () => {
   it("starts the same armies again once both seats vote after the result", () => {
     const { rooms, blue, red, start, advance } = room();
+    const watcher = rooms.spectate(blue.code);
     rooms.act(red.code, red.token, { type: "ready", ready: false });
     rooms.act(red.code, red.token, { type: "army", army: ["line", "pike", "line", "light"] });
     rooms.act(red.code, red.token, { type: "ready", ready: true });
     start();
     expect(() => rooms.act(blue.code, blue.token, { type: "rematch", want: true })).toThrow(/finish first/);
     rooms.act(blue.code, blue.token, order(1, [0, 1, 2, 3], 54, 32));
-    for (let i = 0; i < 2000 && !rooms.view(blue.code, blue.token).match!.frame.result; i++) advance(200);
+    for (let i = 0; i < 2000 && !rooms.view(blue.code, blue.token).match!.frame.result; i++) { advance(200); rooms.watch(blue.code, watcher.token); }
     expect(rooms.view(blue.code, blue.token).room?.rematch).toEqual({ blue: false, red: false });
     rooms.act(red.code, red.token, { type: "rematch", want: true });
     expect(rooms.view(blue.code, blue.token).room?.rematch).toEqual({ blue: false, red: true });
@@ -154,5 +209,15 @@ describe("rematch", () => {
     expect(next.seats.red?.army).toEqual(["line", "pike", "line", "light"]);
     expect(next.room?.rematch).toBeUndefined();
     expect(rooms.stats().rematches).toBe(1);
+    // The spectator still sees the first battle's end (2 s behind), then its result for 5 s, then the rematch.
+    expect(rooms.watch(blue.code, watcher.token).match!.id).toBe(1);
+    expect(rooms.watch(blue.code, watcher.token).match!.frame.result).toBeFalsy();
+    advance(2200);
+    expect(rooms.watch(blue.code, watcher.token).match!.frame.result).toBeTruthy();
+    expect(rooms.watch(blue.code, watcher.token).match!.id).toBe(1);
+    advance(5200);
+    const rematch = rooms.watch(blue.code, watcher.token);
+    expect(rematch.match!.id).toBe(2);
+    expect(rematch.match!.frame.phase).toBe("battle");
   });
 });

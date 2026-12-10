@@ -51,8 +51,10 @@ real host behind the real proxy**, never on laptop numbers alone.
 
 ## What M-B3 adds to the evidence
 
-- The seamless-room features (spectators, pause, rematch) behave identically on both transports
-  (`rooms-seamless.test.ts`, `socket-client.test.ts`). The flip decision does not interact with them.
+- The seamless-room logic (spectators, pause, rematch) lives in `Rooms`, which both transports share,
+  so neither transport can bypass it (`rooms-seamless.test.ts`). Over WebSocket, only the spectator path
+  has its own test (`socket-client.test.ts`); pause and rematch reach WS clients as ordinary actions and
+  views, but no WS-level test covers them yet. The flip decision does not interact with these features.
 - The connection indicator measures rtt on both transports, so staging can compare them in the field
   (§12.6).
 - The tick-lag soak (PROTOCOL §12.7) gives capacity numbers for both transports with each clock policy.

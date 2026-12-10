@@ -70,15 +70,15 @@ export class LagHistogram {
     if (lag > this.max) this.max = lag;
     this.buckets[Math.min(this.buckets.length - 1, Math.floor(lag / this.bucketMs))]++;
   }
-  /** Upper edge of the bucket holding the q-quantile (ms), 0 when empty. */
+  /** Upper edge of the bucket holding the q-quantile (ms), never above the observed maximum; 0 when empty. */
   quantile(q: number) {
     if (!this.count) return 0;
     const rank = Math.ceil(q * this.count);
     let seen = 0;
     for (let index = 0; index < this.buckets.length; index++) {
       seen += this.buckets[index];
-      if (seen >= rank) return Math.min(this.limitMs, (index + 1) * this.bucketMs);
+      if (seen >= rank) return Math.min(this.limitMs, Math.ceil(this.max), (index + 1) * this.bucketMs);
     }
-    return this.limitMs;
+    return Math.min(this.limitMs, Math.ceil(this.max));
   }
 }

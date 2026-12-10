@@ -14,6 +14,8 @@ const roomTtl = 30 * 60_000;
 const maxRooms = 32;
 /** A spectator that has not looked for this long gives its place up. */
 const spectatorIdleMs = 60_000;
+/** After a rematch or new start, spectators keep the previous battle's result on screen this long. */
+const resultHoldMs = 5_000;
 
 /**
  * During a battle a seat sees where enemy regiments are and what they are visibly doing, but not
@@ -62,7 +64,9 @@ export type RoomOptions = {
 
 type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTimes: number[] };
 /** A second copy of the battle that replays the live command log `delay` behind, for spectators. */
-type Shadow = { serial: number; source: OnlineMatch; match: OnlineMatch; index: number; resultAt?: number };
+type Shadow = { serial: number; source: OnlineMatch; match: OnlineMatch; index: number; resultAt?: number;
+  /** When the delayed copy itself reached the result, and its verified recording (built once). */
+  shownAt?: number; replay?: MatchRecording };
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
   serial: number; match?: OnlineMatch; replay?: MatchRecording; clock: TickClock; revision: number;
   spectators: Map<string, { seen: number }>; shadow?: Shadow;
@@ -77,7 +81,7 @@ export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly settings: Required<Omit<RoomOptions, "cpuNow">> & { cpuNow: () => number };
   private readonly lag = new LagHistogram();
-  private readonly totals = { ticks: 0, deferred: 0, shadowTicks: 0, pauses: 0, rematches: 0 };
+  private readonly totals = { ticks: 0, deferred: 0, shadowTicks: 0, pauses: 0, rematches: 0, shadowFailures: 0, roomFailures: 0 };
   private rotation = 0;
   /** `ruleset` applies to every battle this server starts (v5 unless the operator opts in to v6). */
   constructor(private readonly now = Date.now, readonly ruleset: OnlineRuleset = "v5", options: RoomOptions = {}) {
@@ -133,7 +137,8 @@ export class Rooms {
     const token = randomBytes(32).toString("base64url");
     room.spectators.set(token, { seen: now });
     // Joining mid-battle: the delayed copy starts from tick 0 and catches up to `delay` behind live.
-    if (room.match && room.shadow?.serial !== room.serial) room.shadow = this.shadow(room);
+    // An existing copy of an earlier battle is kept until it has shown its result (advanceShadow).
+    if (room.match && !room.shadow) room.shadow = this.shadow(room);
     room.revision++;
     return { code, token, role: "spectator" as const };
   }
@@ -147,11 +152,17 @@ export class Rooms {
     return { room, player, side };
   }
 
-  private extras(room: Room): RoomExtras {
+  /**
+   * For spectators, live-only facts follow the battle their delayed feed shows: a pause only for that
+   * battle, and rematch votes only once the feed itself has reached the result (no spoiler).
+   */
+  private extras(room: Room, spectator = false): RoomExtras {
     const extras: RoomExtras = { spectators: room.spectators.size, spectatorDelayMs: this.settings.spectatorDelayMs };
-    if (room.pause) extras.pause = { side: room.pause.side,
+    const current = !spectator || room.shadow?.serial === room.serial;
+    const shown = !spectator || (current && !!room.shadow?.match.field.frame.result);
+    if (room.pause && current) extras.pause = { side: room.pause.side,
       remainingMs: Math.max(0, this.settings.graceMs - room.pausedMs[room.pause.side] - (this.now() - room.pause.started)) };
-    if (room.match?.field.frame.result) extras.rematch = { ...room.rematch };
+    if (room.match?.field.frame.result && shown) extras.rematch = { ...room.rematch };
     return extras;
   }
 
@@ -185,15 +196,17 @@ export class Rooms {
     if (!watcher) throw new RoomError(403, "This browser does not hold a seat");
     watcher.seen = this.now();
     const shadow = room.shadow;
-    const live = room.match?.field.frame.tick ?? null;
+    // Nominal delay plus any catch-up still to do. Never read from the live tick, which stops moving at
+    // the result and would announce the end of the battle before the delayed feed shows it.
+    const behind = !shadow || shadow.match.field.frame.result ? 0
+      : Math.round(this.settings.spectatorDelayMs / tickMs) + Math.max(0, this.shadowTarget(shadow) - shadow.match.field.frame.tick);
     const view: SpectatorView = structuredClone({ code, side: null, settings: room.settings, seats: this.seatsView(room),
       match: shadow ? { id: shadow.serial, frame: shadow.match.field.frame, events: recent(shadow.match) } : null,
       spectator: { delayMs: this.settings.spectatorDelayMs, tick: shadow ? shadow.match.field.frame.tick : null,
-        behindTicks: shadow && live !== null && shadow.serial === room.serial ? live - shadow.match.field.frame.tick : 0,
-        catchingUp: !!shadow && this.shadowTarget(shadow) - shadow.match.field.frame.tick > 1 } });
+        behindTicks: behind, catchingUp: !!shadow && this.shadowTarget(shadow) - shadow.match.field.frame.tick > 1 } });
     if (view.match?.frame.phase === "battle") for (const side of sides) hideIntent(view.match.frame, side, view.match.events);
     if (this.ruleset !== "v5") view.ruleset = this.ruleset;
-    view.room = this.extras(room);
+    view.room = this.extras(room, true);
     return view;
   }
 
@@ -243,7 +256,8 @@ export class Rooms {
     room.pause = undefined;
     room.pausedMs = { blue: 0, red: 0 };
     room.rematch = { blue: false, red: false };
-    if (room.spectators.size) room.shadow = this.shadow(room);
+    // Spectators still watching the previous battle's last seconds keep it; advanceShadow switches later.
+    if (room.spectators.size && !room.shadow) room.shadow = this.shadow(room);
   }
 
   private shadow(room: Room): Shadow {
@@ -304,6 +318,9 @@ export class Rooms {
       }
       case "command": {
         if (!room.match || room.serial !== input.match) throw new RoomError(409, "That match is no longer active");
+        // [M-B3] No free planning time: while the battle is held for the other seat, orders wait too.
+        if (room.pause && room.pause.side !== side)
+          throw new RoomError(409, "The battle is paused while your opponent reconnects", { reason: "paused" });
         player.commandTimes = player.commandTimes.filter(time => this.now() - time < 1000);
         if (player.commandTimes.length >= 10) throw new RoomError(429, "Orders are arriving too quickly");
         player.commandTimes.push(this.now());
@@ -339,7 +356,7 @@ export class Rooms {
       room.spectators.get(token)!.seen = this.now();
       const shadow = room.shadow;
       if (!shadow?.match.field.frame.result) throw new RoomError(409, "The replay is available after the battle");
-      return verifyOnline(shadow.source.recording());
+      return shadow.replay ??= verifyOnline(shadow.source.recording());
     }
     this.actor(code, token);
     if (!room.match?.field.frame.result) throw new RoomError(409, "The replay is available after the battle");
@@ -355,24 +372,36 @@ export class Rooms {
       lagP99: this.lag.quantile(0.99), lagMax: Math.round(this.lag.max), deferred: this.totals.deferred,
       droppedMs: Math.round(all.reduce((sum, room) => sum + room.clock.droppedMs, 0)),
       spectators: all.reduce((sum, room) => sum + room.spectators.size, 0), shadows: all.filter(room => room.shadow).length,
-      shadowTicks: this.totals.shadowTicks, pauses: this.totals.pauses, rematches: this.totals.rematches };
+      shadowTicks: this.totals.shadowTicks, pauses: this.totals.pauses, rematches: this.totals.rematches,
+      shadowFailures: this.totals.shadowFailures, roomFailures: this.totals.roomFailures };
   }
 
   pump() {
     const now = this.now();
     const catchup = this.settings.clock === "catchup";
     const started = this.settings.cpuNow();
-    const over = () => catchup && this.settings.cpuNow() - started >= this.settings.pumpBudgetMs;
+    const spent = () => this.settings.cpuNow() - started >= this.settings.pumpBudgetMs;
+    const over = () => catchup && spent();
     let list = [...this.rooms.entries()];
     // Fairness under the budget: a different room goes first on each pump.
     if (catchup && list.length) { const first = this.rotation++ % list.length; list = [...list.slice(first), ...list.slice(0, first)]; }
     for (const [code, room] of list) {
       if (now - room.touched > roomTtl) { this.rooms.delete(code); continue; }
-      if (room.spectators.size) for (const [token, watcher] of room.spectators)
-        if (now - watcher.seen >= spectatorIdleMs) { room.spectators.delete(token); room.revision++; }
-      this.stepLive(room, now, over);
-      // After the live step, so the spectator copy trails the live battle by exactly the delay.
-      if (room.shadow) this.advanceShadow(room, now, over);
+      try {
+        if (room.spectators.size) for (const [token, watcher] of room.spectators)
+          if (now - watcher.seen >= spectatorIdleMs) { room.spectators.delete(token); room.revision++; }
+        this.stepLive(room, now, over);
+        // After the live step, so the spectator copy trails the live battle by exactly the delay.
+        // Spectator catch-up is always budgeted (it only exists with SEAMLESS), so a late joiner
+        // cannot delay live ticks even under the legacy clock.
+        if (room.shadow) this.advanceShadow(room, now, spent);
+      } catch (error) {
+        // One broken room must never stop the pump (and with it every other battle). Its players get
+        // 404 on their next request, as for an expired room, and return to the menu.
+        console.error(`[multiplayer] room ${code} failed and was closed`, error);
+        this.rooms.delete(code);
+        this.totals.roomFailures++;
+      }
     }
   }
 
@@ -430,8 +459,25 @@ export class Rooms {
   }
 
   private advanceShadow(room: Room, now: number, over: () => boolean) {
-    const shadow = room.shadow!;
+    let shadow = room.shadow!;
     if (!room.spectators.size) { room.shadow = undefined; return; }
+    // A newer battle started (rematch or start): switch once this one's result has been on screen a moment.
+    if (room.match && shadow.serial !== room.serial && shadow.shownAt !== undefined && now - shadow.shownAt >= resultHoldMs) {
+      shadow = room.shadow = this.shadow(room);
+      room.revision++;
+    }
+    try {
+      this.replayShadow(shadow, room, now, over);
+    } catch (error) {
+      // Cannot happen while the engine is deterministic; if it ever does, drop only the spectator copy.
+      console.error(`[multiplayer] spectator copy of room ${room.code} diverged and was dropped`, error);
+      room.shadow = undefined;
+      room.revision++;
+      this.totals.shadowFailures++;
+    }
+  }
+
+  private replayShadow(shadow: Shadow, room: Room, now: number, over: () => boolean) {
     if (shadow.source.field.frame.phase !== "battle") shadow.resultAt ??= now;
     const target = this.shadowTarget(shadow);
     const log = shadow.source.commandLog;
@@ -447,6 +493,7 @@ export class Rooms {
       this.totals.shadowTicks++;
       room.revision++;
     }
+    if (match.field.frame.result) shadow.shownAt ??= now;
   }
 }
 

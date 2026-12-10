@@ -394,6 +394,13 @@ budget per battle, consumed only while paused for that seat and not refilled. Th
 seat returns or its grace runs out; the battle then resumes (with no fast-forward, because the clock
 was held). If both seats are away, the clock is held as before.
 
+While the battle is paused for one seat, the **other seat's orders are refused** with 409 `The battle is
+paused while your opponent reconnects` (`reason: "paused"`). This is a deliberate choice. Otherwise a pause
+would be free planning time for the player who stayed: they could queue a whole manoeuvre against a
+frozen enemy while the opponent cannot answer. That is unfair, and it would reward a player whose
+opponent has a bad connection. The returning seat may order at once (its request is what ends the pause on
+the next pump). Lobby actions, `ping` and `state` are unaffected.
+
 ### 12.3 Rematch (SEAMLESS)
 
 `POST {code}/action {"type":"rematch","want":true|false}` from either seat on the result screen.
@@ -418,11 +425,22 @@ The spectator token works on `GET {code}/state` and `GET {code}/replay`, and ove
   one leaves. While the battle runs, `hideIntent` is applied for **both** sides, so a spectator
   cannot relay either player's orders.
 - `spectator: {delayMs, tick, behindTicks, catchingUp}`. A spectator joining mid-battle sees the
-  delayed copy catch up from tick 0 (at most 50 ticks per pump).
-- `room`: the same `RoomExtras` as seats.
+  delayed copy catch up from tick 0, at most 50 ticks per pump and always within the 25 ms pump
+  budget, whichever clock is used, so a late joiner cannot delay live ticks. `behindTicks` is the
+  nominal delay plus any catch-up left (0 once the feed shows the result). It is never computed from
+  the live tick, which stops at the result and would announce the end early.
+- `room`: the same `RoomExtras` as seats, except that live-only facts follow the battle the feed
+  shows: `pause` only for that battle, and `rematch` votes only once the feed itself shows the result.
+- After a rematch or a new start, spectators keep the previous battle until their feed has shown its
+  result for 5 s, then switch to the new battle, which catches up.
+- If the delayed copy ever diverged from the log (impossible while the engine is deterministic), only
+  the copy is dropped and logged (`stats().shadowFailures`). Separately, any error inside one room's
+  pump closes that room alone (`stats().roomFailures`; its players get 404, as for an expired room),
+  so one room can never stop the others.
 
 Every action is refused with 403 `Spectators cannot give orders`. The replay is available only once
-the *delayed* copy shows the result (409 before), so the delay cannot be skipped through it.
+the *delayed* copy shows the result (409 before), so the delay cannot be skipped through it. It is
+verified once per battle and cached.
 
 ### 12.5 `view.room` extras (SEAMLESS)
 

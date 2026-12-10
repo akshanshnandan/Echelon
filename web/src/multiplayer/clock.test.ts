@@ -44,8 +44,11 @@ describe("tick clock", () => {
     for (let i = 0; i < 5; i++) lag.add(420);
     expect(lag.quantile(0.5)).toBe(5);
     expect(lag.quantile(0.95)).toBe(5);
-    expect(lag.quantile(0.99)).toBe(425);
+    expect(lag.quantile(0.99)).toBe(420);
     expect(lag.max).toBe(420);
+    // A quantile never exceeds what was actually observed (bucket edge 425 is clamped to the max).
+    lag.add(7);
+    expect(lag.quantile(1)).toBe(420);
   });
 });
 
