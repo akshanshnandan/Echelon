@@ -559,3 +559,101 @@ type GovernorReport = {
 - Mandate signatures (who delegated, and when). A server would record these outside the save.
 - A dev UI. A later step may add a "Delegate" panel behind `?campaign-dev=1&governors=1`, flag off by
   default.
+
+
+## 10. Battle bridge: auto-resolve or fight it (M-D5, dev-only core)
+
+When hostile armies meet in a province, the campaign normally resolves the battle through the session's
+TacticalBridge (§4). M-D5 adds a second path: a player may fight a battle themselves in Field Command,
+and the result is mapped back to campaign strength. This milestone ships the headless core and tests
+only. It changes neither campaign-rules-v1, the Field Command engine, nor any replay format.
+
+### Auto-resolve
+
+Auto-resolve is unchanged: the session's bridge (`analytic-v1`, or `field-v5-arena-v2` on Node)
+resolves every battle that nobody chooses to fight. `previewBattle(encounter)` returns the analytic
+outcome without changing anything, so a later UI can show the odds before the player decides.
+
+### The handoff: from an encounter to a Field Command battle
+
+`fieldHandoff(encounter, role)` builds the battle a player fights. `role` is `"attacker"` or
+`"defender"`, meaning the side the player commands.
+
+- **Ruleset.** Public Field Command, `field-command-v3`. Its setup passes `validSetupForVersion`.
+- **Sides.** The player is always Blue and the Field Command AI (`commandV3`) is Red. When the player
+  defends, the defender's regiments become Blue.
+- **Size and regiments.** These come from `detachments`, the same rule `simBridge` uses (now moved to
+  the browser-safe `detachments.ts`). It picks the smallest size (4, 8 or 15) whose budget fits both
+  stacks. If none fits, each side fields what fits in a size-15 army and the rest stay in reserve
+  with no losses.
+- **Other settings.** Budget is `budgetFor(size)` and difficulty is `Officer`. Plains map to the
+  crossroads map and every other terrain to the orchard.
+- **Determinism.** Field Command battles have no seed: a battle is fully determined by its setup and
+  the player's timed actions. The setup is derived from the encounter, never supplied by the client.
+
+### Mapping the result back
+
+`foughtBattle(encounter, role, recording)` turns a finished Field Command recording into a compact,
+checkable `FoughtBattle { encounter, role, actions }`. It rejects:
+
+- a recording that is not `field-command-v3`;
+- a setup that differs from `fieldHandoff(encounter, role).setup`;
+- a recording that fails the existing `verify` re-simulation.
+
+`outcomeOfFought(encounter, fought)` is the authority. It ignores any client-reported frames:
+
+1. It re-runs the battle from the derived setup and the player's actions, with the same loop as
+   `verify`. The battle must begin at tick 0 and end with a result within 1,275 ticks; each action must
+   be accepted at its own tick.
+2. It maps survivors back with `remaining = floor(strength × alive / initial)` per fielded regiment.
+   Reserves keep their strength.
+3. It decides the winner: Blue's win goes to the player's side and Red's to the other side. A draw
+   counts as a defender win, as in every bridge.
+4. Its digest is the SHA-256 of `{ handoff: "field-handoff-v1", encounter id, role, actions, final
+   frame }`.
+5. It passes the outcome through `checkOutcome`, so strength can never grow.
+
+### Turn flow
+
+`resolveTurn` stays pure and unchanged. The handoff works by wrapping the session's bridge.
+
+- **`handoffBridge(fallback, fought)`.** Resolves an encounter whose id has a `FoughtBattle` with
+  `outcomeOfFought`, and every other encounter with the fallback. Its id is the fallback's id, so a
+  session never changes bridge. Its resolver label is `field-command-v3-handoff`, so the battle log
+  shows which battles were fought by hand.
+- **`pendingBattle(state, orders, bridge, fought, choose)`.** Re-runs the turn from scratch and stops at the
+  first encounter that `choose(encounter)` assigns to the player and that has no `FoughtBattle` yet.
+  It returns the encounter, the player's role and the handoff. Earlier battles resolve identically on
+  every retry because the turn is deterministic.
+- **The UI loop.** Ask `pendingBattle`, have the player fight the battle, add the `FoughtBattle` to
+  the list, and repeat. When nothing is pending, call `playTurn(session, orders, bridge, fought)`.
+  A battle fought by hand changes what happens later in the same turn, such as retreats and the
+  battles that follow, which is why the loop asks again after every battle.
+- **`playTurn` with fought battles.** The fourth argument is optional. `playTurn` rejects a fought
+  battle that matches no encounter of the turn, or a duplicate, and records the battles it used in
+  `TurnRecord.battles`.
+
+### Saves and replay
+
+- **Additive.** `TurnRecord.battles` is written only when a turn had fought battles, and
+  `campaignVersion` stays 1. Saves without fought battles are byte-identical to earlier saves; the
+  seed-42 golden test still pins `92f92db4…`.
+- **Small.** A save stores only the player's actions per battle (a few kB). It never stores frames;
+  frames are re-derived.
+- **Load checks.** `loadCampaign` checks the shape: a non-empty list, unique encounter ids, a valid
+  role, and at most 20,000 well-formed actions.
+- **Replay is the authority.** `replayCampaign` and `verifyGovernors` pass each record's battles back
+  into `playTurn`, which re-fights each one in the engine. A tampered action list changes the outcome
+  digest, so replay diverges.
+- **Old readers.** A pre-M-D5 reader cannot replay a turn with fought battles: it auto-resolves them
+  and diverges. Such saves are dev-only until M-D5 is merged.
+
+### Limits (M-D5)
+
+- **Strength.** Under-strength regiments fight at full Field Command strength, as in `simBridge`
+  (§4). Their losses are scaled back in proportion.
+- **Terrain and forts.** Fortress and terrain bonuses do not exist in Field Command. They apply only
+  to auto-resolved battles and sieges.
+- **Both sides human.** A battle between two human nations is out of scope. Its encounter is
+  auto-resolved unless a server pairs the players (§6.1).
+- **No UI.** A later step may add a "Fight it" button behind `?campaign-dev=1&battles=1`, flag off.

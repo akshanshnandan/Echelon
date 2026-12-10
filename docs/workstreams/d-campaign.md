@@ -25,6 +25,12 @@ limits). The governor never declares war or breaks an alliance and logs an audit
 record, and replay re-derives that trail. Rules and digests are unchanged, and saves without
 governors are byte-identical to before.
 
+**M-D5 is implemented (headless core, dev-only, no UI):** the battle bridge. A battle can be
+auto-resolved by the session's bridge as before, or handed to the player to fight in public Field
+Command (`field-command-v3`). The verified result maps back to campaign strength. Setups are derived
+from the encounter, and outcomes come from re-running the player's actions in the engine. Rules,
+engine and replay formats are unchanged, and saves without fought battles are byte-identical.
+
 Rules, contracts, save schema, design notes and visual direction are in
 [`docs/CAMPAIGN_DESIGN.md`](../CAMPAIGN_DESIGN.md).
 
@@ -112,6 +118,26 @@ Rules, contracts, save schema, design notes and visual direction are in
   for nations with no key in the submitted orders.
 - **Not done:** a UI, server turn windows, and mandate signatures (design §9, out of scope).
 
+### M-D5
+
+- **The player fights in public Field Command (v3), not FieldV5.** v3 is the ruleset players know,
+  and its `Session`, `verify` and AI (`commandV3`) already exist. `simBridge` keeps FieldV5 for
+  auto-resolve on Node. `detachments` moved to the browser-safe `detachments.ts`, and `bridge-sim`
+  re-exports it with unchanged behaviour.
+- **Only actions are stored, never frames or setup.** The setup is a pure function of the encounter,
+  and Field Command has no seed, so `{ encounter, role, actions }` reproduces the battle. A save grows
+  by a few kB per fought battle rather than megabytes.
+- **Turn flow without touching `resolveTurn`.** `pendingBattle` re-runs the pure turn and stops at the
+  first battle the player picked. `playTurn` takes an optional list of fought battles, wraps the
+  session bridge so its id is unchanged, and rejects battles that match nothing.
+  `playGovernedTurn`'s order merge is exported as `governedOrderSet`, so the probe sees the
+  governors' orders.
+- **Replay also compares the events of turns with fought battles.** The battle event carries the
+  outcome digest, which covers the actions. A swapped battle that leaves the same casualties is still
+  caught.
+- **Not done:** a UI, human-vs-human battles, and terrain or fort effects inside Field Command
+  (design §10).
+
 ## Tests
 
 The tests are in `web/src/campaign/*.test.ts`. Run them with
@@ -129,6 +155,7 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
 | `governor.test.ts` | Mandate filter: war and breaking alliances always withheld, each limit (peace, alliance, spend, disband, capital garrison) on its own. Governor orders: deterministic, own armies only, no validator rejections; hold, defend (odds of at least 1:1), rallying to the capital, and the opportunistic war that is logged but withheld. Lifecycle: mandate validation, late start, human override with an empty list, expiry, revoke. Saves: golden pre-M-D4 bytes, round trip and replay with mandates and reports, re-signed malformed data rejected, `verifyGovernors` catches a doctored report or widened mandate. A 50-turn soak with three governors and two scripted AIs. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
+| `handoff.test.ts` | M-D5 battle bridge, with battles played headlessly through Field Command's `Session`. Covered: preview equals auto-resolve, and the handoff setup is legal and deterministic, with the player as Blue on either side, a map for each terrain, and reserves left out. Survivor mapping for attacker and defender is checked against the final frame, and under-strength regiments never grow. Rejected: the wrong ruleset, setup, frames, encounter, late or illegal actions, and malformed stored battles. The turn flow covers pending and fought battles, the save round trip, replay and determinism. Rejected in the turn flow: unused, duplicate and wrong-turn battles, a tampered save, and a swapped battle with identical casualties (caught by the event digest). Governed turns are covered too. |
 | `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact and no contact between diagonals. No "+" junction: 16 corner features each touched by four provinces, and no point shared by three. Provinces and features tile the mainland. Outlines are organic. No border runs straight across three provinces. The silhouette is irregular, with the western cape and eastern peninsula. Rivers run only along linked borders and end in an estuary at sea. Every mark keeps at least about 1 unit inside its province and a lone standard leaves the middle free. Cartouche, compass and sea names sit at sea inside a frame of at most 160 × 125. |
 | `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths, and tooltip placement beside (never over) the province. Tooltips on hover and focus. Load restores the chronicle and the notice floats above the layout. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
 

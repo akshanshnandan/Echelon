@@ -1,6 +1,7 @@
 // Grand Campaign core types (M-D1). Headless, deterministic, independent of the UI and the battle engine.
 // Every number stored in a CampaignState is an integer so saves and digests are platform independent.
 import type { UnitKind } from "../gameplay/catalog";
+import type { Action } from "../gameplay/field";
 
 export const campaignVersion = 1 as const;
 export const campaignRules = "campaign-rules-v1" as const;
@@ -78,9 +79,20 @@ export type CampaignEvent = { turn: number; type: string; text: string; nation?:
 
 /**
  * A turn as resolved. `governed` (M-D4) is present only on turns where an offline governor acted for at
- * least one nation; its orders are also in `orders`, so replay does not need it.
+ * least one nation; its orders are also in `orders`, so replay does not need it. `battles` (M-D5) is
+ * present only on turns where a player fought a battle by hand; replay needs it to re-fight them.
  */
-export type TurnRecord = { turn: number; orders: OrderSet; events: CampaignEvent[]; digest: string; governed?: GovernorReport[] };
+export type TurnRecord = {
+  turn: number; orders: OrderSet; events: CampaignEvent[]; digest: string; governed?: GovernorReport[]; battles?: FoughtBattle[];
+};
+
+/** The side a player commands in a battle fought by hand (M-D5). */
+export type BattleRole = "attacker" | "defender";
+/**
+ * A battle fought by hand in Field Command (M-D5): the player's timed actions only. The battle setup is
+ * re-derived from the encounter and the outcome from re-simulating, so nothing here is trusted.
+ */
+export type FoughtBattle = { encounter: string; role: BattleRole; actions: { tick: number; action: Action }[] };
 
 /** Offline AI governors (M-D4). See docs/CAMPAIGN_DESIGN.md §9. */
 export const governorVersion = "governor-v1" as const;

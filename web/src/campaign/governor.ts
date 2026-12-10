@@ -15,7 +15,7 @@ import {
   relation, relationEntry, scenarioOf, unitKinds,
 } from "./world";
 import {
-  governorVersion, type Army, type CampaignState, type FilteredOrder, type GovernorReport, type Mandate, type NationId,
+  governorVersion, type Army, type CampaignState, type FilteredOrder, type FoughtBattle, type GovernorReport, type Mandate, type NationId,
   type Order, type OrderSet, type ProvinceId,
 } from "./types";
 import type { TacticalBridge } from "./bridge";
@@ -217,20 +217,30 @@ export const activeMandates = (session: CampaignSession) =>
   (session.mandates ?? []).filter(m => m.from <= session.state.turn && session.state.turn <= m.until && liveNation(session.state, m.nation));
 
 /**
- * Resolves one turn. Each active mandate whose nation has no key in `submitted` is played by its governor;
- * a nation that submitted anything, even an empty list, is played by its human. The governors' orders join the
- * submitted ones in `record.orders`, and their reports go in `record.governed`. Expired mandates and those of
- * eliminated nations are dropped afterwards (by `playTurn`). Note that `scriptedOrderSet` fills every nation's
- * key, so callers mixing scripted AIs with governors must leave the governed nations out of `submitted`.
+ * The full order set `playGovernedTurn` will resolve: the submitted orders plus, for each active mandate
+ * whose nation has no key in `submitted`, its governor's orders. Pure; also used to probe for hand-fought
+ * battles (`pendingBattle`) before the turn is played.
  */
-export function playGovernedTurn(session: CampaignSession, submitted: OrderSet, bridge: TacticalBridge) {
+export function governedOrderSet(session: CampaignSession, submitted: OrderSet) {
   const plain = JSON.parse(JSON.stringify(submitted ?? {})) as OrderSet;
   const reports = activeMandates(session)
     .filter(m => !Object.prototype.hasOwnProperty.call(plain, m.nation))
     .map(m => governorOrders(session.state, m));
   const orders: OrderSet = { ...plain };
   for (const report of reports) orders[report.nation] = report.orders;
-  const { session: next, result } = playTurn(session, orders, bridge);
+  return { orders, reports };
+}
+
+/**
+ * Resolves one turn. Each active mandate whose nation has no key in `submitted` is played by its governor;
+ * a nation that submitted anything, even an empty list, is played by its human. The governors' orders join the
+ * submitted ones in `record.orders`, and their reports go in `record.governed`. Expired mandates and those of
+ * eliminated nations are dropped afterwards (by `playTurn`). Note that `scriptedOrderSet` fills every nation's
+ * key, so callers mixing scripted AIs with governors must leave the governed nations out of `submitted`.
+ */
+export function playGovernedTurn(session: CampaignSession, submitted: OrderSet, bridge: TacticalBridge, fought?: readonly FoughtBattle[]) {
+  const { orders, reports } = governedOrderSet(session, submitted);
+  const { session: next, result } = playTurn(session, orders, bridge, fought);
   let history = next.history;
   if (reports.length) history = [...history.slice(0, -1), { ...history[history.length - 1], governed: reports }];
   // playTurn has already dropped expired mandates and those of eliminated nations.
@@ -253,7 +263,7 @@ export function verifyGovernors(session: CampaignSession, bridge: TacticalBridge
       if (canonicalJson(record.orders[report.nation] ?? null) !== canonicalJson(report.orders)) throw new Error(`Governor orders for ${report.nation} differ from the record at turn ${record.turn}`);
       checked++;
     }
-    replay = playTurn(replay, record.orders, bridge).session;
+    replay = playTurn(replay, record.orders, bridge, record.battles).session;
     if (replay.history[replay.history.length - 1].digest !== record.digest) throw new Error(`Campaign replay diverged at turn ${record.turn}`);
   }
   if (stateDigest(replay.state) !== stateDigest(session.state)) throw new Error("Campaign replay diverged from the saved state");

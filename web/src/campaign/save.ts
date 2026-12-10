@@ -4,8 +4,9 @@ import { createCampaign, resolveTurn, stateDigest } from "./campaign";
 import { canonicalize, digestOf } from "./digest";
 import { scenarioById } from "./map";
 import type { TacticalBridge } from "./bridge";
+import { foughtProblem, handoffBridge } from "./handoff";
 import { currentMandates, governedProblem, mandateProblem } from "./mandate";
-import { campaignRules, campaignVersion, type CampaignState, type Mandate, type OrderSet, type TurnRecord } from "./types";
+import { campaignRules, campaignVersion, type CampaignState, type FoughtBattle, type Mandate, type OrderSet, type TurnRecord } from "./types";
 
 export const saveFormat = "echelon-campaign-save" as const;
 export type CampaignSave = {
@@ -35,11 +36,24 @@ export function newSession(seed: number, bridge: TacticalBridge, scenarioId?: st
   return { state: createCampaign(seed, scenarioId), history: [], bridge: bridge.id };
 }
 
-export function playTurn(session: CampaignSession, orders: OrderSet, bridge: TacticalBridge) {
+/**
+ * Resolves one turn. `fought` (M-D5) lists battles the players fought by hand this turn (see `pendingBattle`);
+ * each must match an encounter of the turn. They are re-fought here and stored in `record.battles`.
+ */
+export function playTurn(session: CampaignSession, orders: OrderSet, bridge: TacticalBridge, fought?: readonly FoughtBattle[]) {
   if (bridge.id !== session.bridge) throw new Error(`Session uses ${session.bridge}, not ${bridge.id}`);
   const plain = JSON.parse(JSON.stringify(orders ?? {})) as OrderSet;
-  const result = resolveTurn(session.state, plain, bridge);
-  const record: TurnRecord = { turn: session.state.turn, orders: plain, events: result.events, digest: result.digest };
+  const battles = fought?.length ? JSON.parse(JSON.stringify(fought)) as FoughtBattle[] : [];
+  const problem = battles.length ? foughtProblem(battles, session.state.turn) : null;
+  if (problem) throw new Error(`Fought battles rejected: ${problem}`);
+  const wrapped = handoffBridge(bridge, battles);
+  const result = resolveTurn(session.state, plain, battles.length ? wrapped : bridge);
+  const unused = battles.find(battle => !wrapped.used.has(battle.encounter));
+  if (unused) throw new Error(`Fought battle ${unused.encounter} matches no battle this turn`);
+  // `battles` is written only when present, so turns without hand-fought battles save exactly as before.
+  const record: TurnRecord = {
+    turn: session.state.turn, orders: plain, events: result.events, digest: result.digest, ...(battles.length ? { battles } : {}),
+  };
   // Mandates (M-D4) ride along, minus those that expired or whose nation was eliminated this turn.
   const { mandates: previous, ...rest } = session;
   const mandates = currentMandates(result.state, previous);
@@ -79,6 +93,10 @@ export function loadCampaign(text: string): CampaignSession {
   history.forEach((record, index) => { if (record.turn !== index + 1) fail(`history turn ${index + 1} out of order`); });
   const nations = scenarioById(save.scenarioId).nations.map(n => n.id);
   history.forEach(record => { const problem = governedProblem(record, nations); if (problem) fail(`turn ${record.turn}: ${problem}`); });
+  history.forEach(record => {
+    const problem = "battles" in record ? foughtProblem(record.battles, record.turn) : null;
+    if (problem) fail(`turn ${record.turn}: ${problem}`);
+  });
   if ("mandates" in save) {
     const { mandates } = save;
     if (!Array.isArray(mandates) || !mandates.length) fail("mandates must be a non-empty list");
@@ -95,14 +113,19 @@ export function loadCampaign(text: string): CampaignSession {
 
 /**
  * Rebuilds the campaign from its seed and the orders in its history, re-fighting every battle with the
- * given bridge, and checks each turn's digest. Returns the rebuilt session; throws on divergence.
+ * given bridge (and every hand-fought battle from its recorded actions), and checks each turn's digest.
+ * Returns the rebuilt session; throws on divergence.
  */
 export function replayCampaign(session: CampaignSession, bridge: TacticalBridge): CampaignSession {
   let replay = newSession(session.state.seed, bridge, session.state.scenarioId);
   for (const record of session.history) {
-    replay = playTurn(replay, record.orders, bridge).session;
+    replay = playTurn(replay, record.orders, bridge, record.battles).session;
     const last = replay.history.length - 1;
     if (replay.history[last].digest !== record.digest) throw new Error(`Campaign replay diverged at turn ${record.turn}`);
+    // A hand-fought battle's outcome digest (in its battle event) covers the player's actions, so the events
+    // must match too: a swapped battle that happens to leave the same casualties is still caught.
+    if (record.battles && digestOf(replay.history[last].events) !== digestOf(record.events))
+      throw new Error(`Campaign replay diverged at turn ${record.turn} (battle events)`);
     // Governor reports are audit data, not inputs: carry them over (verifyGovernors re-derives them).
     if (record.governed) replay.history[last] = { ...replay.history[last], governed: record.governed };
   }
