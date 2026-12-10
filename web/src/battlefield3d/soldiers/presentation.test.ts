@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalog } from "../../gameplay/catalog";
 import type { Event, Unit } from "../../gameplay/field";
 import {
-  CorpsePool, EventIndex, FLAG, Regiment, STATE, dropWeaponShare, figureFlags, figureState, kindInfo, regimentActivity, routFacing, slotTemplate, visibleFigures,
+  CorpsePool, EventIndex, FLAG, Regiment, STATE, corpseCapFor, dropWeaponShare, figureFlags, figureState, kindInfo, regimentActivity, routFacing, slotTemplate, visibleFigures,
   type ActivityInput, type Figure, type RegimentContext, type UnitView,
 } from "./presentation";
 import { regimentFootprint, volleyDelay, volleyRippleTicks } from "../scale";
@@ -286,5 +286,23 @@ describe("corpse pool", () => {
     pool.update(1000);
     expect(pool.items.length).toBe(10);
     expect(pool.items[0].x).toBe(90);
+  });
+
+  it("keeps 250/500/900 fallen per quality preset and sinks only the oldest beyond that", () => {
+    expect([corpseCapFor("low"), corpseCapFor("medium"), corpseCapFor("high")]).toEqual([250, 500, 900]);
+    expect(corpseCapFor("unknown")).toBe(400);
+    for (const quality of ["low", "medium", "high"] as const) {
+      const cap = corpseCapFor(quality);
+      const pool = new CorpsePool(cap);
+      // A long 25v25 battle: far more casualties than the cap, one authoritative fall each.
+      const deaths = cap + 300;
+      for (let i = 0; i < deaths; i++) pool.add("line", i % 2 ? "red" : "blue", i, 0, 0, 0, .24, i, i, i * .01);
+      expect(pool.settled).toBe(cap);
+      pool.update(deaths * .01 + 10);
+      expect(pool.items.length).toBe(cap);
+      // The newest `cap` bodies remain, in order; the first 300 sank away.
+      expect(pool.items[0].x).toBe(300);
+      expect(pool.items[cap - 1].x).toBe(deaths - 1);
+    }
   });
 });

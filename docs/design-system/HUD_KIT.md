@@ -45,6 +45,13 @@ Rules:
 - `BattleHudLayout clean` hides both bands for a clean view (if the screen offers that toggle); the
   brand and a single "Show HUD" control remain.
 - No page scroll during a battle at any viewport; overflow scrolls inside the roster or command bar.
+  Where they scroll sideways (≤900 px wide or ≤460 px tall) a sticky wood fade on their right edge is
+  the cue that more lies beyond. It is not a mask, so the fixed order sheet is never clipped. Scrollbars
+  are thin brass for a mouse and hidden under `pointer: coarse`. Plates size to their word and are never
+  squeezed (no "Tactic"). Touch also hides the engraved key caps, since no keyboard is there to use them.
+- The details dispatch is a ledger of whole readings that pack side by side behind a faint ink rule.
+  They stay at 0.9rem in upright dark ink, with italic notes, and the whole ledger fits the short
+  (≤800 px) table without scrolling.
 - The global `ImperialHeader` is not shown in a live battle. `HudBrand` replaces it and must open
   `LeaveBattleDialog` (never navigate directly).
 
@@ -70,7 +77,13 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
 - `HudTimeControls`: `phase`, `running`, `onBegin`, `onToggle`, `speed`, `speeds`, `onSpeed`, `onHelp`;
   children slot for the View / Graphics menu.
 - `HudRegimentCard`: `id`, `name`, `kind`, `side`, `alive`, `total`, `morale` (0..1), `status`,
-  `selected`, `hovered`, `group`, `onPick(shift)`, `onInspect(id?)`.
+  `selected`, `hovered`, `group`, `onPick(shift)`, `onInspect(id?)`. Optional `portrait` (an `<img>` of
+  the regiment's painted portrait) replaces the engraved silhouette; `tone` (`moving`, `engaged`,
+  `warning`, `danger`, `muted`) inks the status line.
+- **Order plates.** `CommandBar` is one recessed wood tray with a single brass hairline; each
+  `CommandButton` is a carved wood block (bevel, no gilt border). Pressed orders and open menus are
+  crimson leather pressed into the tray with a brass inner line. The live roster cards use the same
+  wood-block / crimson-selected treatment, so the deck reads as one table. No glows.
 - `CommandButton`: `icon` (14 engraved glyphs), `label`, `keys` (shortcut in `aria-keyshortcuts`
   syntax, e.g. `"H"`; also shown as an engraved key cap), `hint` (overrides the visible key cap
   text), `pressed`, `disabled`, `onClick`. Labels must keep the shipped accessible names ("Order",
@@ -109,3 +122,24 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
    within 22%.
 3. **Replay:** the scrubber replaces the roster in the bottom centre (the roster is not interactive
    there). The army plates keep showing strength.
+
+## Shared materials and the online battle
+
+The HUD materials are global tokens in `command-ui.css` (`:root`), because `hud.css` is loaded only
+where `BattleHudKit` is imported and the online and spectator battles still render the older
+`.field-*` markup:
+
+| Token | Material | Used by |
+| --- | --- | --- |
+| `--wood-plate` | dark polished wood band | kit bands (`--hud-plate` aliases it), legacy `.field-hud`, `.field-dock`, minimap |
+| `--wood-tray` | recessed wood tray | order tray, menu lists, log/message/lesson panels, target list |
+| `--wood-block` | carved order block | order plates, regiment cards |
+| `--crimson-pressed` | crimson leather, pressed | selected order, open menu summary, selected regiment |
+
+The online (`OnlineBattle`) and spectator (`SpectatorBattle`) battles get the same look through
+CSS only (`gameplay/battle.css` for the legacy `.field-*` classes, `multiplayer/online.css` for the
+online order bar and side tag): wood bar with a brass inset, a brass-rimmed title plaque, round
+help seal, wood order tray with carved plates (hover lift, press depress, crimson when pressed,
+desaturated when disabled, gold focus outline), a parchment regiment inspection, and the kit
+minimap frame. The side tag is a dark tag with a side-coloured pennant, not a coloured outline.
+No markup, accessible names or game behaviour changed.

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { archetypes } from "../../gameplay/battlefield-generator";
 import type { BattlefieldSetup } from "../types";
-import { bandAlpha, dressingMargin, meadowZoneColour, planFieldDressing } from "./fieldDressing";
+import { bandAlpha, dressingMargin, meadowZoneColour, parcelColour, parcelCorners, parcelGrid, parcelPoint, parcelProbes, planFieldDressing } from "./fieldDressing";
 import { groundMaterial, swell } from "./groundMaterial";
 import { mulberry } from "./noise";
 import { ground, planTerrain } from "./plan";
@@ -60,6 +60,64 @@ describe("field interior dressing (visual only)", () => {
     }
     // Washes stay faint so units, selection and order markers remain readable.
     for (const colour of Object.values(meadowZoneColour)) expect(Number(colour.match(/,([\d.]+)\)$/)![1])).toBeLessThanOrEqual(.22);
+  });
+
+  it("lays cultivated parcels on open ground inside the field without overlaps, deterministically", () => {
+    let total = 0;
+    for (const s of all) {
+      const plan = planTerrain(s);
+      const { parcels } = planFieldDressing(plan, mulberry(plan.seed ^ 0x5eed5));
+      total += parcels.length;
+      const boxes = parcels.map(p => {
+        const c = parcelCorners(p);
+        for (const q of c) {
+          expect(Math.min(q.x, q.y, plan.width - q.x, plan.height - q.y)).toBeGreaterThanOrEqual(dressingMargin - 1e-9);
+        }
+        for (const [u, v] of parcelProbes) expect(ground(plan, parcelPoint(p, u, v))).toBe("open");
+        expect(Math.abs(p.angle)).toBeLessThanOrEqual(.25);
+        expect(p.row).toBeGreaterThanOrEqual(.8); expect(p.row).toBeLessThanOrEqual(1.3);
+        return { x0: Math.min(...c.map(q => q.x)), x1: Math.max(...c.map(q => q.x)), y0: Math.min(...c.map(q => q.y)), y1: Math.max(...c.map(q => q.y)) };
+      });
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        expect(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1).toBe(false);
+      }
+    }
+    // Parcels are common across the archetypes, and the open legacy/crossroads fields get several
+    // of more than one crop, so the interior shows colour blocks rather than one green.
+    expect(total).toBeGreaterThanOrEqual(all.length * 3);
+    const big = planTerrain(setup());
+    const crops = new Set(planFieldDressing(big, mulberry(big.seed ^ 0x5eed5)).parcels.map(p => p.crop));
+    expect(crops.size).toBeGreaterThanOrEqual(2);
+    // Fills stay translucent so units, selection rings and order markers remain readable.
+    for (const { fill, row } of Object.values(parcelColour)) {
+      expect(Number(fill.match(/,([\d.]+)\)$/)![1])).toBeLessThanOrEqual(.4);
+      expect(Number(row.match(/,([\d.]+)\)$/)![1])).toBeLessThanOrEqual(.3);
+    }
+  });
+
+  it("adds parcels without changing the earlier dressing of a seed", () => {
+    // The parcel layer draws last from the random stream, so swathes, soil, drifts and meadows of
+    // a seed are those it had before parcels existed (and any saved look of a field is kept).
+    for (const s of all) {
+      const plan = planTerrain(s);
+      const d = planFieldDressing(plan, mulberry(plan.seed ^ 0x5eed5));
+      let calls = 0;
+      const counting = mulberry(plan.seed ^ 0x5eed5);
+      planFieldDressing(plan, () => { calls++; return counting(); });
+      // Every parcel cell draws exactly nine values, whether or not it keeps its parcel.
+      const { cols: pc, rows: pr } = parcelGrid(plan.width, plan.height);
+      const before = calls - pc * pr * 9;
+      expect(before).toBeGreaterThan(0);
+      // Spoil every value after that point: the earlier layers must not change at all.
+      const real = mulberry(plan.seed ^ 0x5eed5);
+      let n = 0;
+      const spoiled = planFieldDressing(plan, () => (n++ < before ? real() : .999));
+      expect(spoiled.meadows).toEqual(d.meadows);
+      expect(spoiled.swathes).toEqual(d.swathes);
+      expect(spoiled.soil).toEqual(d.soil);
+      expect(spoiled.drifts).toEqual(d.drifts);
+    }
   });
 
   it("alternates light and dark bands that fade out at the swathe sides", () => {

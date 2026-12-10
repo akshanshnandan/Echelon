@@ -11,7 +11,7 @@ import type { Relief } from "./heightfield";
 import { groundMaterial, trackColour } from "./groundMaterial";
 import { fieldDistance, meadowColour, meadowContour, rutOffset, trackOutline, trackSamples } from "./meadow";
 import { mulberry } from "./noise";
-import { bandAlpha, meadowZoneColour, planFieldDressing } from "./fieldDressing";
+import { bandAlpha, meadowZoneColour, parcelColour, planFieldDressing } from "./fieldDressing";
 import { puddleOutline, type FieldCell, type Puddle } from "./placement";
 import { ground, type RoadTrack, type TerrainPlan } from "./plan";
 
@@ -151,6 +151,40 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
       context.fillStyle = g;
       if (s.vertical) context.fillRect(x0, y0, s.band, along); else context.fillRect(x0, y0, along, s.band);
     }
+  }
+  // Cultivated parcels (cosmetic, see fieldDressing.ts): a soft-edged fill, row striping along the
+  // parcel and a darker grassy headland, so the interior reads as farmed ground at angled range.
+  const parcelRandom = mulberry(plan.seed ^ 0xc0a5e);
+  for (const p of dressing.parcels) {
+    const colours = parcelColour[p.crop];
+    context.save();
+    context.translate(p.x, p.y); context.rotate(p.angle);
+    const hw = p.w / 2, hh = p.h / 2;
+    context.save();
+    context.filter = `blur(${(density * .35).toFixed(1)}px)`;
+    context.fillStyle = colours.fill;
+    context.fillRect(-hw, -hh, p.w, p.h);
+    context.restore();
+    context.beginPath(); context.rect(-hw, -hh, p.w, p.h); context.clip();
+    context.fillStyle = colours.row;
+    const across = p.vertical ? p.w : p.h;
+    for (let s = p.row * .5; s < across; s += p.row) {
+      if (p.vertical) context.fillRect(-hw + s, -hh, p.row * .38, p.h); else context.fillRect(-hw, -hh + s, p.w, p.row * .38);
+    }
+    // Uneven growth and wet hollows, so a parcel is not a flat printed block.
+    for (let i = 0; i < p.w * p.h / 60; i++) {
+      context.fillStyle = parcelRandom() < .5 ? "rgba(255,240,180,.07)" : "rgba(30,34,18,.08)";
+      context.beginPath();
+      context.ellipse((parcelRandom() - .5) * p.w, (parcelRandom() - .5) * p.h, 1 + parcelRandom() * 4, .8 + parcelRandom() * 2.5, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+    // A faint, soft headland: strong enough to show the parcel edge, too soft to read as an outline.
+    context.filter = `blur(${(density * .25).toFixed(1)}px)`;
+    context.strokeStyle = "rgba(64,80,40,.13)";
+    context.lineWidth = .5;
+    context.strokeRect(-hw + .25, -hh + .25, p.w - .5, p.h - .5);
+    context.filter = "none";
+    context.restore();
   }
   for (const p of dressing.soil) {
     // Warm worn earth with a softer trodden core, so patches read as soil rather than smudges.

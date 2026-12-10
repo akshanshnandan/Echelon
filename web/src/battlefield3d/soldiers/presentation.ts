@@ -58,19 +58,26 @@ const TAU = Math.PI * 2;
 /** Field units per model unit for every figure model (a 1.75-unit man is `soldierHeight` tall). */
 export const figureScale = 0.24;
 export const gunScale = (kind: UnitKind) => kind === "siege" ? 0.34 : 0.28;
-/** Model-space radius of a gun wheel (models.ts) and the ground it covers per turn, in field units. */
-export const gunWheelRadius = 0.45;
+/**
+ * Model-space radius of a gun wheel (models.ts lays the carriage out from it) and the ground it
+ * covers per turn, in field units. 0.58 makes the wheel about 0.77 of a man's height, close to a
+ * Napoleonic field gun's (about 1.4 m wheels), so the piece reads as a wheeled gun at range.
+ */
+export const gunWheelRadius = 0.58;
 export const gunWheelStride = (kind: UnitKind) => 2 * Math.PI * gunWheelRadius * gunScale(kind);
 
 /**
- * Legibility boost for distant figures (visual only). Beyond ~50 units from the camera a figure is
- * only a few pixels tall, so it is drawn up to 1.6x larger, growing smoothly with distance. Slot
- * positions are unchanged, so a formation keeps its true frontage and footprint; like the side
- * tint, it is an RTS readability aid, not a change in unit size or in what can be hit or seen.
+ * Legibility boost for distant figures (visual only). From `farBoostStart` units from the camera
+ * a figure is drawn progressively larger, easing out to 1.6x by 60 units: at the opening command
+ * view (about 30 units, M-A4) a soldier is about 1.3x, so ranks, coats and colours read as men
+ * rather than specks; close-up and ground-level views are untouched. Slot positions are unchanged,
+ * so a formation keeps its true frontage and footprint; like the side tint, it is an RTS
+ * readability aid, not a change in unit size or in what can be hit or seen.
  */
+export const farBoostStart = 16;
 export function farFigureBoost(distance: number) {
-  const t = Math.min(1, Math.max(0, (distance - 50) / 90));
-  return 1 + .6 * t * t * (3 - 2 * t);
+  const t = Math.min(1, Math.max(0, (distance - farBoostStart) / 44));
+  return 1 + .6 * t * (2 - t);
 }
 
 export function noise(seed: number) {
@@ -606,6 +613,13 @@ export type Corpse = {
   start: number; fadeStart: number; tag: number;
 };
 export const corpseFade = 2.5;
+
+// The fallen stay where they fell, up to a cap per quality preset. Corpses draw in the same
+// instance buckets as the living (cap = the regiment's starting figures), so a corpse only reuses
+// the slot its man vacated: these caps bound CPU fill work, not GPU cost beyond the battle's
+// opening frame. M-A3 raised them from 150/260/400 so a 15v15+ field keeps its dead well into the battle.
+export const corpseCaps = { low: 250, medium: 500, high: 900 } as const;
+export const corpseCapFor = (quality: string) => corpseCaps[quality as keyof typeof corpseCaps] ?? 400;
 
 /** Bounded corpse pool: beyond `cap`, the oldest bodies sink away. No allocation after warm-up. */
 export class CorpsePool {

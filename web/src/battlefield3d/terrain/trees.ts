@@ -65,6 +65,7 @@ function addSway(material: THREE.Material, uniforms: { uTime: { value: number } 
     shader.uniforms.uCutCamera = uniforms.uCutCamera;
     shader.uniforms.uCutTarget = uniforms.uCutTarget;
     shader.uniforms.uCutParams = uniforms.uCutParams;
+    shader.uniforms.uCutWiden = uniforms.uCutWiden;
     shader.vertexShader = "uniform float uTime;\n" + cutawayVertexHead + shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
       #ifdef USE_INSTANCING
         float swayPhase = instanceMatrix[3].x * .37 + instanceMatrix[3].z * .23;

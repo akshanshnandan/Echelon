@@ -129,14 +129,15 @@ const portraits: Record<string, ReactNode> = {
 
 /**
  * Illustrated regiment card: engraved portrait, name, strength and morale. Wrap custom content as children.
- * `tone` is passed through as data-tone (the roster colours state by tone).
+ * `tone` is passed through as data-tone (the roster colours state by tone). `portrait` replaces the engraved
+ * silhouette with the regiment's painted portrait (an <img>), framed the same way.
  */
 export function HudRegimentCard({ id, name, kind, side = "blue", alive, total, morale, status, selected, hovered, group, disabled,
-  onPick, onInspect, title, tone, className, children }: {
+  onPick, onInspect, title, tone, portrait, className, children }: {
   id: number; name: string; kind: RegimentKind; side?: "blue" | "red"; alive: number; total: number; morale: number;
   status: string; selected?: boolean; hovered?: boolean; group?: string; disabled?: boolean;
-  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; title?: string; tone?: string; className?: string;
-  children?: ReactNode;
+  onPick: (shift: boolean) => void; onInspect: (id?: number) => void; title?: string; tone?: string; portrait?: ReactNode;
+  className?: string; children?: ReactNode;
 }) {
   const art = portraitFor(kind);
   return <button type="button" className={cx("imp-hud-card", className)} aria-pressed={!!selected} disabled={disabled ?? alive <= 0}
@@ -144,7 +145,7 @@ export function HudRegimentCard({ id, name, kind, side = "blue", alive, total, m
     onClick={event => onPick(event.shiftKey)} onFocus={() => onInspect(id)} onBlur={() => onInspect()}
     onMouseEnter={() => onInspect(id)} onMouseLeave={() => onInspect()}>
     <span className="imp-hud-card__art" aria-hidden="true">
-      <svg viewBox="0 0 48 44" fill="currentColor">{portraits[art]}</svg>
+      {portrait ?? <svg viewBox="0 0 48 44" fill="currentColor">{portraits[art]}</svg>}
       {group && <b className="imp-hud-card__group">{group}</b>}
     </span>
     <span className="imp-hud-card__name">{name}</span>

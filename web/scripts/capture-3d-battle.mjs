@@ -111,7 +111,7 @@ try {
   await page.waitForTimeout(1600);
   await shot("09-ground-level", "Near-ground cinematic angle");
 
-  await preset("reset");
+  await preset("fit");
   await page.waitForTimeout(6000);
   await shot("10-battle-wide", "Wide battle view later in the fight");
   console.log(JSON.stringify(await page.evaluate(() => window.__echelon3d.stats())));

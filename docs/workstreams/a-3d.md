@@ -119,6 +119,32 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
 * **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
   before (benchmark gate below).
 
+### Readable soldiers at the default camera (M-A4)
+
+The old default was the whole-field fit from the south: at 1920×1080 an 8v8 regiment got about
+8 px per field unit, a soldier was 3 px tall and every regiment read as its marker plate. Now:
+
+* **Opening command view** (`RtsCamera.frameArmy`, `armyView` in `camera.ts`; `openingPlan` in
+  `view3d.ts`). The battle opens behind the player's own army looking towards the enemy (Blue looks
+  east, Red west), with the army's rear rank anchored near the bottom of the battle canvas (which sits between the
+  top bar and the bottom HUD) and its standards and markers inside it. The distance is the smallest that frames the army,
+  capped at 32 field units (about 30 px per unit at 1080 px tall, four times the old view). A wide
+  army keeps its centre on screen and its wings run off the sides; on screens narrower than 16:9
+  the cap grows with the square root of the lost width, so a 390×844 phone opens on the middle of
+  Blue's line (it used to show the objective and none of Blue's troops). **Reset view** returns to
+  this view around the army where it now stands; **Fit** is still the whole field. The player's
+  side comes from `BattlefieldSetup.player` (presentation only; OnlineBattle passes its seat).
+* **Figure legibility** (`farFigureBoost`, `soldiers/presentation.ts`). Figures beyond 16 units
+  from the camera are drawn progressively larger, easing out to 1.6x by 60 units, so a soldier is
+  about 1.35x at the opening distance and ranks, coats, white belts and standards read. Close and
+  ground-level views are untouched. Slot positions, frontage, footprints, picking and every rule
+  are unchanged: this is a visual aid only, with no gameplay effect.
+* **Markers.** At the opening view the pixels per unit are above the plate threshold (14), so
+  regiments show their soldiers and morale bars, not plates. Plates and glyphs still appear when
+  zoomed out (Fit, big battles).
+* `web/scripts/look-readability.mjs` captures the default view in deployment and after Reset with
+  the lines in contact, with native-size crops and px-per-unit metrics.
+
 ### Replays and other screens (M-A2)
 
 * **Single-player replays already render in 3D.** "Watch Replay" and the replay import both open
@@ -166,8 +192,8 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
     only when the preset has the surround.
   * There is also a rutted cart track, a loam floor under woods, and lighter hedges.
   * All of this is visual only: boundaries and movement are unchanged.
-* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead, Fit
-  and Reset stay centred on the field.
+* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead and Fit
+  stay centred on the field. (Since M-A4, Reset opens the army command view described above.)
 
 ### Field, formations and smoke (M-A2 part 1)
 
@@ -252,6 +278,27 @@ the same authoritative activity/events as before (fire → volley, melee contact
   (radius 3.5 at the camera, 7 at the regiment) and is centred on the regiment itself
   (`RtsCamera.subject()`), not on the look target 5 units ahead of it, so a regiment standing in a
   wood stays visible. Purely visual; woods still affect movement and cover exactly as before.
+  The widening applies in **every** view where the camera is within about 41–46 units of its target,
+  not only in General's eye. This is intended: a regiment seen at an angled view is cleared across
+  its frontage instead of through a 3.5-unit slot. Since the M-A3 review, `widen` is a shader uniform
+  (`uCutWiden`), so a custom `createCutawayUniforms({ widen })` reaches the GLSL, not just the
+  reference `cutawayWeight`.
+
+**M-A3 review notes (verifier-2, #454).**
+
+- *Ride yaw.* General's eye keeps the yaw it started with while it rides along. When the regiment
+  wheels, the view keeps looking along the old facing. This is intended: the camera should not swing
+  on its own under the player. Press **G** again to re-align.
+- *Follow when the target is gone.* `RtsCamera.update()` drops `follow` once the followed regiment no
+  longer exists. F-follow now stops where the regiment was destroyed instead of holding a stale
+  target. Nothing else changes.
+- *Fallen caps.* The 250/500/900 per-preset caps (`corpseCapFor` in `soldiers/presentation.ts`) are
+  now tested: beyond each cap, only the oldest bodies sink.
+- *Stippled crowns in Angled view.* This is not level-of-detail dithering, because trees have no LOD.
+  By construction it should not be the cut-away either: the cut capsule lies at most 7 units from the
+  camera–target line, and those crowns are about 30 units off it. The likely cause is soft-shadow
+  penumbra noise in three 0.180's PCF on overlapping crowns. This is unconfirmed; the next headed run
+  will check it with the cut-away and shadows switched off in turn.
 
 **M-A3 recording.** `web/scripts/record-3d-battle.mjs` with `ECHELON_GENERAL=1` plays an 8v8
 battle with real mouse and keyboard input: box select, attack order, advance, combat close-up,
@@ -259,6 +306,33 @@ orbit, then the General's eye on the guns, the cavalry and a line regiment. The 
 inspection panel before each General's eye visit, so it never shows the wrong regiment. The media
 is kept outside the repository. Known gaps: melee sparks were not caught on camera in this take,
 and the AI's guns often rout early, so the gun crew shots are of a routing battery.
+
+**Field variety and gun legibility (after M-A3, verifier-2 #454 note 7).**
+
+- *Cultivated parcels* (`terrain/fieldDressing.ts` `parcels`, painted in `ground.ts`). These are large
+  rectangles of stubble, ploughland, clover or fallow, skewed by up to ±0.25 rad, with row striping
+  0.8–1.3 units apart, a soft edge and only a faint, blurred headland (an early dark headland
+  stroke read as a drawn outline, so it was softened). They give the open interior colour
+  blocks and row direction at angled range, and they echo the crop patchwork in the landscape ring.
+  Placement uses a coarse grid (`parcelGrid`, about one cell per 36×30 units) with at most one
+  parcel per cell. A parcel is slid within its cell (±0.28 of a cell, e.g. off a road) and then shrunk
+  (×1 down to ×0.4) until its 3×3 probe grid is all open ground
+  inside the 3-unit margin and it overlaps no other parcel. Parcels are drawn last from the dressing
+  random stream (nine values per cell, always), so the swathes, soil, drifts and meadow zones of
+  every seed are unchanged (tested). Fills are ≤ .4 alpha and rows ≤ .3 alpha, so units, rings and
+  order markers stay readable.
+- **Parcels are cosmetic.** To the rules they are open ground: they do not slow, shelter or block
+  anyone, and they appear only in the 3D ground texture, not in the 2D renderer. For that reason
+  there are no 3D hedgerows inside the playable field (a hedge would read as an obstacle); hedges
+  stay in the landscape ring.
+- *Gun wheels.* The carriage is now laid out from `gunWheelRadius` = 0.58 (was 0.45). The wheel is
+  0.77 of a man's height, close to a field gun's ~1.4 m wheels; before it was 0.6. The far model,
+  which is the one drawn at the default zoom, has 8 spokes 0.085 thick (was 6 at 0.035) and a
+  heavier felloe. The near model has 12 spokes. Spokes are a lighter weathered shade of the
+  carriage colour against the dark iron tyre, so the wheel reads as spoked rather than as a disc.
+  The rolling stride and recoil roll follow the radius automatically. Crew slots are unchanged.
+- *View menu staleness (#454 note 6).* Opening the View menu re-renders it, so the disabled state of
+  General's eye and Follow (read from the selection refs) is current when the buttons are shown.
 
 ### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
 
@@ -276,6 +350,51 @@ the branch.
 | `scenes.js` L305-321 spoked rolling wheels; `films/two.js` L161-177 double flash, smoke jet, ground blast | Spoked wheels that roll with recoil and movement; muzzle-blast ground dust | M-A3 |
 | Sky palettes (overcast/dusk), fbm clouds, grass sway, handheld shake | Candidates; camera shake is not suitable for a playable RTS | not taken |
 | Trailer audio | Not used. Three files are CC BY-SA, and the CC BY files would need credits | not taken |
+
+### Battle HUD wiring (M-A2 item 5, imperial-ui kit)
+
+The live battle screen (`web/src/gameplay/Battle.tsx`) now uses the imperial-ui HUD kit
+(`web/src/imperial/hud/`, spec `docs/design-system/HUD_KIT.md`). The HUD is the same for the 2D
+and 3D renderers. Nothing changed in the simulation, orders or events: every button calls the
+same handler as before.
+
+- **Top band** `header.field-hud.imp-hud-top` contains three parts:
+  - `HudBrand` (home, behind the leave guard) and the Menu button;
+  - `HudObjective`: map name, status and clock, plus objective control in hold modes or army strength (fit troops) in elimination;
+  - `HudTimeControls`: Begin/Pause, Help, and the single "Battle speed" select. It also holds the existing View menu.
+- **Bottom table** `footer.field-dock.battle-command-deck.imp-hud-deck` is laid out as
+  `details | orders | roster`:
+  - `UnitDetailsPanel` wraps the existing regiment inspection, shown as ink on parchment;
+  - `CommandBar` shows square order plates (icon over the word, in two rows). `CommandMenu` holds Tactics, Formation and More orders;
+  - the roster is unchanged (`BattleRegiment` cards, Select all, divisions).
+- **Other kit parts:** `MinimapFrame` wraps the chart, and `LeaveBattleDialog` replaces the leave dialog.
+- **Legacy paint is scoped, not deleted.** `OnlineBattle.tsx` still uses the old markup, so the
+  old `.field-hud`, `.field-dock` and minimap rules now carry `:not(.imp-hud-*)`. `battle.css`
+  sets only layout and density for the kit parts. Materials and colours come from `hud.css`
+  and the tokens.
+- **Band heights** (top / bottom) and the share of the screen they take, measured with
+  `web/scripts/capture-battle-hud.mjs 2d 8`, with no page scroll at any size:
+
+  | Viewport | Before | After |
+  |---|---|---|
+  | 1920x1080 | 48 / 148 px, 18.1% | 48 / 148 px, 18.1% |
+  | 1440x900 | 48 / 148 px, 21.8% | 48 / 148 px, 21.8% |
+  | 1280x720 | 44 / 112 px, 21.7% | 44 / 112 px, 21.7% |
+  | 844x390 | 40 / 104 px, 36.9% (over the 30% budget) | 40 / 60 px, 25.6% |
+  | 390x844 | 78 / 130 px, 24.6% | 78 / 140 px, 25.8% |
+
+  On phones the dispatch panel is hidden, and orders become one scrolling row above the roster.
+  Landscape phones use a single-row table, and the clock stays visible.
+  When the order bar has to scroll, open order menus appear as a sheet above the table.
+- **Keys and menus** (`web/src/gameplay/hudControls.ts`, after verifier-2 #541):
+  - `hotkeyOrder` is the single key → order map: O move, C charge, R withdraw, B bayonet (experimental rules only). It also checks the ruleset, replay and selection. `battleHudWiring.test` checks that each plate's `keys` cap arms the same order as clicking it.
+  - Only one order menu (Tactics, Formation, More orders) is open at a time. Opening one closes the others.
+  - The first Escape closes an open menu and keeps the selection. The next Escape cancels targeting or clears the selection, as before.
+  - The 3D e2e step (`field-command.spec.ts`, "3D battlefield keeps one order menu open…") covers menus, Escape and a Column change at `renderer=3d-low`. Run it when the machine is quiet: under load, WebGL can starve Playwright's stability checks.
+- **Pending:**
+  - ~~The kit's `CommandButton` has no `aria-keyshortcuts` prop.~~ Done: the `keys` prop now provides `aria-keyshortcuts` and the key cap (see Keys and menus).
+  - The roster moves to `HudRegimentCard` once imperial-ui's `className`/`tone` passthrough (b8b9796) reaches `integration/next`.
+  - imperial-ui takes over the HUD styling in `battle.css` after this commit.
 
 ## 4. Quality presets and budgets
 
@@ -517,6 +636,6 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   * `soldiers/presentation.test.ts`: the fire pose starts with the same ripple delay as the flash; gun crews carry the crew flag and flinch at the shot.
   * `soldiers/models.test.ts`: guns have spoked wheels on the wheel part; horse legs are jointed (`horseHipY`/`horseKneeY` shins on parts 31–34, the knee ball only on high LOD); melee variants (`meleeVariant`) cover thrust, parry and butt-stroke, and crews always thrust.
   * `picking.test.ts`: General's eye places the camera behind the regiment at the preset pitch and distance, glides there, keeps picking exact, rides along with a moving regiment, clears the follow when the regiment is gone, and turns the short way round.
-  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
+  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; cultivated parcels stay on open ground inside the margin without overlapping, come in more than one crop, stay translucent, and leave every earlier layer of a seed unchanged; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
   * `terrain/cutaway.test.ts`: the cutaway capsule widens towards the focus (in TypeScript and in the GLSL string), keeps fragments well below the sight line, and fades out with distance.
   * `picking.test.ts`: while riding in General's eye, `subject()` is the regiment (the look target is ahead of it); a pan clears it.

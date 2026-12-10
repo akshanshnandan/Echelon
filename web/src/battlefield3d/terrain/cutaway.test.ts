@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createCutawayUniforms, cutawayDefaults, cutawayDiscards, cutawayFragment, cutawayWeight, ditherThreshold, setCutaway, sightTarget } from "./cutaway";
+import { createCutawayUniforms, cutawayDefaults, cutawayDiscards, cutawayFragment, cutawayFragmentHead, cutawayWeight, ditherThreshold, setCutaway, sightTarget } from "./cutaway";
 
 // Camera 14 units from a target on flat ground at y = 0, pitch ~.32 rad (the live 8v8 case).
 const target = { x: 0, y: 0, z: 0 };
@@ -44,8 +44,15 @@ describe("tree cut-away predicate", () => {
     expect(cutawayWeight({ x: -6, y: 2, z: .5 }, camera, target)).toBeCloseTo(1, 5);
     // ...while the same offset next to the camera, high in the sight line, is left standing.
     expect(cutawayWeight({ x: 6, y: camera.y, z: camera.z * .95 }, camera, target)).toBe(0);
-    // The GLSL mirrors the widening.
-    expect(cutawayFragment).toContain(`${cutawayDefaults.widen.toFixed(2)} * (1. - cutT)`);
+    // The GLSL mirrors the widening, read from a uniform so a custom widen reaches the shader too.
+    expect(cutawayFragment).toContain("uCutParams.x + uCutWiden * (1. - cutT)");
+    expect(cutawayFragmentHead).toContain("uniform float uCutWiden;");
+    expect(createCutawayUniforms().uCutWiden.value).toBe(cutawayDefaults.widen);
+    const custom = createCutawayUniforms({ widen: 1, radius: 2 });
+    expect(custom.uCutWiden.value).toBe(1);
+    expect(custom.uCutParams.value.x).toBe(2);
+    // A narrower custom capsule leaves the frontage edge standing in the reference as well.
+    expect(cutawayWeight({ x: 6, y: 1, z: 0 }, camera, target, { widen: 1, radius: 2 })).toBe(0);
   });
 
   it("cuts anything within ~4 units of the camera", () => {

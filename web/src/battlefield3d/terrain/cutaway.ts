@@ -13,6 +13,7 @@ import * as THREE from "three";
 export type Vec3 = { x: number; y: number; z: number };
 
 export const cutawayDefaults = { radius: 3.5, widen: 3.5, edge: 1, near: 4, fadeStart: 41, fadeEnd: 46 } as const;
+export type CutawayOptions = Partial<Record<keyof typeof cutawayDefaults, number>>;
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -20,7 +21,7 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 /** Cut-away amount in [0, 1] for a point (terrain-local coordinates, y up). 1 = fully discarded. */
-export function cutawayWeight(p: Vec3, camera: Vec3, target: Vec3, options: Partial<typeof cutawayDefaults> = {}): number {
+export function cutawayWeight(p: Vec3, camera: Vec3, target: Vec3, options: CutawayOptions = {}): number {
   const o = { ...cutawayDefaults, ...options };
   const fade = 1 - smoothstep(o.fadeStart, o.fadeEnd, Math.hypot(camera.x - target.x, camera.y - target.y, camera.z - target.z));
   if (fade <= 0) return 0;
@@ -49,13 +50,20 @@ export type CutawayUniforms = {
   uCutTarget: { value: THREE.Vector3 };
   /** x radius, y edge, z near, w fade (0 = off, 1 = full) — fade computed on the CPU. */
   uCutParams: { value: THREE.Vector4 };
+  /** Extra radius at the target end of the capsule (the widening). */
+  uCutWiden: { value: number };
 };
 
-export const createCutawayUniforms = (): CutawayUniforms => ({
-  uCutCamera: { value: new THREE.Vector3() },
-  uCutTarget: { value: new THREE.Vector3() },
-  uCutParams: { value: new THREE.Vector4(cutawayDefaults.radius, cutawayDefaults.edge, cutawayDefaults.near, 0) },
-});
+/** Shader uniforms; `options` (radius, edge, near, widen) reach the GLSL the same way they reach `cutawayWeight`. */
+export const createCutawayUniforms = (options: Pick<CutawayOptions, "radius" | "edge" | "near" | "widen"> = {}): CutawayUniforms => {
+  const o = { ...cutawayDefaults, ...options };
+  return {
+    uCutCamera: { value: new THREE.Vector3() },
+    uCutTarget: { value: new THREE.Vector3() },
+    uCutParams: { value: new THREE.Vector4(o.radius, o.edge, o.near, 0) },
+    uCutWiden: { value: o.widen },
+  };
+};
 
 /** Stores camera/target (terrain-local) and the distance fade into the uniforms. */
 export function setCutaway(uniforms: CutawayUniforms, camera: Vec3, target: Vec3) {
@@ -77,6 +85,7 @@ export const cutawayFragmentHead = `varying vec3 vCutLocal;
 uniform vec3 uCutCamera;
 uniform vec3 uCutTarget;
 uniform vec4 uCutParams;
+uniform float uCutWiden;
 const float cutBayer[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
 `;
 /** Insert at the top of main(): mirrors cutawayWeight + cutawayDiscards. */
@@ -86,7 +95,7 @@ export const cutawayFragment = `
     float cutL2 = dot(cutD, cutD);
     float cutT = cutL2 > 1e-6 ? clamp(dot(vCutLocal.xz - uCutTarget.xz, cutD) / cutL2, 0., 1.) : 0.;
     vec3 cutQ = mix(uCutTarget, uCutCamera, cutT);
-    float cutR = uCutParams.x + ${cutawayDefaults.widen.toFixed(2)} * (1. - cutT);
+    float cutR = uCutParams.x + uCutWiden * (1. - cutT);
     float cutRadial = 1. - smoothstep(cutR - uCutParams.y * .5, cutR + uCutParams.y * .5, distance(vCutLocal.xz, cutQ.xz));
     float cutAbove = smoothstep(-1., -.4, vCutLocal.y - cutQ.y);
     float cutNear = 1. - smoothstep(uCutParams.z - 1., uCutParams.z, distance(vCutLocal, uCutCamera));

@@ -23,7 +23,41 @@ const meadowTones: MeadowTone[] = ["dry", "cool", "dry", "cool", "russet"];
 /** Distance kept from the field boundary so the edge stays the plain shared grass colour. */
 export const dressingMargin = 3;
 
-export type FieldDressing = { meadows: Meadow[]; swathes: Swathe[]; soil: SoilPatch[]; drifts: Drift[] };
+/**
+ * A cultivated parcel: a large, slightly skewed rectangle of stubble, ploughland, fallow or clover
+ * with row striping. Cosmetic like the rest of the dressing: the rules see open ground here, so a
+ * parcel never slows, shelters or blocks anyone; it only gives the open interior visible structure
+ * (colour blocks and row direction) at angled range, echoing the patchwork in the landscape ring.
+ */
+export type Parcel = { x: number; y: number; w: number; h: number; angle: number; crop: ParcelCrop; vertical: boolean; row: number };
+export type ParcelCrop = "stubble" | "plough" | "fallow" | "clover";
+/** Fill and row colours per crop. Fills stay <= .4 alpha so units and order markers stay readable. */
+export const parcelColour: Record<ParcelCrop, { fill: string; row: string }> = {
+  stubble: { fill: "rgba(204,176,100,.4)", row: "rgba(146,118,62,.22)" },
+  plough: { fill: "rgba(126,96,62,.4)", row: "rgba(72,54,34,.3)" },
+  fallow: { fill: "rgba(150,140,78,.34)", row: "rgba(98,100,56,.18)" },
+  clover: { fill: "rgba(52,96,48,.32)", row: "rgba(30,62,30,.16)" } };
+const parcelCrops: ParcelCrop[] = ["stubble", "plough", "clover", "fallow"];
+
+/** Corners of a parcel in field units (rotated about its centre). */
+export function parcelCorners(p: Pick<Parcel, "x" | "y" | "w" | "h" | "angle">) {
+  const c = Math.cos(p.angle), s = Math.sin(p.angle), hw = p.w / 2, hh = p.h / 2;
+  return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([u, v]) => ({ x: p.x + u * c - v * s, y: p.y + u * s + v * c }));
+}
+/** A point in a parcel's own frame (u across w, v across h, both in 0..1) mapped to field units. */
+export function parcelPoint(p: Pick<Parcel, "x" | "y" | "w" | "h" | "angle">, u: number, v: number) {
+  const c = Math.cos(p.angle), s = Math.sin(p.angle), du = (u - .5) * p.w, dv = (v - .5) * p.h;
+  return { x: p.x + du * c - dv * s, y: p.y + du * s + dv * c };
+}
+/** The 3x3 probe grid used to keep parcels on open ground. */
+export const parcelProbes = [.12, .5, .88].flatMap(u => [.12, .5, .88].map(v => [u, v] as const));
+/** Coarse cells for parcels: at most one parcel per cell, so they never crowd together. */
+/** Slides (in cell fractions) tried at each size before shrinking further, e.g. off a road. */
+const parcelNudges = [[0, 0], [.28, 0], [-.28, 0], [0, .28], [0, -.28]] as const;
+export const parcelGrid = (width: number, height: number) =>
+  ({ cols: Math.max(3, Math.round(width / 36)), rows: Math.max(2, Math.round(height / 30)) });
+
+export type FieldDressing = { meadows: Meadow[]; swathes: Swathe[]; soil: SoilPatch[]; drifts: Drift[]; parcels: Parcel[] };
 
 const isOpen = (plan: TerrainPlan, x: number, y: number) => ground(plan, { x, y }) === "open";
 
@@ -67,7 +101,37 @@ export function planFieldDressing(plan: TerrainPlan, random: () => number): Fiel
     const x = (c + .2 + random() * .6) * width / cols, y = (r + .2 + random() * .6) * height / rows;
     meadows.push({ x, y, r: 22 + random() * 18, squash: .55 + random() * .5, tone: meadowTones[(c * 3 + r * 2 + Math.floor(random() * 2)) % meadowTones.length] });
   }
-  return { meadows, swathes, soil, drifts };
+  // Cultivated parcels come after the meadow zones in the random stream (so every earlier layer of
+  // a seed is unchanged): at most one per coarse cell, on open ground, not overlapping each other.
+  // ground.ts paints them over the mown swathes.
+  const parcels: Parcel[] = [];
+  const { cols: pc, rows: pr } = parcelGrid(width, height);
+  const overlaps = (a: { x0: number; y0: number; x1: number; y1: number }, b: { x0: number; y0: number; x1: number; y1: number }) =>
+    a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const boxOf = (pts: { x: number; y: number }[]) => ({ x0: Math.min(...pts.map(p => p.x)), y0: Math.min(...pts.map(p => p.y)),
+    x1: Math.max(...pts.map(p => p.x)), y1: Math.max(...pts.map(p => p.y)) });
+  for (let c = 0; c < pc; c++) for (let r = 0; r < pr; r++) {
+    const cw = width / pc, ch = height / pr;
+    const w = cw * (.6 + random() * .28), h = ch * (.55 + random() * .3), angle = (random() - .5) * .5;
+    const x = (c + .5) * cw + (random() - .5) * cw * .25, y = (r + .5) * ch + (random() - .5) * ch * .25;
+    const crop = parcelCrops[(c + r * 3 + Math.floor(random() * 4)) % parcelCrops.length];
+    const vertical = random() < .5, row = .8 + random() * .5;
+    if (random() < .1) continue;
+    // Shrink a parcel, or slide it within its cell, when it strays onto woods, marsh, road or the
+    // margin (no extra random draws, so each cell always uses nine values and the stream stays aligned).
+    placing: for (const k of [1, .8, .64, .5, .4]) for (const [ox, oy] of parcelNudges) {
+      const parcel = { x: x + ox * cw, y: y + oy * ch, w: w * k, h: h * k, angle, crop, vertical, row };
+      const corners = parcelCorners(parcel);
+      if (parcel.w < 9 || parcel.h < 7) break;
+      if (corners.some(p => p.x < m || p.y < m || p.x > width - m || p.y > height - m)) continue;
+      if (parcelProbes.some(([u, v]) => { const q = parcelPoint(parcel, u, v); return !isOpen(plan, q.x, q.y); })) continue;
+      const box = boxOf(corners);
+      if (parcels.some(o => overlaps(boxOf(parcelCorners(o)), box))) continue;
+      parcels.push(parcel);
+      break placing;
+    }
+  }
+  return { meadows, swathes, soil, drifts, parcels };
 }
 
 /** Alpha of one band of a swathe: light bands brighten, dark bands shade, both fade at the block sides. */

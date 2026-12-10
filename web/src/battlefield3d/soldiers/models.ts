@@ -13,7 +13,7 @@ import * as THREE from "three";
 import type { FactionId } from "../../gameplay/factions";
 import type { Side } from "../../gameplay/field";
 import { lookFor, riflesGreen, type Device, type Headgear, type Look } from "./palette";
-import type { ModelId } from "./presentation";
+import { gunWheelRadius, type ModelId } from "./presentation";
 
 type V3 = readonly [number, number, number];
 
@@ -38,7 +38,7 @@ const piv = {
   root: [0, 0, 0], torso: [0, 0.95, 0], head: [0, 1.5, 0], legL: [0, 0.95, -0.1], legR: [0, 0.95, 0.1],
   armL: [0, 1.43, -0.25], armR: [0, 1.43, 0.25], weapon: [0.06, 1.0, 0.3],
   horse: [0, 1.22, 0], legFL: [0.48, 1.02, -0.14], legFR: [0.48, 1.02, 0.14], legHL: [-0.5, 1.02, -0.14], legHR: [-0.5, 1.02, 0.14],
-  neck: [0.6, 1.36, 0], tail: [-0.74, 1.32, 0], barrel: [0, 0.68, 0], carriage: [0, 0, 0], wheel: [0, 0.45, 0],
+  neck: [0.6, 1.36, 0], tail: [-0.74, 1.32, 0], barrel: [0, 0.68 + gunWheelRadius - 0.45, 0], carriage: [0, 0, 0], wheel: [0, gunWheelRadius, 0],
 } satisfies Record<string, V3>;
 export const pivots = piv;
 
@@ -430,31 +430,41 @@ function horse(b: Builder, look: Look, saddle: number, heavy: boolean) {
 function gun(b: Builder, look: Look) {
   b.mount(false);
   const iron = 0x2c2a28, wood = look.carriage, bronze = 0xa8803a;
+  // Spokes a shade lighter than the felloes, against the dark iron tyre, so the wheel reads as
+  // spoked (not a disc) at mid zoom; real carriages were painted one colour, weathered unevenly.
+  const spokeWood = new THREE.Color(wood).lerp(new THREE.Color(0xd8c8a0), 0.28).getHex();
+  // Everything is laid out from the wheel radius (gunWheelRadius, the presentation's rolling
+  // radius): a 6-pounder's wheel stood about 0.8 of a man's height, so the wheels read at range.
+  const R = gunWheelRadius, lift = R - 0.45;
   b.set(PART.carriage, piv.carriage);
-  b.box([0.1, 0.1, 0.92], iron, [0, 0.45, 0]);
-  for (const z of [-0.15, 0.15]) b.box([1.15, 0.24, 0.06], wood, [-0.2, 0.6, z], [0, 0, 0.12]);
-  b.box([1.6, 0.17, 0.26], wood, [-1.0, 0.3, 0], [0, 0, 0.24], [1, 0.75]);
+  b.box([0.1, 0.1, 0.92], iron, [0, R, 0]);
+  for (const z of [-0.15, 0.15]) b.box([1.15, 0.24, 0.06], wood, [-0.2, 0.6 + lift, z], [0, 0, 0.12]);
+  b.box([1.6, 0.17, 0.26], wood, [-1.0, 0.33 + lift * 0.4, 0], [0, 0, 0.24 + lift * 0.6], [1, 0.75]);
   b.box([0.18, 0.08, 0.14], iron, [-1.75, 0.07, 0]);
   // Spoked wheels (idea from the trailer renderer, trailers/engine, b5fabbe): their own part so
-  // the shader can roll them with the recoil and when the piece is moved.
+  // the shader can roll them with the recoil and when the piece is moved. The far model keeps
+  // fewer, much thicker spokes and a heavier rim: it is what is drawn at the default zoom.
   b.set(PART.wheel, piv.wheel);
-  const spokes = b.hi ? 10 : 6;
+  const spokes = b.hi ? 12 : 8, spokeW = b.hi ? 0.05 : 0.085, felloe = b.hi ? 0.05 : 0.07;
+  const rimR = R - 0.012 - felloe, hub = 0.1;
   for (const z of [-0.42, 0.42]) {
-    b.add(new THREE.TorusGeometry(0.4, 0.045, 4, b.seg(16)), wood, [0, 0.45, z]);
-    b.add(new THREE.TorusGeometry(0.445, 0.022, 4, b.seg(16)), iron, [0, 0.45, z]);
-    b.cyl(0.085, 0.085, 0.16, wood, [0, 0.45, z], [Math.PI / 2, 0, 0], 8);
-    b.cyl(0.05, 0.05, 0.2, iron, [0, 0.45, z], [Math.PI / 2, 0, 0], 6);
+    b.add(new THREE.TorusGeometry(rimR, felloe, 4, b.seg(18)), wood, [0, R, z]);
+    b.add(new THREE.TorusGeometry(R - 0.012, 0.024, 4, b.seg(18)), iron, [0, R, z]);
+    b.cyl(hub, hub, 0.17, wood, [0, R, z], [Math.PI / 2, 0, 0], 8);
+    b.cyl(0.055, 0.055, 0.21, iron, [0, R, z], [Math.PI / 2, 0, 0], 6);
+    const length = rimR - hub, mid = (rimR + hub) / 2;
     for (let i = 0; i < spokes; i++) {
       const a = i / spokes * Math.PI * 2;
-      b.box([0.035, 0.34, 0.03], wood, [-Math.sin(a) * 0.235, 0.45 + Math.cos(a) * 0.235, z], [0, 0, a]);
+      b.box([spokeW, length, spokeW * 0.8], spokeWood, [-Math.sin(a) * mid, R + Math.cos(a) * mid, z], [0, 0, a]);
     }
   }
   b.set(PART.barrel, piv.barrel);
-  b.cyl(0.095, 0.135, 1.9, bronze, [0.32, 0.72, 0], [0, 0, -Math.PI / 2], 12);
-  b.cyl(0.115, 0.115, 0.1, bronze, [1.2, 0.72, 0], [0, 0, -Math.PI / 2], 12);
-  b.ball(0.07, bronze, [-0.68, 0.72, 0], undefined, 8);
-  b.cyl(0.04, 0.04, 0.4, bronze, [0, 0.72, 0], [Math.PI / 2, 0, 0], 6);
-  if (b.hi) b.cyl(0.14, 0.14, 0.06, bronze, [-0.45, 0.72, 0], [0, 0, -Math.PI / 2], 12);
+  const y = 0.72 + lift;
+  b.cyl(0.095, 0.135, 1.9, bronze, [0.32, y, 0], [0, 0, -Math.PI / 2], 12);
+  b.cyl(0.115, 0.115, 0.1, bronze, [1.2, y, 0], [0, 0, -Math.PI / 2], 12);
+  b.ball(0.07, bronze, [-0.68, y, 0], undefined, 8);
+  b.cyl(0.04, 0.04, 0.4, bronze, [0, y, 0], [Math.PI / 2, 0, 0], 6);
+  if (b.hi) b.cyl(0.14, 0.14, 0.06, bronze, [-0.45, y, 0], [0, 0, -Math.PI / 2], 12);
 }
 
 // ---------------------------------------------------------------- model catalogue
