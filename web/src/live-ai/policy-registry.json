@@ -4,7 +4,7 @@
     {
       "id": "field-candidates-shaped-100k",
       "label": "Learned General (100k)",
-      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games). In Play it commands 4 regiments and always fields the Vanguard army it was trained with, because it loses almost every game with other armies or at larger sizes. It has never been tested against human players. If the model cannot load or answer in time, the scripted general takes over.",
+      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games). In Play it commands 4 regiments and always fields the Vanguard army it was trained with. When it commanded other armies or larger forces against the scripted general, it won 0 of 60 games with Bulwark, 5 of 24 with 8 regiments and 0 of 24 with 15 (Outriders went better: 47 of 60). It has never been tested against human players. In Play, if the model cannot load or answer in time, the scripted general takes over; in the AI Arena the match stops instead.",
       "kind": "onnx",
       "encoding": "field-v5-candidates-v1",
       "observationLength": 580,
@@ -137,6 +137,174 @@
           "artifact": "docs/workstreams/c-ai-eval-play.json",
           "command": "cd web; node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json",
           "note": "By opposing roster: Vanguard 29/30, Bulwark 25/30, Outriders 26/30. The scripted general with the same Vanguard army in the same seat: 43/90 wins, 10 draws. A scripted opponent stands in for a human; no human games have been played."
+        }
+      ]
+    },
+    {
+      "id": "field-candidates-mixed-200k",
+      "label": "Learned General (mixed 200k) · preview",
+      "description": "The 100k learned general after a further 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) on randomly mixed armies (Vanguard, Bulwark or Outriders on each side) with 4 or 8 regiments, against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order from 121 candidates. On a frozen test against those generals it won 74 of 80 games with 4 Vanguard, 46 of 80 with 4 Bulwark and 47 of 80 with 8 Vanguard; the 100k general won 68, 14 and 35 of the same games. Against Play's scripted general the picture is mixed: it won 48 of 60 games with 4 Vanguard (the 100k general won 59), 19 of 60 with Bulwark (100k: 0), 41 of 60 with Outriders (100k: 47), 8 of 24 with 8 regiments (100k: 5; the scripted general itself wins 12) and 0 of 24 with 15. In the Play configuration it won 81 of 90 (100k: 80). This is a single training run, and a matching run that kept training on Vanguard only got worse, for reasons not yet understood. In Play it commands 4 regiments with the Vanguard army. It has never been tested against human players. In Play, if the model cannot load or answer in time, the scripted general takes over; in the AI Arena the match stops instead.",
+      "kind": "onnx",
+      "encoding": "field-v5-candidates-v1",
+      "observationLength": 580,
+      "actionLength": 121,
+      "cadence": 10,
+      "side": "red",
+      "rules": "field-v5",
+      "checkpoint": {
+        "path": "docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip",
+        "sha256": "0295cbf13a812ebce34d626d14cf97c2e9dca2c3030f20f934be3c739cf1b35b",
+        "format": "SB3 MaskablePPO"
+      },
+      "onnx": {
+        "path": "web/src/live-ai/models/field-candidates-mixed-200k.onnx",
+        "sha256": "27c9969d6f9286c6c304581bf019dd67e7bc72ada83538c2b3c73fd9ba978f87",
+        "bytes": 197583,
+        "export": "docs/workstreams/c-ai-onnx-export-mixed-200k.json"
+      },
+      "training": {
+        "algorithm": "MaskablePPO (sb3-contrib), greedy at inference; resumed from field-candidates-shaped-100k",
+        "reward": "terminal outcome plus material (personnel-loss) shaping",
+        "steps": 200000,
+        "networkSeed": 4038,
+        "seedRanges": [[62000, 69000], [69000, 70000], [140000, 150000]],
+        "map": "crossroads",
+        "size": [4, 8],
+        "roster": "Vanguard, Bulwark, Outriders (uniform per side and episode; 4 or 8 regiments)",
+        "opponentRoster": "Vanguard, Bulwark, Outriders",
+        "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+        "plan": "echelon/field_learning/mixed_experiment.py (arm mixed); docs/workstreams/c-ai-mc2-freeze.json"
+      },
+      "supportedSizes": [4],
+      "army": "Vanguard",
+      "evaluations": [
+        {
+          "id": "mc2-test-4-vanguard",
+          "split": "frozen test (Workstream C M-C2, model frozen in commit 9e88dba before the test ran)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads, Orchard and 8 generated terrains, both seats",
+          "wins": 74,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 74,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 68/80, Vanguard-only control arm 31/80."
+        },
+        {
+          "id": "mc2-test-4-bulwark",
+          "split": "frozen test (Workstream C M-C2)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 4 Bulwark v 4 Bulwark, same terrains, both seats",
+          "wins": 46,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 46,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 14/80, control arm 0/80."
+        },
+        {
+          "id": "mc2-test-8-vanguard",
+          "split": "frozen test (Workstream C M-C2)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 8 Vanguard v 8 Vanguard, same terrains, both seats",
+          "wins": 47,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 47,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 35/80, control arm 1/80."
+        },
+        {
+          "id": "phase38c-development-parity",
+          "split": "Phase 38C development grid (opened; reporting only, selected nothing)",
+          "seeds": [71001, 71002],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads and Orchard, both seats",
+          "wins": 26,
+          "games": 32,
+          "artifact": "docs/workstreams/c-ai-onnx-export-mixed-200k.json",
+          "command": "python -m echelon.field_learning.export_candidate_onnx --checkpoint docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip --output web/src/live-ai/models/field-candidates-mixed-200k.onnx --report docs/workstreams/c-ai-onnx-export-mixed-200k.json",
+          "note": "Played through the exported ONNX graph during the parity check: 0 action mismatches with SB3 in 1695 decisions. field-candidates-shaped-100k won 29/32 of this grid."
+        },
+        {
+          "id": "live-arena",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; frozen in web/src/live-ai/evaluate.ts; same games)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads, Orchard and 7 generated terrains, both seats",
+          "wins": 74,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 74,
+          "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
+          "note": "100k: 73/80. By opponent: balanced 20/20, aggressive 16/20, defensive 19/20, maneuver 19/20. 0 rejected commands, 0 illegal selections, 0 fallbacks in 4048 decisions."
+        },
+        {
+          "id": "live-scripted-4-vanguard",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general (coordinated commander, 3 doctrines), 4 Vanguard v 4 Vanguard, both seats",
+          "wins": 48,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 48,
+          "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
+          "note": "Worse than the 100k general (59/60) on the same games. Scripted baseline: 21 wins, 18 draws."
+        },
+        {
+          "id": "live-scripted-4-outriders",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general, 4 Outriders v 4 Outriders, both seats",
+          "wins": 41,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 41,
+          "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
+          "note": "100k: 47/60. Scripted baseline: 26 wins, 8 draws."
+        },
+        {
+          "id": "live-scripted-4-bulwark",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general, 4 Bulwark v 4 Bulwark, both seats",
+          "wins": 19,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 19,
+          "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
+          "note": "100k: 0/60. Scripted baseline: 10 wins, 40 draws. Still well short of the Vanguard result, so Play keeps fielding Vanguard."
+        },
+        {
+          "id": "live-scripted-larger",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
+          "seeds": [90001, 90002],
+          "opponent": "Play's scripted general, 8 and 15 Vanguard per side, both seats",
+          "wins": 8,
+          "games": 48,
+          "distinctGames": 48,
+          "distinctWins": 8,
+          "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
+          "note": "Size 8: 8/24 (100k 5/24), size 15: 0/24 (100k 0/24); scripted baseline 12/24 at each size. Below the scripted general at both sizes, so Play still offers this policy for 4-regiment battles only."
+        },
+        {
+          "id": "play-configuration",
+          "split": "M-C1 Play pool, already opened for the 100k entry (reporting only; playEvaluationGrid; same games)",
+          "seeds": [90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108],
+          "opponent": "Play's scripted general in the human's seat with Vanguard, Bulwark or Outriders (3 doctrines); the policy as red with its Vanguard army, 4 regiments, Crossroads, Orchard and 7 generated terrains",
+          "wins": 81,
+          "games": 90,
+          "distinctGames": 90,
+          "distinctWins": 81,
+          "artifact": "docs/workstreams/c-ai-eval-play-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid play --out ../docs/workstreams/c-ai-eval-play-mixed.json",
+          "note": "100k: 80/90. By opposing roster: Vanguard 25/30 (100k 29), Bulwark 26/30 (100k 25), Outriders 30/30 (100k 26). Scripted general in the same seat: 43/90 wins, 10 draws. No human games have been played."
         }
       ]
     }

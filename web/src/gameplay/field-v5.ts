@@ -136,6 +136,19 @@ export class FieldV5 extends FieldV4 {
     return true;
   }
 
+  /**
+   * Commander-side rally. It has the same effect and the same safety rule as a player's `rally` dispatch, but it
+   * does not log to `actions`, like the other `command*` methods. Rallies every listed regiment that is routing,
+   * has not rallied before, and has no active enemy within 13. Returns true if any regiment rallied.
+   */
+  commandRally(side: "blue" | "red", ids: number[]): boolean {
+    if (this.frame.phase !== "battle" || !Array.isArray(ids) || !ids.length || ids.length > this.setup.size ||
+        ids.some(id => !Number.isInteger(id)) || new Set(ids).size !== ids.length) return false;
+    const safe = this.rallyable(this.selection(ids, side));
+    for (const unit of safe) this.rally(unit);
+    return safe.length > 0;
+  }
+
   private commandTactical(action: TacticalOrderV5, side: "blue" | "red"): boolean {
     if (action.type === "entrench") {
       const accepted = this.commandEarthworks(side, action.ids);

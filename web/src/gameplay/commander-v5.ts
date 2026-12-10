@@ -1,9 +1,9 @@
 import { artillery, mounted } from "./catalog";
-import { active, centerOf, clamp, dimensions, distance, type Point, type Side } from "./field";
+import { active, centerOf, clamp, dimensions, distance, type Point, type Setup, type Side } from "./field";
 import type { FieldV5 } from "./field-v5";
 import { commandV4 } from "./commander-v4";
 import { infantryFormation, type TacticalDoctrine } from "./rules-v4";
-import { coordinatedCommander, type UnitV5 } from "./rules-v5";
+import { coordinatedCommander, rallyCommander, type UnitV5 } from "./rules-v5";
 import { groundAt } from "./terrain";
 
 /** Archived policy for v5 recordings and challenges without a commander revision. */
@@ -49,10 +49,26 @@ function legacyCommand(field: FieldV5, side: Side, doctrineChoice?: TacticalDoct
   }
 }
 
-export function commandV5(field: FieldV5, side: Side, doctrineChoice?: TacticalDoctrine) {
-  if (field.setup.commander !== coordinatedCommander) return legacyCommand(field, side, doctrineChoice);
+/**
+ * coordinated-v2 only: rally every routed regiment of `side` that has not rallied yet and is clear of the enemy.
+ * The safety rule is the same as a player's rally. Once rallied, a regiment has no orders, so the coordinated
+ * logic below sends it back to its place in the line (regroup).
+ */
+function rallyRouted(field: FieldV5, side: Side) {
+  const routed = field.frame.units.filter(unit => unit.side === side && unit.alive > 0 && unit.routing && !unit.rallied);
+  if (routed.length) field.commandRally(side, routed.map(unit => unit.id));
+}
+
+/**
+ * Scripted commander for v5/v6 fields. `revision` defaults to the recorded `setup.commander`, which is what
+ * recordings and replays use. Analysis code may pass a revision per side to compare revisions head to head.
+ */
+export function commandV5(field: FieldV5, side: Side, doctrineChoice?: TacticalDoctrine,
+  revision: Setup["commander"] = field.setup.commander) {
+  if (revision !== coordinatedCommander && revision !== rallyCommander) return legacyCommand(field, side, doctrineChoice);
   const { frame, setup } = field;
   if (frame.phase !== "battle" || frame.tick % 10) return;
+  if (revision === rallyCommander) rallyRouted(field, side);
   const doctrine = doctrineChoice ?? setup.doctrine ?? "balanced";
   const direction = side === "blue" ? 1 : -1;
   const facing = side === "blue" ? 0 : Math.PI;

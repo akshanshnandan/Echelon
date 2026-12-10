@@ -3,7 +3,7 @@ import { stepSeconds, validSetup, type Point, type Setup, type Unit } from "./fi
 import { rulesV2, version2 } from "./rules-v2";
 import { version } from "./field";
 import { version4 } from "./rules-v4";
-import { coordinatedCommander, stableMovement, version5 } from "./rules-v5";
+import { coordinatedCommander, rallyCommander, stableMovement, version5 } from "./rules-v5";
 import { version6 } from "./rules-v6";
 import { validateBattlefield } from "./battlefield-generator";
 import { specialRegiments, validFactions, type SpecialRegimentId } from "./factions";
@@ -62,7 +62,7 @@ export function validSetupV5(setup: Setup): boolean {
     ["Cadet", "Officer", "Veteran"].includes(setup.difficulty) && legal(setup.blue) && legal(setup.red) &&
     [undefined, "aggressive", "balanced", "defensive"].includes(setup.doctrine) &&
     [undefined, "classic", "multiple", "elimination"].includes(setup.mode) &&
-    [undefined, coordinatedCommander].includes(setup.commander) &&
+    [undefined, coordinatedCommander, rallyCommander].includes(setup.commander) &&
     [undefined, stableMovement].includes(setup.movement) &&
     validFactions(setup) &&
     (!setup.generated || validateBattlefield(setup.size, setup.generated));

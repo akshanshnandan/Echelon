@@ -1,12 +1,13 @@
 // Compares two Vite production builds (Workstream C bundle-impact report).
 // Usage: node scripts/compare-bundles.mjs <baseline dist> <current dist> [--out report.json]
+//          [--baseline-label text] [--current-label text]
 // Reports added/removed/changed assets with raw and gzip bytes, and the initial JavaScript each HTML entry
 // loads (its entry <script> plus every <link rel="modulepreload">), so lazy chunks are separated from eager ones.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const [baseDir, currentDir] = process.argv.slice(2).filter(arg => !arg.startsWith("--")).map(dir => resolve(dir));
+const [baseDir, currentDir] = process.argv.slice(2, 4).filter(arg => !arg.startsWith("--")).map(dir => resolve(dir));
 const outIndex = process.argv.indexOf("--out");
 const out = outIndex > 0 ? process.argv[outIndex + 1] : undefined;
 if (!baseDir || !currentDir) throw Error("usage: compare-bundles.mjs <baseline dist> <current dist> [--out file]");
@@ -30,7 +31,8 @@ function index(dir) {
 
 function initial(dir) {
   const result = {};
-  for (const html of files(dir).filter(path => path.endsWith(".html") && !path.includes("/"))) {
+  // Every HTML entry, including nested ones such as experimental/battlefield/index.html (the AI Arena).
+  for (const html of files(dir).filter(path => path.endsWith(".html"))) {
     const text = readFileSync(join(dir, html), "utf8");
     const refs = [...text.matchAll(/<(?:script[^>]+src|link[^>]+rel="modulepreload"[^>]+href)="\/?([^"]+\.js)"/g)].map(match => match[1]);
     const unique = [...new Set(refs)];
@@ -49,11 +51,13 @@ const changed = [...current].filter(([key, value]) => base.has(key) && base.get(
 const total = map => [...map.values()].reduce((sum, value) => ({ raw: sum.raw + value.raw, gzip: sum.gzip + value.gzip }), { raw: 0, gzip: 0 });
 const baseInitial = initial(baseDir), currentInitial = initial(currentDir);
 const initialDelta = Object.fromEntries(Object.keys(currentInitial).map(html => [html, {
-  baseline: baseInitial[html] && { raw: baseInitial[html].raw, gzip: baseInitial[html].gzip },
-  current: { raw: currentInitial[html].raw, gzip: currentInitial[html].gzip },
+  baseline: baseInitial[html] && { raw: baseInitial[html].raw, gzip: baseInitial[html].gzip, chunks: baseInitial[html].chunks },
+  current: { raw: currentInitial[html].raw, gzip: currentInitial[html].gzip, chunks: currentInitial[html].chunks },
   rawDelta: currentInitial[html].raw - (baseInitial[html]?.raw ?? 0), gzipDelta: currentInitial[html].gzip - (baseInitial[html]?.gzip ?? 0),
 }]));
-const report = { schemaVersion: 1, baseline: relative(process.cwd(), baseDir), current: relative(process.cwd(), currentDir),
+const label = (name, fallback) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] : fallback; };
+const report = { schemaVersion: 1, baseline: label("--baseline-label", relative(process.cwd(), baseDir)),
+  current: label("--current-label", relative(process.cwd(), currentDir)),
   totals: { baseline: total(base), current: total(current) }, added, removed, changed, initialJavaScript: initialDelta };
 if (out) writeFileSync(out, JSON.stringify(report, null, 1) + "\n");
 console.log(JSON.stringify({ totals: report.totals, added, removed, changed: changed.slice(0, 12),

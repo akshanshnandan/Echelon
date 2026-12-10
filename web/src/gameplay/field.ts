@@ -7,7 +7,7 @@ export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
 export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard";
   doctrine?: import("./rules-v4").TacticalDoctrine;
-  commander?: typeof import("./rules-v5").coordinatedCommander;
+  commander?: import("./rules-v5").CommanderRevision;
   movement?: typeof import("./rules-v5").stableMovement;
   generated?: import("./battlefield-generator").GeneratedBattlefield;
   mode?: import("./rules-v5").BattleMode;
@@ -130,8 +130,7 @@ export class Field {
       if (!units.length || this.frame.phase !== "battle") return false;
       if (action.type === "cancel") units.forEach(unit => { unit.orders = []; });
       else {
-        const safe = units.filter(unit => unit.routing && !unit.rallied &&
-          !this.frame.units.some(enemy => enemy.side !== unit.side && active(enemy) && distance(enemy, unit) < 13));
+        const safe = this.rallyable(units);
         if (!safe.length) return false;
         for (const unit of safe) this.rally(unit);
       }
@@ -160,7 +159,13 @@ export class Field {
     return true;
   }
 
-  private rally(unit: Unit) {
+  /** The rally rule shared by a player's rally and the commander's `commandRally`. */
+  protected rallyable(units: Unit[]) {
+    return units.filter(unit => unit.routing && !unit.rallied &&
+      !this.frame.units.some(enemy => enemy.side !== unit.side && active(enemy) && distance(enemy, unit) < 13));
+  }
+
+  protected rally(unit: Unit) {
     unit.routing = false;
     unit.morale = 45;
     unit.rallied++;

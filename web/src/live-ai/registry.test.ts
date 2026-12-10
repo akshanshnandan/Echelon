@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findPolicy, policies, policyRegistry, registryProblems, type PolicyRegistry } from "./registry";
+import { findPolicy, policies, policyRegistry, type PolicyRegistry } from "./registry";
+import { registryProblems } from "./registry-check";
 import { liveEvaluationSeeds, playEvaluationGrid, playEvaluationSeeds } from "./evaluate";
 
 // vitest runs from web/; registry paths are repository-relative.
@@ -27,12 +28,20 @@ describe("policy registry", () => {
     }
   });
 
-  it("never lists reserved final-test seeds among training seeds", () => {
+  it("never lists reserved final-test seeds among training seeds (Command v4 >= 200000, field arena 1M-2M)", () => {
     for (const entry of policies)
       for (const [low, high] of entry.training.seedRanges) {
-        expect(high).toBeLessThanOrEqual(80_000);
         expect(low).toBeGreaterThanOrEqual(60_000);
+        expect(high).toBeLessThanOrEqual(200_000);
+        expect(low).toBeLessThan(high);
       }
+  });
+
+  it("never evaluates a policy on its own training seeds", () => {
+    for (const entry of policies)
+      for (const evaluation of entry.evaluations)
+        for (const seed of evaluation.seeds)
+          for (const [low, high] of entry.training.seedRanges) expect(seed >= low && seed < high).toBe(false);
   });
 
   it("never reports evaluations on reserved final-test pools (Command v4 >= 200000, field arena 1M-2M)", () => {
@@ -49,8 +58,10 @@ describe("policy registry", () => {
     expect(registryProblems({ schemaVersion: 1, policies: [army] })).toEqual([`${army.id}: unknown army Phalanx`]);
   });
 
-  it("fields the army each policy was trained with", () => {
-    for (const entry of policies) expect(entry.army).toBe(entry.training.roster);
+  it("fields an army each policy was trained with", () => {
+    for (const entry of policies)
+      expect(entry.training.roster.split("(")[0].split(",").map(name => name.trim())).toContain(entry.army);
+    expect(findPolicy("field-candidates-shaped-100k")?.training.roster).toBe("Vanguard");
   });
 
   it("keeps the frozen evaluation pools fresh and disjoint", () => {

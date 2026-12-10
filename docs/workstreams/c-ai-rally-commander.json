@@ -1,0 +1,4368 @@
+{
+ "schemaVersion": 1,
+ "command": "cd web; node field-arena/compare-commanders.mjs --out ../docs/workstreams/c-ai-rally-commander.json",
+ "seeds": [
+  160001,
+  160002,
+  160003,
+  160004,
+  160005,
+  160006,
+  160007,
+  160008
+ ],
+ "revisions": {
+  "v1": "coordinated-v1",
+  "v2": "coordinated-v2"
+ },
+ "wallSeconds": 12.199,
+ "total": {
+  "games": 192,
+  "distinct": 192,
+  "v2Wins": 182,
+  "v1Wins": 10,
+  "draws": 0,
+  "v2Rallies": 672,
+  "v1Rallies": 473
+ },
+ "byRuleset": {
+  "v5": {
+   "games": 96,
+   "distinct": 96,
+   "v2Wins": 96,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 322,
+   "v1Rallies": 0
+  },
+  "v6": {
+   "games": 96,
+   "distinct": 96,
+   "v2Wins": 86,
+   "v1Wins": 10,
+   "draws": 0,
+   "v2Rallies": 350,
+   "v1Rallies": 473
+  }
+ },
+ "bySize": {
+  "v5-4": {
+   "games": 48,
+   "distinct": 48,
+   "v2Wins": 48,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 115,
+   "v1Rallies": 0
+  },
+  "v5-8": {
+   "games": 48,
+   "distinct": 48,
+   "v2Wins": 48,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 207,
+   "v1Rallies": 0
+  },
+  "v6-4": {
+   "games": 48,
+   "distinct": 48,
+   "v2Wins": 45,
+   "v1Wins": 3,
+   "draws": 0,
+   "v2Rallies": 123,
+   "v1Rallies": 162
+  },
+  "v6-8": {
+   "games": 48,
+   "distinct": 48,
+   "v2Wins": 41,
+   "v1Wins": 7,
+   "draws": 0,
+   "v2Rallies": 227,
+   "v1Rallies": 311
+  }
+ },
+ "byRoster": {
+  "v5-Vanguard": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 32,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 105,
+   "v1Rallies": 0
+  },
+  "v5-Bulwark": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 32,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 109,
+   "v1Rallies": 0
+  },
+  "v5-Outriders": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 32,
+   "v1Wins": 0,
+   "draws": 0,
+   "v2Rallies": 108,
+   "v1Rallies": 0
+  },
+  "v6-Vanguard": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 29,
+   "v1Wins": 3,
+   "draws": 0,
+   "v2Rallies": 112,
+   "v1Rallies": 165
+  },
+  "v6-Bulwark": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 29,
+   "v1Wins": 3,
+   "draws": 0,
+   "v2Rallies": 117,
+   "v1Rallies": 145
+  },
+  "v6-Outriders": {
+   "games": 32,
+   "distinct": 32,
+   "v2Wins": 28,
+   "v1Wins": 4,
+   "draws": 0,
+   "v2Rallies": 121,
+   "v1Rallies": 163
+  }
+ },
+ "games": [
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 561,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "73eba55a19487fc6c068d31b9cfd2c6f65804b2ca4d9ef40a91fde3eb5cffde5",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 560,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "feac9e0749dfea3395dace2ce0e3002121f64faa626e16166d318fa8057f0f19",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 484,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "028630364294b5b018f53be67a3fa38e599556140adc8c8f78cdf6a05ad4e51a",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 508,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "30be15852faec6d7a1e3908ad26755987d31feceb8d90e7e84ced1b7f83a3cd9",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "bd8f05ac70bbe9c20d975cd0ba79a948bb0c9f9fbe9d22d102fa10ab1d61120a",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "f4857d0c4fba143dfaea223989285ca11b49294cd3ab76de8304e36971b19f02",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 533,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "2fb3a2d40535a0df70adccceef881f163eb84962ccb619b32ffdd78a6560cbc5",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 534,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "b482972be74b0558768600a17f8dab3d148457bdad7a6456f53785e5aab036f2",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 533,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "0a121adda2352194e53ae6fee5a21771ca6ae69cded98abb1838dd411415c8cb",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 533,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "9ba21016a3ac187d243ec66464f92e997b91099bd949d2a3566be2e384e3604e",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 513,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "b5536f8da905fbc4d0164e5fe6e3270fa52285dadac0c04732e87fefdd090652",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 570,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "8320cfbbfa1d89c5692605ee84f2ee7f332602f834c89ecf3ea7810832289055",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 579,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "aa17a605ab3f28897f10981bde1cbef9642bc85aaaab4c12d5ae92831606da88",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 625,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "564a3dad0060794ca7d6a30ba67d48b54e2f574933ac99fe5776d010072e2694",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 467,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "7ff1845df5bdbfa6992bf17a5d0603a6cac0f3d7f7ca222f8a461c900e3126c9",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 474,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "db3339e03dc4fed026f208fad8b5975b4283db92c45040d49adb3a6591236975",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "8df6d135b42eb81eacdb934071137850a89febde66f17b44e1282f1604a6299c",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "3d484987d244ec3f034f28fa5fff5710e5b8d22dee21352e6ded5138fd356eaa",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "621bbf819ebdc5b85718f9be47b645c8bf40b79a53e278ff7b0f9becba89ea1f",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 821,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "3abb01e0ad60d6eadb3c9efbb9473fb24a9ef8f5513d6034344432456a98d1e0",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "970b3dfd9d3c77593903145f814e04508a025ae5e74bb4778b99ee55c1947b3f",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "e316082e1bab6b6e96b7363b3a68aff664a8bb7e8b9485bffb70f4fd28c4e0c0",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "1e07a7626cb220bff5a9fd7fee6fc102ce059a09d4d859e84d6a37d703d5948c",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "80c447c089f9838abb3fc6100cc88dd740af78d806cc92c5472d49fda8b326dc",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 809,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "33e06f758025f23355382905057c68c488ad32164940e6e2c86440cb442cb1a0",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 810,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "20ae55b72913a08b2f250747e55a7a836452d01f228a6cb3f8638cb6f1d51e5a",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 863,
+   "routes": {
+    "blue": 3,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "4a48a1c926809158a4c64254ac01fc3f8915c5e3c01350d90310d61fb0b09df9",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "980c97963ff1cd1fdbbf3183df153d3f8947676adfcb193b422be423a763807e",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "ddc5a06cd79e1535dbd61624c174040fd06cb1558b08c534bbc9ed4b40e79005",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "ac71685fc4d789045960d855d9d5957f7b588ad6003d354709eb597dc071bf92",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "834341cf5e2e753dc5e99db4ff629560ec13340ff238086652c28880a780bf65",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "a6d9c5c031cdb598bae084278ac1284ab0b48722163b5c24eb43bb6fbc4d6b0c",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 385,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "12d9f744b5497a74d84e97654d1844ff918099c56aa9d0117608969ad8b71d47",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 407,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "24c8c02f8a69248f7bc1be8c0e8cbafce7404ecdc52fc818e67814a723db9bb0",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 517,
+   "routes": {
+    "blue": 3,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "22918f0fbc4cbb6fb9f12bbc572c5305b443af1e2d7580dfcb4c7739fa822202",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 457,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "313ef8bd305c6d3c871e3cfc9879ffbde0c51867f62eea05f2a5719dc3f4378c",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "f906b8b83f4bea61da51826ac8d9cb1d23a5dd45e042f733a3e817932fad48cd",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "3574926bbc3d4245da3d7d279de3d8a46228f5b98547baf83d3d184ce64cc298",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 376,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "aae27bcc9d5d10114382243dfb30bae8e25f084ca396fa354ac51d6d1eaf9cf6",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 376,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "de1ac134c17ebb6349831616ebf86a0a19868f3ba77bf4a554dbb05be8307e51",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 388,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "564128bb7e43343de8d4c3858ed9336883522593a52a290d38ab2edba40a5247",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 407,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "a3ed516831e85a337a329a8dbb4360a3fbd2b2de8156cd0b62056024dbc84733",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 417,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "72202f6be681c355f80bf65dec417c83bf7041c8b45fb5fba276f38c968a3361",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 418,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "a461ce0f9c57a2fd93cdab52d6adad3ec8b52cf36a8203619c4c29f6f62d6e76",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 416,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "40e5c1546f2887bb9a93baa70156b3de4ec329b69a83519dfb071fa4a42f9b1c",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 402,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "7dec8952e48c3d6b120359dc2b607ce553f034ca6fa69f75df8be4f9250cd9cf",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 378,
+   "routes": {
+    "blue": 2,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "ec7e22271de2500815a7ee627e9bf8b5e366b7f0730ba6717efaae639af30cd5",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 385,
+   "routes": {
+    "blue": 4,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "e69a8ce37ce5b043163e3b7a4d33d683f79ab85cb4e24326c4187e5f91b8fc6d",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "87cc1d23f5b726c29e9577240ad7a0ee553cc0928358f6180d7d520911e0de25",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1032,
+   "routes": {
+    "blue": 7,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "2bc6a558835e0b0f1e45cfbec9c7ac23ad1b19102ea2a46048da923522c5e2b7",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 1024,
+   "routes": {
+    "blue": 3,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "62653c234115bae5040d51b43edb44af46e3b3aa7b2e638decf7f82e1c0c62ab",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "14e89799b3a069a47276781b055ad5dbdd3f8dbe6437411ee0882eff78487e23",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "9f8bb861bccfadf82857b3d05b1f7b79ef0b8a6c0a53106ef8bbe0d678277cc4",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "a18ee46d77e752d5b988ebac297fdf6abb8a355aca2dd9f3092d200512e57394",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "778ef85f390b02351ae089b49f39a8c103127fa81a8197b6b8b62135690206b9",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "252edb323748ee45e74d76fe6de763d33320927e397169dbacbef4ada2a4ef55",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 1034,
+   "routes": {
+    "blue": 4,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "c8ce47d494b16258496e7db0a7e65cba9ac649709a05353fc014ddb6f21b3d8c",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1041,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "6fe982ec429b7ebee94fc3450b205c9eef479342399ff610c2796816791a9a60",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "7495441517a6a17bd72e2a370e8b38aa27967e658b36da97bd723cc516605c2f",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1013,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "743811aa27001f0e99c18dd2fcb19d309e48f6caf0fdd985736afb08cb7725b7",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "4d421f3465774a06250c0942e71f88f1fc44ea2eddc1d58248a4b9bd0e58a327",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "fb41dee7fef16776bab9218e9a74a7f330771a449b41676e6c127da2b0765d81",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 4,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "2e26f0f22a291fd23c790a637a19bad515a33344649fb84ab0dd742a80cf797b",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1046,
+   "routes": {
+    "blue": 7,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "8971e5487fdd96cd52444ea7059c7e7ff3e0782119720813f8df5a3b27c98e95",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "282cd77777533933848e8f86f5cde6e72dcc8a078fdffdc62138ca0b9a07b65f",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "857a0a4302990271b8af8c69b8b87f3c9a28ac1013f5eb44adea55a2d026fca6",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "a377db51787d8b20e30df548c4403f1b64d5e829b8b17b49a27bc863f20d568b",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "22938306f5210fa52ac0d8c5f68e0f30dd642cfa4f2fddc61e911b234843251d",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "712e566a78fa031b6cbac20945ca42bc1a0326162351c6d47153e7287a481db8",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "3fce39120fb018a795fd031c9dee0779c782db0605c2a38224d1a48ed5cb1ded",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 3,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "6ff646fbca0d29818f158681001ff9dd81d3da41b52705ffd687fb663cbbac45",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "c81eb710b9c8433695bfbe156e389005e15a5dc8c5d37c44cab965545150fef8",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 2,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "924cde2d01823546d4a9a8a57f6c09700c36cfc0984dd64e4db42d44bf866517",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "851203c8f6e3944bc167844e6af72d619bc7ff60f5a3e3e7b6e975a073bf5494",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "fe64f01a3be41cfb917f4ab769b3090bf69f27bd36295f49ceef74424e7450c9",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "54afc9d0475c20655257d4ca6f71b17e7696b259bedbf0877382b1b1cd34592a",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 0
+   },
+   "digest": "689a69995f688a66ca702ecbf47972607886feeabcf2d388c7dcbdec628799f0",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "0e3ec1a365b97df0f434fc3f4d600bbd913544d68abd33d34c401666fc08e0c4",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "b72303da32f72ab77766a5b3a1f254a335a55913ac478906914f24900013e720",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "5173a0c6dd3e736ea63171c833c602e15c07e85ed4522f0db4ad91d63f4633da",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 10,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 0
+   },
+   "digest": "55b1b6c36e744b963d0d7e61a6477566c58b10a1de24ed8d214cafaf681d85d5",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "cdeff7717b162fe8b9baf903c2558a51de259cb2736667624baa5b5c8a8efcb1",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 1039,
+   "routes": {
+    "blue": 3,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "274f8d0cbc313a1b12123214f2d08719cb298a26a8e311c0972f20e2c9498749",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1048,
+   "routes": {
+    "blue": 7,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "f6eb46bbffad90a3e2b87fc923b58ee41a29bc7588e336f05b5ca5b3ad4fb1c3",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 4,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "5f23b426fbb56ee6e7095271a7e126ddda4ed523ac88031a9d76ef003c5605f5",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "7a4015c09c2baa56762036b0a750d59880247caf0471f41a7e7685bc6a3fead7",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 0
+   },
+   "digest": "c52b3676b653e72c9e41226f9e76d51078f174eb43fe3bbda242979f1d1f6774",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1012,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "228ecb195839bc2b215d2d9c00fc994ce10ffe12e1d7b47de299b2c535571b99",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 0
+   },
+   "digest": "f7429ec1e1564b23b14c0c78ecb70b4ac033add6107c706dd3e987d2950be2cf",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 991,
+   "routes": {
+    "blue": 7,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "8367d417181578212a5abebd8feee84073200de0ffc42a6ebedd94fc4c9e7c36",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 980,
+   "routes": {
+    "blue": 5,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "3472eedc4e750b2bfc9a14672ff6aa4ceb6064d68e8b5bef5c14c6335dc2ad92",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "8e6096ec36bdfcd5b1bafeeef46996d59e953772bf4d91fd4942d1c70e1ef6c6",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "a84f75156c6978aa38a8d1255cd0e5ececacdde4cf5a2026bb75177af89c37ac",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "179a796fa4348ebc60c6f6c44ebd46ed721df80632e7f26344f03bb50a11d18e",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 0
+   },
+   "digest": "9b91572caa1c28d08aba1e0cb82b174c83dd1655c908dfc81ab1e1155ba13471",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v5",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1003,
+   "routes": {
+    "blue": 7,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 0,
+    "red": 4
+   },
+   "digest": "8c0e19334753cacf113adad82c29d36f66a2a82d0da4aaf43fa0a5f28ecff772",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 0
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 2,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "5ecea24afe10a8ae3ae7bd31c1f68a914acba15b40f70f0bd8ea5325ceed3d12",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 7,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "a6fa098fd4f99d194b325f50387858c7e9825e95b0a4e2f22d21196d79e26d03",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 817,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "2e7231a8ccaaaff21a8f336dab627f5d667b78ab4426183503b77ba7e53c1af8",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 793,
+   "routes": {
+    "blue": 8,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "8c68835b11bec90aa238f2f18383b678c35f619385a2aa7daf99f6cd6223f841",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 2
+   },
+   "digest": "9d33146625a81dfb2b9991753948f132eeb0b1320681374b9e2667ce41fcd3a0",
+   "outcome": "v1",
+   "v2Rallies": 2,
+   "v1Rallies": 2
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 2
+   },
+   "digest": "a694632e53c83090edb0c75231e09265c0888703d9de0404052f22114df55db6",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 2
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 4
+   },
+   "digest": "d4a1499acfd49288a5908e623cda4c68b56f9d8b57ad51d1ec13064272d9892d",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 7,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "aae3453a228b0e2ab95fb0154ef5285354147064a9a521a3929dcfd78800f86a",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 2,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "a07ba4207bb282bdbc8cce09eb9e642df7d09aa69a851cbd8d74458b713dd26e",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 7,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "79ef758e6fcd114b63fe03f0a26e0e8c57ab1b7f3bbdb5f0270feaa5f65d2eab",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 764,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "48c6eb5ed9fec7b55b61cb51b0b02c25dea5f07e438c4011bf12489bcedda0f2",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 723,
+   "routes": {
+    "blue": 6,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "8d2df6a56c17b343aa82e155b6a793f81454e292d6336b6568b731f9bb802c05",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 805,
+   "routes": {
+    "blue": 3,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 3
+   },
+   "digest": "395fadf31e56afd47c1b207b6fc2694b6a27b1ac54621d3cd6524c7adfa8e9cf",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "1be7d5f68bfdd372d34dfded5965ec8988d1803cb73fdc92fbe0cd402f14ebb0",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 716,
+   "routes": {
+    "blue": 3,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "1f4f418d690a91037f9af0bccff72273e13b7a3f68fd7cc86f3a6996d4680d91",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 767,
+   "routes": {
+    "blue": 8,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "9adf7673a74438de2f2c5df8afa0cfe551f9133e994282ee5444585d365bedbf",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "bc06baa0cbeacf06823e9e29571415af6e6c03e717ffda433b26eea740c62770",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "0548477cfe37077e66cd9ad549108fc167f51a22bd5cd616a098e33c76619b84",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "a0fa68b530103a987f8e96a6dd612eaff44f2202081cf10f991764a239f14b3a",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "88f39756c941b3c57fdc99f6f340dae8461b3383db9625858bef0c0b510fabfd",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "8d52e95dd1fd6a84fe71f0fd0815acfaab28a78085d8324e7bac7797ed64e54e",
+   "outcome": "v1",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "c1022502a3104040790fab6a5587099cda3ad260cbc0a5f8e5578070e76ec221",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 853,
+   "routes": {
+    "blue": 4,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "5fc09653f8c59bdf02e21badd34eac220ec4921ab32e8b0e9ddff291ed82e2ed",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 853,
+   "routes": {
+    "blue": 5,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "54edb59c6825237cc275e1ca72903d66ca4266d53cd19a325c971ac882467276",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "877e0afa415cce76939ac89c1bcd3f3c22c0eb4baed2e2c31dfc258116017724",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 5,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "b8f2a3e3e1c81f77dc6541a2f5dbc9efaee2ca3879f28f00612c9583dc036057",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "a11b412b08aa4703fd22ff677252ebdcf01ec0dcf89d9cbc7513011fcd4d5fbd",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "edfa8933d6314576304e72c792c07bd88771c1b5f92271f71511cb7cd903be3a",
+   "outcome": "v1",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "9ccb055050c250978cf799c091be69dc2df824076867efa61c9acadf8db33d26",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 6,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "2013c91807a0c42c13caff110218e201162fad1da218f5082afe5a0aa571a52f",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 3,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "6f7095ebd49437632b86f59191f2ee1db1659f67e23f9125c194511ab9d5973d",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 6,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "553cd141e0c75719566a3a0756ba4af4ccdfb77c9e0f6210fbda3ade07a2ecc9",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 660,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "8a5976d1fc0022f3df540b1f8fd202ec3f95e8c689778abe56a321b452444c18",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 509,
+   "routes": {
+    "blue": 6,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 3
+   },
+   "digest": "d4e59ed11b5a94742c7e3752bc27d26ac1236d6adada5270df38e5302e76794c",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 2
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 806,
+   "routes": {
+    "blue": 6,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 4
+   },
+   "digest": "962b0d361f19201e4d9d8a3462747bf98b5931f25f4d52b7eb9ace11a9bea3b1",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 741,
+   "routes": {
+    "blue": 8,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 3
+   },
+   "digest": "cf9216be03335744817534159bd9ce437513011e433628151e87fabba29eb621",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "f93277e82e78a5cf8657f58afe8db6acd7199bb768c368e48698a7830163c3b3",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 3
+   },
+   "digest": "d33ab38dbccd4a1c597c007099732d4b95e654b4685cc356c39711480660167b",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 715,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "06a16553dc75f1443841a88aa1abbfac15bbe51fc235421da4f9e3a468567bee",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 650,
+   "routes": {
+    "blue": 8,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "4e7de2fc53094e4de0cba820ad49e132b1e3f59b75c8e2b8bf6c0258bf2c6023",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 704,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "0665e9334753ecad2aa8bd4cf57ba0e6ea82cbe29720073659e9b701c015559b",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 702,
+   "routes": {
+    "blue": 8,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "12d4890d8cc92703720b135244c4a5741c97c98fade9689f665acc142f58aa97",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 740,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "50b631566588950c0593b8574da04beb3843f4103694b031a267c997442a5561",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 724,
+   "routes": {
+    "blue": 8,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "c1b33e3591923b631b1891fc233a4378af71f31cbe5b79271cf4b4adb389ffdb",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 875,
+   "routes": {
+    "blue": 4,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 4
+   },
+   "digest": "08d9c648eeb0073a8b7d52a8bdc2b09b9162313c70bd33e220f1010603dbc43c",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 430,
+   "routes": {
+    "blue": 5,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 1,
+    "red": 2
+   },
+   "digest": "451e061a9ba632f8a54227d81e0a230b99dc51796e4d2309e3ead47f0f574e65",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 1
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Army broken",
+   "ticks": 663,
+   "routes": {
+    "blue": 2,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 4
+   },
+   "digest": "99d8707d098ea8f2e140777f4fd5e4ed0ab8f52ee1cc304ca17294a9def61f86",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 4,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Army broken",
+   "ticks": 725,
+   "routes": {
+    "blue": 8,
+    "red": 2
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 2
+   },
+   "digest": "56e97dbe62eb4ce80886d319100f8a5303daa868e610dc1cda4b8631b58508f4",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 12,
+    "red": 10
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 7
+   },
+   "digest": "fd6dd8bd9363f476fc3a7ce8dea2c17e1e81835ed415b62bcfa1e293cd7c80d7",
+   "outcome": "v1",
+   "v2Rallies": 7,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 4
+   },
+   "digest": "82230b468e34aecc4c7c8505cbc38d29d487789829cace0b6558072feda84bbf",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 4,
+    "red": 12
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 7
+   },
+   "digest": "3a562687a8a515b1447d22ce147791bbf9d867e39993b371e59b8ef7828552e6",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 11,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "fb3ae0ea6808c7f722e0ad8c54f5cf267b310681a803e7ae1bbb600984242647",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "8ae22b7a665cf1977ca0e877e91e7c4a4ee4f73641489288a75f575cca370845",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 7
+   },
+   "digest": "c3a17dc0d33300d92f7b0b90b46e376bd004ce5ae8f350117a9b37f0d88e39e5",
+   "outcome": "v1",
+   "v2Rallies": 7,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 12
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "35c1122348a824c4d534111caee21b27f9bb5bf6bf60a9283f91bdcf51282243",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 11,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "30d24493fefbbe718ea4666cf1dd2b9aa1a165c0944f79b4019fb9020d973a7e",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 4,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 7
+   },
+   "digest": "18056964382361c3079bdc034e1de6f470b4339c7a8b23962c2c794e6a8a572a",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "75b0095e8e825f817475084bba65e1bfd2aa195f45ede05a0766178d47176902",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "be0f9191c7f2b34848a9e5591878bdcad33ea9f7ad7f188d67572d672e5ac976",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1027,
+   "routes": {
+    "blue": 14,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 3
+   },
+   "digest": "a2c083ef674a2bdf68f24695c333ed5c43ec1fc3a5fa00c7def24eb256f98948",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 10
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 5
+   },
+   "digest": "52faa4fa4f2881f958054d1d760587674e1ab00bbc0e0f4a9a4c2c49cfa16622",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 5
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 10,
+    "red": 9
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 5
+   },
+   "digest": "f5dadead3e1a72881ab1d10150c69d8005badb19118658ccfe369f4131302660",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 4,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 7
+   },
+   "digest": "66bd950b652f55904c8bd92cd1c22abefef2a3eeaac33dcbc5a97b0868be04a8",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Vanguard",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "b870d4d4b9cd625421d759835f19c01d7892eb949289144ec9ed24d6716bfb58",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "305715f2d60ce7c75add26903c7ddb39d56d09d037a4392651a54573e26bf296",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 12,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 3
+   },
+   "digest": "6d911731fd762d856bf76943229e1c03d7c7196dfaaac338b3ff7efaefd83853",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 9
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 5
+   },
+   "digest": "21772b58c05c23036f5c443a65c0e88a0da5653ea45e7047bb8c78e3c31fa4b7",
+   "outcome": "v1",
+   "v2Rallies": 6,
+   "v1Rallies": 5
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 14,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "cef4c1d99850a59285850b1f68fdba4e6ca959dafbee7b2ee0a74eff2ee10e8d",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 4
+   },
+   "digest": "5c98a380af25fa76ba08bf90e987b162bda64e2501d5b0c42326f26a322b24a8",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 4
+   },
+   "digest": "6b4b2bbc8cd3eb93bfe0369f950bffa97ba4bcf87b6d883e6ae2706c54cc94fd",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 2,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 2,
+    "red": 7
+   },
+   "digest": "83b9ea7515eb716853188b23fad76db6dda5b8118226b367001ce4dc1a89440f",
+   "outcome": "v2",
+   "v2Rallies": 2,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 10,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 5
+   },
+   "digest": "d203f3d60a900b193317b2831765f7005d306fd1a4dfe38135ee8314551e2898",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 5
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 3,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 7
+   },
+   "digest": "9a4e0bac45e43d17ac8313b7d402c15de654ed83c7ca676e989d4f5b60556cb8",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 5
+   },
+   "digest": "81ed5d874b41f47a72548037278b94e470df14c8f9f74d36a5158588e4217c81",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 7
+   },
+   "digest": "82e2946cbb2730fe5fcac6c4e4bc65105fa60d0895bc06f6685f062cf1340846",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "3d5524b9cd1f9e3c8704355f3ed66dfa11fc21128d0e7b5206d10144da944305",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 3,
+    "red": 4
+   },
+   "digest": "b8311d263fa580a95ef3e5def2a753c1257fdea8ade31a38d332918a82676989",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 4
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 3
+   },
+   "digest": "614a2da4047b867efa3f57ae7d39b8cf97e7a7540a3aa85981d8aa76a10841fd",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 5,
+    "red": 13
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "71866b6edb3a8d52ce9295a6728c8b91b31bda41be558e17abf26c3959982b52",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Bulwark",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "973e24fd9d71b3db75641a45c41876b1e5ef2e8289e5902a1acf5d5e143ac0ab",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 12,
+    "red": 9
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 7
+   },
+   "digest": "88a13f0f5c7cfb6b9d14339d3b24d3b2d3d014be7323eff219681060e409a92d",
+   "outcome": "v1",
+   "v2Rallies": 7,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160001,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 6
+   },
+   "digest": "afa3bb7799034a8f893c6b0bf42df04098bfc3bf6a41ad45d0274c961a0d53fe",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "3ff80a4b9a4d7f75fd3bb2e369b26edf25c8c34ca64e46d41d00a346b6113083",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160002,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 14,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 4
+   },
+   "digest": "8c00f3e1884bd767757f25dbefe2dd076f60422ef216c848265905a185ec5dda",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 6,
+    "red": 5
+   },
+   "rallies": {
+    "blue": 4,
+    "red": 3
+   },
+   "digest": "63be57ff598ce765caa826fe09c3d905e00e0c36fb29f5ad5e84ac97aad5c4eb",
+   "outcome": "v1",
+   "v2Rallies": 4,
+   "v1Rallies": 3
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160003,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 9,
+    "red": 4
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 3
+   },
+   "digest": "9bd326cce9ad2aca9ed5105b4e2b9c60fa54f02227226b9dbe52dd27fc043273",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 7,
+    "red": 12
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 7
+   },
+   "digest": "7f31f61e865e4c3005f4a46e8cb294b1c3c2dfea6e2730c4205385a97b92b277",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160004,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1046,
+   "routes": {
+    "blue": 12,
+    "red": 3
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 3
+   },
+   "digest": "d2d9c3fabe85e280ea1d6499cd63eca84cf877c68c39cd56b14a3d74b93c3acd",
+   "outcome": "v2",
+   "v2Rallies": 3,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 11,
+    "red": 9
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 7
+   },
+   "digest": "2763df34003c7da4a3c7a12f627e1565a3edb22fb3102c43804e0cbbb4c7e213",
+   "outcome": "v1",
+   "v2Rallies": 7,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160005,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "ticks": 1039,
+   "routes": {
+    "blue": 14,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 4
+   },
+   "digest": "e0bc55db9b62526e9dc53fd9f2872bad6de8d99d1b6e1d02fd124eade0f0b702",
+   "outcome": "v2",
+   "v2Rallies": 4,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Crossroads secured",
+   "ticks": 1009,
+   "routes": {
+    "blue": 5,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "4cba0d514ce64eb2e8e7d639b7c4e6009335135ff7400380b1ed03cd04ec76e5",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160006,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 8
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "4b0122c666d5dbda166ccb23ea64ceb753bf568358ffb3c7f5dc7df4e7c826a0",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "blue",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 12,
+    "red": 10
+   },
+   "rallies": {
+    "blue": 6,
+    "red": 6
+   },
+   "digest": "6e327287bfb4a881c803a23965115f146d4a30334eb371e0f934b548824b8e48",
+   "outcome": "v1",
+   "v2Rallies": 6,
+   "v1Rallies": 6
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160007,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 6
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 5
+   },
+   "digest": "a4f85830b119d9b0f08a732a4ccee357aefa1599e22242c05085927829dcb280",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "blue",
+   "winner": "blue",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 8,
+    "red": 14
+   },
+   "rallies": {
+    "blue": 5,
+    "red": 7
+   },
+   "digest": "5ee87445ec8dab52d2daa723f6c0ca4828e3a6fa2e2a8f298b9117b0f47094f1",
+   "outcome": "v2",
+   "v2Rallies": 5,
+   "v1Rallies": 7
+  },
+  {
+   "ruleset": "v6",
+   "size": 8,
+   "roster": "Outriders",
+   "seed": 160008,
+   "v2Side": "red",
+   "winner": "red",
+   "reason": "Time limit",
+   "ticks": 1050,
+   "routes": {
+    "blue": 13,
+    "red": 7
+   },
+   "rallies": {
+    "blue": 7,
+    "red": 6
+   },
+   "digest": "9fc3e32205cd806c86036e627b1ad1c3abc357dfc1fa6f3be7bd946b9fd4d7b6",
+   "outcome": "v2",
+   "v2Rallies": 6,
+   "v1Rallies": 7
+  }
+ ]
+}
