@@ -1,12 +1,23 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudRegimentCard, HudRoster, HudTimeControls,
+import { BattleHudLayout, CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudRegimentCard, HudRoster, HudTimeControls,
   LeaveBattleDialog, MinimapFrame, UnitDetailsPanel } from ".";
 
 afterEach(cleanup);
 
 describe("Battle HUD kit", () => {
+  it("layout publishes its band heights as --hud-top / --hud-bottom camera insets, zero in clean view", () => {
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    const { container, rerender } = render(<BattleHudLayout top={<span>top</span>} stage={<canvas />} bottom={<span>deck</span>} />);
+    const shell = container.querySelector<HTMLElement>(".imp-hud-layout")!;
+    expect(shell.style.getPropertyValue("--hud-top")).toBe("48px");
+    expect(shell.style.getPropertyValue("--hud-bottom")).toBe("48px");
+    rerender(<BattleHudLayout clean top={<span>top</span>} stage={<canvas />} bottom={<span>deck</span>} />);
+    expect(shell.style.getPropertyValue("--hud-top")).toBe("0px");
+    expect(shell.style.getPropertyValue("--hud-bottom")).toBe("0px");
+    height.mockRestore();
+  });
   it("brand asks the caller to confirm leaving instead of navigating", () => {
     const onHome = vi.fn();
     render(<HudBrand onHome={onHome} />);

@@ -2,6 +2,7 @@
  * Battle HUD kit (imperial/hud/BattleHudKit.tsx). Dark lacquered wood plates framed in aged brass,
  * parchment only where there is something to read. Shared tokens only (command-ui.css); this file
  * introduces two local custom properties, --hud-plate and --hud-gap, scoped to the HUD.
+ * BattleHudLayout also publishes --hud-top / --hud-bottom (measured band heights, px) for camera insets.
  */
 .imp-hud-layout, .imp-hud-top, .imp-hud-deck, .imp-hud-objective, .imp-hud-time, .imp-hud-roster, .imp-hud-commands,
 .imp-hud-minimap, .imp-hud-details, .imp-hud-brand, .imp-hud-card {

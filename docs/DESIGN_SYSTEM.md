@@ -155,7 +155,7 @@ Imperial-styled presentational components for the live battle HUD, styled only w
 | `CommandBar`, `CommandButton`, `CommandMenu` | Toolbar of engraved command plates (`HudIcon`, 14 icons) with optional `kbd` hints; `CommandMenu` is a `<details>` disclosure for More orders. |
 | `MinimapFrame` | Brass-cornered parchment frame around the caller's canvas; keeps `.battle-minimap-frame` and the "Show map"/"Hide map" toggle text. |
 | `UnitDetailsPanel` | Parchment dispatch (`region` "Selected regiment") with a stats list and tones good/warn/bad. |
-| `BattleHudLayout` | Optional grid shell: top bar, stage, command deck; `clean` hides both bars. |
+| `BattleHudLayout` | Optional grid shell: top bar, stage, command deck; `clean` hides both bars. Publishes measured band heights as `--hud-top` / `--hud-bottom` (px) for camera insets. |
 
 Covered by `hud/hud.test.tsx`; reduced motion and forced colours are handled in `hud.css`. Layout zones, states, data and acceptance for wiring the kit into the live battle screen: [design-system/HUD_KIT.md](design-system/HUD_KIT.md).
 

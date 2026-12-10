@@ -1,7 +1,7 @@
 // Battle HUD kit: presentational Imperial components for the live battle screen.
 // No game state and no rules: Battle.tsx (owned functionally by the 3D battlefield workstream)
 // passes data and handlers in. Styling lives in ./hud.css and uses only shared tokens.
-import { useId, type ReactNode, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Crest } from "../Crest";
 import { imperialHref } from "../routes";
 import "./hud.css";
@@ -201,9 +201,28 @@ export function UnitDetailsPanel({ title, subtitle, stats = [], children }: {
   </section>;
 }
 
-/** Optional grid shell: wooden top bar, battlefield stage, command table. */
+/**
+ * Optional grid shell: wooden top bar, battlefield stage, command table.
+ * Publishes the measured band heights as `--hud-top` / `--hud-bottom` (px) on the layout element, so the
+ * battle screen can use them as camera insets when the bands overlay the canvas (0px when `clean`).
+ */
 export function BattleHudLayout({ top, stage, bottom, clean }: { top: ReactNode; stage: ReactNode; bottom?: ReactNode; clean?: boolean }) {
-  return <div className="imp-hud-layout" data-clean={clean || undefined}>
+  const shell = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = shell.current;
+    if (!root) return;
+    const publish = () => {
+      const band = (selector: string) => clean ? 0 : (root.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0);
+      root.style.setProperty("--hud-top", `${band(":scope > .imp-hud-top")}px`);
+      root.style.setProperty("--hud-bottom", `${band(":scope > .imp-hud-deck")}px`);
+    };
+    publish();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(publish);
+    for (const band of root.querySelectorAll(":scope > .imp-hud-top, :scope > .imp-hud-deck")) observer.observe(band);
+    return () => observer.disconnect();
+  }, [clean, bottom !== undefined]);
+  return <div ref={shell} className="imp-hud-layout" data-clean={clean || undefined}>
     <header className="imp-hud-top">{top}</header>
     <section className="imp-hud-stage">{stage}</section>
     {bottom && <footer className="imp-hud-deck">{bottom}</footer>}

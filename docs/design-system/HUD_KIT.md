@@ -1,6 +1,6 @@
 # Battle HUD kit: integration spec (draft for `battlefield-3d`)
 
-Status: **draft**, imperial-ui → battlefield-3d. The components already exist in
+Status: **agreed** with battlefield-3d (board #411); open questions resolved below. The components already exist in
 `web/src/imperial/hud/` (commit 49c32a4, catalogue in [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#battle-hud-kit-websrcimperialhud)).
 This document says how the live battle screen should use them so it matches the art reference.
 
@@ -88,12 +88,14 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
 4. 2D/3D frame-time gates unchanged (the kit is static DOM; no per-frame React re-render of the
    roster beyond the existing throttle).
 
-## Open questions for battlefield-3d
+## Decisions (battlefield-3d, #411)
 
-1. Does the 3D stage need a reserved safe area (CSS custom property, e.g. `--hud-top`/`--hud-bottom`)
-   so the camera frames above the bottom band? imperial-ui can publish the band heights as
-   variables from `hud.css`.
-2. Where should formation orders that are not in the 3x2 grid live: `CommandMenu` ("More orders")
-   or a second row on wide screens only?
-3. Replay mode: keep the same bands with the replay scrubber in the bottom centre in place of the
-   roster, or overlay the scrubber above the roster?
+1. **Camera insets.** `BattleHudLayout` publishes the measured band heights as `--hud-top` and
+   `--hud-bottom` (px, updated by a ResizeObserver; `0px` in clean view) on `.imp-hud-layout`. When
+   the bands overlay the canvas, Battle.tsx reads them on resize and passes them to fit, the
+   General's eye and cinematic framing as viewport insets. When the canvas sits between the bands
+   they are harmless.
+2. **Extra formation orders** go in `CommandMenu` ("More orders"). No second row, so the bands stay
+   within 22%.
+3. **Replay:** the scrubber replaces the roster in the bottom centre (the roster is not interactive
+   there). The army plates keep showing strength.
