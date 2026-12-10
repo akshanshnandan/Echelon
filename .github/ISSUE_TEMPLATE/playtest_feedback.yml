@@ -1,0 +1,145 @@
+name: Playtest feedback
+description: Share how a playtest session went, or general thoughts on playing Echelon.
+title: "[Playtest]: "
+labels: ["playtest", "feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for playing Echelon and telling us about it. Short answers are fine.
+
+        **Privacy reminder:** GitHub issues are public. Please don't post your email, real name, phone number, IP address, home address or any other personal data. If you're in an organised playtest you can use your tester ID (like `T07`), but it's optional.
+
+        Found something broken? The **Bug report** form is better for that. Background on these questions: `docs/community/playtest/FEEDBACK-FORM.md` in this repository.
+  - type: input
+    id: tester_id
+    attributes:
+      label: Tester ID (optional)
+      description: "Only if a facilitator gave you one, e.g. T07. Never your name or username."
+      placeholder: T07
+    validations:
+      required: false
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: "playechelon.org plus the date (YYYY-MM-DD), or the commit SHA if you ran it locally."
+      placeholder: playechelon.org 2026-12-12
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Edge
+        - Firefox
+        - Safari
+        - Samsung Internet
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Desktop
+        - Laptop
+        - Tablet
+        - Phone
+    validations:
+      required: true
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: What did you try?
+      options:
+        - label: Quick Battle
+        - label: Giving orders in battle
+        - label: After-action report
+        - label: Watching a replay
+        - label: AI Arena
+        - label: Custom Battle
+        - label: Field Manual or Field Training
+        - label: AI Research
+        - label: Multiplayer (private room)
+  - type: dropdown
+    id: overall_rating
+    attributes:
+      label: Overall rating
+      description: Same 1-5 scale as the in-game rating.
+      options:
+        - "1 - Poor"
+        - "2"
+        - "3"
+        - "4"
+        - "5 - Great"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Most of my feedback is about
+      options:
+        - gameplay
+        - controls
+        - performance
+        - bug
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: would_play_again
+    attributes:
+      label: Would you play Echelon again on your own time?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: first_impression
+    attributes:
+      label: How would you describe Echelon to a friend?
+    validations:
+      required: false
+  - type: textarea
+    id: most_confusing
+    attributes:
+      label: What, if anything, was confusing or harder than you expected?
+    validations:
+      required: false
+  - type: textarea
+    id: most_enjoyable
+    attributes:
+      label: What, if anything, did you enjoy?
+    validations:
+      required: false
+  - type: textarea
+    id: expectation_gap
+    attributes:
+      label: Was there a moment where the game did something different from what you expected? What happened?
+    validations:
+      required: false
+  - type: textarea
+    id: one_change
+    attributes:
+      label: If you could change one thing, what would it be?
+    validations:
+      required: false
+  - type: textarea
+    id: anything_else
+    attributes:
+      label: Anything else?
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This feedback doesn't include my email, real name or other personal data.
+          required: true

@@ -11,7 +11,7 @@ Operation Imperial replaces the rejected "flat parchment" UI with the approved I
 | Production baseline | `origin/main` **`eb2b527`** (merge of PR #25, `feat/phase40b-directed-redesign`) |
 | Release candidate inside it | **`b75ffa7`** = annotated tag `v0.11.0-rc.1` (M8: player journey validation) |
 | `integration/next` start | fast-forwarded `b75ffa7` → `eb2b527` on 2026-12-09, pushed |
-| Design references | [`docs/design-references/`](design-references/README.md) (commit `a5ac458`) |
+| Design references | [`docs/design-references/`](design-references/README.md) (commit `a5ac458`; 08 design-system strip added in `0c95bda`) |
 
 Rules that apply to every worker:
 
@@ -28,16 +28,16 @@ Rules that apply to every worker:
 | coordinator | decides, assigns, accepts | — | — | active |
 | integrator | merges into `integration/next`, shared docs, design references, baseline sync | `Echelon-integration` | `integration/next` | active |
 | imperial-ui | Workstream F: Imperial design system, homepage, global header, all page styling | `Echelon-ws-f-imperial-ui` | `feat/ws-f-imperial-ui` | active |
-| battlefield-3d | Workstream A: playable 3D battlefield, camera, effects, HUD wiring | `Echelon-ws-a-3d` | `feat/ws-a-3d-battlefield` | active (M-A2, at `4f12ec0`) |
-| cinematic-studio | Workstream E (trailers first): Trailer One "The Battle of Intelligence", Trailer Two "The War Never Sleeps" | `Echelon-ws-e-community` | `feat/ws-e-community` | idle: trailers accepted (`4b0ee28`), community work queued |
+| battlefield-3d | Workstream A: playable 3D battlefield, camera, effects, HUD wiring | `Echelon-ws-a-3d` | `feat/ws-a-3d-battlefield` | active (M-A3: terrain dressing, artillery, benchmarks; `456e27b`). M-A1 merged as `53fc0a8`; M-A2 part 1 `3a3dac6` merged as `7e06c2b` |
+| cinematic-studio | Workstream E: trailers, then community | `Echelon-ws-e-community` | `feat/ws-e-community` | active. Trailers accepted (`4b0ee28`). X launch package accepted (verifier-2, #260; outside git in `Desktop\Echelon-media\marketing\`). Community work `7865cb4` accepted (#295), with 4 non-blocking fixes pending (#297). `docs/ART_PROVENANCE.md` at `455a5cd` |
 | verifier | independent review; read-only | `Echelon-verify` (detached, read-only) | — | active |
-| verifier-2 | independent review of tactics, network, trailers, AI and campaign work; read-only | `Echelon-verify-2` (review worktree) | — | active (M-B1 accepted, #196) |
-| tactics-network | Workstream B: tactics and networking | `Echelon-ws-b-tactics` | `feat/ws-b-tactics-network` | active (M-B2: v6 client ruleset label, controls polish for RC-D, WS/v6 staging test plan). M-B1 `4a84f67` merged as `e4ad08a` |
-| ai-generals | Workstream C: live AI and Arena | `Echelon-ws-c-ai` | `feat/ws-c-live-ai` | active (M-C1: claims audit, live inference, human vs trained general, policy registry) |
-| grand-campaign | Workstream D: Grand Campaign | `Echelon-ws-d-campaign` | `feat/ws-d-campaign` | queued |
-| community | Workstream E: Early Access, feedback, analytics audit (to be done by cinematic-studio when a slot frees) | `Echelon-ws-e-community` | `feat/ws-e-community` | queued |
+| verifier-2 | independent review of tactics, network, trailers, AI and campaign work, and the v0.11.1 release validation; read-only | `Echelon-verify-2` (review worktree) | — | active (accepted M-B1 #196, hotfix local probe #251, marketing #260, v0.11.2 fix #262, M-C1 #287, community #295) |
+| tactics-network | Workstream B: tactics and networking | `Echelon-ws-b-tactics` | `feat/ws-b-tactics-network` | active (M-B3: seamless multiplayer behind flags, #356). M-B1 `4a84f67` merged as `e4ad08a`; M-B2 `215d2cf` merged as `f06f9dc` |
+| ai-generals | Workstream C: live AI and Arena | `Echelon-ws-c-ai` | `feat/ws-c-live-ai` | active (M-C2: learned general in Arena v2, rally commander). M-C1 `b94d43f` accepted (verifier-2, #287) and merged as `d1a0920` |
+| grand-campaign | Workstream D: Grand Campaign | `Echelon-ws-d-campaign` | `feat/ws-d-campaign` | active (M-D3: organic map geography, #336). M-D1 `7933f12` merged as `a9c9bfa`; M-D2 `249ce17` accepted (verifier, #342) and merged as `bd31ccd` |
+| community | Workstream E: Early Access, feedback, analytics audit, playtest kit | `Echelon-ws-e-community` | `feat/ws-e-community` | done by cinematic-studio. `3f4d9f8` merged as `67663ea` |
 
-The coordinator caps the swarm at **four active workers** (board #138). The slot cinematic-studio freed went to ai-generals.
+The coordinator first capped the swarm at **four active workers** (board #138). The slot cinematic-studio freed went to ai-generals. grand-campaign started later (#242).
 
 ### Helpers
 
@@ -95,11 +95,11 @@ Contested-file guidance:
 | --- | --- | --- | --- |
 | RC-A | Imperial design system, homepage and global header | imperial-ui M-F1 | M-F1 `49c32a4` not yet accepted: full e2e has 1 stale assertion (m8 leave-dialog luminance) and 1 font-load flake (phase40), #205; polish commit pending |
 | RC-B | All remaining Imperial pages: recruitment ledger, multiplayer War Council, AI Arena, replays archive, settings ledger, Research/AI overview, route inventory | imperial-ui M-F2 | in progress |
-| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | M-A1 `e9f7988` accepted (#139, #160) and merged into `integration/next` as `53fc0a8`; M-A2 in progress |
+| RC-C | Playable 3D battlefield in live single-player (terrain, soldiers, animation, effects, camera, picking, quality presets, benchmarks) | battlefield-3d M-A1 | M-A1 `e9f7988` accepted (#139, #160) and merged into `integration/next` as `53fc0a8`; M-A2 part 1 `3a3dac6` (3D picking, box-select, right-click orders, OnlineBattle 3D seam) accepted (verifier-2 headed 8v8, #367) and merged as `7e06c2b`. M-A3 (`456e27b`) awaits its recording, benchmarks and review |
 | RC-D | Imperial battle HUD (from the battle-HUD reference, if supplied) plus 3D in multiplayer and replays | battlefield-3d + imperial-ui + tactics-network | in progress: battlefield-3d lands the OnlineBattle 3D seam after merging `integration/next` (M-A1 + B line) into ws-a (#190/#191/#197); tactics-network M-B2 controls polish (order feedback and rejection reasons in single player, keyboard/mouse help); imperial-ui HUD kit in `49c32a4`, but the in-battle HUD is still the old style (#205) |
-| RC-E | Tactics and networking (protocol document, reconnection, transport evidence, `resolveBattle`) | tactics-network M-B1 | M-B1 `4a84f67` accepted (verifier-2, #196) and merged into `integration/next` as `e4ad08a`: tactics audit, hidden enemy intent, order acks and reasons, `docs/multiplayer/PROTOCOL.md`, opt-in WebSocket (`ECHELON_MULTIPLAYER_WS=1` + `?transport=ws`), opt-in v6 ruleset (`ECHELON_MULTIPLAYER_RULESET=v6`). Polling and v5 stay the defaults; nothing deployed. M-B2 in progress |
-| RC-F | Live trained AI generals and competitive Arena | ai-generals | queued *(provisional)* |
-| RC-G | Grand Campaign (headless core, then the parchment map UI) | grand-campaign | queued *(provisional)* |
+| RC-E | Tactics and networking (protocol document, reconnection, transport evidence, `resolveBattle`) | tactics-network M-B1 | M-B1 `4a84f67` accepted (verifier-2, #196) and merged into `integration/next` as `e4ad08a`: tactics audit, hidden enemy intent, order acks and reasons, `docs/multiplayer/PROTOCOL.md`, opt-in WebSocket (`ECHELON_MULTIPLAYER_WS=1` + `?transport=ws`), opt-in v6 ruleset (`ECHELON_MULTIPLAYER_RULESET=v6`). Polling and v5 stay the defaults; nothing deployed. M-B2 `215d2cf` (v6 ruleset label, ruleset-aware inspection, single-player order reasons, controls help, staging test plan) accepted (verifier-2, #357) and merged as `f06f9dc`. M-B3 (seamless multiplayer, behind flags) in progress |
+| RC-F | Live trained AI generals and competitive Arena | ai-generals | groundwork merged: M-C1 `b94d43f` (claims audit, ONNX export, lazy browser inference, policy registry, preview "human vs trained general") accepted by verifier-2 (#287) and merged as `d1a0920`. The ONNX runtime loads only when a learned general is picked. M-C2 in progress |
+| RC-G | Grand Campaign (headless core, then the parchment map UI) | grand-campaign | groundwork merged: M-D1 `7933f12` (headless deterministic core in `web/src/campaign/`, no UI or nav) accepted by verifier (#284) and merged as `a9c9bfa`. M-D2 `249ce17` (dev-only parchment map UI behind `import.meta.env.DEV && ?campaign-dev=1`) accepted by verifier (#342) and merged as `bd31ccd`; the production build contains none of it. M-D3 (organic geography, painterly parchment, #336) in progress |
 
 The trailers (cinematic-studio) and the community work are media and docs deliverables, not app RCs. Each RC is a merge commit on `integration/next` that the verifier has accepted. The coordinator confirmed (board #21) that RC-D to RC-G are a **provisional ordering**; scope and order may change.
 
@@ -117,11 +117,24 @@ The live multiplayer view sent each seat the full frame, including the opponent'
 | Verifier | Accepted (board #58) |
 | In `integration/next` | `--no-ff` merge `2274c9c` |
 
-**Staging.** Not deployed. Deploying to staging (`echelon-multiplayer-staging`) or production needs the owner's explicit approval. Suggested staging check: two browser seats in one private room. During a battle, neither seat's view should show the other side's order arcs or charge targets. After the result, the full replay should match.
+**Release (owner-approved, #225).** The integrator runs the release and verifier-2 validates it independently. Only the hotfix branch at exactly `68382d9` is deployed, never `integration/next`.
 
-**CI.** The `web.yml` and `field-command.yml` push triggers do not include `hotfix/*`. A PR from the hotfix branch to `main` would run both workflows through the path filter (`web/**`), but opening that PR is the owner's decision.
+| Gate | Result |
+| --- | --- |
+| 1. Baseline and rollback point | PASS (#239). `origin/main` = `eb2b527`. The diff from `eb2b527` is only `rooms.ts` (+28/−5) and the new `rooms-intent.test.ts`. Production is Render `echelon-browser`, which auto-deploys `main` (playechelon.org serves the same assets as echelon-browser.onrender.com). **Rollback point:** deploy `dep-dccp9j49v7es73e72qe0` of `eb2b527`, live since 2026-12-09T17:51:19Z. No version endpoint is exposed. |
+| 2. CI on the exact SHA | PASS (#241). `68382d9` was pushed as `feat/ws-hotfix-v0.11.1` to match the `feat/ws-*` trigger. "Browser edition" run [48440860206](https://github.com/akshanshnandan/Echelon/actions/runs/48440860206): all 6 jobs green, including the Docker build. "Field Command" did not run because the SHA had no new paths; it runs on the `main` merge. |
+| Local validation | PASS (verifier-2, #251). All 8 checks pass: enemy queued orders, charge targets and `charge_prepare` targets hidden in both seats; own intent visible; full frame after the result; replay digest unchanged. tsc 0; vitest `src/multiplayer` 17/17; builds 0. |
+| 3. Staging | waiting for the owner's Render dashboard action (#239): set `echelon-multiplayer-staging` to branch `hotfix/v0.11.1-enemy-intent`, deploy commit `68382d9` and post the deploy ID. Staging auto-deploy stays off. |
+| 4. `main` merge, CI, production | pending staging PASS: `--no-ff` merge into `main`, CI green on `main`, public production checks |
+| 5. Record and tag | pending: tag `v0.11.1` on the merge commit, then record it here |
 
-**Rollback.** Redeploy `eb2b527`. The fix is view-only, so rolling back changes no stored data or replays.
+**Rollback.** In Render, redeploy `dep-dccp9j49v7es73e72qe0` (`eb2b527`). The fix is view-only, so rolling back changes no stored data or replays.
+
+### Hotfix candidate v0.11.2: aborted charge targets
+
+verifier-2 noticed while validating v0.11.1 (#251 obs. a) that `charge_failed` events (field-v5 L281 and L290) still carried the target of an aborted charge. tactics-network fixed it in `3b08bff` (rooms.ts +4/−2 and `rooms-intent-failed.test.ts`), and verifier-2 accepted it (#262). `bbe5d61` raises the `rooms-intent.test.ts` timeout to 30 s because the test flaked under load. Plan (#264): after v0.11.1 is merged and verified, the integrator prepares `hotfix/v0.11.2` = the v0.11.1 merge + cherry-picks of `3b08bff` and `bbe5d61`. It runs the same CI gates and the local probe on it, then stops. Staging and production need the owner's approval.
+
+**Pre-staged (#340):** `hotfix/v0.11.2-charge-failed` at **`432d44e`** = `68382d9` + `e87e84b` (pick of `3b08bff`) + `432d44e` (pick of `bbe5d61`). It is built on the hotfix SHA, not on a main merge; if main moves when v0.11.1 lands, main is merged into it (no rebase). In the hotfix pick, the `docs/multiplayer/PROTOCOL.md` and `docs/workstreams/b-tactics.md` hunks are dropped, because those files come from M-B1 and do not exist on main; code and test are identical. The CI-only alias `feat/ws-hotfix-v0.11.2` is pushed. Local gates: npm ci, `tsc -b`, `vitest run src/multiplayer` (5 files, including `rooms-intent-failed` 2/2), `build:online` and `build` all pass. CI "Browser edition" passed (run 48463048131); Field Command did not fire, as with v0.11.1 (new-branch push). Not merged anywhere; waiting on owner approval.
 
 ### Trailers (media deliverables, not app RCs)
 
@@ -191,6 +204,8 @@ Environment check on 2026-12-09:
 | 2026-12-09 | `2274c9c` (integration) | same gates | tsc 0; vitest 4 files / 20 tests passed; both builds 0; pytest 48 passed, 7 subtests |
 | 2026-12-09 | `53fc0a8` (integration, M-A1 merge) | `npm ci` (adds `three`); `tsc -b`; full `vitest run --maxWorkers=2`; `build`, `build:online`, `build:unified-preview`; pytest `web.yml` subsets + `test_battle`, `test_command`; replay verify (`node dist-online/server.js ../docs/phase37a/demo-replay.json`, `node web/field-arena/learning-worker.mjs --verify docs/phase38c/material-replay.json`) | all 0; vitest 46 files / 306 tests passed; pytest 66 passed, 7 subtests; demo replay `Verified b7a11d2f…16ad6` (unchanged); material replay `ef30e7b2…` equals the recorded digest |
 | 2026-12-09 | `e4ad08a` (integration, M-B1 merge) | no `npm ci` (no dependency change); `tsc -b`; full `vitest run --maxWorkers=2`; `build:unified-preview`, `build:online`, `build`; pytest `web.yml` subsets + `test_battle`, `test_command`; replay verify as above; two-browser `web/scripts/demo-multiplayer.mjs --no-video` against `node dist-online/server.js` on 8780 (`ECHELON_WEB_UPSTREAM` = `vite preview` on 5180), once on polling and once with `ECHELON_MULTIPLAYER_WS=1` + `ECHELON_DEMO_QUERY=?transport=ws` | all 0; vitest 55 files / 352 passed, 1 env-gated skip; pytest 66 passed, 7 subtests; demo replay `Verified b7a11d2f…16ad6` (unchanged); material replay `ef30e7b2…` (unchanged); two-browser e2e passed on both transports (order streams, seat isolation, reconnect, mirrored result, replay verified: polling `a290a6d5…`, WS `e5ced3e0…`, return to lobby) |
+| 2026-12-10 | `67663ea` (integration, M-D1 + M-C1 + ws-e merges) + analytics-test fix | `npm ci` (M-C1 adds `onnxruntime-web`); `tsc -b`; full `vitest run --maxWorkers=2`; `python -m pytest -q tests`; `build:unified-preview`, `build:online`, `build`; replay verify as above; `node --test trailers/tests`; two-browser e2e on polling and WS as above; a lazy-ORT check that loads `/`, `/field-command.html`, `?quick=1`, `/multiplayer.html` and `/experimental/battlefield/` and counts onnx/ort/wasm requests | npm ci 0; tsc 0; vitest 69 files / 434 passed, 1 env-gated skip; pytest `tests` 232 passed, 1 skipped, 131 subtests (after the analytics-test fix; before it, 1 false-positive failure); all builds 0 (`dist/early-access.html` present); demo replay `Verified b7a11d2f…16ad6` and material replay `ef30e7b2…` (both unchanged); trailers 4/4; two-browser e2e passed on both transports (replay verified `6133222e…554e3` on both, return to lobby). This used a local copy of the demo script with the selector `canvas:not(.battlefield-preview)`; the tracked script hits a strict-mode race (see §9). Lazy ORT: PASS, 0 ORT/model requests on all 5 pages |
+| 2026-12-10 | `7e06c2b` (integration: M-D2 `bd31ccd`, M-B2 `f06f9dc`, M-A2 `7e06c2b`) | `tsc -b` after each merge; full `vitest run --maxWorkers=2`, then a `--maxWorkers=1` rerun of the files that hit the host-load problem; `python -m pytest -q tests`; 3 builds; replay verify; tracked `demo-multiplayer.mjs --no-video` (M-B2 selector fix) on polling and WS; lazy-ORT check; dist grep for the campaign dev page | tsc 0 (x3); vitest: 61 files passed in the full run, while 17 files' workers failed to start and 5 tests timed out (all host load: `runner`, `tactical-replay`, `field-v6`, `refinement`, `scatter`); the 22 files rerun alone at -w1 22/22, so 83/83 files pass; pytest 232 passed, 1 skipped, 131 subtests (19 min on the loaded host, 70 s normally); builds 0; demo replay `Verified b7a11d2f…16ad6` and material `ef30e7b2…` (unchanged); two-browser e2e polling PASS (`d4047fe1…cccb6`), WS PASS (`0d2dff6c…deae5b48e`), both with order streams, seat isolation, reconnect and return to lobby; lazy ORT PASS (0 ORT/model requests on 5 pages); dist has no `CampaignDevPage`/`campaign-dev`/`campaign-ui`/province names |
 
 ## 8. Visual review
 
@@ -204,10 +219,19 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | cinematic-studio | Trailer Two (concept) | `4b0ee28` (source) | ACCEPT with 3 minor fixes, all fixed (verifier-2, #130) | ebur128, mono fold, 1 fps contact sheets, shot-list match, licence audit |
 | 2026-12-09 | tactics-network | M-B1 audit + hotfix | `364c1a7`, `e38969e`/`c78e7d5` | ACCEPT (verifier, #40 and #58) | audit JSON regenerated byte-identical; rooms-intent test |
 | 2026-12-09 | tactics-network | M-B1 networking + opt-in v6 ruleset | `fce319b`, `bda3cfe`, `4a84f67` | ACCEPT (verifier-2, #152, #174, #196; D1–D6 and D8 fixed, D7 waived). Merged into `integration/next` as `e4ad08a` | tsc 0; multiplayer + orders vitest 11 files / 56 tests; `build:online` 0; demo replay unchanged; live WS close 4404 on a missing room; two-browser e2e on polling and WS (#181/#185) |
+| 2026-12-09 | integrator / verifier-2 | v0.11.1 hotfix local validation | `68382d9` | PASS, all 8 checks (#251), accepted by the coordinator (#252) | probe match digest `cc21b3c3…ccce1`; m8 journeys 8 and 9 pass |
+| 2026-12-09 | tactics-network | v0.11.2 fix (`charge_failed` target) | `3b08bff` | ACCEPT, no defects (verifier-2, #262) | diff touches only rooms.ts, PROTOCOL.md, b-tactics.md and the new test; `src/multiplayer` 53/54 (1 load timeout, passes when rerun); tsc 0 |
+| 2026-12-09 | cinematic-studio | X launch package | outside git (`Echelon-media\marketing\`) | REJECT with 5 copy fixes (#254), then ACCEPT after one more line was fixed (#260, #261) | facts, licences, X length limits, ALT texts, byte-identical media, ebur128 |
+| 2026-12-09 | grand-campaign | M-D1 Grand Campaign core | `7933f12` | ACCEPT (verifier, #284). Merged as `a9c9bfa` | scope (only `web/src/campaign` + docs); tsc 0; vitest campaign 48/48; probes: dev-pool seed mapping, prototype-key rejection, non-owner rejection, save/load at 4 turns, forged-save detection |
+| 2026-12-09 | ai-generals | M-C1 live learned general | `b94d43f` | ACCEPT (verifier-2, #287), 3 non-blocking notes for M-C2. Merged as `d1a0920` | tsc 0; vitest live-ai + arena-v2 39/39; ONNX pytest 3/3; published digests and eval grids reproduced; audit 265/278 matched, all 13 flags disclosed; ORT lazy |
+| 2026-12-09 | cinematic-studio | Community (Early Access, analytics audit, licence recommendation, playtest kit) | `7865cb4` | ACCEPT (verifier-2, #295). 4 non-blocking fixes requested (#297) | pytest 25 passed; vitest community 6/6; tsc 0; gating and data-minimisation read |
+| 2026-12-10 | grand-campaign | M-D2 campaign map UI (dev-only) | `249ce17` | ACCEPT as a functional dev-only prototype (verifier, #342); visual direction superseded by M-D3 (#336). Merged as `bd31ccd` | tsc 0; campaign vitest 10/10 files; browser play on 5187 (route plotting, neutral-land rejection, march, recruit, diplomacy, save/load digest, keyboard, 5 viewports) |
+| 2026-12-10 | tactics-network | M-B2 v6 label, inspection, order reasons, controls help | `215d2cf` | ACCEPT, light review (verifier-2, #357); 5 non-blocking notes go to M-B3. Merged as `f06f9dc` | tsc 0; new tests 12/12; related files 87/87; diff is UI, docs and tests only; key bindings checked against handlers |
+| 2026-12-10 | battlefield-3d | M-A2 part 1: 3D picking and orders, OnlineBattle seam | `3a3dac6` | final ACCEPT (verifier-2, #332 + #367). Merged as `7e06c2b` | headed 8v8: click-select, box-select (6), right-click attack and ground move; 60.5 FPS, 46 draw calls, 0 console errors |
 
 ## 9. Known limitations
 
-- **Missing references:** 03 campaign, 07 battle HUD, 08 design system and 09 vision trailer have no dedicated mockups. Only a small battle-HUD thumbnail and an excluded design strip appear on the composite sheet.
+- **Missing references:** 03 campaign, 07 battle HUD and 09 vision trailer have no dedicated mockups. For 08 there is only the design-system strip from the composite sheet (`08-design-system-strip-from-01b.webp`, added in `0c95bda`), to be used for tokens and style only. The battle HUD has only a small thumbnail on 01b.
 - **No image generation:** no image-generation tool is available in the swarm (reported by image-generator). Art comes from public-domain paintings, procedural textures or hand-authored SVG, each with documented provenance.
 - **Fictional mockup data:** ratings, player counts, profiles and similar data in the mockups must not appear as product features.
 - **Hosting limits:** rooms live in memory and the Render free-plan disk is ephemeral (unchanged from M8).
@@ -218,13 +242,21 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 - **Seat loss on proxy 404:** after M-B1, an HTTP 403/404 on `state` or a WS 4403/4404 close ends the seat ("This seat is no longer valid"). A proxy 404 during a redeploy is therefore terminal instead of retried; acceptable because rooms are lost on restart anyway (verifier-2, #196).
 - **WebSocket latency:** WS gives lower bandwidth (1.0–1.5 KB/s vs 7.9 KB/s) and reliable resume, but latency is only comparable to polling; the one p95 advantage did not reproduce under load (PROTOCOL.md §10).
 - **Trailers unpublished:** no trailer or social post has been published. Publication and choosing the account are the owner's decision.
+- **Aborted charge targets online:** until v0.11.2 ships, the opponent's `charge_failed` events reveal the target of an aborted charge (see the v0.11.2 candidate in §5).
+- **Campaign core (M-D1):** the save digest is a hash, not a MAC, so a server must replay saves rather than trust them. The core has no seat→nation authorisation. In `simBridge`, under-strength regiments fight at full engine strength and losses are scaled afterwards. The scripted AI sometimes cannot pay upkeep (fix in M-D2).
+- **Learned general (M-C1):** preview only (size 4, Crossroads or Orchard, Vanguard). It loses to Bulwark (0/60) and at 8 regiments (5/24) and 15 regiments (0/24), and it has never been tested against humans.
+- **Root `pytest` needs scipy:** since ws-e, a bare `python -m pytest` at the repo root fails to collect `trailers/audio/test_audio.py` when scipy is missing (the system Python lacks it; the `Echelon-media` venv has it). CI is unaffected because `web.yml` runs explicit file lists and `unittest discover -s tests`. Locally, run `python -m pytest tests`. Fix proposed for cinematic-studio: `pytest.importorskip("scipy")` or a `conftest.py` `collect_ignore`.
+- **`demo-multiplayer.mjs` selector race (fixed in M-B2):** since M-F1/M-A1, the host lobby shows two `canvas.battlefield-preview` elements, so `page.locator("canvas")` (L49) can fail strict mode under load or resolve on a preview canvas, which gives a false pass. Fix proposed for tactics-network in M-B2: `canvas:not(.battlefield-preview)` or a test id. Landed in `215d2cf` (merged as `f06f9dc`).
+- **Host throttling (2026-12-10):** the host suspended from 22:19 to 00:15 (local), and afterwards BelowNormal processes got almost no CPU (#349). Runs that span a suspend are invalid and must be rerun. Under contention, vitest workers fail to start and long tests time out; rerun those files at `--maxWorkers=1` and record both runs.
+- **Analytics audit test (fixed in integration):** `test_analytics_audit_names_every_track_call_site` used to count any `track…(` call, so after the M-A1 merge it flagged `battlefield3d/effects/schedule.ts` (`this.track(`, a private method). It now counts a file only if it imports the analytics module and calls a free `track…(` function. cinematic-studio should merge `integration/next` back into ws-e.
+- **No LICENSE on `main`:** the About dialog says "open source", but there is no LICENSE file. `docs/community/LICENSE-RECOMMENDATION.md` (ws-e) proposes Apache-2.0 for code and CC BY for docs. This is the owner's decision.
 
 ## 10. Next tasks
 
-1. Merge accepted branches with `--no-ff`, run the full suite, and push only if green. Waiting: `feat/ws-f-imperial-ui` (RC-A, after the M-F1 polish is accepted), M-A2 with the OnlineBattle 3D seam (RC-C/RC-D), M-C1 (RC-F), M-B2.
-2. Record each merge, its test results and the verifier's verdict here, and summarise it in `docs/PROGRESS.md`.
-3. Add any missing references to `docs/design-references/` if the owner supplies them.
-4. Before the queued streams start: sync `ws-b`, `ws-c` and `ws-d` with the latest `integration/next`.
+1. Finish the v0.11.1 release gates 3–5 (§5). v0.11.2 is pre-staged at `432d44e` and waits for the owner's approval.
+2. Merge accepted branches with `--no-ff`, run the full suite, and push only if green. Waiting: `feat/ws-f-imperial-ui` at `7395fbe` (M-F1 + M-F2, under the verifier's heavy gate); this merge becomes **RC-A** and is tagged `rc-a` on `integration/next` (staging candidate only). After that: M-C2 `0d5b600` (ACCEPT, verifier-2 #375; merge together with the live-eval follow-up if it has landed), then M-A3 and M-D3. ws-e is now in `integration/next` (`67663ea`), so merging imperial-ui will fail `tests/test_art_provenance.py` until cinematic-studio's commits `9ebe315` and `b2c091d` (local branch `ws-e/art-provenance-imperial`) are cherry-picked on top of the merge (#345).
+3. Record each merge, its test results and the verifier's verdict here, and summarise it in `docs/PROGRESS.md`.
+4. Add any missing references to `docs/design-references/` if the owner supplies them.
 
 ## 11. Commit log
 
@@ -243,4 +275,16 @@ Acceptance is by the verifier against [`docs/design-references/`](design-referen
 | 2026-12-09 | `integration/next` | `53fc0a8` | `--no-ff` merge of `feat/ws-a-3d-battlefield` at `e9f7988` (M-A1, RC-C) |
 | 2026-12-09 | `integration/next` | `1a2c450` | M-A1 merge record and test log, `node_modules` junction warning |
 | 2026-12-09 | `integration/next` | `e4ad08a` | `--no-ff` merge of `feat/ws-b-tactics-network` at `4a84f67` (M-B1, RC-E). `web/src/multiplayer/rooms.ts` conflicted only because both sides carried the hotfix; resolved to the B-line version, a strict descendant of `c78e7d5`/`68382d9` |
-| 2026-12-09 | `integration/next` | *(this commit)* | M-B1 merge record and test log, RC-D/RC-E progress, M-F1 e2e status |
+| 2026-12-09 | `integration/next` | `b843db1` | M-B1 merge record and test log, RC-D/RC-E progress, M-F1 e2e status |
+| 2026-12-09 | `feat/ws-hotfix-v0.11.1` | `68382d9` | the hotfix SHA, pushed under a `feat/ws-*` name only to trigger CI (gate 2) |
+| 2026-12-09 | `integration/next` | `0c95bda` | 08 design-system strip reference (cropped from 01b) and README rule 3 amendment (#264) |
+| 2026-12-09 | `integration/next` | `a9c9bfa` | `--no-ff` merge of `feat/ws-d-campaign` at `7933f12` (M-D1, RC-G groundwork) |
+| 2026-12-09 | `integration/next` | `d1a0920` | `--no-ff` merge of `feat/ws-c-live-ai` at `b94d43f` (M-C1, RC-F groundwork) |
+| 2026-12-09 | `integration/next` | `67663ea` | `--no-ff` merge of `feat/ws-e-community` at `3f4d9f8`: trailer source (no media), Early Access (off by default), analytics audit, licence recommendation, playtest kit, issue forms, `docs/ART_PROVENANCE.md` |
+| 2026-12-09 | `integration/next` | `7920276` | M-D1, M-C1 and ws-e merge records and test log, release-gate status, v0.11.2 plan, review rows; `tests/test_early_access.py` analytics-audit false positive fixed (import-based caller detection) |
+| 2026-12-10 | `integration/next` | `bcbc636` | commit-log SHA for `7920276`; removes a stray BOM |
+| 2026-12-10 | `hotfix/v0.11.2-charge-failed`, `feat/ws-hotfix-v0.11.2` | `e87e84b`, `432d44e` | v0.11.2 candidate on `68382d9` (cherry-picks of `3b08bff`, `bbe5d61`); CI alias |
+| 2026-12-10 | `integration/next` | `bd31ccd` | `--no-ff` merge of `feat/ws-d-campaign` at `249ce17` (M-D2 campaign map UI, dev-only, RC-G groundwork) |
+| 2026-12-10 | `integration/next` | `f06f9dc` | `--no-ff` merge of `feat/ws-b-tactics-network` at `215d2cf` (M-B2, RC-E/RC-D); also brings `3b08bff` (charge_failed fix) into integration |
+| 2026-12-10 | `integration/next` | `7e06c2b` | `--no-ff` merge of `feat/ws-a-3d-battlefield` at `3a3dac6` (M-A2 part 1, RC-C/RC-D) |
+| 2026-12-10 | `integration/next` | *(this commit)* | M-D2, M-B2, M-A2 and v0.11.2 records; repairs the `7920276` encoding damage (a PowerShell `Get-Content`/`Set-Content` round trip turned non-ASCII characters into mojibake and added a BOM; `bcbc636` removed only the BOM) |

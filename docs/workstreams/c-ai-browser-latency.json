@@ -1,0 +1,113 @@
+{
+ "schemaVersion": 1,
+ "command": "node scripts/benchmark-live-policy.mjs --out ../docs/workstreams/c-ai-browser-latency.json",
+ "browser": "chromium 159.0.8154.6",
+ "mode": "vite dev server (unminified app code; same ORT wasm binary)",
+ "lazyLoading": {
+  "plainPlayRequests": [],
+  "learnedOpponentRequests": [
+   "/src/live-ai/models/field-candidates-shaped-100k.onnx?import&url",
+   "/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+   "/src/live-ai/models/field-candidates-shaped-100k.onnx",
+   "/node_modules/.vite/deps/onnxruntime-web_wasm.js?v=8999dcb0",
+   "/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+  ]
+ },
+ "pageErrors": [],
+ "policy": "field-candidates-shaped-100k",
+ "loadMs": 2316.89999999851,
+ "decisions": 234,
+ "latencyMs": {
+  "p50": 0.30000000447034836,
+  "p95": 0.6999999955296516,
+  "max": 18.799999997019768
+ },
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+ "hardwareConcurrency": 22,
+ "rows": [
+  {
+   "side": "blue",
+   "doctrine": "balanced",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "blue",
+   "ticks": 368,
+   "wallMs": 105.40000000596046,
+   "decisions": 37,
+   "commands": 28,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  },
+  {
+   "side": "blue",
+   "doctrine": "aggressive",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "blue",
+   "ticks": 382,
+   "wallMs": 52.600000001490116,
+   "decisions": 39,
+   "commands": 33,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  },
+  {
+   "side": "blue",
+   "doctrine": "defensive",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "blue",
+   "ticks": 404,
+   "wallMs": 48.399999998509884,
+   "decisions": 41,
+   "commands": 29,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  },
+  {
+   "side": "red",
+   "doctrine": "balanced",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "red",
+   "ticks": 385,
+   "wallMs": 44.29999999701977,
+   "decisions": 39,
+   "commands": 33,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  },
+  {
+   "side": "red",
+   "doctrine": "aggressive",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "red",
+   "ticks": 366,
+   "wallMs": 37.900000005960464,
+   "decisions": 37,
+   "commands": 31,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  },
+  {
+   "side": "red",
+   "doctrine": "defensive",
+   "roster": "Vanguard",
+   "size": 4,
+   "winner": "red",
+   "ticks": 404,
+   "wallMs": 39.19999999552965,
+   "decisions": 41,
+   "commands": 29,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallback": null
+  }
+ ]
+}

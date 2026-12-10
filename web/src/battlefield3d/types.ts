@@ -78,6 +78,11 @@ export interface TerrainLayer {
   /** Visual ground height at field point (x, y), including outside the boundary. */
   heightAt: HeightSampler;
   /**
+   * How far the modelled ground reaches beyond the field boundary on every side (field units).
+   * The camera keeps its eye inside it so the edge of the landscape is never seen from outside.
+   */
+  readonly extent?: number;
+  /**
    * Optional per-frame animation (water shimmer, foliage sway) and view-dependent effects
    * (camera cut-away). focus is the ground point the camera orbits, in field coordinates.
    */
@@ -98,6 +103,8 @@ export interface EffectsLayer {
   readonly object: THREE.Object3D;
   update(input: FrameInput): void;
   stats(): Record<string, number>;
+  /** Optional: light smoke from the scene's sun (warm cast, forward-scattered glow). */
+  setLighting?(sunDirection: THREE.Vector3, sunColor: THREE.ColorRepresentation): void;
   dispose(): void;
 }
 

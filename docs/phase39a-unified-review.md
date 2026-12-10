@@ -8,6 +8,8 @@ The last pushed learning commit was `9f94a64`. Across 17 worktrees, the unfinish
 
 The frozen 10k, 100k, and 500k training stages and held-out evaluations had completed. The interruption was in report and artifact assembly, so there is **no interrupted training command to resume**. The selected 100k material-reward checkpoint won 70/72 mirrored held-out games against the four handcrafted generals; the 500k continuation regressed to 61/72. The opened 81001–81003 held-out seed pool must not be used for further tuning. Eight selected small model archives, their hashes, result tables, replay digests, and a local viewer smoke are preserved in [the Phase 38C report](phase38c/README.md). Any new training requires a fresh frozen development/final-test plan. The exact commands to reproduce existing stages, including `--resume` from the 100k checkpoint, are in [the candidate SDK](phase38c/SDK.md); they are reproduction commands, not a pending continuation.
 
+> **Correction (2026-12-09).** 70/72 and 61/72 count evaluation battles; seeds 81001 and 81003 produce identical games on fixed Crossroads, so they are 62/64 and 53/64 distinct games. See the [claims audit](workstreams/c-ai-claims.md). The original text above is unchanged.
+
 ## Local product preview
 
 With Python 3.14 and Node 24 installed, from the repository root:

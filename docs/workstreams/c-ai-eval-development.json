@@ -1,0 +1,981 @@
+{
+ "schemaVersion": 1,
+ "policy": {
+  "id": "field-candidates-shaped-100k",
+  "onnxSha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+  "encoding": "field-v5-candidates-v1"
+ },
+ "grid": "development",
+ "gridDigest": "5ddc6cf6421dbce4a0a93ed3b8a079c462325717bd9f6bb47ce738ed2d0b76bf",
+ "games": 32,
+ "wallSeconds": 13.939184800000003,
+ "runtime": {
+  "node": "v26.14.0",
+  "platform": "win32 x64",
+  "inference": "onnxruntime-web wasm, 1 thread"
+ },
+ "command": "node field-arena/eval-live-policy.mjs --grid development --out ../docs/workstreams/c-ai-eval-development.json",
+ "summary": {
+  "policy-vs-arena": {
+   "games": 32,
+   "wins": 29,
+   "draws": 0,
+   "distinctGames": 32,
+   "distinctWins": 29,
+   "decisions": 1478,
+   "commands": 945,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallbacks": 0,
+   "latencyMs": {
+    "p50": 0.35020000000076834,
+    "p95": 10.653100000003178,
+    "max": 599.8152000000009,
+    "mean": 2.606182543978356
+   }
+  }
+ },
+ "publishedComparison": {
+  "experiment": "shaped-100k",
+  "compared": 32,
+  "mismatches": [],
+  "fields": [
+   "tick",
+   "winner",
+   "reason",
+   "control",
+   "accepted policy commands",
+   "decisions"
+  ]
+ },
+ "rows": [
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 388,
+   "control": {
+    "blue": 1,
+    "red": 15
+   },
+   "digest": "7be5eef8893092abda259e636ec142d466da603123f2d54024908c664c227fbe",
+   "decisions": 39,
+   "commands": 19,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 9.714599999999336
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 392,
+   "control": {
+    "blue": 15,
+    "red": 1
+   },
+   "digest": "2fcb0a2d3dff6e8537293578f724de74bb7bb42062ea6504c0d65ee87702de32",
+   "decisions": 40,
+   "commands": 22,
+   "passes": 18,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.5682999999989988
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 383,
+   "control": {
+    "blue": 1,
+    "red": 14
+   },
+   "digest": "c7e6174eea9d85c6fcd34c313b849917ed4de523f2a3a199ac6f8cce858523d2",
+   "decisions": 39,
+   "commands": 23,
+   "passes": 16,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 9.245500000000902
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 400,
+   "control": {
+    "blue": 14,
+    "red": 1
+   },
+   "digest": "e011c279bef36e31b7d59f112a5ba0f8451472ccae3a548170ced107997cd6dc",
+   "decisions": 40,
+   "commands": 23,
+   "passes": 17,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.4473999999972875
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 477,
+   "control": {
+    "blue": 1,
+    "red": 16
+   },
+   "digest": "7251d2a6e0ae61ac8b000af3547798ad8ad4a18bd7d898e6f631b764b3250663",
+   "decisions": 48,
+   "commands": 40,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.36349999999947613
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 462,
+   "control": {
+    "blue": 16,
+    "red": 1
+   },
+   "digest": "b9180c474f8a0cc7fc1af316988f232e36a4ed715c6b70db2f7e53a28bca5b37",
+   "decisions": 47,
+   "commands": 40,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.5697999999974854
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 515,
+   "control": {
+    "blue": 6,
+    "red": 0
+   },
+   "digest": "cf8ecb8f497a1c14d227e796325c87f3e74e82c82c11df995a7fcb679742fbbc",
+   "decisions": 52,
+   "commands": 38,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.37690000000293367
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 517,
+   "control": {
+    "blue": 0,
+    "red": 6
+   },
+   "digest": "24ee7829f7f78bdac8ce2d9655bbe754d4e8f4fd16061d5869fc3589c481af4b",
+   "decisions": 52,
+   "commands": 38,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.40139999999883
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 387,
+   "control": {
+    "blue": 1,
+    "red": 12
+   },
+   "digest": "12aebb307abf4e1c7c0b20e789494a949e0013ae45baddef4b4834539e80de44",
+   "decisions": 39,
+   "commands": 27,
+   "passes": 12,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.2871000000013737
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 383,
+   "control": {
+    "blue": 18,
+    "red": 1
+   },
+   "digest": "2f2e29402026af4c08a8c066c6b6b075124bf18cee3f62d5b679722a467a92a7",
+   "decisions": 39,
+   "commands": 20,
+   "passes": 19,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.7219999999979336
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 568,
+   "control": {
+    "blue": 1,
+    "red": 11
+   },
+   "digest": "c14030f854494e41a7e7be090e4e78563821bb8e77beb79ff5b0476c8efd5865",
+   "decisions": 57,
+   "commands": 43,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 1,
+   "fallback": null,
+   "latencyP50": 0.4919000000008964
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 394,
+   "control": {
+    "blue": 14,
+    "red": 1
+   },
+   "digest": "720749649ec87ec7c21833523d8539c1314e1a573fa39fe0c2990201016957af",
+   "decisions": 40,
+   "commands": 22,
+   "passes": 18,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.35940000000118744
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 657,
+   "control": {
+    "blue": 1,
+    "red": 14
+   },
+   "digest": "55e39b1ad17023ec01d5171f0f9243ac1f7845e999ee985047396b28452d3cf3",
+   "decisions": 66,
+   "commands": 48,
+   "passes": 18,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.29989999999816064
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 573,
+   "control": {
+    "blue": 18,
+    "red": 1
+   },
+   "digest": "dc78f7239e9e73b49c44c694ddab5193243ebed100755a36999dd31408b9a5f4",
+   "decisions": 58,
+   "commands": 51,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.37329999999928987
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 484,
+   "control": {
+    "blue": 9,
+    "red": 0
+   },
+   "digest": "096ba642193c12e469db6ac9f5558e4153ca151bcc1cf7e6a441ad094f9376df",
+   "decisions": 49,
+   "commands": 42,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.32010000000082073
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71001,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 379,
+   "control": {
+    "blue": 0,
+    "red": 6
+   },
+   "digest": "c07d913e8b63c068cf6a5dc29d19843455e0b884a728bdbec6bc488df34e4bb7",
+   "decisions": 38,
+   "commands": 25,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.3022999999993772
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 361,
+   "control": {
+    "blue": 1,
+    "red": 5
+   },
+   "digest": "7cb6ba06471f0edd20c5c3fd964444499666a24bc2f0f915741f5717793d29f5",
+   "decisions": 37,
+   "commands": 18,
+   "passes": 19,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.3411999999989348
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 372,
+   "control": {
+    "blue": 5,
+    "red": 1
+   },
+   "digest": "b28f0d7e1a30c6f1ebe06edf72783e96d9eb5b4915e39e60840bb195b0b4f952",
+   "decisions": 38,
+   "commands": 18,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.33539999999993597
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 397,
+   "control": {
+    "blue": 1,
+    "red": 4
+   },
+   "digest": "7b518308400befead2b085bea596b07bebc4a0fe265c3af7bf250f9b53c4d819",
+   "decisions": 40,
+   "commands": 24,
+   "passes": 16,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.3657999999995809
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 458,
+   "control": {
+    "blue": 4,
+    "red": 1
+   },
+   "digest": "d7b51c61d1a647dc455de06705250839955a33915f7576413fd458d17a0fdd30",
+   "decisions": 46,
+   "commands": 24,
+   "passes": 22,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.35450000000128057
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 388,
+   "control": {
+    "blue": 1,
+    "red": 6
+   },
+   "digest": "96e9989ef1760cfc4792f9d78b3de469df409d7cfa2a6afb7aec6f62fde2517f",
+   "decisions": 39,
+   "commands": 32,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.32110000000102445
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 420,
+   "control": {
+    "blue": 6,
+    "red": 1
+   },
+   "digest": "6621c68d0745f941cd5d1dcf482606f5fa516003e4f30dba3e4f6aaae804e3ac",
+   "decisions": 42,
+   "commands": 35,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.30309999999735737
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "blue",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 437,
+   "control": {
+    "blue": 11,
+    "red": 0
+   },
+   "digest": "e5a96c188a4a749ad27ed0de20372d4a9f73e007d475715966f828d0f129440d",
+   "decisions": 44,
+   "commands": 28,
+   "passes": 16,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.31440000000293367
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 435,
+   "control": {
+    "blue": 0,
+    "red": 11
+   },
+   "digest": "7428a3217718554de850d408a4a925b9b09bf319f74a2c982f5a6908d7977aa9",
+   "decisions": 44,
+   "commands": 27,
+   "passes": 17,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.2738000000026659
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 390,
+   "control": {
+    "blue": 1,
+    "red": 2
+   },
+   "digest": "c85792493d804276d2d201d1ffa2cd2dccdd681c6e0cdc1f526937241fc03802",
+   "decisions": 39,
+   "commands": 19,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.29950000000098953
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 428,
+   "control": {
+    "blue": 8,
+    "red": 1
+   },
+   "digest": "546954724bd75ec5eb0583f6d0e8cf92f591bdc5bfaf4567853f66f6a6b33f4d",
+   "decisions": 43,
+   "commands": 24,
+   "passes": 19,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.28519999999844003
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 538,
+   "control": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "d84b434523bed7d94107eeda960d734a13cd86b7e149c31f6ccb185e528d1dda",
+   "decisions": 54,
+   "commands": 26,
+   "passes": 28,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.304599999995844
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 627,
+   "control": {
+    "blue": 5,
+    "red": 0
+   },
+   "digest": "ff1f0174246d1c9a59792fc6a08e8cece40dd81c5199cf56eee9b159e24f0c8b",
+   "decisions": 63,
+   "commands": 29,
+   "passes": 34,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.3675999999977648
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 662,
+   "control": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "60771b327c6bb41c8158ddb8cccbfaf0bf5ba1c80349c73f80257fcaaaab6669",
+   "decisions": 67,
+   "commands": 42,
+   "passes": 25,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.2955000000001746
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 508,
+   "control": {
+    "blue": 8,
+    "red": 1
+   },
+   "digest": "474703dd43c3f0ba8e787fca267d3ae85903ae9f56673944c70615cb05cf140e",
+   "decisions": 51,
+   "commands": 44,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.2911999999996624
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "blue",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 449,
+   "control": {
+    "blue": 7,
+    "red": 0
+   },
+   "digest": "49e7b05f05d8562248fe6f74640cc2543645bdd5fe9b49b31c53b7d22c12cbea",
+   "decisions": 45,
+   "commands": 15,
+   "passes": 30,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 1,
+   "fallback": null,
+   "latencyP50": 0.3014000000039232
+  },
+  {
+   "spec": {
+    "kind": "arena",
+    "seed": 71002,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "opponent": "maneuver",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 422,
+   "control": {
+    "blue": 0,
+    "red": 16
+   },
+   "digest": "354e6fdf015fc9c27606cf3310d0860396761b08e65f4f6cb8708b954ad53131",
+   "decisions": 43,
+   "commands": 19,
+   "passes": 24,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 1,
+   "fallback": null,
+   "latencyP50": 0.29799999999522697
+  }
+ ]
+}

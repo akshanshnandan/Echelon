@@ -11,6 +11,8 @@ import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import { inspectUnit, version3 } from "./rules-v3";
 import { infantryFormation, version4, type Formation, type UnitV4 } from "./rules-v4";
+import { explainAction } from "./order-feedback";
+import { ControlsHelp } from "./ControlsHelp";
 import { version5, type UnitV5 } from "./rules-v5";
 import { generatedLabel } from "./battlefield-generator";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "./map";
@@ -19,9 +21,8 @@ import type { Session } from "./session";
 import { installLeaveGuard, type LeaveGuard } from "./leaveGuard";
 import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
-import { graphicsKey, graphicsModes, parseGraphicsMode, qualityOf, readGraphicsMode, webglAvailable } from "../battlefield3d/graphics";
-import type { GraphicsMode } from "../battlefield3d/types";
-import type { Battlefield3DView } from "../battlefield3d/view3d";
+import { graphicsModes } from "../battlefield3d/graphics";
+import { useBattlefield3D } from "../battlefield3d/useBattlefield3D";
 
 const lessons = [
   "A draft can leave slots empty. Select a blue formation on the map or roster.",
@@ -87,13 +88,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   }
   const [pan, setPan] = useState(false);
   const panStart = useRef<Point | undefined>(undefined);
-  // Graphics: the 2D tactical canvas (default) or the 3D battlefield, which is loaded lazily and
-  // renders the same authoritative frames, events and overlay. Selection and orders are unchanged.
-  const [graphics, setGraphics] = useState<GraphicsMode>(() => readGraphicsMode(location.search, localStorage, webglAvailable));
-  const view3d = useRef<Battlefield3DView | null>(null);
-  // While the 3D module loads, the canvas must not receive a 2D context (it could not become WebGL).
-  const want3d = useRef(false);
-  want3d.current = graphics !== "2d";
   const orbit = useRef(false);
   const [queue, setQueue] = useState(false);
   const [eventLog, setEventLog] = useState(false);
@@ -128,6 +122,16 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const current = session?.field.frame ?? frames[Math.floor(replayAt.current)];
   const phase = current.phase;
   const battleMode = stream.version === version5 ? stream.setup.mode ?? "classic" : "classic";
+  // Graphics: the 2D tactical canvas (default) or the 3D battlefield, which is loaded lazily and
+  // renders the same authoritative frames, events and overlay. Selection and orders are unchanged.
+  // While the 3D module loads, the canvas must not receive a 2D context (want3d).
+  const { graphics, chooseGraphics, view: view3d, want3d } = useBattlefield3D(canvas, {
+    multiple: battleMode === "multiple",
+    setup: () => ({ size, map, generated, blue: stream.setup.blue, red: stream.setup.red,
+      blueFaction: stream.setup.blueFaction, redFaction: stream.setup.redFaction }),
+    invalidate: () => { redraw.current = true; },
+    onFallback: setMessage,
+  });
   const goal = holdSeconds(size) * (battleMode === "multiple" ? 2 : 1);
   const center = centerOf(size);
   const armedInCenter = current.units.filter(unit => active(unit) && distance(unit, center) < 10);
@@ -256,11 +260,16 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   function issue(action: Action) {
     if (!session || briefing.current?.open) return false;
     audio.enable();
-    const accepted = session.issue(action);
-    setMessage(accepted ? action.type === "bayonet" || action.type === "charge" ?
+    // [B] v5 sessions: send only the regiments that can obey and say why the others did not (order-feedback.ts).
+    const explained = stream.version === version5 ? explainAction(action, { frame: session.field.frame, side: "blue", size, ground },
+      id => { const unit = session.field.frame.units.find(each => each.id === id); return unit ? regimentName(unit, stream.version) : "Regiment"; })
+      : { action, message: "" };
+    if (!explained.action) { setMessage(explained.message); rerender(); return false; }
+    const accepted = session.issue(explained.action);
+    setMessage(accepted ? [explained.message, action.type === "bayonet" || action.type === "charge" ?
       (approachEnabled && selected.current.some(id => (session.field.frame.units.find(unit => unit.id === id) as UnitV5 | undefined)?.chargeApproach)
         ? "Approaching target. Charge begins automatically when in range and ready."
-        : "Charge launched.") : "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
+        : "Charge launched.") : ""].filter(Boolean).join(" ") : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
       : action.type === "deploy" ? "Place the formation inside the blue zone, clear of other units."
       : action.type === "bayonet" ? "Bayonet needs line or elite infantry, 45 energy, a ready cooldown, and an active enemy. Finish any formation change first."
       : action.type === "charge" ? "Cavalry needs 35 energy, a ready cooldown, and an active enemy. Woods and marsh delay the charge."
@@ -430,44 +439,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
 
-  useEffect(() => {
-    const quality = qualityOf(graphics);
-    const element = canvas.current;
-    redraw.current = true;
-    // The canvas is re-created when the graphics setting changes; keep repainting it on resize.
-    const observer = new ResizeObserver(() => { redraw.current = true; });
-    if (element) observer.observe(element);
-    if (!quality || !element) return () => observer.disconnect();
-    let disposed = false, created: Battlefield3DView | undefined;
-    const fail = (error: unknown) => {
-      console.warn("3D battlefield unavailable; using the 2D map.", error);
-      if (!disposed) { setGraphics("2d"); setMessage("3D graphics could not start on this device. Showing the 2D map."); }
-    };
-    import("../battlefield3d").then(({ createBattlefield3D }) => {
-      if (disposed) return;
-      try {
-        created = createBattlefield3D(element, { quality, multiple: battleMode === "multiple", setup: { size, map, generated,
-          blue: stream.setup.blue, red: stream.setup.red, blueFaction: stream.setup.blueFaction, redFaction: stream.setup.redFaction } });
-        view3d.current = created;
-        // Automation (benchmarks, captures) requests a renderer in the URL and may inspect the view.
-        if (new URLSearchParams(location.search).has("renderer")) (window as { __echelon3d?: Battlefield3DView }).__echelon3d = created;
-      } catch (error) { fail(error); }
-    }, fail);
-    return () => {
-      disposed = true; observer.disconnect(); view3d.current = null; redraw.current = true;
-      const automation = window as { __echelon3d?: Battlefield3DView };
-      if (created && automation.__echelon3d === created) delete automation.__echelon3d;
-      created?.dispose();
-    };
-    // The 3D view is rebuilt only when the graphics setting changes; the battle setup is fixed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graphics]);
-  function chooseGraphics(value: string) {
-    const mode = parseGraphicsMode(value) ?? "2d";
-    localStorage.setItem(graphicsKey, mode);
-    setGraphics(mode !== "2d" && !webglAvailable() ? "2d" : mode);
-  }
-
   const leaveGuard = useRef<LeaveGuard | null>(null);
   useEffect(() => {
     if (replay || !session) return;
@@ -499,7 +470,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (!replay && key === "o" && !event.ctrlKey && !event.metaKey && selected.current.length) {
         event.preventDefault(); selectOrder("move");
       }
-      if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && selected.current.length) view3d.current.followUnit(selected.current[0]);
+      // F follows the selected regiment, or in replays the inspected one.
+      const followed = selected.current[0] ?? pin.current;
+      if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && followed !== undefined) view3d.current.followUnit(followed);
       if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r" || (experimental && key === "b"))) {
         event.preventDefault(); selectOrder(key === "c" ? "charge" : key === "b" ? "bayonet" : "withdraw");
       }
@@ -665,8 +638,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           {graphicsModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
         {graphics !== "2d" && <>
           <button className={paper} title="Look straight down at the battlefield" onClick={() => { present({ cinematic: false }); view3d.current?.preset("overhead"); }}>Overhead</button>
-          <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled"); }}>Angled</button>
-          <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground"); }}>Ground</button>
+          <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled", selected.current[0] ?? pin.current); }}>Angled</button>
+          <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground", selected.current[0] ?? pin.current); }}>Ground</button>
           <button className={paper} title="Follow the selected regiment (F)" disabled={!selected.current.length}
             onClick={() => { present({ cinematic: false }); view3d.current?.followUnit(selected.current[0]); }}>Follow</button>
           <button className="brass-icon-button" aria-label="Rotate left (Q)" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>
@@ -715,6 +688,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         </div>
         <p><strong>Desktop.</strong> Select friendly formations, then right-click the ground to move or an enemy to attack. Press Space to pause and scroll to zoom.</p>
         <p><strong>Touch.</strong> Tap a friendly regiment, tap Order, then tap its destination or target. Use Pause and the zoom buttons.</p>
+        <ControlsHelp tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
         <p>Troops attack automatically when an enemy is in range and their weapons are ready. Place your troops inside the blue zone during deployment. <strong>Begin Battle</strong> locks in deployment and starts the clock.</p>
         <div className="briefing-actions">
           <button className="parchment-button parchment-button-primary" onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>

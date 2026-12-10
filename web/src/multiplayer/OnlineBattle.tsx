@@ -11,17 +11,18 @@ import { maps } from "../gameplay/terrain";
 import { BattleRegiment, CommandIcon, RegimentInspection, observedRange, regimentName } from "../gameplay/BattleHud";
 import { battleNotices, clock, keyMoments } from "../gameplay/battle-hud";
 import { FieldChart } from "../gameplay/PlayerManual";
+import { ControlsHelp } from "../gameplay/ControlsHelp";
 import { inspectUnit } from "../gameplay/rules-v3";
 import { infantryFormation, type Formation } from "../gameplay/rules-v4";
-import { version5 } from "../gameplay/rules-v5";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
-import { BattleChronicle, armReason, controlGroupKey, destinationPreview, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, type OrderMode } from "./orders";
+import { BattleChronicle, armReason, controlGroupKey, destinationPreview, fieldVersionFor, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, rulesetLabel, type OrderMode } from "./orders";
 import type { Command, RoomView } from "./protocol";
+import { graphicsModes } from "../battlefield3d/graphics";
+import { useBattlefield3D } from "../battlefield3d/useBattlefield3D";
 
 const guidanceKey = "online-guidance-dismissed";
 const paper = "parchment-button parchment-button-small";
-const name = (unit: Unit) => regimentName(unit, version5);
 
 const prompts: Partial<Record<OrderMode, string>> = {
   move: "Choose a destination, or an enemy to attack.",
@@ -52,6 +53,9 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const { side } = room;
   const enemySide: Side = side === "blue" ? "red" : "blue";
   const { size, map } = room.settings;
+  // [B] Inspection, names and ranges follow the room's rules (v6 specials use their advertised range).
+  const ruleset = fieldVersionFor(room.ruleset);
+  const name = (unit: Unit) => regimentName(unit, ruleset);
   const [interfaceMode] = useInterfaceMode();
   const simple = interfaceMode === "simple";
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -70,11 +74,21 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
   const chronicle = useRef(new BattleChronicle());
-  const gesture = useRef<{ start: Point; end: Point; client: Point; button: number; pan: boolean; touch: boolean } | null>(null);
+  // origin/client are screen points (press and latest), used for 3D click and box tests and for panning.
+  const gesture = useRef<{ start: Point; end: Point; origin: Point; client: Point; button: number; pan: boolean; touch: boolean } | null>(null);
   const moving = useRef<{ previous: Frame; latest: Frame; received: number }>({ previous: frame, latest: frame, received: performance.now() });
   // Control groups (Ctrl/Shift + 1-9) and the pointer position for destination markers.
   const groups = useRef(new Map<string, number[]>());
   const aimAt = useRef<{ point: Point; queue: boolean } | undefined>(undefined);
+  // Graphics: the 2D map (default) or the 3D battlefield, drawn from the same server frames, events and
+  // overlay. Orders still go through prepareCommand/send; the renderer never touches the match.
+  const { graphics, chooseGraphics, view: view3d, want3d } = useBattlefield3D(canvas, {
+    setup: () => {
+      const kinds = (owner: Side) => moving.current.latest.units.filter(unit => unit.side === owner).map(unit => unit.kind);
+      return { size, map, blue: kinds("blue"), red: kinds("red") };
+    },
+    onFallback: setMessage,
+  });
 
   const battle = frame.phase === "battle" && !frame.result;
   const own = frame.units.filter(unit => unit.side === side);
@@ -113,7 +127,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         const state = visual.current;
         const focus = view.units.find(unit => unit.alive && unit.id === (state.hovered ?? state.inspected ?? state.selected[0]));
         const overlay: Overlay = { selected: state.selected, fallen: chronicle.current.fallen,
-          range: focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, version5, view.tick)) } };
+          range: focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, ruleset, view.tick)) } };
         if ((state.mode === "charge" || state.mode === "bayonet") && state.selected.length) {
           const allies = view.units.filter(unit => state.selected.includes(unit.id));
           const reach = state.mode === "bayonet" ? 10 : 9;
@@ -132,9 +146,17 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
           overlay.blocked = preview.blocked;
           if (aiming && facing !== undefined) overlay.aim = [aiming.start, aiming.end];
         }
-        if (pointer && !pointer.pan && pointer.button === 0 && !state.mode && distance(pointer.start, pointer.end) > 1.4)
-          overlay.box = [pointer.start, pointer.end];
-        paint(element, size, camera.current, view, tick, state.events, overlay, map);
+        const v3 = view3d.current;
+        const boxing = pointer && !pointer.pan && pointer.button === 0 && !state.mode ? pointer : undefined;
+        if (v3) {
+          // In 3D the selection box is drawn in screen space, like the single-player battle.
+          const box = boxing && distance(boxing.origin, boxing.client) > 6 ? [boxing.origin, boxing.client] : undefined;
+          v3.render(view, tick, state.events, { ...overlay, hovered: state.hovered,
+            screenBox: box && [v3.toLocal(box[0].x, box[0].y), v3.toLocal(box[1].x, box[1].y)] }, camera.current);
+        } else if (!want3d.current) {
+          if (boxing && distance(boxing.start, boxing.end) > 1.4) overlay.box = [boxing.start, boxing.end];
+          paint(element, size, camera.current, view, tick, state.events, overlay, map);
+        }
       }
       request = requestAnimationFrame(draw);
     };
@@ -194,9 +216,13 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     setMessage([prepared.partial ? prepared.message : "", charged, marchNote(prepared.command, frame, side, unitName)].filter(Boolean).join(" "));
     return true;
   }
-  const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">) =>
-    mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
+  // In 3D the ground is raycast; a press on a figure snaps to its regiment (the ground behind is farther away).
+  const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">, snap: "any" | "enemy" | "none" = "any") =>
+    view3d.current ? view3d.current.point(event.clientX, event.clientY, snap === "none" ? undefined
+      : moving.current.latest.units.filter(unit => unit.alive && (snap === "any" || unit.side !== side)))
+      : mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
   function zoom(multiplier: number, anchor?: Point) {
+    if (view3d.current) { view3d.current.zoomAt(multiplier); rerender(n => n + 1); return; }
     const center = centerOf(size), cam = camera.current;
     camera.current = zoomCamera(cam, multiplier, anchor ?? { x: center.x - cam.x, y: center.y - cam.y }, center);
     rerender(n => n + 1);
@@ -209,16 +235,26 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
 
   const onDown = (event: ReactPointer<HTMLCanvasElement>) => {
     if (![0, 1, 2].includes(event.button)) return;
+    if (view3d.current?.gestureActive()) { gesture.current = null; return; }
     event.currentTarget.setPointerCapture(event.pointerId);
-    const point = pointAt(event);
+    const point = pointAt(event, event.button === 2 || mode ? "enemy" : "any");
     const touch = event.pointerType === "touch";
     // Touch drags on open ground pan the camera; mouse drags draw a selection box.
     const empty = !closest(frame.units.filter(unit => unit.alive), point, touch ? 3.1 : 2.3);
-    gesture.current = { start: point, end: point, client: { x: event.clientX, y: event.clientY }, button: event.button,
+    const client = { x: event.clientX, y: event.clientY };
+    gesture.current = { start: point, end: point, origin: client, client, button: event.button,
       touch, pan: pan || event.button === 1 || (touch && !mode && empty) };
   };
   const onMove = (event: ReactPointer<HTMLCanvasElement>) => {
     const pointer = gesture.current;
+    if (pointer?.pan && view3d.current) {
+      // Drag pans the 3D view; with Shift, Ctrl or Alt it orbits and tilts.
+      const dx = event.clientX - pointer.client.x, dy = event.clientY - pointer.client.y;
+      if (event.shiftKey || event.ctrlKey || event.altKey) { view3d.current.rotate(dx * .005); view3d.current.tilt(dy * .004); }
+      else view3d.current.panPixels(dx, dy);
+      pointer.client = { x: event.clientX, y: event.clientY };
+      return;
+    }
     if (pointer?.pan) {
       const view = mapView(event.currentTarget, size, camera.current);
       camera.current = { ...camera.current,
@@ -227,8 +263,9 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
       pointer.client = { x: event.clientX, y: event.clientY };
       return;
     }
+    if (view3d.current?.gestureActive()) { gesture.current = null; return; }
     const point = pointAt(event);
-    if (pointer) pointer.end = point;
+    if (pointer) { pointer.end = view3d.current ? pointAt(event, "none") : point; pointer.client = { x: event.clientX, y: event.clientY }; }
     aimAt.current = event.pointerType === "mouse" ? { point, queue: event.shiftKey } : undefined;
     if (event.pointerType === "mouse") {
       const near = closest(frame.units.filter(unit => unit.alive), point, 2.3)?.id;
@@ -239,8 +276,15 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     const pointer = gesture.current;
     gesture.current = null;
     if (!pointer || pointer.pan) return;
-    const point = pointAt(event);
-    if (pointer.button === 0 && !mode && distance(point, pointer.start) > 1.4) {
+    const point = pointAt(event, pointer.button === 2 || mode ? "enemy" : "none");
+    const v3 = view3d.current, release = { x: event.clientX, y: event.clientY };
+    // In 3D a drag is judged in screen pixels: a field-unit threshold would depend on the zoom.
+    if (pointer.button === 0 && !mode && v3 && distance(pointer.origin, release) > 6) {
+      const boxed = v3.unitsInScreenBox(pointer.origin, release, own.filter(active)).map(unit => unit.id);
+      choose(event.shiftKey ? [...new Set([...selected, ...boxed])] : boxed);
+      return;
+    }
+    if (pointer.button === 0 && !mode && !v3 && distance(point, pointer.start) > 1.4) {
       const [low, high] = [{ x: Math.min(point.x, pointer.start.x), y: Math.min(point.y, pointer.start.y) },
         { x: Math.max(point.x, pointer.start.x), y: Math.max(point.y, pointer.start.y) }];
       const boxed = own.filter(unit => active(unit) && unit.x >= low.x && unit.x <= high.x && unit.y >= low.y && unit.y <= high.y).map(unit => unit.id);
@@ -319,7 +363,8 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
       <div className="field-hud-centre">
         <div className="field-title">
           <strong>{maps[map]}</strong>
-          <small><span>Room {room.code}</span> · <span className="field-clock">{clock(frame.tick)}</span></small>
+          <small><span>Room {room.code}</span> · <span className="field-clock">{clock(frame.tick)}</span>
+            {rulesetLabel(room.ruleset) && <> · <span className="field-ruleset" title="This server runs the experimental v6 field rules: routed regiments can regroup once, artillery weakens at long range, squares volley cavalry at full strength, charges keep their sector and special regiments use their advertised range.">{rulesetLabel(room.ruleset)}</span></>}</small>
         </div>
         {control}
       </div>
@@ -333,7 +378,18 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
             <button className={paper} aria-pressed={pan} onClick={() => { setPan(!pan); setMode(undefined); }}>Pan</button>
             <button className="brass-icon-button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
             <button className="brass-icon-button" aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
-            <button className={paper} onClick={() => { camera.current = { x: 0, y: 0, zoom: 1 }; rerender(n => n + 1); }}>Fit</button>
+            <button className={paper} onClick={() => { camera.current = { x: 0, y: 0, zoom: 1 }; view3d.current?.preset("fit"); rerender(n => n + 1); }}>Fit</button>
+            <label className="field-graphics">Graphics <select aria-label="Graphics" value={graphics} onChange={event => chooseGraphics(event.target.value)}>
+              {graphicsModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+            {graphics !== "2d" && <>
+              <button className={paper} title="Look straight down at the battlefield" onClick={() => view3d.current?.preset("overhead")}>Overhead</button>
+              <button className={paper} title="Angled command view" onClick={() => view3d.current?.preset("angled", selected[0] ?? inspected)}>Angled</button>
+              <button className={paper} title="Near-ground view" onClick={() => view3d.current?.preset("ground", selected[0] ?? inspected)}>Ground</button>
+              <button className={paper} title="Follow the selected regiment" disabled={!selected.length} onClick={() => view3d.current?.followUnit(selected[0])}>Follow</button>
+              <button className="brass-icon-button" aria-label="Rotate left" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>
+              <button className="brass-icon-button" aria-label="Rotate right" onClick={() => view3d.current?.rotate(Math.PI / 8)}>⟳</button>
+              <button className={paper} title="Default angle and framing" onClick={() => view3d.current?.preset("reset")}>Reset view</button>
+            </>}
           </nav>
         </details>
       </div>
@@ -354,6 +410,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
           the side with more objective time wins; troops still fighting break a tie.</p>
         <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
         <p><strong>Touch.</strong> Tap a regiment, tap Order, then tap its destination or target. Drag open ground to look around.</p>
+        <ControlsHelp online />
         <p>The battle clock never pauses in multiplayer. The server checks every order.</p>
         <div className="briefing-actions"><button className="parchment-button parchment-button-primary" onClick={() => helpDialog.current?.close()}>Return to battlefield</button></div>
       </dialog>
@@ -362,10 +419,12 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         <button className={paper} onClick={() => { setMenu(false); helpDialog.current?.showModal(); }}>Controls</button>
         <InterfaceModeToggle className={`field-mode-toggle ${paper}`} />
       </aside>}
-      <canvas ref={canvas} aria-label="Multiplayer battlefield" tabIndex={0} data-command={mode ? "target" : undefined}
+      <canvas key={graphics} ref={canvas} aria-label="Multiplayer battlefield" tabIndex={0} data-command={mode ? "target" : undefined}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { gesture.current = null; }} onPointerLeave={() => { setHovered(undefined); aimAt.current = undefined; }}
-        onContextMenu={event => event.preventDefault()} onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
+        onContextMenu={event => event.preventDefault()} onWheel={event => view3d.current
+          ? view3d.current.zoomAt(event.deltaY < 0 ? 1.15 : 1 / 1.15, event.clientX, event.clientY)
+          : zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {status && <aside className="field-message" role="status">{status}</aside>}
       {(mode === "charge" || mode === "bayonet") && selectedUnits.length > 0 && <aside className="field-target-list" role="region" aria-label="Charge targets">
         <strong>Choose a target</strong>
@@ -384,7 +443,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
           onClick={() => { localStorage.setItem(guidanceKey, "true"); setGuidance(false); }}>Dismiss</button>
       </aside>}
       {rollOver && rollOver.id !== examined?.id && <aside className="field-observation">
-        <RegimentInspection unit={rollOver} frame={frame} size={size} map={map} ruleset={version5} brief simple={simple} own={side} /></aside>}
+        <RegimentInspection unit={rollOver} frame={frame} size={size} map={map} ruleset={ruleset} brief simple={simple} own={side} /></aside>}
       {battle && <div className="field-notices" aria-live="polite">
         {battleNotices(events, frame.units, frame.tick, name, 4, 3, side).map(notice => <p key={notice.id} data-tone={notice.tone}>{notice.text}</p>)}</div>}
       <div className="battle-minimap-frame" data-collapsed={!mapOpen || undefined}>
@@ -411,7 +470,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     <footer className="field-dock battle-command-deck" data-interface-mode={interfaceMode}>
       {selected.length > 1 && inspected === undefined ? <div className="regiment-inspection"><strong>{selected.length} formations selected</strong>
         <span>{selectedUnits.reduce((total, unit) => total + unit.alive, 0)} fit personnel</span></div>
-        : <RegimentInspection unit={examined} frame={frame} size={size} map={map} ruleset={version5} simple={simple} own={side} />}
+        : <RegimentInspection unit={examined} frame={frame} size={size} map={map} ruleset={ruleset} simple={simple} own={side} />}
       <section className="battle-roster-section" aria-label="Formation orders">
         <div className="field-orderbar">
           <button className={`battle-select-all ${paper}`} onClick={() => choose(own.filter(active).map(unit => unit.id))}>Select all</button>
@@ -434,7 +493,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         </div>
         <div className="field-roster" data-size={size}>{own.map(unit =>
           <BattleRegiment key={unit.id} unit={unit} index={own.indexOf(unit)} active={selected.includes(unit.id)} frame={frame} size={size} map={map}
-            ruleset={version5} hovered={hovered === unit.id} simple={simple} onInspect={setHovered}
+            ruleset={ruleset} hovered={hovered === unit.id} simple={simple} onInspect={setHovered}
             onPick={shift => choose(shift ? selected.includes(unit.id) ? selected.filter(id => id !== unit.id) : [...selected, unit.id] : [unit.id])} />)}</div>
       </section>
     </footer>

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "policies": [
+    {
+      "id": "field-candidates-shaped-100k",
+      "label": "Learned General (100k)",
+      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games). In Play it commands 4 regiments and always fields the Vanguard army it was trained with, because it loses almost every game with other armies or at larger sizes. It has never been tested against human players. If the model cannot load or answer in time, the scripted general takes over.",
+      "kind": "onnx",
+      "encoding": "field-v5-candidates-v1",
+      "observationLength": 580,
+      "actionLength": 121,
+      "cadence": 10,
+      "side": "red",
+      "rules": "field-v5",
+      "checkpoint": {
+        "path": "docs/phase38c/checkpoints/shaped-100k.zip",
+        "sha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b",
+        "format": "SB3 MaskablePPO"
+      },
+      "onnx": {
+        "path": "web/src/live-ai/models/field-candidates-shaped-100k.onnx",
+        "sha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+        "bytes": 197583,
+        "export": "docs/workstreams/c-ai-onnx-export-shaped-100k.json"
+      },
+      "training": {
+        "algorithm": "MaskablePPO (sb3-contrib), greedy at inference",
+        "reward": "terminal outcome plus material (personnel-loss) shaping",
+        "steps": 100000,
+        "networkSeed": 38,
+        "seedRanges": [[62000, 69000], [69000, 70000]],
+        "map": "crossroads",
+        "size": 4,
+        "roster": "Vanguard",
+        "opponentRoster": "Vanguard",
+        "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+        "plan": "docs/phase38c/plan.json"
+      },
+      "supportedSizes": [4],
+      "army": "Vanguard",
+      "evaluations": [
+        {
+          "id": "phase38c-development",
+          "split": "development",
+          "seeds": [71001, 71002],
+          "opponent": "four handcrafted Arena generals",
+          "wins": 29,
+          "games": 32,
+          "distinctGames": 32,
+          "distinctWins": 29,
+          "artifact": "docs/phase38c/development.jsonl",
+          "note": "Used for checkpoint selection (frozen plan gate). Reproduced game-by-game through the live ONNX path (0 mismatches): docs/workstreams/c-ai-eval-development.json."
+        },
+        {
+          "id": "phase38c-held-out",
+          "split": "held-out (opened, reporting only)",
+          "seeds": [81001, 81002, 81003],
+          "opponent": "four handcrafted Arena generals",
+          "wins": 70,
+          "games": 72,
+          "distinctGames": 64,
+          "distinctWins": 62,
+          "artifact": "docs/phase38c/held-out.jsonl",
+          "note": "Seeds 81001 and 81003 replay identically on fixed Crossroads; see docs/workstreams/c-ai-claims.md D1."
+        },
+        {
+          "id": "live-arena",
+          "split": "fresh evaluation (Workstream C, frozen in web/src/live-ai/evaluate.ts)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads, Orchard and 7 generated terrains, both seats",
+          "wins": 73,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 73,
+          "artifact": "docs/workstreams/c-ai-eval-live.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --grid live --out ../docs/workstreams/c-ai-eval-live.json",
+          "note": "By opponent: balanced 19/20, aggressive 14/20, defensive 20/20, maneuver 20/20. 0 rejected commands in 3975 decisions."
+        },
+        {
+          "id": "live-scripted-4-vanguard",
+          "split": "fresh evaluation (Workstream C)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general (coordinated commander, 3 doctrines), 4 Vanguard v 4 Vanguard, both seats",
+          "wins": 59,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 59,
+          "artifact": "docs/workstreams/c-ai-eval-live.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --grid live --out ../docs/workstreams/c-ai-eval-live.json",
+          "note": "Scripted general in the same seat on the same games (baseline): 21 wins, 18 draws."
+        },
+        {
+          "id": "live-scripted-4-outriders",
+          "split": "fresh evaluation (Workstream C)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general, 4 Outriders v 4 Outriders (roster outside training), both seats",
+          "wins": 47,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 47,
+          "artifact": "docs/workstreams/c-ai-eval-live.json",
+          "note": "Scripted baseline: 26 wins, 8 draws."
+        },
+        {
+          "id": "live-scripted-4-bulwark",
+          "split": "fresh evaluation (Workstream C)",
+          "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
+          "opponent": "Play's scripted general, 4 Bulwark v 4 Bulwark (roster outside training), both seats",
+          "wins": 0,
+          "games": 60,
+          "distinctGames": 60,
+          "distinctWins": 0,
+          "artifact": "docs/workstreams/c-ai-eval-live.json",
+          "note": "Scripted baseline: 10 wins, 40 draws. This is why Play gives the policy its Vanguard army (field `army`)."
+        },
+        {
+          "id": "live-scripted-larger",
+          "split": "fresh evaluation (Workstream C)",
+          "seeds": [90001, 90002],
+          "opponent": "Play's scripted general, 8 and 15 Vanguard per side (sizes outside training), both seats",
+          "wins": 5,
+          "games": 48,
+          "distinctGames": 48,
+          "distinctWins": 5,
+          "artifact": "docs/workstreams/c-ai-eval-live.json",
+          "note": "Size 8: 5/24, size 15: 0/24; scripted baseline 12/24 at each size. This is why Play offers the policy for 4-regiment battles only."
+        },
+        {
+          "id": "play-configuration",
+          "split": "fresh evaluation, second pool (Workstream C, frozen in web/src/live-ai/evaluate.ts playEvaluationGrid)",
+          "seeds": [90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108],
+          "opponent": "Play's scripted general in the human's seat with Vanguard, Bulwark or Outriders (3 doctrines); the policy as red with its Vanguard army, 4 regiments, Crossroads, Orchard and 7 generated terrains",
+          "wins": 80,
+          "games": 90,
+          "distinctGames": 90,
+          "distinctWins": 80,
+          "artifact": "docs/workstreams/c-ai-eval-play.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json",
+          "note": "By opposing roster: Vanguard 29/30, Bulwark 25/30, Outriders 26/30. The scripted general with the same Vanguard army in the same seat: 43/90 wins, 10 draws. A scripted opponent stands in for a human; no human games have been played."
+        }
+      ]
+    }
+  ]
+}
