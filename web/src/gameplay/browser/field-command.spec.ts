@@ -357,18 +357,18 @@ test("menu audio opts in by keyboard and persists without motion", async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/field-command.html?army=custom");
-  const summary = page.getByText("Menu audio", { exact: true });
-  await summary.click();
-  const toggle = page.getByLabel("Interface sounds");
-  await expect(toggle).not.toBeChecked();
-  await toggle.focus();
+  // Menu cues are off by default. The opt-in is the engraved horn in the global header (and Settings);
+  // the old "Menu audio" disclosure left with the per-route headers.
+  const off = page.getByRole("button", { name: "Interface sounds off" });
+  await expect(off).toHaveAttribute("aria-pressed", "false");
+  await off.focus();
   await page.keyboard.press("Space");
-  await expect(toggle).toBeChecked();
+  const on = page.getByRole("button", { name: "Interface sounds on" });
+  await expect(on).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await summary.click();
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
-  await summary.click();
+  await expect(on).toHaveAttribute("aria-pressed", "true");
+  await on.click();
+  await expect(off).toHaveAttribute("aria-pressed", "false");
   // The primary stage action is the first parchment button a recruit reaches.
   const next = page.getByRole("button", { name: "Continue to recruitment" });
   await next.scrollIntoViewIfNeeded();

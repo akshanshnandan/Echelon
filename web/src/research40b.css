@@ -52,7 +52,15 @@
 .app-shell .research-lab .registry-detail h3 { color: var(--command-paper-light); }
 .app-shell .research-lab .research-details > summary { color: var(--command-brass-bright); }
 .app-shell .research-lab .research-data-link { color: var(--command-brass-bright); }
-.app-shell .research-lab .research-chart { background: #d6bf91; border: 1px solid #826c4c; }
+/* Study charts: a dark inked plate set into the wood, so the pale series lines and the axis figures
+   keep their contrast. Axis text is sized in CSS (it overrides the SVG attribute) and grows on a phone,
+   where the 680-unit chart is drawn at roughly half scale. */
+.app-shell .research-lab .research-chart { background: #120b07; border: 1px solid #a6814366; box-shadow: inset 0 0 24px #000c; }
+.app-shell .research-lab .research-chart text { fill: #e2cfa6; font-family: var(--font-body); font-size: 13px; }
+.app-shell .research-lab .research-chart line[stroke="#506567"] { stroke: #a6814359; }
+@media (max-width: 700px) {
+  .app-shell .research-lab .research-chart text { font-size: 19px; }
+}
 
 /* Research studies: each study is one sheet of command furniture, the same wood material and brass
    corners as HistoricalPanel (imp-panel--wood), so the Research Lab reads as a dispatch box, not a dashboard. */

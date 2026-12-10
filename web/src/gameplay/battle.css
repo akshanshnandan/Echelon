@@ -351,6 +351,45 @@
 .briefing-blue { color: #234c69; }
 .briefing-red { color: #792a24; }
 .briefing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-top: .8rem; }
+/* Keyboard and mouse reference (ControlsHelp): a folded ledger inside the briefing parchment. The
+   summary reads as an engraved ink heading; keys are small brass-rimmed printer's blocks. */
+.controls-help { margin: .8rem 0; border-block: 1px solid #8a6d4277; }
+.controls-help > summary {
+  display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .2rem 0; cursor: pointer; list-style: none;
+  color: #4a1410; font: 700 1rem/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase;
+}
+.controls-help > summary::-webkit-details-marker { display: none; }
+.controls-help > summary::before {
+  content: ""; flex: none; width: .55rem; height: .55rem; border: solid #6b4a24; border-width: 0 2px 2px 0;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+.controls-help[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+.controls-help > summary:hover { color: #701d18; }
+.controls-help > summary:focus-visible { outline: 2px solid var(--command-burgundy); outline-offset: 2px; }
+.controls-help[open] { padding-bottom: .6rem; }
+.controls-help section { min-width: 0; }
+.controls-help section + section { margin-top: .7rem; }
+.controls-help h3 {
+  margin: .5rem 0 .3rem; padding-bottom: .2rem; border-bottom: 1px solid #8a6d4255;
+  color: #39271b; font: 700 .86rem/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase;
+}
+.controls-help dl { display: grid; gap: .25rem; margin: 0; }
+.controls-help dl > div { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr; align-items: baseline; gap: .6rem; }
+.controls-help dt, .controls-help dd { margin: 0; }
+.controls-help dd { font-size: .92rem; line-height: 1.3; }
+.controls-help kbd {
+  display: inline-block; padding: .05rem .4rem; border: 1px solid #a68143; border-bottom-width: 2px; border-radius: 2px;
+  color: #2a1a0d; background: #f1e1bd; box-shadow: inset 0 -1px 0 #c8a05c66, 0 1px 1px #39271b33;
+  font: 700 .78rem/1.35 var(--font-body); letter-spacing: .02em; white-space: nowrap;
+}
+.controls-help ul { margin: 0; padding-left: 1.1rem; font-size: .92rem; line-height: 1.35; }
+.controls-help li + li { margin-top: .2rem; }
+@media (max-width: 560px) {
+  .controls-help dl > div { grid-template-columns: 1fr; gap: .1rem; }
+}
+/* Ruleset name in the battle title strip (e.g. the experimental v6 field rules): engraved brass
+   small capitals, so it reads as part of the title rather than as a badge. */
+.field-title .field-ruleset { color: var(--command-brass-bright); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: help; }
 @media (max-width: 510px) {
   .briefing-plan { display: block; }
   .briefing-plan figure { float: right; width: 7.5rem; margin: 0 0 .25rem .6rem; }

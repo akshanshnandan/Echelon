@@ -28,7 +28,7 @@ export const OVERVIEW_GENERALS: readonly OverviewGeneral[] = [
   { name: "Balanced", portrait: "officer", icon: "scales", doctrine: "Forms up just behind the objective and charges from medium range." },
   { name: "Aggressive", portrait: "chasseur", icon: "sabres", doctrine: "Fixes bayonets, advances early, and charges from long range." },
   { name: "Defensive", portrait: "grenadier", icon: "shield", doctrine: "Entrenches near the objective and charges only at close range." },
-  { name: "Maneuver", portrait: "hussar", icon: "map", doctrine: "Marches in column, sends cavalry around the flanks, and spreads across objective points." },
+  { name: "Maneuver", portrait: "horseman", icon: "map", doctrine: "Marches in column, sends cavalry around the flanks, and spreads across objective points." },
   { name: "Candidate PPO", portrait: "cuirassier", icon: "book", trained: true, doctrine: "A learned policy that picks one order from a menu of legal candidates. Shown here as verified recordings." },
 ];
 type Matchup = { battles: number; wins: number; draws: number; losses: number; score: number;
