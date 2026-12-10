@@ -109,6 +109,19 @@ describe("Battle HUD kit", () => {
     expect(screen.getByRole("toolbar", { name: "Formation orders" })).toBeTruthy();
   });
 
+  it("commands expose keyboard shortcuts and menus can carry an engraved icon", () => {
+    const { container } = render(<CommandBar>
+      <CommandButton icon="hold" label="Hold" keys="H" onClick={vi.fn()} />
+      <CommandButton label="Attack" hint="A / click" keys="A" onClick={vi.fn()} />
+      <CommandMenu icon="formation" label="Formation"><span>Line</span></CommandMenu>
+    </CommandBar>);
+    const hold = screen.getByRole("button", { name: "Hold" });
+    expect(hold.getAttribute("aria-keyshortcuts")).toBe("H");
+    expect(hold.querySelector("kbd")?.textContent).toBe("H");
+    expect(screen.getByRole("button", { name: "Attack" }).querySelector("kbd")?.textContent).toBe("A / click");
+    expect(container.querySelector(".imp-hud-command-menu summary svg.imp-hud-icon")).toBeTruthy();
+  });
+
   it("minimap keeps its show/hide wording and details panel lists stats", () => {
     const onToggle = vi.fn();
     const { rerender } = render(<MinimapFrame open onToggle={onToggle}><svg data-testid="chart" /></MinimapFrame>);

@@ -166,19 +166,26 @@ export function CommandBar({ label = "Formation orders", children }: { label?: s
   return <div className="imp-hud-commands" role="toolbar" aria-label={label}>{children}</div>;
 }
 
-export function CommandButton({ icon, label, hint, pressed, disabled, title, onClick, ariaLabel, className }: {
-  icon?: HudCommandIcon; label: ReactNode; hint?: string; pressed?: boolean; disabled?: boolean; title?: string;
+/**
+ * One engraved order. `keys` is the keyboard shortcut in aria-keyshortcuts syntax ("M", "Shift+H"); it is exposed
+ * to assistive technology, and shown as a small engraved key cap unless `hint` overrides the visible text.
+ */
+export function CommandButton({ icon, label, hint, keys, pressed, disabled, title, onClick, ariaLabel, className }: {
+  icon?: HudCommandIcon; label: ReactNode; hint?: string; keys?: string; pressed?: boolean; disabled?: boolean; title?: string;
   onClick: () => void; ariaLabel?: string; className?: string;
 }) {
+  const cap = hint ?? keys?.split(" ")[0];
   return <button type="button" className={cx("imp-hud-command", className)} aria-pressed={pressed} disabled={disabled}
-    title={title} aria-label={ariaLabel} onClick={onClick}>
-    {icon && <HudIcon name={icon} />}<span>{label}</span>{hint && <kbd>{hint}</kbd>}
+    title={title} aria-label={ariaLabel} aria-keyshortcuts={keys} onClick={onClick}>
+    {icon && <HudIcon name={icon} />}<span>{label}</span>{cap && <kbd aria-hidden={keys ? true : undefined}>{cap}</kbd>}
   </button>;
 }
 
-export function CommandMenu({ label, title, className, children }: { label: ReactNode; title?: string; className?: string; children: ReactNode }) {
+export function CommandMenu({ label, icon, title, className, children }: {
+  label: ReactNode; icon?: HudCommandIcon; title?: string; className?: string; children: ReactNode;
+}) {
   return <details className={cx("imp-hud-command-menu", className)}>
-    <summary className="imp-hud-command" title={title}><span>{label}</span></summary>
+    <summary className="imp-hud-command" title={title}>{icon && <HudIcon name={icon} />}<span>{label}</span></summary>
     <div className="imp-hud-command-menu__list">{children}</div>
   </details>;
 }
