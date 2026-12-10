@@ -21,7 +21,7 @@ const errors = [];
 for (const page of [host, guest]) page.on("pageerror", error => errors.push(error.message));
 // Right-click orders the selection (left-click on open ground clears it, as in single player).
 async function clickPoint(page, x, y) {
-  const box = await page.locator("canvas").boundingBox();
+  const box = await page.locator("canvas:not(.battlefield-preview)").boundingBox();
   const scale = Math.min(box.width / 108, box.height / 64);
   await page.mouse.click(box.x + box.width / 2 + (x - 54) * scale, box.y + box.height / 2 + (y - 32) * scale, { button: "right" });
 }
@@ -46,7 +46,7 @@ try {
   await guest.getByRole("group", { name: "Preset armies" }).getByRole("button", { name: "Outriders" }).click();
   await Promise.all([host.getByRole("button", { name: "Ready to fight" }).click(), guest.getByRole("button", { name: "Ready to fight" }).click()]);
   await host.getByRole("button", { name: "Start match" }).click();
-  await Promise.all([host.locator("canvas").waitFor(), guest.locator("canvas").waitFor()]);
+  await Promise.all([host.locator("canvas:not(.battlefield-preview)").waitFor(), guest.locator("canvas:not(.battlefield-preview)").waitFor()]);
   const status = await guest.evaluate(async () => {
     const seat = JSON.parse(sessionStorage.getItem("echelon-online-seat"));
     const response = await fetch("/api/multiplayer/" + seat.code + "/action", {
@@ -73,7 +73,7 @@ try {
   await host.getByText("Opponent disconnected", { exact: false }).waitFor({ timeout: 16000 });
   await red.setOffline(false);
   await guest.reload();
-  await guest.locator("canvas").waitFor();
+  await guest.locator("canvas:not(.battlefield-preview)").waitFor();
   await host.getByText("Opponent disconnected", { exact: false }).waitFor({ state: "hidden", timeout: 6000 });
   const reopened = await state(guest);
   assert.equal(reopened.side, "red");

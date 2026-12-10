@@ -11,6 +11,8 @@ import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import { inspectUnit, version3 } from "./rules-v3";
 import { infantryFormation, version4, type Formation, type UnitV4 } from "./rules-v4";
+import { explainAction } from "./order-feedback";
+import { ControlsHelp } from "./ControlsHelp";
 import { version5, type UnitV5 } from "./rules-v5";
 import { generatedLabel } from "./battlefield-generator";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "./map";
@@ -256,11 +258,16 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   function issue(action: Action) {
     if (!session || briefing.current?.open) return false;
     audio.enable();
-    const accepted = session.issue(action);
-    setMessage(accepted ? action.type === "bayonet" || action.type === "charge" ?
+    // [B] v5 sessions: send only the regiments that can obey and say why the others did not (order-feedback.ts).
+    const explained = stream.version === version5 ? explainAction(action, { frame: session.field.frame, side: "blue", size, ground },
+      id => { const unit = session.field.frame.units.find(each => each.id === id); return unit ? regimentName(unit, stream.version) : "Regiment"; })
+      : { action, message: "" };
+    if (!explained.action) { setMessage(explained.message); rerender(); return false; }
+    const accepted = session.issue(explained.action);
+    setMessage(accepted ? [explained.message, action.type === "bayonet" || action.type === "charge" ?
       (approachEnabled && selected.current.some(id => (session.field.frame.units.find(unit => unit.id === id) as UnitV5 | undefined)?.chargeApproach)
         ? "Approaching target. Charge begins automatically when in range and ready."
-        : "Charge launched.") : "" : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
+        : "Charge launched.") : ""].filter(Boolean).join(" ") : action.type === "rally" ? "Rally requires a routed formation clear of nearby enemies."
       : action.type === "deploy" ? "Place the formation inside the blue zone, clear of other units."
       : action.type === "bayonet" ? "Bayonet needs line or elite infantry, 45 energy, a ready cooldown, and an active enemy. Finish any formation change first."
       : action.type === "charge" ? "Cavalry needs 35 energy, a ready cooldown, and an active enemy. Woods and marsh delay the charge."
@@ -715,6 +722,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         </div>
         <p><strong>Desktop.</strong> Select friendly formations, then right-click the ground to move or an enemy to attack. Press Space to pause and scroll to zoom.</p>
         <p><strong>Touch.</strong> Tap a friendly regiment, tap Order, then tap its destination or target. Use Pause and the zoom buttons.</p>
+        <ControlsHelp tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
         <p>Troops attack automatically when an enemy is in range and their weapons are ready. Place your troops inside the blue zone during deployment. <strong>Begin Battle</strong> locks in deployment and starts the clock.</p>
         <div className="briefing-actions">
           <button className="parchment-button parchment-button-primary" onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>
