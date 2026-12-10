@@ -593,9 +593,11 @@ outcome without changing anything, so a later UI can show the odds before the pl
 
 ### Mapping the result back
 
-`foughtBattle(encounter, role, recording)` turns a finished Field Command recording into a compact,
-checkable `FoughtBattle { encounter, role, actions }`. It rejects:
+`foughtBattle(encounter, nation, recording)` turns a finished Field Command recording into a compact,
+checkable `FoughtBattle { encounter, nation, role, actions }`. The role is derived from the nation
+(`sideOf(encounter, nation)`), never chosen by the caller. It rejects:
 
+- a nation that is neither the attacker nor the defender of the encounter;
 - a recording that is not `field-command-v3`;
 - a setup that differs from `fieldHandoff(encounter, role).setup`;
 - a recording that fails the existing `verify` re-simulation.
@@ -612,6 +614,21 @@ checkable `FoughtBattle { encounter, role, actions }`. It rejects:
 4. Its digest is the SHA-256 of `{ handoff: "field-handoff-v1", encounter id, role, actions, final
    frame }`.
 5. It passes the outcome through `checkOutcome`, so strength can never grow.
+
+### Integrity: a battle is bound to the nation that commands it
+
+Verifier-2 (#517) found that `role` alone was client-asserted: a player could submit a battle for
+the *other* side of an encounter (for example, fight Valdoria's defence while Valdoria's own player
+idles) and win it for free. The integrity fix closes this:
+
+- **Nation binding.** Every `FoughtBattle` names the nation that fought it. `outcomeOfFought`
+  rejects it unless `sideOf(encounter, nation) === role`, so a nation can only fight its own side.
+  `loadCampaign` rejects a stored battle without a nation.
+- **Governed nations cannot fight.** A nation under an offline governor (§9) this turn has handed
+  over command, so `playGovernedTurn` refuses a fought battle for it, and `loadCampaign` refuses a
+  save whose governed turn contains one.
+- **The server's part.** The core cannot authenticate who is at the keyboard in hot-seat play. A
+  server must accept a `FoughtBattle` only when `nation` equals the authenticated submitter (§6.1).
 
 ### Turn flow
 
@@ -651,9 +668,35 @@ checkable `FoughtBattle { encounter, role, actions }`. It rejects:
 ### Limits (M-D5)
 
 - **Strength.** Under-strength regiments fight at full Field Command strength, as in `simBridge`
-  (§4). Their losses are scaled back in proportion.
+  (§4). Their losses are scaled back in proportion. A player could exploit this by fighting worn
+  stacks by hand, so the battle prompt (§11) counts and warns about worn regiments on each side.
+  Handicapping them inside Field Command would need an engine change and is not done.
 - **Terrain and forts.** Fortress and terrain bonuses do not exist in Field Command. They apply only
   to auto-resolved battles and sieges.
 - **Both sides human.** A battle between two human nations is out of scope. Its encounter is
   auto-resolved unless a server pairs the players (§6.1).
-- **No UI.** A later step may add a "Fight it" button behind `?campaign-dev=1&battles=1`, flag off.
+- **UI.** Added in M-D6 (§11), dev-only.
+
+## 11. Battle prompt (M-D6, dev-only UI)
+
+M-D6 puts the §10 loop on the dev campaign page (`?campaign-dev=1` on a Vite dev server only). The
+UI holds no rules: every step is a core call, and a component test checks that the page reaches the
+same digest as `playTurn`.
+
+- **Flow (`campaign-ui/battleFlow.ts`).** *End turn* starts a `TurnInProgress { orders, fought,
+  auto }`. `nextBattle` asks `pendingBattle` for the next battle in which the player's nation is
+  the attacker or defender. If there is none, `finishTurn` calls `playTurn` with the fought battles.
+- **Prompt (`BattlePrompt.tsx`).** A parchment modal dialog (focus trapped, *Fight it* focused) shows
+  the province, terrain and fortress, the battlefield map preview, both sides with their regiments,
+  the analytic forecast, the Field Command limits, and a warning when a side has worn regiments
+  (below full strength) that would fight at full strength (§10 limits). Two buttons:
+  - **Auto-resolve** leaves the battle to the analytic bridge (the page's bridge) and moves on.
+  - **Fight it** opens Field Command (`CampaignField.tsx`, lazy-loaded) on the handoff setup. When
+    the battle ends, `foughtBattle(encounter, nation, recording)` verifies it. A rejected recording
+    shows a notice and returns to the prompt. *Back to campaign* also returns to the prompt.
+- **Report (`BattleReportCard`).** After a fought battle, a card shows victory or defeat and the
+  strength of each side before and after, from `outcomeOfFought`. *Continue* asks for the next
+  battle.
+- **Saves.** Unchanged from §10: fought battles go into `TurnRecord.battles` through `playTurn`.
+- **Not done.** No production route or navigation link, no human-vs-human battles, and no terrain or
+  fort effects inside Field Command.

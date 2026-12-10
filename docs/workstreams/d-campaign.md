@@ -30,6 +30,12 @@ auto-resolved by the session's bridge as before, or handed to the player to figh
 Command (`field-command-v3`). The verified result maps back to campaign strength. Setups are derived
 from the encounter, and outcomes come from re-running the player's actions in the engine. Rules,
 engine and replay formats are unchanged, and saves without fought battles are byte-identical.
+Since verifier-2's #517 review, a fought battle is bound to the nation that commands it, and a
+governed nation cannot fight (design §10, Integrity).
+
+**M-D6 is implemented (dev-only UI):** ending a turn on the dev campaign page pauses at each of the
+player's battles on a parchment prompt with *Auto-resolve* or *Fight it*. Fighting opens Field
+Command, and a report card shows the verified result before the turn plays (design §11).
 
 Rules, contracts, save schema, design notes and visual direction are in
 [`docs/CAMPAIGN_DESIGN.md`](../CAMPAIGN_DESIGN.md).
@@ -137,6 +143,30 @@ Rules, contracts, save schema, design notes and visual direction are in
   caught.
 - **Not done:** a UI, human-vs-human battles, and terrain or fort effects inside Field Command
   (design §10).
+- **Integrity fix after verifier-2 #517.** `role` was client-asserted, so a player could fight the
+  other side's battle. `FoughtBattle` now carries `nation`; the role must equal
+  `sideOf(encounter, nation)`, battles for nations governed that turn are refused in
+  `playGovernedTurn` and `loadCampaign`, and a server must match `nation` to the authenticated
+  submitter. Remnant regiments still fight at full strength in Field Command (an engine limit); the
+  M-D6 prompt counts and warns about them instead of hiding it.
+
+### M-D3 estuary fix (verifier #513)
+
+- The rivers kept their width to the coast and then flared into translucent quads that crossed the
+  coastline. Now the river finds the coast by bisection and flares smoothly over a short tail, the
+  estuary is clipped to the land outline, and river fills are opaque (`mapArtVersion` 3). Helper text
+  uses a darker ink (`--cmp-ink-soft`) and the tooltip uses the display serif.
+
+### M-D6
+
+- **The prompt loop is the §10 core loop.** `battleFlow.ts` only calls `pendingBattle`,
+  `previewBattle`, `foughtBattle`, `outcomeOfFought` and `playTurn`. A test checks that both the
+  auto-resolve and the fight paths reach the same digest as calling `playTurn` directly.
+- **Field Command is reused, not copied.** `CampaignField.tsx` lazy-loads the existing `Battle`
+  component, its audio and its stylesheets with the handoff setup and an exit back to the campaign.
+  Only the prompt's map preview comes from the recruitment screen's `BattlefieldPreview`.
+- **Worn regiments are shown, not handicapped** (verifier-2 #517.2): handicapping would change the
+  engine.
 
 ## Tests
 
@@ -155,8 +185,9 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
 | `governor.test.ts` | Mandate filter: war and breaking alliances always withheld, each limit (peace, alliance, spend, disband, capital garrison) on its own. Governor orders: deterministic, own armies only, no validator rejections; hold, defend (odds of at least 1:1), rallying to the capital, and the opportunistic war that is logged but withheld. Lifecycle: mandate validation, late start, human override with an empty list, expiry, revoke. Saves: golden pre-M-D4 bytes, round trip and replay with mandates and reports, re-signed malformed data rejected, `verifyGovernors` catches a doctored report or widened mandate. A 50-turn soak with three governors and two scripted AIs. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
-| `handoff.test.ts` | M-D5 battle bridge, with battles played headlessly through Field Command's `Session`. Covered: preview equals auto-resolve, and the handoff setup is legal and deterministic, with the player as Blue on either side, a map for each terrain, and reserves left out. Survivor mapping for attacker and defender is checked against the final frame, and under-strength regiments never grow. Rejected: the wrong ruleset, setup, frames, encounter, late or illegal actions, and malformed stored battles. The turn flow covers pending and fought battles, the save round trip, replay and determinism. Rejected in the turn flow: unused, duplicate and wrong-turn battles, a tampered save, and a swapped battle with identical casualties (caught by the event digest). Governed turns are covered too. |
+| `handoff.test.ts` | M-D5 battle bridge, with battles played headlessly through Field Command's `Session`. Covered: preview equals auto-resolve, and the handoff setup is legal and deterministic, with the player as Blue on either side, a map for each terrain, and reserves left out. Survivor mapping for attacker and defender is checked against the final frame, and under-strength regiments never grow. Rejected: the wrong ruleset, setup, frames, encounter, late or illegal actions, and malformed stored battles. The turn flow covers pending and fought battles, the save round trip, replay and determinism. Rejected in the turn flow: unused, duplicate and wrong-turn battles, a tampered save, and a swapped battle with identical casualties (caught by the event digest). Governed turns are covered too. Integrity (#517): a nation can fight only its own side, a non-party nation and a missing nation are rejected, and a battle for a governed nation is refused in play and in a forged save. |
 | `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact and no contact between diagonals. No "+" junction: 16 corner features each touched by four provinces, and no point shared by three. Provinces and features tile the mainland. Outlines are organic. No border runs straight across three provinces. The silhouette is irregular, with the western cape and eastern peninsula. Rivers run only along linked borders and end in an estuary at sea. Every mark keeps at least about 1 unit inside its province and a lone standard leaves the middle free. Cartouche, compass and sea names sit at sea inside a frame of at most 160 × 125. |
+| `campaign-ui/battlePrompt.test.tsx` | M-D6 prompt. The summary (sides, fielded and reserve regiments, forecast, limits, worn counts) and the report come from the core. On the page, End turn opens a modal dialog with focus on *Fight it* and Tab trapped; Auto-resolve reaches the `playTurn` digest. Fight it opens Field Command (a headless stand-in that plays the real `Session`); *Back to campaign* returns to the prompt; the report card appears; Continue reaches the digest of `playTurn` with the fought battle, records it in the turn, and differs from the analytic result. |
 | `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths, and tooltip placement beside (never over) the province. Tooltips on hover and focus. Load restores the chronicle and the notice floats above the layout. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
 
 Set `CAMPAIGN_LOG=1` to print the first 10 soak turns.

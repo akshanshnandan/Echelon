@@ -1,11 +1,15 @@
 // Dev-only Grand Campaign map (M-D2). Reached only through `?campaign-dev=1` on a Vite dev server
 // (see devGate.ts); there is no navigation link. The page owns UI state and calls the headless core:
 // every rule, validation and resolution happens in web/src/campaign.
-import { Profiler, useCallback, useEffect, useMemo, useRef, useState, type ProfilerOnRenderCallback } from "react";
+import { lazy, Profiler, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ProfilerOnRenderCallback } from "react";
 import {
-  analyticBridge, loadCampaign, newSession, playTurn, saveCampaign, scenarioById, scriptedOrderSet, stateDigest, world,
-  type CampaignEvent, type CampaignSession, type NationId, type Order, type ProvinceId,
+  analyticBridge, foughtBattle, loadCampaign, newSession, saveCampaign, scenarioById, scriptedOrderSet, stateDigest, world,
+  type CampaignEvent, type CampaignSession, type NationId, type Order, type OrderSet, type PendingBattle, type ProvinceId,
 } from "../campaign";
+import { Session } from "../gameplay/session";
+import { version3 } from "../gameplay/rules-v3";
+import { battleReport, battleSummary, finishTurn, nextBattle, startTurn, type BattleReport, type TurnInProgress } from "./battleFlow";
+import { BattlePrompt, BattleReportCard } from "./BattlePrompt";
 import { CampaignMap } from "./CampaignMap";
 import { DiplomacyDialog } from "./DiplomacyDialog";
 import { Ledger } from "./Ledger";
@@ -15,6 +19,11 @@ import { nationName, provinceName, upsertOrder } from "./labels";
 import "./campaign-ui.css";
 
 export type CampaignDevPageProps = { seed?: number; initialSession?: CampaignSession; initialPlayer?: NationId };
+
+// Field Command is loaded only when the player chooses to fight a battle.
+const CampaignField = lazy(() => import("./CampaignField"));
+
+type Fighting = { pending: PendingBattle; session: Session };
 
 // Timing hook for the M-D3 performance check: with ?campaign-perf=1 each map commit's render time (ms) is
 // appended to window.__campaignMapRenders. It only records numbers; it changes nothing on the page.
@@ -34,6 +43,12 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   const [diplomacy, setDiplomacy] = useState(false);
   const [notice, setNotice] = useState("");
   const [routeHint, setRouteHint] = useState("");
+  // Battle prompt flow (M-D6): the turn being resolved, the battle awaiting a decision, the battle being
+  // fought in Field Command, and the report of the last fought battle.
+  const [turn, setTurn] = useState<TurnInProgress | null>(null);
+  const [prompt, setPrompt] = useState<PendingBattle | null>(null);
+  const [fighting, setFighting] = useState<Fighting | null>(null);
+  const [report, setReport] = useState<BattleReport | null>(null);
   const diplomacyButton = useRef<HTMLButtonElement>(null);
   const diplomacyWasOpen = useRef(false);
   const { state } = session;
@@ -80,11 +95,58 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   function endTurn() {
     const ai = scriptedOrderSet(state);
     delete ai[player];
-    const { session: next, result } = playTurn(session, me && !me.eliminated ? { ...ai, [player]: draft } : ai, analyticBridge);
-    setSession(next);
+    const orders: OrderSet = me && !me.eliminated ? { ...ai, [player]: draft } : ai;
+    advance(startTurn(orders));
+  }
+
+  /** Asks about the next of the player's battles, or plays the turn once every battle is decided. */
+  function advance(next: TurnInProgress) {
+    const pending = nextBattle(session, next, player);
+    setTurn(next);
+    setPrompt(pending);
+    if (pending) return;
+    const { session: played, result } = finishTurn(session, next);
+    setSession(played);
+    setTurn(null);
     setNotice(result.rejected.filter(r => r.nation === player).length ? "Some of your orders were rejected by the validator." : "");
     setDraft([]);
     resetSelection();
+  }
+
+  function autoResolve() {
+    if (turn && prompt) advance({ ...turn, auto: [...turn.auto, prompt.encounter.id] });
+  }
+
+  function fight() {
+    if (!prompt) return;
+    setFighting({ pending: prompt, session: new Session(prompt.handoff.setup, version3) });
+    setPrompt(null);
+  }
+
+  function battleOver() {
+    if (!fighting || !turn) return;
+    const { pending } = fighting;
+    try {
+      const fought = foughtBattle(pending.encounter, pending.nation, fighting.session.recording);
+      setTurn({ ...turn, fought: [...turn.fought, fought] });
+      setReport(battleReport(pending, fought, session));
+    } catch (e) {
+      // The core refused the recording; the battle goes back to the prompt rather than counting.
+      setNotice(`The battle could not be confirmed: ${(e as Error).message}`);
+      setPrompt(pending);
+    }
+    setFighting(null);
+  }
+
+  function leaveBattle() {
+    if (!fighting) return;
+    setPrompt(fighting.pending);
+    setFighting(null);
+  }
+
+  function continueTurn() {
+    setReport(null);
+    if (turn) advance(turn);
   }
 
   function save() {
@@ -112,6 +174,16 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
     diplomacyWasOpen.current = diplomacy;
   }, [diplomacy]);
   const plannedRoutes = draft.flatMap(o => o.type === "move" && o.army !== selectedArmy ? [{ army: o.army, path: o.path }] : []);
+  const summary = useMemo(() => (prompt ? battleSummary(prompt, player, session) : null), [prompt, player, session]);
+  const resolving = turn !== null;
+
+  if (fighting) {
+    return (
+      <Suspense fallback={<main className="cmp-page"><p className="cmp-notice" role="status">Marching to the field…</p></main>}>
+        <CampaignField session={fighting.session} onResult={battleOver} onExit={leaveBattle} />
+      </Suspense>
+    );
+  }
 
   return (
     <main className="cmp-page" data-digest={digest}>
@@ -132,7 +204,7 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
           <button type="button" className="cmp-btn" ref={diplomacyButton} onClick={() => setDiplomacy(true)} disabled={!me || me.eliminated}>Diplomacy</button>
           <button type="button" className="cmp-btn" onClick={save}>Save</button>
           <label className="cmp-btn cmp-file">Load<input type="file" accept="application/json,.json" onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} /></label>
-          <button type="button" className="cmp-btn cmp-btn--primary" onClick={endTurn}>End turn</button>
+          <button type="button" className="cmp-btn cmp-btn--primary" onClick={endTurn} disabled={resolving}>End turn</button>
         </div>
       </header>
       {/* Notices float over the top of the layout, so saving or loading never pushes the map down. */}
@@ -174,6 +246,8 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
       {diplomacy && me && (
         <DiplomacyDialog state={state} player={player} draft={draft} onOrder={addOrder} onClose={closeDiplomacy} />
       )}
+      {summary && <BattlePrompt summary={summary} colours={colours} onAuto={autoResolve} onFight={fight} />}
+      {report && <BattleReportCard report={report} onContinue={continueTurn} />}
     </main>
   );
 }

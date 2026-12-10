@@ -243,6 +243,41 @@
 .cmp-relation[data-relation="war"] { color: var(--cmp-crimson); font-weight: 700; font-style: normal; }
 .cmp-relation[data-relation="alliance"] { color: #3f5a2c; font-weight: 700; font-style: normal; }
 
+/* ---------- Battle prompt and report (M-D6) ---------- */
+.cmp-backdrop--battle { z-index: 20; background: radial-gradient(ellipse at 50% 40%, #2a0d0bb3, #0a0705e6 70%); }
+.cmp-battle { width: min(100%, 54rem); padding: 1.1rem 1.4rem 1.2rem; }
+.cmp-battle .cmp-eyebrow { display: block; color: var(--cmp-ink-soft); }
+.cmp-battle__title { margin: .1rem 0 .15rem; color: var(--cmp-crimson); font: 700 1.7rem/1.1 var(--font-display); letter-spacing: .04em; }
+.cmp-battle__where { margin: 0 0 .7rem; padding-bottom: .5rem; border-bottom: 2px double var(--command-rule); color: var(--cmp-ink-soft); font-style: italic; }
+.cmp-battle__body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: .9rem; align-items: start; }
+.cmp-battle__sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: start; }
+.cmp-battle__versus { align-self: center; color: var(--cmp-crimson); font: italic 700 1.2rem var(--font-display); }
+.cmp-battle__side { padding: .5rem .6rem; border: 1px solid var(--command-rule); background: #f3e3bd66; }
+.cmp-battle__side[data-role="attacker"] { border-top: 3px solid var(--cmp-crimson); }
+.cmp-battle__side[data-role="defender"] { border-top: 3px solid var(--cmp-brass); }
+.cmp-battle__sidehead { display: flex; gap: .45rem; align-items: center; }
+.cmp-battle__sidehead strong { display: block; font: 700 1.02rem/1.15 var(--font-display); }
+.cmp-battle__sidehead .cmp-swatch { flex: none; width: 1rem; height: 1rem; }
+.cmp-battle__strength { margin: .35rem 0 .3rem; font-size: .9rem; }
+.cmp-battle__regiments { margin: 0; padding: 0; list-style: none; font-size: .88rem; }
+.cmp-battle__regiments li { display: flex; justify-content: space-between; gap: .4rem; padding: .1rem 0; border-top: 1px solid #7a674c40; font-variant-numeric: tabular-nums; }
+.cmp-battle__regiments li[data-reserve] { color: var(--cmp-ink-soft); font-style: italic; }
+.cmp-battle__map { margin: 0; padding: .35rem; border: 2px solid var(--cmp-brass); background: var(--cmp-wood); box-shadow: 0 0 0 1px #0d0805; }
+.cmp-battle__map canvas { display: block; width: 100%; height: auto; min-height: 6rem; background: #6f6a48; }
+.cmp-battle__map figcaption { margin-top: .3rem; color: var(--command-paper-light); font-size: .85rem; font-style: italic; text-align: center; }
+.cmp-battle__forecast { margin: .8rem 0 .3rem; padding: .45rem .7rem; border-left: 4px solid var(--cmp-crimson); background: #f3e3bd99; }
+.cmp-battle__limits { margin: .2rem 0 .8rem; padding-left: 1.1rem; color: var(--cmp-ink-soft); font-size: .86rem; line-height: 1.35; }
+.cmp-battle__report { max-width: 26rem; margin: .5rem 0 .9rem; }
+@media (max-width: 720px) {
+  .cmp-backdrop--battle { place-items: start center; padding: .5rem; }
+  .cmp-battle { padding: .8rem .85rem 1rem; max-height: calc(100dvh - 1rem); }
+  .cmp-battle__title { font-size: 1.35rem; }
+  .cmp-battle__body { grid-template-columns: minmax(0, 1fr); }
+  .cmp-battle__sides { grid-template-columns: minmax(0, 1fr); }
+  .cmp-battle__versus { justify-self: center; }
+  .cmp-battle .cmp-actions--end { flex-direction: column-reverse; align-items: stretch; }
+}
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
   .cmp-layout { grid-template-columns: minmax(0, 1fr); }
