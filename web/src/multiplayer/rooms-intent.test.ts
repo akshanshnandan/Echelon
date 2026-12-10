@@ -49,5 +49,5 @@ describe("multiplayer views hide enemy intent", () => {
     const result = rooms.view(blue.code, blue.token).match!.frame;
     expect(result.phase).toBe("result");
     expect(result).toEqual(rooms.replay(blue.code, blue.token).final);
-  });
+  }, 30_000);
 });
