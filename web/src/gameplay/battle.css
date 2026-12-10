@@ -219,7 +219,12 @@
 .battle-command-deck .imp-hud-commands > * { min-width: 0; min-height: 0; }
 /* Wrapper groups (More orders, Infantry formation) fill their cell like a bare plate. */
 .battle-command-deck .imp-hud-commands > div { display: grid; }
-.battle-command-deck .imp-hud-command-menu { height: 100%; }
+/* Menus open above the whole order tray, whichever row their plate sits in: the list is placed
+   against the plate grid (top edge) and keeps its plate's horizontal position (left: auto), so it
+   never lies over the roster or the Select all plate. */
+.battle-command-deck .imp-hud-commands { position: relative; }
+.battle-command-deck .imp-hud-command-menu { position: static; height: 100%; }
+.battle-command-deck .imp-hud-command-menu__list { left: auto; bottom: calc(100% + .7rem); }
 .battle-command-deck .imp-hud-command-menu > summary { height: 100%; }
 .battle-command-deck .imp-hud-command {
   flex-direction: column; justify-content: center; gap: .2rem; width: 100%; height: 100%; min-height: 0;
@@ -396,8 +401,8 @@
   .field-battle .field-dock.battle-command-deck { grid-template-columns: 10.5rem auto minmax(0, 1fr); }
   /* The order bar can scroll sideways here, which would clip a dropdown: open order menus as a sheet above the table. */
   .field-tactics[open] > .field-tactics-menu,
-  .battle-command-deck .imp-hud-command-menu[open] > .imp-hud-command-menu__list { position: fixed; left: .5rem; right: .5rem; bottom: calc(var(--battle-deck) + .4rem);
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); max-height: 45vh; overflow-y: auto; }
+  .battle-command-deck .imp-hud-command-menu[open] > .imp-hud-command-menu__list { position: fixed; left: .5rem; right: .5rem; bottom: calc(var(--battle-deck) + .4rem); width: auto;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); max-height: 45vh; overflow-y: auto; }
 }
 
 /* Phones: a two-row top bar, no dispatch panel; one scrolling row of order plates over the roster. */

@@ -125,6 +125,8 @@
   filter: drop-shadow(0 1px 0 #0d0805); }
 .imp-hud-command-menu { position: relative; }
 .imp-hud-command-menu__list { position: absolute; bottom: calc(100% + .45rem); left: 0; z-index: 8; display: grid; gap: .3rem; min-width: 12rem;
+  /* Sized to its longest order ("Earthworks 1"), not to the narrow plate it hangs from. */
+  width: max-content; max-width: calc(100vw - 1rem);
   padding: .4rem; border: 1px solid #0d0805; background: var(--wood-tray);
   box-shadow: 0 0 0 1px #6e5124, 0 0 0 2px #0d0805, inset 0 2px 8px #000d, 0 12px 24px #000c; }
 .imp-hud-command-menu__list > * { justify-content: flex-start; width: 100%; }
