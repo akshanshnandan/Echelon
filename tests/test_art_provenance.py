@@ -1,5 +1,10 @@
-"""Every file shipped from web/public must have a provenance entry."""
+"""Every file shipped from web/public must have a provenance entry.
 
+By default the shipped list is the working tree's `git ls-files web/public`. Set ART_PROVENANCE_REF to a git
+ref (for example a branch that is about to be merged) to check the doc against that ref's web/public instead.
+"""
+
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -9,7 +14,9 @@ DOC = ROOT / "docs" / "ART_PROVENANCE.md"
 
 
 def shipped_public_files():
-    out = subprocess.check_output(["git", "ls-files", "web/public"], cwd=ROOT, text=True)
+    ref = os.environ.get("ART_PROVENANCE_REF")
+    command = ["git", "ls-tree", "-r", "--name-only", ref, "web/public"] if ref else ["git", "ls-files", "web/public"]
+    out = subprocess.check_output(command, cwd=ROOT, text=True)
     return [line.strip() for line in out.splitlines() if line.strip()]
 
 
@@ -24,7 +31,7 @@ class ArtProvenanceTest(unittest.TestCase):
                 continue  # covered as one group of data files
             if f"`{path}`" not in self.text:
                 missing.append(path)
-        self.assertEqual(missing, [], "add these to docs/ART_PROVENANCE.md")
+        self.assertFalse(missing, "add these to docs/ART_PROVENANCE.md: " + ", ".join(missing))
 
     def test_research_data_group_is_covered(self):
         self.assertIn("`web/public/research/*.json`", self.text)
@@ -39,7 +46,7 @@ class ArtProvenanceTest(unittest.TestCase):
         shipped = set(shipped_public_files())
         for token in self.text.split("`"):
             if token.startswith("web/public/") and "*" not in token and token.count(".") >= 1:
-                self.assertIn(token, shipped, f"listed but not shipped: {token}")
+                self.assertTrue(token in shipped, f"listed but not shipped: {token}")
 
 
 if __name__ == "__main__":
