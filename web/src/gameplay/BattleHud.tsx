@@ -1,11 +1,11 @@
 import { catalog as rulesV1, mounted } from "./catalog";
 import { distance, stepSeconds, type Frame, type Side, type Unit, version } from "./field";
-import { inspectUnit, version3, type FieldVersion, type UnitInspection, type UnitV3 } from "./rules-v3";
+import { inspectUnit, v5Family, version3, type FieldVersion, type UnitInspection, type UnitV3 } from "./rules-v3";
 import { rulesV2 } from "./rules-v2";
 import { groundAt, patches, type MapId } from "./terrain";
 import { type Size } from "./catalog";
 import { version4, type UnitV4 } from "./rules-v4";
-import { version5, type UnitV5 } from "./rules-v5";
+import { type UnitV5 } from "./rules-v5";
 import { factions, specialRegiments } from "./factions";
 import { Portrait } from "./PlayerManual";
 import { ClassIcon } from "./RecruitmentParts";
@@ -14,7 +14,7 @@ import { regimentState } from "./battle-hud";
 
 /** The regiment name the player sees, including V2 special regiments. */
 export function regimentName(unit: Unit, ruleset: FieldVersion) {
-  const special = ruleset === version5 ? (unit as UnitV5).special : null;
+  const special = v5Family(ruleset) ? (unit as UnitV5).special : null;
   return special ? specialRegiments[special].name : (ruleset === version ? rulesV1 : rulesV2)[unit.kind].name;
 }
 
@@ -33,7 +33,7 @@ export function chargeStatus(unit: Unit, tick: number, reading: UnitInspection, 
 
 function unitReading(unit: Unit, frame: Frame, size: Size, map: MapId | undefined, ruleset: FieldVersion) {
   const roster = ruleset === version ? rulesV1 : rulesV2;
-  const special = ruleset === version5 ? (unit as UnitV5).special : null;
+  const special = v5Family(ruleset) ? (unit as UnitV5).special : null;
   const spec = special ? { ...roster[unit.kind], ...specialRegiments[special] } : roster[unit.kind];
   const reading = inspectUnit(unit, ruleset, frame.tick);
   const { minimum, maximum, blocked } = observedRange(unit, size, map, reading);
@@ -41,14 +41,15 @@ function unitReading(unit: Unit, frame: Frame, size: Size, map: MapId | undefine
   const order = unit.orders[0];
   const target = order?.target === undefined ? undefined : frame.units[order.target];
   const reload = reading.reloadRemainingSeconds;
-  const withdrawing = (ruleset === version3 || ruleset === version4 || ruleset === version5) && (unit as UnitV3).withdrawalActive;
+  const withdrawing = (ruleset === version3 || ruleset === version4 || v5Family(ruleset)) && (unit as UnitV3).withdrawalActive;
   const activity = !reading.personnel ? "Destroyed" : unit.routing ? "Routing" : frame.phase === "deploy" ? "Deploying"
     : reading.chargeActive ? withdrawing ? "Charging · Withdrawing" : "Charging"
     : withdrawing ? "Withdrawing"
     : blocked ? "Artillery blocked by woods" : settling ? "Setting up guns"
     : reading.activity ? reading.activity[0].toUpperCase() + reading.activity.slice(1) : "";
-  return { spec, reading, reload, minimum, maximum: special ? specialRegiments[special].range : maximum,
-    activity, order, target: target && (ruleset === version5 && (target as UnitV5).special ?
+  // The range shown is the range the simulation uses (v5 specials keep the base kind's; v6 honours the advertised one).
+  return { spec, reading, reload, minimum, maximum,
+    activity, order, target: target && (v5Family(ruleset) && (target as UnitV5).special ?
       specialRegiments[(target as UnitV5).special!].name : roster[target.kind].name),
     withdrawing, charge: chargeStatus(unit, frame.tick, reading, map && groundAt(patches(size, map), unit)) };
 }
@@ -64,11 +65,11 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset, sim
 }) {
   if (!unit) return <div className="regiment-inspection"><strong>Regiment orders</strong><small>Select a formation to inspect it.</small></div>;
   const info = unitReading(unit, frame, size, map, ruleset);
-  const experimental = ruleset === version4 || ruleset === version5 ? unit as UnitV4 : null;
-  const approach = ruleset === version5 ? (unit as UnitV5).chargeApproach : null;
+  const experimental = ruleset === version4 || v5Family(ruleset) ? unit as UnitV4 : null;
+  const approach = v5Family(ruleset) ? (unit as UnitV5).chargeApproach : null;
   return <div className="regiment-inspection" data-army={unit.side}>
     <strong>{info.spec.name}</strong>
-    {ruleset === version5 && <small style={{ color: factions[(unit as UnitV5).faction].color }}>
+    {v5Family(ruleset) && <small style={{ color: factions[(unit as UnitV5).faction].color }}>
       {factions[(unit as UnitV5).faction].sign} · {factions[(unit as UnitV5).faction].name}</small>}
     <small>{unit.side !== own ? "Enemy observation · " : ""}{info.spec.role}</small>
     <span title="Fit troops can still fight. Morale measures resolve, and ammunition is the supply of shots left.">{info.reading.personnel} fit &middot; {Math.round(info.reading.morale)} morale &middot; {info.spec.ammo ? `${info.reading.ammunition} ammo` : "Melee"}</span>
@@ -76,9 +77,9 @@ export function RegimentInspection({ unit, frame, size, map, brief, ruleset, sim
     {!simple && <>{info.reading.stamina !== null && <span title="Moving and fighting spend energy. Rest restores it.">{Math.round(info.reading.stamina)} energy{info.charge ? ` · ${info.charge}` : ""}</span>}
     {experimental && <span>{experimental.pendingFormation ? `Changing to ${experimental.pendingFormation}` : `${experimental.formation} formation`}
       {approach ? ` · Approaching for ${approach === "bayonet" ? "bayonet" : "cavalry"} charge` : ""}
-      {ruleset === version5 && (unit as UnitV5).stance ? ` · ${(unit as UnitV5).stance} order` : ""}
-      {ruleset === version5 && (unit as UnitV5).entrenched ? " · Behind earthworks" :
-        ruleset === version5 && (unit as UnitV5).entrenchUntil > frame.tick ?
+      {v5Family(ruleset) && (unit as UnitV5).stance ? ` · ${(unit as UnitV5).stance} order` : ""}
+      {v5Family(ruleset) && (unit as UnitV5).entrenched ? " · Behind earthworks" :
+        v5Family(ruleset) && (unit as UnitV5).entrenchUntil > frame.tick ?
           ` · Preparing earthworks ${((unit as UnitV5).entrenchUntil - frame.tick) * stepSeconds}s` : ""}
       {experimental.bayonetUntil > frame.tick ? " · Bayonet charge" : experimental.bayonetReady > frame.tick ?
         ` · Bayonet ready in ${((experimental.bayonetReady - frame.tick) * stepSeconds).toFixed(1)}s` : ""}
@@ -118,11 +119,11 @@ export function BattleRegiment({ unit, index, active, hovered, group, frame, siz
     {info.spec.ammo > 0 && <progress className="regiment-ammo" aria-label="Ammunition" value={unit.ammo} max={info.spec.ammo} />}
     {!simple && info.reload > 0 && <progress className="regiment-reload" aria-label="Reload progress" value={Math.max(0, info.spec.cooldown - info.reload)} max={info.spec.cooldown} />}</span>
     {!simple && <>{info.charge && <small className="regiment-card-detail" title={info.charge}>{info.charge}</small>}
-    {(ruleset === version4 || ruleset === version5) && <small className="regiment-card-detail">{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
+    {(ruleset === version4 || v5Family(ruleset)) && <small className="regiment-card-detail">{(unit as UnitV4).pendingFormation ? `Changing to ${(unit as UnitV4).pendingFormation}` :
       `${(unit as UnitV4).formation} formation`}</small>}
-    {ruleset === version5 && (unit as UnitV5).chargeApproach && <small className="regiment-card-detail">Preparing {(unit as UnitV5).chargeApproach} charge</small>}
-    {ruleset === version5 && (unit as UnitV5).stance && <small className="regiment-card-detail">{(unit as UnitV5).stance} order</small>}
-    {ruleset === version5 && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}</>}
+    {v5Family(ruleset) && (unit as UnitV5).chargeApproach && <small className="regiment-card-detail">Preparing {(unit as UnitV5).chargeApproach} charge</small>}
+    {v5Family(ruleset) && (unit as UnitV5).stance && <small className="regiment-card-detail">{(unit as UnitV5).stance} order</small>}
+    {v5Family(ruleset) && (unit as UnitV5).entrenched && <small className="regiment-card-detail">Earthworks ready</small>}</>}
     {info.withdrawing && <small className="regiment-card-detail">Withdrawing</small>}
     <span className="regiment-card-sr">{info.activity}</span>
   </button>;

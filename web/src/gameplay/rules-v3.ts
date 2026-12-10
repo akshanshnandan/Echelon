@@ -9,6 +9,8 @@ import { validateBattlefield } from "./battlefield-generator";
 import { specialRegiments, validFactions, type SpecialRegimentId } from "./factions";
 
 export const version3 = "field-command-v3";
+/** v6 is v5 plus versioned rule changes: it shares v5's unit state (factions, specials, stances, formations). */
+export const v5Family = (ruleset: string) => ruleset === version5 || ruleset === version6;
 export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4 | typeof version5 |
   typeof version6;
 export type Activity = "holding" | "marching" | "engaging" | "reloading" | "charging" |

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalog } from "../../gameplay/catalog";
 import type { Event, Unit } from "../../gameplay/field";
 import {
-  CorpsePool, EventIndex, Regiment, STATE, figureState, kindInfo, regimentActivity, routFacing, slotTemplate, visibleFigures,
+  CorpsePool, EventIndex, FLAG, Regiment, STATE, dropWeaponShare, figureFlags, figureState, kindInfo, regimentActivity, routFacing, slotTemplate, visibleFigures,
   type ActivityInput, type Figure, type RegimentContext, type UnitView,
 } from "./presentation";
 
@@ -132,6 +132,45 @@ describe("routing", () => {
         expect(Math.hypot(fig.x - u.x, fig.z - u.y)).toBeLessThan(6);
       }
     }
+  });
+
+  it("has most routing foot rankers throw their weapons away, stable per man, and re-arms on rally", () => {
+    const u = unit();
+    const { ctx } = context([u]);
+    const reg = new Regiment(0, u, "france", 1);
+    step(reg, u, ctx, 2);
+    expect(reg.figures.some((f) => f.flags & FLAG.unarmed)).toBe(false);
+    u.routing = true;
+    for (let i = 0; i < 40; i++) { u.x -= 0.05; u.lastMove = ctx.tick; step(reg, u, ctx); }
+    const rankers = reg.figures.filter((f) => f.alive && f.role === "ranker");
+    const unarmed = rankers.filter((f) => f.flags & FLAG.unarmed);
+    expect(unarmed.length / rankers.length).toBeGreaterThan(dropWeaponShare - 0.25);
+    expect(unarmed.length / rankers.length).toBeLessThan(dropWeaponShare + 0.25);
+    const before = new Set(unarmed.map((f) => f.index));
+    step(reg, u, ctx, 10);
+    expect(new Set(reg.figures.filter((f) => f.flags & FLAG.unarmed).map((f) => f.index))).toEqual(before);
+    expect(reg.figures.filter((f) => f.role !== "ranker").every((f) => !(f.flags & FLAG.unarmed))).toBe(true);
+    u.routing = false;
+    step(reg, u, ctx, 60);
+    expect(reg.figures.some((f) => f.flags & FLAG.unarmed)).toBe(false);
+  });
+
+  it("never disarms cavalry", () => {
+    for (let i = 0; i < 50; i++)
+      expect(figureFlags({ model: "heavy", role: "ranker", rank: 0, seed: i / 50 }, "rout", true) & FLAG.unarmed).toBe(0);
+  });
+});
+
+describe("pike blocks", () => {
+  it("levels pikes in the front two ranks and holds the rest at the port", () => {
+    const u = unit({ kind: "pike", alive: catalog.pike.people });
+    const { ctx } = context([u]);
+    const reg = new Regiment(0, u, "france", 1);
+    step(reg, u, ctx, 2);
+    const pikemen = reg.figures.filter((f) => f.alive && f.role === "ranker");
+    expect(Math.max(...pikemen.map((f) => f.rank))).toBeGreaterThanOrEqual(2);
+    for (const f of pikemen) expect(!!(f.flags & FLAG.port)).toBe(f.rank >= 2);
+    expect(figureFlags({ model: "line", role: "ranker", rank: 3, seed: 0.5 }, "melee", false) & FLAG.port).toBe(0);
   });
 });
 

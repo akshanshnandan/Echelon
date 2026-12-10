@@ -8,7 +8,8 @@ import * as THREE from "three";
 import type { EffectsLayer, FrameInput, LayerContext, QualitySettings } from "../types";
 import { EffectScheduler, sampleDecal, samplePuff, sampleProjectile, type EffectBudgets, type Puff,
   type ProjectileSample, type PuffSample } from "./schedule";
-import { createChurnedEarthTexture, createEffectAtlas } from "./textures";
+import { createChurnedEarthTexture, createEffectAtlas, createSmokeAtlas } from "./textures";
+import { hash01 } from "./random";
 
 export { EffectScheduler } from "./schedule";
 
@@ -31,17 +32,26 @@ attribute vec4 iPosSize;
 attribute vec4 iColor;
 attribute vec2 iMisc;
 varying vec2 vUv;
+varying vec2 vSmokeUv;
 varying vec4 vColor;
 varying float vAdditive;
+varying float vTile;
+varying vec3 vWorld;
 #include <fog_pars_vertex>
 void main() {
   vec4 mvPosition = modelViewMatrix * vec4(iPosSize.xyz, 1.0);
   float c = cos(iMisc.x), s = sin(iMisc.x);
   vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y);
   mvPosition.xy += q * iPosSize.w;
-  float tile = mod(iMisc.y, 2.0);
-  vAdditive = step(1.5, iMisc.y);
+  // iMisc.y = tile (0 puff, 1 flash) + 2 * additive + 4 * smoke variant (0..3).
+  float variant = floor(iMisc.y / 4.0);
+  float code = iMisc.y - variant * 4.0;
+  float tile = mod(code, 2.0);
+  vAdditive = step(1.5, code);
+  vTile = tile;
   vUv = vec2((uv.x + tile) * 0.5, uv.y);
+  vSmokeUv = (uv + vec2(mod(variant, 2.0), floor(variant / 2.0))) * 0.5;
+  vWorld = (modelMatrix * vec4(iPosSize.xyz, 1.0)).xyz;
   vColor = iColor;
   // Fade puffs that are almost on the camera so ground views never fill with a wall of smoke.
   vColor.a *= smoothstep(0.25, 1.6, -mvPosition.z);
@@ -64,15 +74,28 @@ const fogMix = /* glsl */`
 
 const particleFragment = /* glsl */`
 uniform sampler2D map;
+uniform sampler2D smokeMap;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+uniform float uLit;
 varying vec2 vUv;
+varying vec2 vSmokeUv;
 varying vec4 vColor;
 varying float vAdditive;
+varying float vTile;
+varying vec3 vWorld;
 #include <fog_pars_fragment>
 void main() {
-  vec4 t = texture2D(map, vUv);
+  // Both fetched (no texture reads in divergent branches): wispy smoke cell, or the flash tile.
+  vec4 t = mix(texture2D(smokeMap, vSmokeUv), texture2D(map, vUv), vTile);
   float a = t.a * vColor.a;
   if (a < 0.002) discard;
   vec3 lin = pow(vColor.rgb, vec3(2.2)) * t.rgb;
+  // Sun-lit smoke (after the trailer renderer): a faint warm cast, and thin edges glow when the
+  // camera looks towards the sun through them (forward scattering). Flashes are left as they are.
+  float lit = uLit * (1.0 - vAdditive) * (1.0 - vTile);
+  float forward = pow(max(dot(normalize(vWorld - cameraPosition), uSunDir), 0.0), 6.0);
+  lin *= mix(vec3(1.0), uSunColor, 0.12 * lit) * (1.0 + lit * forward * 1.1 * (1.0 - t.a) * uSunColor);
   ${fogMix}
   vec3 c = linearToOutputTexel(vec4(lin, 1.0)).rgb;
   // Premultiplied alpha: additive flashes write zero alpha so they brighten instead of cover.
@@ -129,6 +152,11 @@ export function smokeVisibility(camera: THREE.Camera): number {
   return (1 - 0.6 * smoothstep(0.55, 0.95, steep)) * (1 - 0.35 * smoothstep(35, 110, height));
 }
 
+/** Which of the four wispy smoke-atlas cells a puff uses: stable for the puff's whole life. */
+export function smokeVariant(puff: Pick<Puff, "event" | "birth" | "x">): number {
+  return Math.floor(hash01(puff.event * 131 + puff.birth * 17 + Math.round(puff.x * 7)) * 4) & 3;
+}
+
 export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
   const budgets = effectBudgets(ctx.settings);
   const scheduler = new EffectScheduler({ ...budgets, heightAt: ctx.heightAt });
@@ -138,6 +166,7 @@ export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
   // Billboards: smoke, dust and flashes in one batch.
   const capacity = Math.max(1, budgets.smoke + budgets.dust + budgets.sparks);
   const atlas = createEffectAtlas();
+  const smokeAtlas = createSmokeAtlas(ctx.settings.quality === "low" ? 64 : 128);
   const quad = new THREE.PlaneGeometry(1, 1);
   const particleGeometry = new THREE.InstancedBufferGeometry();
   particleGeometry.setIndex(quad.getIndex());
@@ -151,7 +180,8 @@ export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
   particleGeometry.setAttribute("iMisc", misc);
   particleGeometry.instanceCount = 0;
   const particleMaterial = new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), map: { value: atlas } },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), map: { value: atlas }, smokeMap: { value: smokeAtlas },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color(1, 1, 1) }, uLit: { value: 0 } },
     vertexShader: particleVertex, fragmentShader: particleFragment, ...premultiplied,
   });
   const particles = new THREE.Mesh(particleGeometry, particleMaterial);
@@ -220,7 +250,7 @@ export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
       const o = n * 10;
       staging[o] = sample.x; staging[o + 1] = sample.y; staging[o + 2] = sample.z; staging[o + 3] = sample.size;
       staging[o + 4] = puff.r; staging[o + 5] = puff.g; staging[o + 6] = puff.b; staging[o + 7] = alpha;
-      staging[o + 8] = sample.rot; staging[o + 9] = puff.tile + (puff.additive ? 2 : 0);
+      staging[o + 8] = sample.rot; staging[o + 9] = puff.tile + (puff.additive ? 2 : 0) + 4 * smokeVariant(puff);
       depth[n] = (sample.x - cameraPosition.x) * cameraDirection.x + (sample.y - cameraPosition.y) * cameraDirection.y +
         (sample.z - cameraPosition.z) * cameraDirection.z;
       n++; visible++;
@@ -302,6 +332,11 @@ export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
   return {
     object,
     update,
+    setLighting(sunDirection: THREE.Vector3, sunColor: THREE.ColorRepresentation) {
+      particleMaterial.uniforms.uSunDir.value.copy(sunDirection).normalize();
+      particleMaterial.uniforms.uSunColor.value.set(sunColor);
+      particleMaterial.uniforms.uLit.value = 1;
+    },
     stats: () => ({ ...counts, drawCalls: Number(particles.visible) + Number(projectiles.visible) + Number(decals.visible) }),
     dispose() {
       object.removeFromParent();
@@ -309,7 +344,7 @@ export function createEffectsLayer(ctx: LayerContext): EffectsLayer {
       quad.dispose(); ground.dispose();
       particleGeometry.dispose(); projectileGeometry.dispose(); decalGeometry.dispose();
       particleMaterial.dispose(); projectileMaterial.dispose(); decalMaterial.dispose();
-      atlas.dispose(); earth.dispose();
+      atlas.dispose(); smokeAtlas.dispose(); earth.dispose();
       projectiles.dispose();
     },
   };

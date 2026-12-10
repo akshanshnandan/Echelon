@@ -61,6 +61,8 @@ about human play.
 | Contextual commands | charge/bayonet target lists, tactics menus | buttons with reasons (`orderReasons`) | |
 | Accepted / rejected / pending feedback | client-side guesses; engine returns `boolean` only | server returns **422 "Order rejected by the battlefield" with no reason**; client shows "That order is unavailable here."; no pending state during the POST → B step 3: ack `{tick, accepted, ignored}`, 422 `{reason, refused[]}` plus a readable sentence, client trims to the eligible subset first | |
 | "Why isn't my unit doing X" | partial (first failing reason) | partial | see §4.1 |
+| M-B2: single-player rejection reasons | v5 sessions now use the same `orderFeedback` as online (`explainAction`): mixed selections act with the eligible regiments and refusals name the reason, e.g. "Rally refused. 3 are not routing." instead of "That order is unavailable here." | unchanged (already had it) | §9 |
+| M-B2: keyboard/mouse help | "Keyboard and mouse controls" in the battle briefing (`controls-help.ts`, `ControlsHelp.tsx`) | same panel, multiplayer bindings only | §9 |
 
 ## 4. Weaknesses ranked by player impact
 
@@ -95,7 +97,9 @@ only ship as a new versioned ruleset (§7).
    `orders` (destinations and targets). A modified client can read enemy intent. *Fix:* strip
    enemy `orders` (and approach targets) per seat in the view; the simulation is unchanged.
    *Status:* fixed as hotfix e38969e + c78e7d5 (also strips the target from enemy
-   `charge_prepare` events).
+   `charge_prepare` events). Follow-up for v0.11.2 (verifier-2 #251 obs. a): the target is also
+   stripped from enemy `charge_failed` events, since an aborted approach or refused launch was never
+   visible (`rooms-intent-failed.test.ts`).
 5. **Group moves run at the slowest member's pace without saying so.** Light cavalry ordered
    alone: 16.4 s for the test march; with one infantry formation selected: 33.0 s (2.0×). This is
    deliberate cohesion, but invisible. *Fix:* preview label ("marching at infantry pace") now; an
@@ -261,3 +265,45 @@ What this shows:
 * Item 7 remains partly open (30 % of losses from 11 % of units). Should the next step be an
   ammunition cap or a cost change? That should be decided with a stronger or more varied
   commander.
+
+## 9. M-B2: ruleset label, controls polish, staging plan
+
+No rule changed. Every v1–v6 recording replays unchanged, and so does every published number.
+
+* **v6 rooms on the client.** `orders.ts` `fieldVersionFor(room.ruleset)` drives regiment names, the
+  inspection panel, the regiment cards and the range ring in `OnlineBattle.tsx`. Before this, they were
+  hard-coded to v5. `rulesetLabel` shows "Experimental rules v6" in the lobby eyebrow and the battle header.
+  v5 rooms show nothing new. `BattleHud.tsx` now treats v6 as part of the v5 family (`rules-v3.ts`
+  `v5Family`). Without that, passing v6 would have hidden faction, formation, stance, earthworks and approach
+  lines. This closes the #174 nit.
+* **Panel range matches the simulation.** The inspection panel showed a special regiment's advertised range
+  in every ruleset. The v5 simulation and the range ring use the base kind's range (rifles 17), and only v6
+  uses the advertised one (21). The panel now reads `inspectUnit().maximumRange` like the ring does. This is
+  display-only. It affects single-player v5 rifles, landwehr and guard. Online armies have no special
+  regiments.
+* **Single-player rejection reasons.** `Battle.tsx` `issue()` runs battle-phase actions in v5 sessions through
+  `order-feedback.ts` `explainAction`, the single-player counterpart of the online `prepareCommand`. The
+  regiments that can obey act, and the message counts the rest ("Formation change: 3 of 8 regiments. 5 are
+  not line or elite infantry."). A full refusal gives its reason ("There is no room for those formations
+  there.", "Rally refused. Line infantry is not routing.") instead of the generic per-type sentence, which
+  remains the fallback if the engine still refuses. Deployment, begin, v1–v4 sessions and replays are
+  unchanged. Restricting an action to its eligible subset is what the engine accepts anyway: the
+  `order-feedback.test.ts` property test checks this. The recorded action lists only the obeying ids.
+* **Keyboard and mouse help.** The single-player and multiplayer battle briefings gain a collapsible
+  "Keyboard and mouse controls" panel generated from `controls-help.ts`. It shows only the bindings that exist
+  in that context: tactical hotkeys only where `Battle.tsx` handles them, 3D camera keys only in 3D, and no
+  pause or keyboard camera online. `controls-help.test.ts` pins the lists. Styling hook: `.controls-help`
+  (imperial-ui).
+* **Staging test plan:** [`docs/multiplayer/STAGING_TEST_PLAN.md`](../multiplayer/STAGING_TEST_PLAN.md).
+  It has three stages: candidate build with both switches off, WebSocket on, then v6 on. It covers owner
+  steps, checks, stop criteria and rollback. Nothing is deployed.
+
+Shared files touched (minimal edits): `gameplay/BattleHud.tsx` (v5-family checks, panel range),
+`gameplay/Battle.tsx` (`issue()` explanation, one help line in the briefing; nothing in the 3D view block or
+renderer wiring), `multiplayer/OnlineBattle.tsx` (room ruleset, header label, help panel; agreed with
+battlefield-3d in #320), and `multiplayer/OnlineLobby.tsx` (eyebrow label).
+
+Tests: `inspect-ruleset.test.ts` (v6 names, faction and formation in the panel; range 21 in v6 and 17 in v5,
+in both reading and markup), `order-explain.test.ts` (mixed formation change restricted and accepted by a
+real v5 session; reasons for full refusals; pass-through of deploy, begin and valid orders),
+`controls-help.test.ts`, `online-ruleset.test.ts`.

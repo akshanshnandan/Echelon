@@ -4,8 +4,15 @@ Owner: grand-campaign (swarm worker). Branch: `feat/ws-d-campaign`, worktree `Ec
 
 ## Status
 
-**M-D1, a headless deterministic campaign core, is implemented.** It consists of TypeScript and unit
-tests only. There is no UI, no App or navigation change, and the battle engine is untouched.
+**M-D1, a headless deterministic campaign core, is implemented** and was accepted by verifier (#284).
+It consists of TypeScript and unit tests only, and the battle engine is untouched.
+
+**M-D2 is implemented:**
+
+- the scripted AI budgets upkeep, and no nation goes unpaid in the soaks;
+- the `simBridge` strength limit is documented;
+- there is a hidden, dev-only parchment campaign map in `web/src/campaign-ui/`. It is reached only
+  through `?campaign-dev=1` on a Vite dev server and has no navigation link.
 
 Rules, contracts, save schema, design notes and visual direction are in
 [`docs/CAMPAIGN_DESIGN.md`](../CAMPAIGN_DESIGN.md).
@@ -35,6 +42,22 @@ Rules, contracts, save schema, design notes and visual direction are in
 - **The save digest is integrity only.** Authority comes from `replayCampaign`, which re-fights every
   battle.
 
+### M-D2
+
+- **The map is a dev-only entry, not an App view.**
+  - `main.tsx` renders `CampaignDevPage` instead of `App` only when `import.meta.env.DEV` is true and
+    the address has `campaign-dev=1`.
+  - Production builds drop the branch, and `navigation.ts` and `App.tsx` are untouched.
+- **The UI holds no rules.** Route legality, recruitment, diplomacy, the order verdicts, the ledger
+  figures and turn resolution all come from core calls (CAMPAIGN_DESIGN §7).
+  - A component test checks that ending a turn in the UI produces the same state digest as calling
+    `playTurn` directly.
+- **The imperial HUD kit is not on integration yet**, so the map uses only `--command-*` tokens with a
+  `cmp-` prefix, and markup is kept simple for a one-for-one swap (#273/#276).
+- **No simBridge fort or terrain modifier.** The Arena runner has no map for hills, forest, marsh or
+  mountains and no fortification input, so there was no clean pre-battle deployment choice to add.
+  The limit is documented instead.
+
 ## Tests
 
 The tests are in `web/src/campaign/*.test.ts`. Run them with
@@ -48,8 +71,10 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `economy.test.ts` | Ledger balance, income and upkeep formulas, exact recruitment cost, desertion when unpaid, no income while besieged, attrition versus foraging, province conservation. |
 | `campaign.test.ts` | Scenario validity, determinism over 10 scripted turns, independence from order key order, input immutability, battle and retreat, surrender, interception, sieges with and without guns, lifting a siege, elimination. |
 | `save.test.ts` | Byte-identical round trip, save → load → continue matching a continuous run, rejection of tampered saves and unknown versions, full replay, detection of a lying resolver. |
-| `soak.test.ts` | 50-turn AI-vs-AI soak with five scripted AIs, per-turn invariants and zero rejections, reproducible digest, save at turn 25 then continue, replay. Also 30-turn soaks on three more seeds. |
+| `soak.test.ts` | 50-turn AI-vs-AI soak with five scripted AIs, per-turn invariants, zero rejections and zero unpaid upkeep, reproducible digest, save at turn 25 then continue, replay. Also 30-turn soaks on three more seeds, also with zero unpaid upkeep. |
+| `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
+| `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map geometry: closed outlines, shared border points, exactly the three barriers, distinct heraldry. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
 
 Set `CAMPAIGN_LOG=1` to print the first 10 soak turns.
 
@@ -69,9 +94,33 @@ Set `CAMPAIGN_LOG=1` to print the first 10 soak turns.
   | turns in which a nation could not pay upkeep | 39 |
   | rejected orders | 0 |
 
-- **AI economy.** The trivial scripted AI often runs short of upkeep money after losing income to
-  sieges and captures. Desertion then shrinks its armies until upkeep fits income. This is a weakness
-  of the scripted AI, not of the rules: it decides whether to recruit from income before any sieges.
+- **AI economy (fixed in M-D2).** The trivial scripted AI often ran short of upkeep money after losing
+  income to sieges and captures, and desertion then shrank its armies. M-D2 makes it budget upkeep:
+
+  | Event, seed 42, 50 turns | M-D1 | M-D2 |
+  | --- | --- | --- |
+  | turns in which a nation could not pay upkeep | 39 | **0** |
+  | wars declared | 10 | 12 |
+  | peaces signed | 9 | 10 |
+  | alliances formed | 4 | 4 |
+  | battles | 15 | 5 |
+  | sieges | 21 | 5 |
+  | captures | 20 | 9 |
+  | regiments recruited | n/a | 18 |
+  | rejected orders | 0 | 0 |
+
+  Unpaid upkeep is also 0 for seeds 1–7 over 50 turns (measured; seeds 1–3 are asserted at 30 turns).
+  The budgeting AI is more cautious, so there are fewer battles. It is still a trivial soak AI, not the
+  strategic AI.
+
+**Results at M-D2:** 62 tests in 10 files pass (`src/campaign` and `src/campaign-ui`, `--maxWorkers=1`),
+and `tsc --noEmit` exits 0.
+
+**Visual evidence.** These are headed Chromium captures of the dev page at 1440×900 and at 390×844
+(DPR 2). They show no horizontal page overflow and no console errors. The capture script is kept
+outside the repository. Two fixes came out of it:
+- Foreign army banners no longer swallow clicks meant for the province beneath.
+- Phones now pan a 720px map instead of shrinking the labels to about 5px.
 
 **Sample log (seed 42, turns 4–6):**
 
@@ -91,5 +140,5 @@ T6 Brenn Confederacy besieges Vellan Gap (2/3)
 
 - **B's API.** When `resolveBattle` lands, should under-strength regiments enter the engine scaled
   down? The current `simBridge` fights them at full strength and scales the losses afterwards.
-- **M-D2 artwork.** The owner's campaign-map reference image is not on disk, so M-D2 follows `DESIGN.md`
-  and the 01b design-system strip.
+- **M-D2 artwork.** The owner's campaign-map reference image is not on disk, so the map follows
+  `DESIGN.md`, the README palette and the 08 strip (tokens only).

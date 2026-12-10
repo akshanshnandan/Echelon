@@ -19,7 +19,8 @@ export function hashString(text: string) {
   return hash >>> 0;
 }
 
-function lattice(ix: number, iy: number, seed: number) {
+/** Hash of an integer lattice point to [-1, 1). */
+export function lattice(ix: number, iy: number, seed: number) {
   let hash = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 0x27d4eb2d);
   hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
   hash ^= hash >>> 16;
@@ -44,6 +45,29 @@ export function fbm(x: number, y: number, seed: number, octaves: number) {
     norm += amplitude;
     amplitude *= .5;
     frequency *= 2.03;
+  }
+  return sum / norm;
+}
+
+/** Value noise in [-1, 1] whose lattice repeats every `period` cells (seamless tiles). */
+export function periodicNoise(x: number, y: number, period: number, seed: number) {
+  const wrap = (i: number) => ((i % period) + period) % period;
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = lattice(wrap(ix), wrap(iy), seed), b = lattice(wrap(ix + 1), wrap(iy), seed);
+  const c = lattice(wrap(ix), wrap(iy + 1), seed), d = lattice(wrap(ix + 1), wrap(iy + 1), seed);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+/** Fractal periodic noise in [-1, 1] over a tile of `period` base cells (octaves double the period). */
+export function periodicFbm(x: number, y: number, period: number, seed: number, octaves: number) {
+  let sum = 0, amplitude = 1, norm = 0, frequency = 1;
+  for (let octave = 0; octave < octaves; octave++) {
+    sum += amplitude * periodicNoise(x * frequency, y * frequency, period * frequency, seed + octave * 1013);
+    norm += amplitude;
+    amplitude *= .5;
+    frequency *= 2;
   }
   return sum / norm;
 }

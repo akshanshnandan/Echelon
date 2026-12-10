@@ -4,9 +4,9 @@ import { maxPathLength, pathProblem, recruitProblem } from "./orders";
 import { hash32 } from "./rng";
 import {
   armiesOf, armyMovement, armyStrength, atWar, borders, friendly, hostileArmiesAt, nationIncome, nationStrength,
-  nationUpkeep, ownerOf, provinceDef, recruitCost, relation, relationEntry, scenarioOf, terrainCost, upkeepOf,
+  nationUpkeep, ownerOf, provinceDef, provinceIncome, recruitCost, relation, relationEntry, scenarioOf, terrainCost, upkeepOf,
 } from "./world";
-import type { Army, CampaignState, NationId, Order, OrderSet, ProvinceId } from "./types";
+import type { Army, ArmyId, CampaignState, NationId, Order, OrderSet, ProvinceId } from "./types";
 import type { UnitKind } from "../gameplay/catalog";
 
 const recruitCycle: UnitKind[] = ["line", "pike", "archer", "light", "line", "field"];
@@ -50,6 +50,48 @@ function legalPrefix(state: CampaignState, army: Army, path: ProvinceId[]) {
   return out;
 }
 
+const armyUpkeep = (army: Army) => army.regiments.reduce((sum, r) => sum + upkeepOf(r.kind), 0);
+
+/**
+ * Income that could vanish during the coming turn: unbesieged provinces holding or next to an army of a
+ * nation at war with us (a siege or capture there would stop their income before upkeep is paid).
+ * Besieged provinces already earn nothing, so `provinceIncome` counts them as 0.
+ */
+function incomeAtRisk(state: CampaignState, nation: NationId) {
+  return state.provinces.filter(p => p.owner === nation).reduce((sum, p) => {
+    const exposed = [p.id, ...provinceDef(state, p.id).adjacent].some(id => hostileArmiesAt(state, id, nation).length);
+    return sum + (exposed ? provinceIncome(state, p.id) : 0);
+  }, 0);
+}
+
+/**
+ * Upkeep budgeting. Unpaid upkeep makes regiments desert, so before the turn the AI disbands its weakest
+ * armies (never its last one) until this turn's upkeep is covered even if every exposed province is lost.
+ */
+export function budgetDisbands(state: CampaignState, nation: NationId): ArmyId[] {
+  const self = state.nations.find(n => n.id === nation)!;
+  const income = nationIncome(state, nation) - incomeAtRisk(state, nation);
+  let upkeep = nationUpkeep(state, nation);
+  const armies = armiesOf(state, nation).sort((x, y) => armyStrength(x) - armyStrength(y) || x.id - y.id);
+  const out: ArmyId[] = [];
+  for (const army of armies) {
+    if (self.treasury + income - upkeep >= 0 || out.length === armies.length - 1) break;
+    out.push(army.id);
+    upkeep -= armyUpkeep(army);
+  }
+  return out;
+}
+
+/** Recruit only from surplus: the new upkeep must fit inside income with a margin, and a reserve stays banked. */
+export function affordsRecruit(state: CampaignState, nation: NationId, kind: UnitKind) {
+  const self = state.nations.find(n => n.id === nation)!;
+  const income = nationIncome(state, nation);
+  const upkeepAfter = nationUpkeep(state, nation) + upkeepOf(kind);
+  const surplus = income - incomeAtRisk(state, nation) - upkeepAfter;
+  const reserve = Math.max(20, upkeepAfter * 2);
+  return surplus >= Math.max(2, Math.ceil(income / 8)) && self.treasury - recruitCost(kind) >= reserve;
+}
+
 export function scriptedOrders(state: CampaignState, nation: NationId): Order[] {
   const self = state.nations.find(n => n.id === nation);
   if (!self || self.eliminated) return [];
@@ -72,10 +114,11 @@ export function scriptedOrders(state: CampaignState, nation: NationId): Order[] 
     enemies.some(enemy => atWar(state, other, enemy)));
   if (partner) orders.push({ type: "proposeAlliance", target: partner });
 
-  // Recruitment: one regiment per turn while the budget stays positive.
+  // Budget first: disband what cannot be paid, and recruit only from surplus.
+  const disbanded = budgetDisbands(state, nation);
+  for (const army of disbanded) orders.push({ type: "disband", army });
   const kind = recruitCycle[(state.turn + armiesOf(state, nation).length) % recruitCycle.length];
-  const margin = nationIncome(state, nation) - nationUpkeep(state, nation) - upkeepOf(kind);
-  if (self.treasury >= recruitCost(kind) + 20 && margin >= 0) {
+  if (!disbanded.length && affordsRecruit(state, nation, kind)) {
     const capital = scenarioOf(state).nations.find(n => n.id === nation)!.capital;
     const sites = [capital, ...state.provinces.filter(p => p.owner === nation).map(p => p.id).sort()];
     const site = sites.find(id => !recruitProblem(state, nation, id, kind));
@@ -88,7 +131,7 @@ export function scriptedOrders(state: CampaignState, nation: NationId): Order[] 
     const armies = armiesOf(state, nation).sort((x, y) => x.id - y.id);
     const garrison = armies.length > 1 ? armies.find(a => a.location === capital) : undefined;
     for (const army of armies) {
-      if (army === garrison) continue;
+      if (army === garrison || disbanded.includes(army.id)) continue;
       const path = route(state, army, id => enemies.includes(ownerOf(state, id)!));
       if (!path) continue;
       const legal = legalPrefix(state, army, path);
