@@ -58,8 +58,12 @@ const TAU = Math.PI * 2;
 /** Field units per model unit for every figure model (a 1.75-unit man is `soldierHeight` tall). */
 export const figureScale = 0.24;
 export const gunScale = (kind: UnitKind) => kind === "siege" ? 0.34 : 0.28;
-/** Model-space radius of a gun wheel (models.ts) and the ground it covers per turn, in field units. */
-export const gunWheelRadius = 0.45;
+/**
+ * Model-space radius of a gun wheel (models.ts lays the carriage out from it) and the ground it
+ * covers per turn, in field units. 0.58 makes the wheel about 0.77 of a man's height, close to a
+ * Napoleonic field gun's (about 1.4 m wheels), so the piece reads as a wheeled gun at range.
+ */
+export const gunWheelRadius = 0.58;
 export const gunWheelStride = (kind: UnitKind) => 2 * Math.PI * gunWheelRadius * gunScale(kind);
 
 /**

@@ -630,7 +630,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           if (!replay) fieldMetric("field_speed_selected", stream.setup, { speed: pace.current });
           rerender();
         }}>
-      <details className="field-camera" aria-label="View options">
+      {/* Re-render when the menu opens: General's eye and Follow read the selection refs for their
+          disabled state, and opening the menu must show it as it is now (M-A3 review note 6). */}
+      <details className="field-camera" aria-label="View options" onToggle={rerender}>
         <summary className={`${paper} parchment-button-secondary`}>View</summary><nav aria-label="Camera">
         <button className={paper} aria-pressed={pan} onClick={() => { setPan(!pan); setOrderMode(undefined); setMessage(""); }}>Pan</button>
         <button className="brass-icon-button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>

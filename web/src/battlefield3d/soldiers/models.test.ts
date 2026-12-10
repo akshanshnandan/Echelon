@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { buildModel, horseHipY, horseKneeY, PART, RIDER, TINT } from "./models";
 import { lookFor, reddish } from "./palette";
-import { gunWheelRadius, modelIds } from "./presentation";
+import { figureScale, gunScale, gunWheelRadius, modelIds } from "./presentation";
 import { MELEE_VARIANTS, createSoldierMaterials, meleeVariant, soldierHeader } from "./materials";
 
 const validParts = new Set<number>([...Object.values(PART), ...[1, 2, 3, 4, 5, 6, 7, 8].map(p => p + RIDER)]);
@@ -91,6 +91,44 @@ describe("procedural models", () => {
       expect(Math.abs(low)).toBeLessThan(0.03);
       g.dispose();
     }
+  });
+
+  it("sizes gun wheels to a man and keeps them visibly spoked in the far model", () => {
+    // A field gun's wheel stood about 0.8 of a man's height; drawn smaller it reads as a log at range.
+    for (const kind of ["field", "siege"] as const)
+      expect(2 * gunWheelRadius * gunScale(kind) / (1.75 * figureScale)).toBeGreaterThan(0.7);
+    const width: Record<string, number> = {};
+    for (const hi of [true, false]) {
+      const g = buildModel("gun", "blue", "britain", hi);
+      const pos = g.getAttribute("position"), part = g.getAttribute("aPart"), col = g.getAttribute("color");
+      const colours = new Map<string, { n: number; lo: number; hi: number }>();
+      const keyOf = (i: number) => [col.getX(i), col.getY(i), col.getZ(i)].map(v => v.toFixed(3)).join(",");
+      for (let i = 0; i < part.count; i++) {
+        if (part.getW(i) % TINT !== PART.wheel) continue;
+        const key = keyOf(i);
+        const r = Math.hypot(pos.getX(i), pos.getY(i) - gunWheelRadius);
+        const c = colours.get(key) ?? { n: 0, lo: Infinity, hi: -Infinity };
+        colours.set(key, { n: c.n + 1, lo: Math.min(c.lo, r), hi: Math.max(c.hi, r) });
+      }
+      // Felloe wood, iron tyre/hub and lighter spoke wood: the spokes contrast with the rim.
+      expect(colours.size).toBeGreaterThanOrEqual(3);
+      // One colour runs from the hub out to just inside the rim without reaching the tyre: the
+      // spokes, in their own lighter wood.
+      const spokes = [...colours.entries()].filter(([, c]) => c.lo < 0.15 && c.hi > gunWheelRadius - 0.2 && c.hi < gunWheelRadius - 0.04);
+      expect(spokes.length).toBe(1);
+      // Width of the 12 o'clock spoke: its vertices are the only spoke ones high above the hub
+      // near x = 0 (the neighbouring spokes lean 30-45 degrees away).
+      let w = 0;
+      for (let i = 0; i < part.count; i++) {
+        if (part.getW(i) % TINT !== PART.wheel || keyOf(i) !== spokes[0][0]) continue;
+        if (pos.getY(i) - gunWheelRadius > 0.3 && Math.abs(pos.getX(i)) < 0.1) w = Math.max(w, Math.abs(pos.getX(i)) * 2);
+      }
+      width[hi ? "hi" : "lo"] = w;
+      g.dispose();
+    }
+    // The far model (drawn at the default zoom) has much thicker spokes than the near one.
+    expect(width.lo).toBeGreaterThan(width.hi);
+    expect(width.lo).toBeGreaterThanOrEqual(0.08);
   });
 
   it("subdivides flag cloth and devices so they bend together with the wave", () => {

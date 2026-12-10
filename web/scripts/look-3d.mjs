@@ -39,6 +39,7 @@ try {
   const [w, h] = dims;
   const unit = info.blue.find(u => u.kind === "infantry" || u.kind === "line") ?? info.blue[0];
   const cav = info.blue.find(u => /cav/.test(u.kind)) ?? unit;
+  const gun = info.blue.find(u => u.kind === "field" || u.kind === "siege") ?? unit;
   const poses = [
     ["01-wide", "Default fit view", null],
     ["02-edge", "Field boundary blending into surround", { target: { x: w * .08, y: h * .5 }, distance: Math.max(w, h) * .45, pitch: .32, yaw: Math.PI * .85 }],
@@ -46,6 +47,10 @@ try {
     ["04-close", "Close regiment view", { target: { x: unit.x, y: unit.y }, distance: 11, pitch: .3, yaw: Math.PI * .8 }],
     ["05-ground", "Near-ground view", { target: { x: cav.x, y: cav.y }, distance: 6, pitch: .12, yaw: Math.PI * .9 }],
     ["06-road", "Road close-up", { target: { x: w * .5, y: h * .5 }, distance: 18, pitch: .5, yaw: Math.PI * .6 }],
+    ["07-field-angled", "Field interior at angled range", { target: { x: w * .5, y: h * .5 }, distance: Math.max(w, h) * .55, pitch: .36, yaw: Math.PI * .8 }],
+    ["08-guns-mid", "Battery at mid zoom", { target: { x: gun.x, y: gun.y }, distance: 16, pitch: .38, yaw: Math.PI * .7 }],
+    ["09-guns-default", "Battery at default angled zoom", { target: { x: gun.x, y: gun.y }, distance: 40, pitch: .5, yaw: Math.PI * .75 }],
+    ["10-guns-close", "Gun carriage and wheels close up", { target: { x: gun.x, y: gun.y }, distance: 5, pitch: .22, yaw: Math.PI * .7 }],
   ];
   for (const [name, note, pose] of poses) {
     if (pose) await page.evaluate(pose => window.__echelon3d.setPose(pose, true), pose);

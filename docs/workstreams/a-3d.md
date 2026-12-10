@@ -281,6 +281,33 @@ inspection panel before each General's eye visit, so it never shows the wrong re
 is kept outside the repository. Known gaps: melee sparks were not caught on camera in this take,
 and the AI's guns often rout early, so the gun crew shots are of a routing battery.
 
+**Field variety and gun legibility (after M-A3, verifier-2 #454 note 7).**
+
+- *Cultivated parcels* (`terrain/fieldDressing.ts` `parcels`, painted in `ground.ts`). These are large
+  rectangles of stubble, ploughland, clover or fallow, skewed by up to ±0.25 rad, with row striping
+  0.8–1.3 units apart, a soft edge and only a faint, blurred headland (an early dark headland
+  stroke read as a drawn outline, so it was softened). They give the open interior colour
+  blocks and row direction at angled range, and they echo the crop patchwork in the landscape ring.
+  Placement uses a coarse grid (`parcelGrid`, about one cell per 36×30 units) with at most one
+  parcel per cell. A parcel is slid within its cell (±0.28 of a cell, e.g. off a road) and then shrunk
+  (×1 down to ×0.4) until its 3×3 probe grid is all open ground
+  inside the 3-unit margin and it overlaps no other parcel. Parcels are drawn last from the dressing
+  random stream (nine values per cell, always), so the swathes, soil, drifts and meadow zones of
+  every seed are unchanged (tested). Fills are ≤ .4 alpha and rows ≤ .3 alpha, so units, rings and
+  order markers stay readable.
+- **Parcels are cosmetic.** To the rules they are open ground: they do not slow, shelter or block
+  anyone, and they appear only in the 3D ground texture, not in the 2D renderer. For that reason
+  there are no 3D hedgerows inside the playable field (a hedge would read as an obstacle); hedges
+  stay in the landscape ring.
+- *Gun wheels.* The carriage is now laid out from `gunWheelRadius` = 0.58 (was 0.45). The wheel is
+  0.77 of a man's height, close to a field gun's ~1.4 m wheels; before it was 0.6. The far model,
+  which is the one drawn at the default zoom, has 8 spokes 0.085 thick (was 6 at 0.035) and a
+  heavier felloe. The near model has 12 spokes. Spokes are a lighter weathered shade of the
+  carriage colour against the dark iron tyre, so the wheel reads as spoked rather than as a disc.
+  The rolling stride and recoil roll follow the radius automatically. Crew slots are unchanged.
+- *View menu staleness (#454 note 6).* Opening the View menu re-renders it, so the disabled state of
+  General's eye and Follow (read from the selection refs) is current when the buttons are shown.
+
 ### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
 
 The trailer engine (`trailers/engine/*`, `films/*`) is original project code. We copied ideas
@@ -578,6 +605,6 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   * `soldiers/presentation.test.ts`: the fire pose starts with the same ripple delay as the flash; gun crews carry the crew flag and flinch at the shot.
   * `soldiers/models.test.ts`: guns have spoked wheels on the wheel part; horse legs are jointed (`horseHipY`/`horseKneeY` shins on parts 31–34, the knee ball only on high LOD); melee variants (`meleeVariant`) cover thrust, parry and butt-stroke, and crews always thrust.
   * `picking.test.ts`: General's eye places the camera behind the regiment at the preset pitch and distance, glides there, keeps picking exact, rides along with a moving regiment, clears the follow when the regiment is gone, and turns the short way round.
-  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
+  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; cultivated parcels stay on open ground inside the margin without overlapping, come in more than one crop, stay translucent, and leave every earlier layer of a seed unchanged; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
   * `terrain/cutaway.test.ts`: the cutaway capsule widens towards the focus (in TypeScript and in the GLSL string), keeps fragments well below the sight line, and fades out with distance.
   * `picking.test.ts`: while riding in General's eye, `subject()` is the regiment (the look target is ahead of it); a pan clears it.
