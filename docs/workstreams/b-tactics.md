@@ -95,7 +95,9 @@ only ship as a new versioned ruleset (§7).
    `orders` (destinations and targets). A modified client can read enemy intent. *Fix:* strip
    enemy `orders` (and approach targets) per seat in the view; the simulation is unchanged.
    *Status:* fixed as hotfix e38969e + c78e7d5 (also strips the target from enemy
-   `charge_prepare` events).
+   `charge_prepare` events). Follow-up for v0.11.2 (verifier-2 #251 obs. a): the target is also
+   stripped from enemy `charge_failed` events, since an aborted approach or refused launch was never
+   visible (`rooms-intent-failed.test.ts`).
 5. **Group moves run at the slowest member's pace without saying so.** Light cavalry ordered
    alone: 16.4 s for the test march; with one infantry formation selected: 33.0 s (2.0×). This is
    deliberate cohesion, but invisible. *Fix:* preview label ("marching at infantry pace") now; an

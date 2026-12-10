@@ -91,7 +91,8 @@ the engine; the engine remains the authority and still decides every command.
 
 **[B-addition] Hidden enemy intent.** While `frame.phase === "battle"`, each seat's view blanks the opposing units'
 `orders` (`[]`) and `chargeApproachTarget` (`null`), and removes `target` from the opponent's `charge_prepare`
-events in `match.events`. Positions, facing, formation and visible state are unchanged; a launched charge
+and `charge_failed` events in `match.events` (a failed approach was never launched, so its target was never
+visible). Positions, facing, formation and visible state are unchanged; a launched charge
 (`charge` event, the charging unit's movement) stays visible. After the result the full frame is shown again (it
 equals the replay's `final`). Recordings and digests are not affected: hiding is applied only when building the
 view, and WebSocket deltas are computed between two already-hidden views.
