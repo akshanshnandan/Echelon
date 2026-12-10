@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { challengeFromSetup, challengeLink, parseChallenge, parseResult, resultLink, validateChallenge, validateResult } from "./challenge";
+import { challengeFromSetup, challengeLink, DAMAGED_CHALLENGE, DAMAGED_RESULT, parseChallenge, parseResult, resultLink, validateChallenge, validateResult } from "./challenge";
 import { initialSetup } from "./Setup";
 
 const roster = ["infantry", "infantry", "cavalry", "artillery"] as const;
@@ -40,6 +40,8 @@ describe("Command challenge links", () => {
     expect(() => validateChallenge({...base,extra:1})).toThrow("fields");
     expect(parseChallenge(`?challenge=${encodeURIComponent(JSON.stringify({...base,opponent_model_id:"ppo-a0"}))}`).error).toMatch(/unavailable/);
     expect(parseChallenge(`?challenge=${"x".repeat(4097)}`).error).toMatch(/too large/);
+    // A truncated link reads as damaged, never as the JSON parser's "Unexpected token".
+    expect(parseChallenge("?challenge=%7B%22map").error).toBe(DAMAGED_CHALLENGE);
   });
 
   it("round trips a locally shared result and rejects forged field shapes", () => {
@@ -48,6 +50,8 @@ describe("Command challenge links", () => {
       tick:1800,time:180,objective:{Blue:35,Red:0},surviving:{Blue:3,Red:1},recording_sha256:"a".repeat(64)}});
     const link=resultLink(result,"https://example.org","/");
     expect(parseResult(new URL(link).search).result).toEqual(result);
+    expect(parseResult("?result=garbage").error).toBe(DAMAGED_RESULT);
+    expect(parseResult(`?result=${encodeURIComponent(JSON.stringify({...result,version:9}))}`).error).toBe(DAMAGED_RESULT);
     expect(()=>validateResult({...result,outcome:{...result.outcome,recording_sha256:"bad"}})).toThrow("outcome");
     expect(()=>validateResult({...result,outcome:{...result.outcome,surviving:{Blue:-1,Red:1}}})).toThrow("statistics");
   });

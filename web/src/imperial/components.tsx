@@ -163,6 +163,21 @@ export function MilitaryDispatch({ from, title, children, sealed = true, classNa
   </article>;
 }
 
+const STATUS_CODE = /\s*\((HTTP \d{3})\)$/;
+/**
+ * The words inside an alert slip (`.form-error` / `.imp-notice`). A trailing "(HTTP 502)" from
+ * `requestFailureMessage` is set in small print after the sentence, so the player reads the
+ * explanation first and the code stays available for a bug report.
+ */
+export function NoticeMessage({ text }: { text: string }) {
+  const match = STATUS_CODE.exec(text);
+  if (!match) return <>{text}</>;
+  return <>
+    <span className="imp-notice__text">{text.slice(0, match.index)}</span>
+    <small className="imp-notice__code">{match[1]}</small>
+  </>;
+}
+
 /** Original wax seal: crimson disc with the Echelon chevrons pressed in. Decorative. */
 export function WaxSeal({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");

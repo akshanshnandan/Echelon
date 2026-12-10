@@ -59,6 +59,10 @@ export function challengeLink(challenge:CommandChallenge, origin:string, pathnam
   return url.toString();
 }
 
+/** A hand-edited or truncated link is reported in plain words, never as the JSON parser's message. */
+export const DAMAGED_CHALLENGE = "This challenge link is damaged or incomplete, so it cannot be opened.";
+export const DAMAGED_RESULT = "This shared result link is damaged or incomplete, so it cannot be shown.";
+
 export function parseChallenge(search:string):{setup?:SetupState;error?:string} {
   const params = new URLSearchParams(search);
   const raw = params.get("challenge");
@@ -69,7 +73,7 @@ export function parseChallenge(search:string):{setup?:SetupState;error?:string} 
     return {setup:{ruleset:"Command",map:challenge.map,size:challenge.size,
       human_army:challenge.human_army,opponent:Object.entries(trainedModels).find(([,id])=>id===challenge.opponent_model_id)?.[0] ?? challenge.opponent_model_id.replace("command-general-",""),
       first_army:"Blue",deployment:"fixed",seed:challenge.seed,roster:challenge.roster}};
-  } catch (error) {return {error:(error as Error).message};}
+  } catch (error) {return {error:error instanceof SyntaxError ? DAMAGED_CHALLENGE : (error as Error).message};}
 }
 
 export function validateResult(input:unknown):CommandResult {
@@ -109,5 +113,5 @@ export function parseResult(search:string):{result?:CommandResult;error?:string}
   if (raw===null) return {};
   if (raw.length>4096) return {error:"Result link is too large"};
   try {return {result:validateResult(JSON.parse(raw))};}
-  catch(error) {return {error:(error as Error).message};}
+  catch {return {error:DAMAGED_RESULT};}
 }

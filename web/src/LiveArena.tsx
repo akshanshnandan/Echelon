@@ -4,7 +4,8 @@ import type { CommandState } from "./CommandBattlefield";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import { CommandReplayView } from "./CommandReplayView";
-import { HistoricalPanel, ImperialButton, ParchmentButton } from "./imperial/components";
+import { HistoricalPanel, ImperialButton, NoticeMessage, ParchmentButton } from "./imperial/components";
+import { reach, requestFailureMessage } from "./api";
 import { LaurelSpray } from "./imperial/Crest";
 import { Icon } from "./imperial/Icons";
 import type { IconName } from "./imperial/Icons";
@@ -58,11 +59,12 @@ function GeneralCard({side,code,available,onChange}:{side:"Blue"|"Red";code:stri
   </article>;
 }
 async function api<T>(path:string, body?:unknown):Promise<T> {
-  const response = await fetch(path, body === undefined ? undefined : {
+  const response = await reach(path, body === undefined ? undefined : {
     method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.detail ?? `Arena request failed (${response.status})`);
+  // A proxy error page is not JSON: fall back to the honest sentence instead of a parser error.
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : requestFailureMessage(response.status));
   return result as T;
 }
 
@@ -150,7 +152,7 @@ export function LiveArena({onOpenRecorded}:{onOpenRecorded?:()=>void} = {}) {
       <ImperialButton size="hero" icon="sabres" onClick={()=>void start()} disabled={busy || !available.length || (learned && size!=="skirmish")}>Start live battle</ImperialButton>
       <LaurelSpray side="right" className="arena-launch__laurel"/>
     </div>
-    {error && <p role="alert" className="form-error">{error}</p>}
+    {error && <p role="alert" className="form-error"><NoticeMessage text={error} /></p>}
     {session && <><div className="arena-status"><strong>{names[session.agents.Blue] ?? session.agents.Blue} vs {names[session.agents.Red] ?? session.agents.Red}</strong><span>Tick {session.battle.tick} · decisions {session.decision_counts.Blue}/{session.decision_counts.Red}</span><button className="parchment-button parchment-button-small" onClick={()=>setRunning(!running)} disabled={session.battle.finished}>{running?"Pause":"Resume"}</button><label>Speed<select aria-label="Live Arena speed" value={speed} onChange={(e)=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map((n)=><option key={n} value={n}>{n}×</option>)}</select></label></div><CommandBattlefield state={session.battle} activeEvents={session.battle.events.slice(-6)}/><details className="research-details"><summary>Technical Details</summary><p className="research-note">Blue and Red each receive one decision opportunity every 30 ticks. Scripted generals may issue several formation orders per opportunity. Blue acts before Red at each decision tick.</p></details>{session.battle.finished && <p role="status">{session.battle.winner ?? "Draw"} · {session.battle.reason}. {replay?"The completed recording passed server verification.":"Verifying recording…"}</p>}{replay && <><button className="parchment-button parchment-button-small parchment-button-secondary" onClick={download}>Download verified recording</button><CommandReplayView record={replay} verified/></>}</>}
   </section>;
 }

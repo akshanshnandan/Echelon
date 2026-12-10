@@ -116,4 +116,32 @@ describe("design system", () => {
     for (const corner of ["--corner-tl", "--corner-br"]) expect(css).toContain(corner);
     expect(game).toMatch(/<PageHeading laurels eyebrow="Field Command" title="Select a battle"/);
   });
+
+  it("gives every alert the shared paper notice and every wait the shared compass line", () => {
+    // Replays showed a bare pink "Request failed" line and the legacy view a grey "loading" div.
+    const imperial = join(src, "imperial/imperial.css");
+    const css = read(imperial);
+    expect(css).toMatch(/\.imp-notice, \.form-error \{[^}]*var\(--command-burgundy\)/);
+    expect(css).toMatch(/\.imp-wait::before \{[^}]*animation: imp-wait-turn/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.imp-wait::before \{ animation: none; \}/);
+    for (const sheet of stylesheets.filter(path => path !== imperial)) expect(read(sheet), sheet).not.toMatch(/\.form-error\b|\.loading\s*\{/);
+    expect(read(join(src, "App.tsx"))).not.toContain('className="loading"');
+    expect(read(join(src, "ResearchLab.tsx"))).toContain('<p className="imp-wait" role="status">');
+  });
+
+  it("centres a lone alert under the Arena launch and stacks the wait compass on phones", () => {
+    // Verifier #570: the Arena slip sat at the far left under the centred CTA; the 390px compass hung off the left edge.
+    const css = read(join(src, "imperial/imperial.css"));
+    expect(css).toMatch(/:is\(main, \.research-view\) > \.form-error \{ margin-inline: auto; \}/);
+    expect(css).toMatch(/max-width: 560px\) \{[^@]*\.imp-wait \{ flex-direction: column;/);
+    // The homepage notice keeps the slip's own type instead of inheriting the shared-result paragraph style.
+    expect(css).not.toMatch(/\.imp-home__notice p \{/);
+  });
+
+  it("never shrinks the Campaign concept ribbon below 12px", () => {
+    const css = read(join(src, "imperial/imperial.css"));
+    const sizes = [...css.matchAll(/\.imp-campaign__tag\s*\{[^}]*?font(?:-size)?:[^;]*?([\d.]+)rem/g)].map(match => Number(match[1]));
+    expect(sizes.length).toBeGreaterThanOrEqual(2);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(.75);
+  });
 });

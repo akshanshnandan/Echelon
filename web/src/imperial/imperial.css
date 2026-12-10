@@ -335,6 +335,44 @@
 .imp-dispatch__body { font: 400 1.12rem/1.5 var(--font-body); }
 .imp-dispatch__seal { position: absolute; right: 1rem; bottom: .6rem; width: 3.4rem; height: 3.4rem; filter: drop-shadow(0 2px 2px #0008); }
 
+/* ---------- Notices & waiting ----------
+   Every alert is the same torn paper slip, pressed with a crimson seal, in dark ink. `.form-error` is the
+   app-wide alert hook (Replays, Research, Setup, legacy views), so it shares the rule instead of a
+   per-route override. `.imp-wait` is the one waiting line: a slowly turning brass compass and engraved caps. */
+.imp-notice, .form-error {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem;
+  width: fit-content; max-width: min(52rem, 100%); min-height: 3.2rem; margin: 1rem 0; padding: .65rem 1.2rem .65rem 3.7rem;
+  color: #4a1410; font: 600 1.05rem/1.4 var(--font-body); letter-spacing: 0; text-align: left;
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment-light) center / 512px, var(--command-paper-light);
+  border: 0; border-left: 4px solid var(--command-burgundy); border-radius: 0;
+  box-shadow: inset 0 0 26px #6b4a2455, inset 0 0 0 1px #6b4f2a55, 0 3px 8px #0a080788;
+}
+.imp-notice::before, .form-error::before {
+  content: ""; position: absolute; left: .85rem; top: 50%; width: 2rem; height: 2rem; translate: 0 -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23701d18' stroke='%233d0f0c' stroke-width='1.4' d='M16 1.5c2.6 0 3.6 1.6 5.6 2.1s3.6 0 4.6 2 .5 3.6 1.5 5.1 2.6 3 2 5.6-2 3-2.5 5 0 4-2 5.6-3.6.5-5.6 2-3 2-5.6 2-3.6-1.5-5.6-2-3.6 0-4.6-2-.5-3.6-1.5-5.1-2.6-3-2-5.6 2-3 2.5-5 0-4 2-5.6 3.6-.5 5.6-2 3-2 5.6-2z'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%233d0f0c' stroke-opacity='.7'/%3E%3Cpath d='M16 10.2v7.4' stroke='%23e3bf76' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='21.6' r='1.6' fill='%23e3bf76'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.imp-notice--page { margin: clamp(2rem, 12vh, 7rem) auto; }
+.imp-notice__code { color: var(--command-muted); font: 500 .8rem/1.2 var(--font-body); letter-spacing: .05em; }
+/* A notice standing alone in a page column (Replays, Research, the Arena under its centred launch) centres too. */
+:is(main, .research-view) > .form-error { margin-inline: auto; }
+.form-error button { margin-left: auto; }
+.imp-wait {
+  display: flex; align-items: center; justify-content: center; gap: .9rem; margin: clamp(1.5rem, 8vh, 5rem) auto;
+  color: var(--command-gold-light); font: 700 1rem/1.3 var(--font-display); letter-spacing: .16em; text-transform: uppercase;
+  text-shadow: 0 1px 2px #000;
+}
+.imp-wait::before {
+  content: ""; flex: none; width: 1.8rem; height: 1.8rem; animation: imp-wait-turn 6s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23c8a05c'%3E%3Ccircle cx='16' cy='16' r='14' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='10.5' stroke-opacity='.55'/%3E%3Cpath fill='%23c8a05c' stroke='none' d='M16 4l2.2 9.8L16 16l-2.2-2.2zM16 28l-2.2-9.8L16 16l2.2 2.2z'/%3E%3Cpath fill='%23a68143' stroke='none' d='M4 16l9.8-2.2L16 16l-2.2 2.2zM28 16l-9.8 2.2L16 16l2.2-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@keyframes imp-wait-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .imp-wait::before { animation: none; } }
+@media (max-width: 560px) {
+  .imp-notice, .form-error { font-size: 1rem; padding-left: 3.3rem; }
+  .imp-notice::before, .form-error::before { left: .7rem; width: 1.8rem; height: 1.8rem; }
+  .imp-wait { flex-direction: column; gap: .6rem; font-size: .88rem; letter-spacing: .1em; text-align: center; }
+}
+
 /* ---------- Regiment card ---------- */
 .imp-regiment {
   display: grid; grid-template-columns: 4.6rem 1fr; gap: .85rem; align-items: start; width: 100%; padding: .6rem; margin: 0;
@@ -548,7 +586,8 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 .imp-home__notice { position: relative; z-index: 2; max-width: 34rem; margin: 1.5rem 0 0; }
 .imp-home__notice .shared-result { padding: 1.2rem 1.4rem; }
 .imp-home__notice h2 { margin: .2rem 0 .4rem; font: 700 1.4rem/1.15 var(--font-display); color: #4a1410; }
-.imp-home__notice p { margin: .3rem 0; font: 400 1.02rem/1.4 var(--font-body); }
+.imp-home__notice .shared-result p { margin: .3rem 0; font: 400 1.02rem/1.4 var(--font-body); }
+.imp-home__notice .form-error { margin: 0; }
 .imp-home__notice a { color: #6a1a14; font-weight: 600; text-decoration: underline; }
 .imp-home__notice .result-hash { overflow-wrap: anywhere; font-size: .9rem; }
 
@@ -569,6 +608,14 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 .imp-fine-print { color: var(--command-muted); font: 400 .98rem/1.45 var(--font-body); }
 .imp-playtest form { display: grid; gap: .9rem; justify-items: start; margin: 1rem 0; }
 .imp-playtest .imp-field { width: 100%; }
+/* A round crimson leather medallion in a brass rim, carrying one engraved icon. */
+.imp-medallion {
+  display: grid; flex: none; place-items: center; width: 3.2rem; height: 3.2rem; border: 2px solid #b8914c; border-radius: 50%;
+  color: var(--command-gold-light); --icon-cutout: var(--command-burgundy);
+  background: radial-gradient(circle at 38% 32%, #a5302366, transparent 62%), var(--texture-crimson) center / 200px, var(--command-burgundy);
+  box-shadow: inset 0 0 0 2px #2a0705, inset 0 -6px 12px #1a0504a0, 0 4px 10px #000c;
+}
+.imp-medallion svg { width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 0 #2a0705); }
 .imp-credit { margin: 2rem 0 0; color: #cdb68ccc; font: italic 400 .98rem/1.4 var(--font-body); text-align: center; }
 .imp-section-bar {
   margin: 0 0 1rem; padding: .5rem 1rem; color: var(--command-gold-light);
@@ -682,11 +729,61 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   .imp-settings .interface-mode-setting { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---------- Campaign (future vision) ---------- */
+/* ---------- Campaign (future vision) ----------
+   The Borodino painting stays readable around a centred column: dispatch and "available today"
+   side by side, then a wood plate setting out the concept in three movements, tagged as concept. */
+.imp-campaign {
+  background:
+    radial-gradient(ellipse 60% 66% at 50% 45%, #0e0906d9 0%, #0e0906a6 60%, #0e090640 100%),
+    linear-gradient(180deg, #0e0906b3, transparent 25%),
+    var(--page-art, none) center 40% / cover no-repeat fixed,
+    #120c08;
+}
+.imp-campaign .imp-page__main { width: min(80rem, calc(100% - 2rem)); padding: clamp(1rem, 3vh, 2.2rem) 0 clamp(1.2rem, 3vh, 2.4rem); }
+.imp-campaign .imp-heading { gap: .1rem; margin-bottom: clamp(.9rem, 2.4vh, 1.6rem); }
+.imp-campaign .imp-heading--laurels .imp-heading__title { font-size: clamp(2.3rem, 3.6vw, 3.5rem); }
+.imp-campaign .imp-heading__laurel { width: clamp(1.8rem, 3vw, 3rem); }
+.imp-campaign .imp-heading__lede { max-width: 64rem; }
+.imp-campaign .imp-credit { margin-top: clamp(.8rem, 2vh, 1.4rem); }
 .imp-campaign__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
 .imp-campaign__grid p { font: 400 1.15rem/1.5 var(--font-body); }
 .imp-campaign__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
-@media (max-width: 820px) { .imp-campaign__grid { grid-template-columns: 1fr; } }
+.imp-campaign__concept { margin-top: clamp(1rem, 2.4vh, 1.8rem); }
+.imp-campaign__concept .imp-panel__head { flex-wrap: wrap; gap: .6rem 1rem; }
+/* A crimson leather ribbon, the same material as the Select a battle recommendation. */
+.imp-campaign__tag {
+  display: inline-block; padding: .35rem .9rem; color: var(--command-gold-light);
+  font: 700 .82rem/1.2 var(--font-display); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 0 #2a0705;
+  background: var(--texture-crimson) center / 260px, var(--command-burgundy);
+  box-shadow: inset 0 0 0 1px #e3bf7666, inset 0 0 10px #1a0504a0, 0 2px 4px #0006;
+}
+.imp-campaign__movements {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.6vw, 2.4rem);
+  margin: 0; padding: 0; list-style: none; counter-reset: none;
+}
+.imp-campaign__movements li { display: flex; align-items: flex-start; gap: 1rem; }
+.imp-campaign__movements li + li { padding-left: clamp(1rem, 2.6vw, 2.4rem); border-left: 1px solid #a6814340; }
+.imp-campaign__movements h3 {
+  margin: .15rem 0 .35rem; color: var(--command-gold-light);
+  font: 700 clamp(1.15rem, 1.4vw, 1.4rem)/1.2 var(--font-display); letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 1px 2px #000;
+}
+.imp-campaign__numeral { color: var(--command-brass); }
+.imp-campaign__movements p { margin: 0; color: #e2d2b0; font: 400 1.1rem/1.5 var(--font-body); }
+/* Short landscape screens (1280x720): tighten the heading and the paper so the plate rises into view. */
+@media (min-width: 821px) and (max-height: 820px) {
+  .imp-campaign .imp-heading--laurels .imp-heading__title { font-size: clamp(2.1rem, 3vw, 2.8rem); }
+  .imp-campaign .imp-heading__lede { font-size: 1.08rem; }
+  .imp-campaign__grid p, .imp-campaign__movements p { font-size: 1.04rem; line-height: 1.42; }
+  .imp-campaign .imp-panel { padding-block: 1.1rem; }
+  .imp-campaign .imp-dispatch { padding-block: 1.1rem 1.8rem; }
+}
+@media (max-width: 820px) {
+  .imp-campaign { background-attachment: scroll; }
+  .imp-campaign__grid, .imp-campaign__movements { grid-template-columns: 1fr; }
+  .imp-campaign__movements li + li { margin-left: 0; padding-left: 0; padding-top: 1rem; border-left: 0; border-top: 1px solid #a6814340; }
+  /* Never under 12px: one line at 390, wraps rather than overflowing on narrower phones. */
+  .imp-campaign__tag { max-width: 100%; padding: .3rem .6rem; font-size: .75rem; letter-spacing: .06em; }
+}
 
 @media (max-width: 1100px) and (min-width: 701px) {
   .imp-home__art { --hx: .70; }
@@ -734,6 +831,12 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   .imp-home__menu .imp-btn--parchment { --btn-height: 2.25rem; font-size: .95rem; width: 100%; }
   .imp-home__menu .imp-btn--with-icon { grid-template-columns: 1.6rem 1fr 1.6rem; padding: 0 .5rem 0 .3rem; }
   .imp-home__menu .imp-btn__icon { width: 1.6rem; }
+  /* A link notice tucks under the brand in the left column, so it stays inside the first screen. */
+  .imp-home__main:has(.imp-home__notice) .imp-home__brand { grid-area: 1 / 1; align-self: end; }
+  .imp-home__main:has(.imp-home__notice) .imp-home__menu { grid-area: 1 / 2 / span 2; }
+  .imp-home__notice { grid-area: 2 / 1; align-self: start; margin: .5rem 0 0; }
+  .imp-home__notice .form-error { min-height: 0; padding: .4rem .6rem .4rem 2.6rem; font-size: .8rem; line-height: 1.3; }
+  .imp-home__notice .form-error::before { left: .5rem; width: 1.5rem; height: 1.5rem; }
 }
 
 /* ---------- Motion & contrast preferences ---------- */

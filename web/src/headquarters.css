@@ -142,7 +142,6 @@
 .app-shell .setup-layout .ai-preview p { margin: .5rem 0; color: #2b1b10; font-weight: 600; }
 .app-shell .setup-layout .classic-roster div { margin: 1rem 0; color: #4a1410; font: 700 1.25rem/1.3 var(--font-display); }
 .app-shell .setup-layout .classic-roster div span { color: #a68143; }
-.app-shell .setup-layout .form-error { color: #5a1610; background: #701d1814; border: 1px solid #701d18; border-radius: 0; font: 600 1rem/1.4 var(--font-body); }
 .app-shell .setup-layout .deploy-label { margin-top: 1.4rem; text-align: center; }
 .app-shell .setup-layout .start-button { width: 100%; margin-top: .6rem; }
 .app-shell .setup-layout .challenge-share { color: var(--command-text); font: 400 1rem/1.4 var(--font-body); }

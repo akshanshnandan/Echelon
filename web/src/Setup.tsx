@@ -3,7 +3,7 @@ import { previewDraft } from "./api";
 import type { Army, Config, Kind } from "./types";
 import { UnitArtwork } from "./CommandBattlefield";
 import { challengeFromSetup, challengeLink } from "./challenge";
-import { HistoricalPanel, ImperialButton, PageHeading, ParchmentButton } from "./imperial/components";
+import { HistoricalPanel, ImperialButton, NoticeMessage, PageHeading, ParchmentButton } from "./imperial/components";
 
 export const trainedCommandLabels:Record<string,string> = {
   ppo_b_seed1:"PPO-B · 8K (historical, 4v4)",
@@ -322,7 +322,7 @@ export function Setup({
           )}
           {(warning || error) && (
             <p className="form-error" role="alert">
-              {warning || error}
+              <NoticeMessage text={warning || error || ""} />
             </p>
           )}
           {(setup.ruleset === "Expanded" || setup.ruleset === "Command") && <div className="deploy-label">DEPLOY ARMY / CONFIRM ROSTER</div>}
