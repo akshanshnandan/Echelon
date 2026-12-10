@@ -55,7 +55,10 @@
 /* Study charts: a dark inked plate set into the wood, so the pale series lines and the axis figures
    keep their contrast. Axis text is sized in CSS (it overrides the SVG attribute) and grows on a phone,
    where the 680-unit chart is drawn at roughly half scale. */
-.app-shell .research-lab .research-chart { background: #120b07; border: 1px solid #a6814366; box-shadow: inset 0 0 24px #000c; }
+/* The plate is sized to the chart (no letterboxing inside a wide plate): full width up to 56rem, centred. */
+.app-shell .research-lab .research-chart { width: 100%; max-width: 56rem; height: auto; max-height: none; aspect-ratio: 680 / 270; margin-inline: auto;
+  background: #120b07; border: 1px solid #a6814366; box-shadow: inset 0 0 24px #000c; }
+.app-shell .research-lab .research-chart-resume-note { max-width: 56rem; margin-inline: auto; }
 .app-shell .research-lab .research-chart text { fill: #e2cfa6; font-family: var(--font-body); font-size: 13px; }
 .app-shell .research-lab .research-chart line[stroke="#506567"] { stroke: #a6814359; }
 @media (max-width: 700px) {

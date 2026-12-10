@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { AdvancedCurvesData } from "./AdvancedResearch";
+import { ResumeMarks, ResumeNote, resumeSteps, rolloutPath } from "./researchChart";
 
 type Metric = "mean_terminal_reward_100" | "policy_loss" | "value_loss" | "entropy_loss";
 type Comparison = {opponent:string;entity_mean_score:number;mlp_mean_score:number;
@@ -22,10 +23,9 @@ export function EntityAdvancedStudy({curves,comparison}:{curves:AdvancedCurvesDa
     .filter((value):value is number=>value!==null && Number.isFinite(value)));
   const low=Math.min(0,...values),high=Math.max(0,...values),span=Math.max(high-low,1e-6);
   const colors=["#d4b77e","#8ec3b0","#c9938b"];
-  const line=(run:AdvancedCurvesData["runs"][number])=>run.rollouts
-    .filter((point)=>point[metric]!==null && Number.isFinite(point[metric]))
-    .map((point)=>`${(48+point.steps/comparison.steps*594).toFixed(2)},${(224-(point[metric]!-low)/span*186).toFixed(2)}`)
-    .join(" ");
+  const x=(steps:number)=>48+steps/comparison.steps*594;
+  const line=(run:AdvancedCurvesData["runs"][number])=>rolloutPath(run.rollouts,(point)=>point[metric],run.segments,x,(value)=>224-(value-low)/span*186);
+  const resumes=resumeSteps(curves.runs);
   return <section className="research-view architecture-study" aria-label="Extended entity encoder comparison">
     <div className="research-context"><div><h2>Which AI understands the battlefield better?</h2><p>We compared two ways for an AI to read the battlefield. The smaller model looked at formations using the same rules for each. It scored lower than the model that read the battlefield as a single list, so this version did not improve play.</p></div></div>
     <div className="research-filters"><label>Entity training metric <select aria-label="Entity training metric" value={metric} onChange={(event)=>setMetric(event.target.value as Metric)}>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
@@ -33,9 +33,11 @@ export function EntityAdvancedStudy({curves,comparison}:{curves:AdvancedCurvesDa
       <p className="research-note">Three explicit-scenario runs per architecture, matched by network seed and development deployment. Command v4 and sparse action/reward v1 were unchanged.</p>
       <svg className="research-chart" viewBox="0 0 680 270" role="img" aria-label={`${labels[metric]} across three entity encoder runs`}>
         {[0,.5,1].map((fraction)=><g key={fraction}><line x1="48" x2="642" y1={224-fraction*186} y2={224-fraction*186} stroke="#506567"/><text x="4" y={228-fraction*186} fill="#bbc9c3" fontSize="11">{(low+fraction*span).toFixed(2)}</text></g>)}
-        {curves.runs.map((run,index)=><polyline key={run.experiment_id} points={line(run)} fill="none" stroke={colors[index]} strokeWidth="1.5"><title>Entity seed {run.network_seed}</title></polyline>)}
+        <ResumeMarks steps={resumes} x={x}/>
+        {curves.runs.map((run,index)=><path key={run.experiment_id} d={line(run)} fill="none" stroke={colors[index]} strokeWidth="1.5"><title>Entity seed {run.network_seed}</title></path>)}
         <text x="48" y="254" fill="#bbc9c3" fontSize="11">0 decisions</text><text x="642" y="254" textAnchor="end" fill="#bbc9c3" fontSize="11">25,024 decisions</text>
       </svg>
+      <ResumeNote steps={resumes}/>
       <div className="research-chart-legend">{curves.runs.map((run,index)=><span key={run.experiment_id} style={{color:colors[index]}}>entity · seed {run.network_seed}</span>)}</div>
       <div className="research-table-scroll"><table className="experiment-table"><thead><tr><th>Opponent</th><th>MLP score</th><th>Entity score</th><th>Entity − MLP</th><th>Paired 95% interval</th><th>Battles each</th></tr></thead><tbody>{comparison.comparisons.map((row)=><tr key={row.opponent}><th scope="row">{row.opponent}</th><td>{percent(row.mlp_mean_score)}</td><td>{percent(row.entity_mean_score)}</td><td>{percent(row.entity_minus_mlp)}</td><td>{percent(row.paired_ci95_hierarchical[0])} to {percent(row.paired_ci95_hierarchical[1])}</td><td>{row.battle_count_per_architecture}</td></tr>)}</tbody></table></div>
       <p className="research-note">The entity model has 37,456 parameters versus 134,800 for the MLP. Paired intervals resample training runs and deployment seeds; only development scenarios were opened. The rolling training metric restarts at the 8K continuation boundary, causing a visible jump. Entity seed 0 had an anomalous local wall-time stall, so training speed is not a controlled inference result. The 8K historical study below used a different training stream.</p>

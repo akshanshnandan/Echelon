@@ -39,10 +39,14 @@
   text-shadow: 0 3px 16px #0c0907;
 }
 
+/* The two cards sit in one dark wood tray, so the gutter between them is wood, not the page art. */
 .selection-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(.75rem, 2vw, 1.75rem);
+  background: var(--texture-wood) 0 0 / 512px, #18120d;
+  box-shadow: 0 0 0 clamp(.35rem, .8vw, .6rem) #18120d, 0 0 0 calc(clamp(.35rem, .8vw, .6rem) + 1px) #a6814366,
+    0 14px 34px #0b0806b0;
 }
 
 .selection-mode {
