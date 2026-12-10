@@ -4,7 +4,8 @@ test.skip(process.env.ECHELON_UNIFIED_PREVIEW_TEST !== "1", "Runs against the un
 
 test("Quick Battle skips recruitment", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Quick Battle" }).click();
+  await page.getByRole("navigation", { name: "Main menu" }).getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("dialog", { name: "Choose your battle" }).getByRole("link", { name: "Quick Battle" }).click();
   await expect(page.getByRole("button", { name: "Begin Battle" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toHaveCount(0);
 });
@@ -39,6 +40,9 @@ test("terrain detail is stable across replayable loads", async ({ page }) => {
   // (guidance, parchment buttons) whose drop-shadow antialiasing is not pixel-identical between loads.
   const pixels = async () => {
     const canvas = page.getByLabel("Crossroads battlefield");
+    // Canvas labels use the self-hosted webfonts; compare only after they have loaded.
+    await canvas.waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     let previous = "";
     await expect.poll(async () => {
       const current = await canvas.evaluate(element => (element as HTMLCanvasElement).toDataURL());
@@ -69,9 +73,11 @@ test("Custom Battle keeps battlefield and army choices through review", async ({
 test("Echelon home navigation and active battle confirmation", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("field-briefing-dismissed", "true"));
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Quick Battle" })).toBeVisible();
-  await expect(page.locator(".war-menu-primary-actions :is(a,button)")).toHaveCount(4);
-  await page.getByRole("link", { name: "Custom Battle" }).click();
+  // Exactly six homepage destinations; PLAY opens the battle choice.
+  const menu = page.getByRole("navigation", { name: "Main menu" });
+  await expect(menu.locator(":is(a,button)")).toHaveCount(6);
+  await menu.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("dialog", { name: "Choose your battle" }).getByRole("link", { name: "Custom Battle" }).click();
   await expect(page.getByRole("heading", { name: "Recruit an army" })).toBeVisible();
   await page.getByRole("link", { name: "Echelon home" }).click();
   await expect(page.getByRole("heading", { name: "Echelon" })).toBeVisible();

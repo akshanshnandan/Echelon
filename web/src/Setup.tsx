@@ -3,6 +3,7 @@ import { previewDraft } from "./api";
 import type { Army, Config, Kind } from "./types";
 import { UnitArtwork } from "./CommandBattlefield";
 import { challengeFromSetup, challengeLink } from "./challenge";
+import { HistoricalPanel, ImperialButton, PageHeading, ParchmentButton } from "./imperial/components";
 
 export const trainedCommandLabels:Record<string,string> = {
   ppo_b_seed1:"PPO-B · 8K (historical, 4v4)",
@@ -117,21 +118,15 @@ export function Setup({
 
   return (
     <div className="setup-layout page-enter">
-      <div className="section-heading">
-        <div>
-          <h1>Choose a battle mode</h1>
-          <p>
-            Set the conditions. Build your force. Every order from here is
-            yours.
-          </p>
-        </div>
-      </div>
+      <PageHeading title="Choose a battle mode" eyebrow="Original simulator" className="setup-heading">
+        <p>
+          Set the conditions. Build your force. Every order from here is
+          yours.
+        </p>
+      </PageHeading>
       <div className="setup-columns">
-        <section className="panel setup-main">
-          <div className="panel-title">
-            <h2>Rules of engagement</h2>
-          </div>
-          <p><a className="primary-button" href="./field-command.html">Play Field Command</a> · <a href="./field-command.html?quick=1">Quick Battle</a></p>
+        <HistoricalPanel className="setup-main" title="Rules of engagement">
+          <p className="setup-launch"><ParchmentButton size="compact" href="./field-command.html">Play Field Command</ParchmentButton> <a href="./field-command.html?quick=1">Quick Battle</a></p>
           <p>Field Command runs in your browser against a scripted opponent. Original Command v4 uses the server, including its supported trained opponents.</p>
           <div className="segmented" role="group" aria-label="Ruleset">
             {(["Classic", "Expanded", "Command"] as const).map((value) => (
@@ -152,15 +147,15 @@ export function Setup({
           <div className="field-grid">
             {setup.ruleset === "Command" && <label>
               Battlefield
-              <select aria-label="Battlefield map" value={setup.map} onChange={(e) => setSetup({ ...setup, map: e.target.value as SetupState["map"] })}>
+              <select className="imp-input" aria-label="Battlefield map" value={setup.map} onChange={(e) => setSetup({ ...setup, map: e.target.value as SetupState["map"] })}>
                 <option value="open_field">Open Field</option>
                 <option value="ridge_forest">Ridge and Forest</option>
               </select>
             </label>}
-            {setup.ruleset === "Command" && <label>Battle size<select aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size,opponent:isTrainedCommand(setup.opponent) && size !== "skirmish" ? "balanced" : setup.opponent});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
+            {setup.ruleset === "Command" && <label>Battle size<select className="imp-input" aria-label="Battle size" value={setup.size} onChange={(e) => {const size=e.target.value as SetupState["size"];setSetup({...setup,size,opponent:isTrainedCommand(setup.opponent) && size !== "skirmish" ? "balanced" : setup.opponent});setRoster(config.command_sizes[size].preset);setWarning("");}}><option value="skirmish">Skirmish · 4 per side</option><option value="field">Field battle · 8 per side</option><option value="grand">Grand battle · 15 per side</option></select></label>}
             <label>
               Your army
-              <select
+              <select className="imp-input"
                 aria-label="Your army"
                 value={setup.human_army}
                 onChange={(e) =>
@@ -173,7 +168,7 @@ export function Setup({
             </label>
             {setup.ruleset !== "Command" && <label>
               First move
-              <select
+              <select className="imp-input"
                 aria-label="First move"
                 value={setup.first_army}
                 onChange={(e) =>
@@ -186,7 +181,7 @@ export function Setup({
             </label>}
             <label>
               Opponent
-              <select
+              <select className="imp-input"
                 aria-label="Opponent"
                 value={setup.opponent}
                 onChange={(e) =>
@@ -207,7 +202,7 @@ export function Setup({
             </label>
             {setup.ruleset !== "Command" && <label>
               Deployment
-              <select
+              <select className="imp-input"
                 aria-label="Deployment"
                 value={setup.deployment}
                 disabled={setup.ruleset === "Expanded"}
@@ -224,7 +219,7 @@ export function Setup({
             </label>}
             <label>
               Battle seed
-              <input
+              <input className="imp-input"
                 aria-label="Battle seed"
                 type="number"
                 min="0"
@@ -239,13 +234,10 @@ export function Setup({
               />
             </label>
           </div>
-        </section>
-        <section className="panel roster-panel">
-          <div className="panel-title">
-            <h2>
-              {setup.ruleset === "Expanded" ? "Assemble your army" : setup.ruleset === "Command" ? "Command formation" : "Classic formation"}
-            </h2>
-          </div>
+        </HistoricalPanel>
+        {/* Plain heading, not a labelled region: "Assemble your army" must not shadow the "Your army" field label. */}
+        <HistoricalPanel className="roster-panel">
+          <div className="imp-panel__head"><h2 className="imp-panel__title">{setup.ruleset === "Expanded" ? "Assemble your army" : setup.ruleset === "Command" ? "Command formation" : "Classic formation"}</h2></div>
           {setup.ruleset === "Expanded" || setup.ruleset === "Command" ? (
             <>
               <div className="resource-row">
@@ -302,7 +294,7 @@ export function Setup({
                   </div>
                 ))}
               </div>
-              {setup.ruleset === "Command" && <button onClick={() => {setRoster(commandRules.preset);setWarning("");}}>Use balanced preset</button>}
+              {setup.ruleset === "Command" && <ParchmentButton size="compact" className="setup-preset" onClick={() => {setRoster(commandRules.preset);setWarning("");}}>Use balanced preset</ParchmentButton>}
               <div className="ai-preview">
                 <span className="mini-heading">
                   ENEMY INTELLIGENCE · {setup.opponent.toUpperCase()}
@@ -334,8 +326,8 @@ export function Setup({
             </p>
           )}
           {(setup.ruleset === "Expanded" || setup.ruleset === "Command") && <div className="deploy-label">DEPLOY ARMY / CONFIRM ROSTER</div>}
-          <button
-            className="primary-button start-button"
+          <ImperialButton
+            className="start-button"
             disabled={busy || (isTrainedCommand(setup.opponent) && (setup.size !== "skirmish" || roster.length !== 4 || !config.command_opponents?.includes(setup.opponent))) || ((setup.ruleset === "Expanded" || setup.ruleset === "Command") && roster.length < (setup.ruleset === "Command" ? 2 : 1))}
             onClick={() =>
               onStart({
@@ -344,14 +336,14 @@ export function Setup({
               })
             }
           >
-            {busy ? "Preparing battlefield…" : "Begin battle"} <span>↗</span>
-          </button>
+            {busy ? "Preparing battlefield…" : "Begin battle"}
+          </ImperialButton>
           {shareLink && <div className="challenge-share">
-            <button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;} void navigator.clipboard.writeText(shareLink).then(() => setShareStatus("Challenge link copied")).catch(() => setShareStatus("Copy unavailable; open the link instead"));}}>Copy challenge link</button>
+            <ParchmentButton size="compact" onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;} void navigator.clipboard.writeText(shareLink).then(() => setShareStatus("Challenge link copied")).catch(() => setShareStatus("Copy unavailable; open the link instead"));}}>Copy challenge link</ParchmentButton>
             <a href={shareLink}>Open challenge link</a>
             {shareStatus && <span role="status">{shareStatus}</span>}
           </div>}
-        </section>
+        </HistoricalPanel>
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ The final Command v4 evaluation chose nine saved generals before opening a reser
 | Practiced against a mix (mixed PPO) | 29.6% | 63.2% | 22.0% |
 | Evolved decision weights (CEM) | 17.9% | 39.2% | 14.5% |
 
-The mixed-practice group averaged 63.2% against aggressive play, but all three groups struggled against balanced and defensive opponents. With only three independent training runs per group, the estimates are uncertain. The systems also had different training or order budgets. The results apply to Command v4 at 4v4. How learned generals would perform in larger battles or in Field Command remains open.
+The mixed-practice group averaged 63.2% against aggressive play, but all three groups struggled against balanced and defensive opponents. With only three independent training runs per group, the estimates are uncertain. (Two of the three CEM runs, seeds 0 and 2, played all 960 of their battles identically, so the CEM row effectively reflects two distinct policies; see the [claims audit](docs/workstreams/c-ai-claims.md).) The systems also had different training or order budgets. The results apply to Command v4 at 4v4. How learned generals would perform in larger battles or in Field Command remains open.
 
 [Final report and methods](docs/command_final_test_report_v1.md) · [Summary JSON](docs/command_final_summary_v1.json) · [All battle results](docs/command_final_battles_v1.json)
 

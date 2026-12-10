@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Renders, frames and audio stems live outside git (C:\Users\aksha\Desktop\Echelon-media\).
+*.mp4
+*.wav
+*.flac
+frames*/

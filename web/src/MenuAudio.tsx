@@ -4,6 +4,9 @@ const key = "echelon-menu-audio";
 type Cue = "hover" | "click" | "open" | "back" | "confirm" | "deploy";
 type Preferences = { enabled: boolean; volume: number };
 
+/** Interface sounds start off at 30% volume; Settings "Restore defaults" returns here. */
+export const defaultMenuAudio: Readonly<Preferences> = { enabled: false, volume: .3 };
+
 function read(): Preferences {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? "null");
@@ -11,7 +14,7 @@ function read(): Preferences {
       return { enabled: value.enabled, volume: Math.min(1, Math.max(0, value.volume)) };
     }
   } catch { /* Browsers can restrict storage. */ }
-  return { enabled: false, volume: .3 };
+  return { ...defaultMenuAudio };
 }
 
 let preferences = read();
@@ -52,18 +55,27 @@ export function playMenu(cue: Cue, gesture = true) {
   source.start();
 }
 
-export function MenuAudio({ listen = true }: { listen?: boolean } = {}) {
+export type MenuAudioPreferences = Preferences;
+
+function update(next: Preferences) {
+  preferences = next;
+  window.dispatchEvent(new Event("echelon-menu-audio-change"));
+  try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Settings stay active in this tab. */ }
+}
+
+/** Shared interface-sound preferences (header sound toggle, Settings page, legacy menu control). */
+export function useMenuAudioPreferences(): [Preferences, (next: Preferences) => void] {
   const [settings, setSettings] = useState(preferences);
   useEffect(() => {
     const refresh = () => setSettings(preferences);
     window.addEventListener("echelon-menu-audio-change", refresh);
     return () => window.removeEventListener("echelon-menu-audio-change", refresh);
   }, []);
-  function update(next: Preferences) {
-    preferences = next;
-    window.dispatchEvent(new Event("echelon-menu-audio-change"));
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Settings stay active in this tab. */ }
-  }
+  return [settings, update];
+}
+
+/** Plays the short interface cues on clicks and hovers anywhere in the document. */
+export function useMenuAudioCues(listen = true) {
   useEffect(() => {
     if (!listen) return;
     const target = (event: Event) => event.target instanceof Element
@@ -71,7 +83,7 @@ export function MenuAudio({ listen = true }: { listen?: boolean } = {}) {
       : null;
     const click = (event: Event) => {
       const control = target(event);
-      if (!control || control.closest(".hq-audio")) return;
+      if (!control || control.closest(".hq-audio, [data-audio-toggle]")) return;
       const cue = control.dataset.hqCue as Cue | undefined;
       playMenu(cue ?? (control.tagName === "SUMMARY" ? "open" : "click"));
     };
@@ -87,6 +99,11 @@ export function MenuAudio({ listen = true }: { listen?: boolean } = {}) {
       document.removeEventListener("pointerover", hover);
     };
   }, [listen]);
+}
+
+export function MenuAudio({ listen = true }: { listen?: boolean } = {}) {
+  const [settings] = useMenuAudioPreferences();
+  useMenuAudioCues(listen);
   return <details className="hq-audio">
     <summary>Menu audio</summary>
     <div className="hq-audio-controls">

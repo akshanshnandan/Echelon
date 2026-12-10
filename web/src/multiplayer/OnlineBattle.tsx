@@ -11,19 +11,18 @@ import { maps } from "../gameplay/terrain";
 import { BattleRegiment, CommandIcon, RegimentInspection, observedRange, regimentName } from "../gameplay/BattleHud";
 import { battleNotices, clock, keyMoments } from "../gameplay/battle-hud";
 import { FieldChart } from "../gameplay/PlayerManual";
+import { ControlsHelp } from "../gameplay/ControlsHelp";
 import { inspectUnit } from "../gameplay/rules-v3";
 import { infantryFormation, type Formation } from "../gameplay/rules-v4";
-import { version5 } from "../gameplay/rules-v5";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
-import { BattleChronicle, armReason, controlGroupKey, destinationPreview, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, type OrderMode } from "./orders";
+import { BattleChronicle, armReason, controlGroupKey, destinationPreview, fieldVersionFor, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, rulesetLabel, type OrderMode } from "./orders";
 import type { Command, RoomView } from "./protocol";
 import { graphicsModes } from "../battlefield3d/graphics";
 import { useBattlefield3D } from "../battlefield3d/useBattlefield3D";
 
 const guidanceKey = "online-guidance-dismissed";
 const paper = "parchment-button parchment-button-small";
-const name = (unit: Unit) => regimentName(unit, version5);
 
 const prompts: Partial<Record<OrderMode, string>> = {
   move: "Choose a destination, or an enemy to attack.",
@@ -54,6 +53,9 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const { side } = room;
   const enemySide: Side = side === "blue" ? "red" : "blue";
   const { size, map } = room.settings;
+  // [B] Inspection, names and ranges follow the room's rules (v6 specials use their advertised range).
+  const ruleset = fieldVersionFor(room.ruleset);
+  const name = (unit: Unit) => regimentName(unit, ruleset);
   const [interfaceMode] = useInterfaceMode();
   const simple = interfaceMode === "simple";
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -125,7 +127,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         const state = visual.current;
         const focus = view.units.find(unit => unit.alive && unit.id === (state.hovered ?? state.inspected ?? state.selected[0]));
         const overlay: Overlay = { selected: state.selected, fallen: chronicle.current.fallen,
-          range: focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, version5, view.tick)) } };
+          range: focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, ruleset, view.tick)) } };
         if ((state.mode === "charge" || state.mode === "bayonet") && state.selected.length) {
           const allies = view.units.filter(unit => state.selected.includes(unit.id));
           const reach = state.mode === "bayonet" ? 10 : 9;
@@ -361,7 +363,8 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
       <div className="field-hud-centre">
         <div className="field-title">
           <strong>{maps[map]}</strong>
-          <small><span>Room {room.code}</span> · <span className="field-clock">{clock(frame.tick)}</span></small>
+          <small><span>Room {room.code}</span> · <span className="field-clock">{clock(frame.tick)}</span>
+            {rulesetLabel(room.ruleset) && <> · <span className="field-ruleset" title="This server runs the experimental v6 field rules: routed regiments can regroup once, artillery weakens at long range, squares volley cavalry at full strength, charges keep their sector and special regiments use their advertised range.">{rulesetLabel(room.ruleset)}</span></>}</small>
         </div>
         {control}
       </div>
@@ -407,6 +410,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
           the side with more objective time wins; troops still fighting break a tie.</p>
         <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
         <p><strong>Touch.</strong> Tap a regiment, tap Order, then tap its destination or target. Drag open ground to look around.</p>
+        <ControlsHelp online />
         <p>The battle clock never pauses in multiplayer. The server checks every order.</p>
         <div className="briefing-actions"><button className="parchment-button parchment-button-primary" onClick={() => helpDialog.current?.close()}>Return to battlefield</button></div>
       </dialog>
@@ -439,7 +443,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
           onClick={() => { localStorage.setItem(guidanceKey, "true"); setGuidance(false); }}>Dismiss</button>
       </aside>}
       {rollOver && rollOver.id !== examined?.id && <aside className="field-observation">
-        <RegimentInspection unit={rollOver} frame={frame} size={size} map={map} ruleset={version5} brief simple={simple} own={side} /></aside>}
+        <RegimentInspection unit={rollOver} frame={frame} size={size} map={map} ruleset={ruleset} brief simple={simple} own={side} /></aside>}
       {battle && <div className="field-notices" aria-live="polite">
         {battleNotices(events, frame.units, frame.tick, name, 4, 3, side).map(notice => <p key={notice.id} data-tone={notice.tone}>{notice.text}</p>)}</div>}
       <div className="battle-minimap-frame" data-collapsed={!mapOpen || undefined}>
@@ -466,7 +470,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     <footer className="field-dock battle-command-deck" data-interface-mode={interfaceMode}>
       {selected.length > 1 && inspected === undefined ? <div className="regiment-inspection"><strong>{selected.length} formations selected</strong>
         <span>{selectedUnits.reduce((total, unit) => total + unit.alive, 0)} fit personnel</span></div>
-        : <RegimentInspection unit={examined} frame={frame} size={size} map={map} ruleset={version5} simple={simple} own={side} />}
+        : <RegimentInspection unit={examined} frame={frame} size={size} map={map} ruleset={ruleset} simple={simple} own={side} />}
       <section className="battle-roster-section" aria-label="Formation orders">
         <div className="field-orderbar">
           <button className={`battle-select-all ${paper}`} onClick={() => choose(own.filter(active).map(unit => unit.id))}>Select all</button>
@@ -489,7 +493,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         </div>
         <div className="field-roster" data-size={size}>{own.map(unit =>
           <BattleRegiment key={unit.id} unit={unit} index={own.indexOf(unit)} active={selected.includes(unit.id)} frame={frame} size={size} map={map}
-            ruleset={version5} hovered={hovered === unit.id} simple={simple} onInspect={setHovered}
+            ruleset={ruleset} hovered={hovered === unit.id} simple={simple} onInspect={setHovered}
             onPick={shift => choose(shift ? selected.includes(unit.id) ? selected.filter(id => id !== unit.id) : [...selected, unit.id] : [unit.id])} />)}</div>
       </section>
     </footer>

@@ -12,6 +12,7 @@ These images are the approved **art direction** for the Imperial UI (workstream 
 3. **Excluded elements.**
    - The tagline **"THE BATTLEFIELD IS EVOLVING"** (on the composite sheet) must not be used.
    - The **design-system strip** and the **preview panels** (Battle HUD, Recruitment Ledger, Multiplayer Lobby, AI Arena thumbnails) on the composite sheet are excluded from the homepage. The homepage has no preview panels and no duplicate PLAY button.
+   - *Amendment (coordinator #264):* the design-system strip is committed separately as [`08-design-system-strip-from-01b.webp`](08-design-system-strip-from-01b.webp). Use it **only** as a token and style reference: colour roles, button states, icon set and serif typography. It is never page content. Do not render a palette, button-state or iconography strip on any page. Likewise, the 01b Battle HUD panel is a style reference for the HUD (workstream A), not a layout to copy pixel for pixel.
 4. **Original assets only.** Reproduce the *style* with original or permissively licensed art (documented provenance). Do not trace or crop the mockups into the product.
 5. **Privacy.** Committed copies must not show personal names, emails or account details. Blur them before committing any new reference.
 
@@ -27,7 +28,7 @@ These images are the approved **art direction** for the Imperial UI (workstream 
 | 05 replays | [`05-replays.webp`](05-replays.webp) | `Echelon Replays_ Battles of Empire-1.png` | ✅ |
 | 06 settings | [`06-settings.webp`](06-settings.webp) | `Echelon Antique Battle Settings-2.png` | ✅ |
 | 07 battle HUD | — | no dedicated mockup; only a thumbnail panel on 01b | ❌ missing |
-| 08 design system | — | no dedicated mockup; only the excluded strip on the 01b original (cropped from the committed copy) | ❌ missing |
+| 08 design system (strip) | [`08-design-system-strip-from-01b.webp`](08-design-system-strip-from-01b.webp) | crop of the bottom strip of `Screenshot 2026-12-09 090543.png` (original `01b-homepage-composite-sheet.png`, box x 186–1152, y 632–714, native 966×82 px, not upscaled) | ⚠️ partial: style tokens only; no full design-system mockup |
 | 09 vision trailer | — | not found | ❌ missing |
 
 Searched: `Echelon-phase40b/docs/design-references`, the `docs/` folder of every `Echelon-*` worktree, `Downloads` (the `IMG_50xx` and `unnamed*` files are personal photos, not references) and recent `Pictures\Screenshots` (only `090543` is an Echelon mockup).
@@ -46,7 +47,17 @@ All references share one palette and one set of materials:
 - **Note:** the mockup's Profile and Notifications controls are not product features; show only controls that work.
 
 ### 01b homepage composite sheet (supplementary)
-- An earlier sheet with the same homepage art, a different menu (How to Play, Community) and side preview panels. Use it **only** for small details: header icon spacing, the shape of the unit-card portrait and the brass-framed minimap corner. The tagline, preview panels and design-system strip are excluded (rule 3). The committed copy is cropped above the strip and has the host names blurred.
+- An earlier sheet with the same homepage art, a different menu (How to Play, Community) and side preview panels. Use it **only** for small details: header icon spacing, the shape of the unit-card portrait and the brass-framed minimap corner. The tagline and preview panels are excluded from the homepage (rule 3). The committed copy is cropped above the design-system strip (see 08) and has the host names blurred.
+
+### 08 design-system strip (from 01b)
+- **Contents, left to right:**
+  - COLOR PALETTE: six textured swatches named Primary (crimson), Surface (dark wood brown), Parchment, Military (olive green), Accent (slate blue) and Brass.
+  - BUTTON STYLES: four states of one brass-framed plaque with clipped corners. Primary is crimson leather, Secondary parchment, Hover bright gold-brass, and Disabled grey-brown with faded lettering.
+  - ICONOGRAPHY (CONSISTENT): single-colour gold line icons for crossed sabres, a group of people, a gear, a trophy in laurel, a tower, a cannon and an open book.
+  - TYPOGRAPHY: a large serif "Aa" (the strip's label is cut off at the right edge; the source showed an "EB … Serif" family described as historical, legible and authoritative).
+- **Use for:** naming colour roles (add *Military* and *Accent* to the shared palette), the four button states, a consistent gold line-icon style and one serif family.
+- **Do not:** eyedropper exact colours from it. It comes from a phone screenshot, so it is darkened and compressed. Use the palette hex values above as the starting point. Never show the strip itself on a page (rule 3).
+- **Cropped out:** two phone UI overlays (an "Edit" button and a share icon) and the left "SYSTEM" label.
 
 ### 02 multiplayer
 - **Composition:** a full-width wood header with crest and wordmark left, centred text nav (Home, Play, Multiplayer, AI Arena, Replays, Learn), and a restrained crimson active tab with brass edges. The page title is gold capitals under a crossed-sabre laurel. There are two large parchment cards with engraved vignettes (trophy; crossed flags over a cannon scene), a long crimson "FIND MATCH" call to action with brass end caps, and a dark crimson side panel with a portrait medallion and a stat ledger.
@@ -70,9 +81,9 @@ All references share one palette and one set of materials:
 
 ## Missing references
 
-The 03 campaign, 07 battle HUD, 08 design system and 09 vision trailer references were not found. Until the owner supplies them:
+The 03 campaign, 07 battle HUD and 09 vision trailer references were not found. For 08 design system there is only the 01b strip (above), not a full sheet. Until the owner supplies them:
 
 - **Campaign:** extend the shared palette and materials (parchment map, ink borders, brass), labelled as a future vision.
 - **Battle HUD:** compact wood and brass bars and the unit-card portrait style (01b), with tactical information first.
-- **Design system:** derive it from the shared palette and materials above.
+- **Design system:** derive it from the shared palette and materials above, plus the 08 strip's colour roles, button states and icon style.
 - **Vision trailer:** use 01 homepage as the art reference.

@@ -1,5 +1,5 @@
 import { shareOrigin } from "../shareOrigin";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { artillery, catalog as catalogV1, budgetFor, draft, legalArmy, presets, sizes, type Size, type UnitKind } from "./catalog";
 import { FieldAudio } from "./audio";
 import { Battle } from "./Battle";
@@ -18,7 +18,7 @@ import { automaticSpecial, factions, specialRegiments, validFactions, variantCos
 import { maps, type MapId } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
-import { MenuAudio } from "../MenuAudio";
+import { ImperialHeader } from "../imperial/ImperialHeader";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import "./field.css";
@@ -31,6 +31,9 @@ import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
 import { completeArmy, pushHistory, recruitBlock, regimentGuide, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
 import { casualties, clock, keyMoments, survival } from "./battle-hud";
 import { regimentName } from "./BattleHud";
+import { createBattleSession, opponentInfo, opponentPolicies, opponentSetup, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "../live-ai/play";
+import { OpponentPicker } from "../live-ai/OpponentPicker";
+import { findPolicy } from "../live-ai/registry";
 
 const difficulties: Difficulty[] = ["Cadet", "Officer", "Veteran"];
 const quick = (size: Size, difficulty: Difficulty = "Cadet"): Setup => ({
@@ -82,13 +85,17 @@ export function Game() {
     const requested = Number(query.get("size"));
     const quickSize: Size = preview && (requested === 8 || requested === 15 || requested === 25) ? requested : 4;
     return { challenge, invalid: query.has("challenge") && !challenge, quick: !query.has("challenge") && query.get("quick") === "1",
+      // ?training=1 (the homepage Play choice) opens the optional guided Field Training battle.
+      training: !query.has("challenge") && query.get("quick") !== "1" && query.get("training") === "1",
       preview, quickSize };
   });
   const [setup, setSetup] = useState<Setup>(() => entry.challenge?.setup ??
     (entry.preview ? { ...quick(entry.quickSize), doctrine: "balanced", commander: coordinatedCommander, movement: stableMovement } : quick(4)));
+  // Learned opponent (local preview only): ?opponent=<policy id> or the picker; null means the scripted general.
+  const [opponentPolicy, setOpponentPolicy] = useState<string | null>(() => entry.preview ? policyFromQuery(location.search) : null);
   const [view, setView] = useState<"draft" | "battle" | "report" | "replay">(entry.quick ? "battle" : "draft");
   const [session, setSession] = useState<Session | undefined>(() => entry.quick ?
-    new Session(setup, entry.preview ? version5 : version3) : undefined);
+    createBattleSession(setup, entry.preview ? version5 : version3, opponentPolicy) : undefined);
   const [imported, setImported] = useState<Recording>();
   const [uploadError, setUploadError] = useState("");
   const [tutorial, setTutorial] = useState(false);
@@ -126,13 +133,20 @@ export function Game() {
   useEffect(() => () => audio.close(), [audio]);
   useEffect(() => { fieldPageView(); }, []);
   useEffect(() => { if (entry.quick) fieldMetric("field_draft_completed", quick(4), { source: "quick" }); }, [entry.quick]);
+  const trainingStarted = useRef(false);
+  useEffect(() => {
+    if (!entry.training || trainingStarted.current) return;
+    trainingStarted.current = true;
+    start(quick(4), "tutorial");
+    // Runs once for the ?training=1 entry; `start` is stable enough for a single mount call.
+  }, [entry.training]);
   const start = (config: Setup, source = "draft", ruleset: Recording["version"] = entry.preview ? version5 : version3) => {
     if (ruleset === version5 && source !== "rematch" && config !== entry.challenge?.setup)
       config = { ...config, commander: coordinatedCommander, movement: stableMovement };
     if (ruleset === version4 || ruleset === version5) config = { ...config, doctrine: config.doctrine ?? setup.doctrine ?? "balanced" };
     fieldMetric(source === "rematch" ? "field_rematch" : "field_draft_completed", config, { source });
     if (source === "tutorial") fieldMetric("field_tutorial", config, { kind: "started" });
-    setSetup(config); setDraftSlot(undefined); setNotice(undefined); setSession(new Session(config, ruleset)); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
+    setSetup(config); setDraftSlot(undefined); setNotice(undefined); setSession(createBattleSession(config, ruleset, entry.preview ? opponentPolicy : null, { tutorial: source === "tutorial" })); setView("battle"); setTutorial(source === "tutorial"); setLink(""); setCopied(false); setImported(undefined);
   };
   if ((view === "battle" && session) || (view === "replay" && (imported || session))) return <Battle key={view}
     session={view === "battle" ? session : undefined} recording={view === "replay" ? imported ?? session?.recording : undefined}
@@ -164,12 +178,15 @@ export function Game() {
     const outcome = result?.winner === "blue" ? "victory" : result?.winner === "red" ? "defeat" : "draw";
     const moments = keyMoments(session.field.events, session.field.frame.units, unit => regimentName(unit, session.recording.version), result);
     const objectiveBattle = summary.setup.mode !== "elimination";
+    const learned = opponentInfo(session);
     return <main className="field-paper field-report after-action" data-outcome={outcome}>
       <header className="after-action-banner">
         <p className="command-eyebrow">{maps[summary.version === version ? "crossroads" : summary.setup.map ?? "crossroads"]} · After-action report</p>
         <h1>{outcome === "victory" ? "Victory" : outcome === "defeat" ? "Defeat" : "Draw"}</h1>
         <p className="after-action-reason">{reason}</p>
         <p className="after-action-meta">{clock(summary.duration / stepSeconds)} of battle · {summary.setup.size} regiments per side</p>
+        {learned && <p className="after-action-meta" data-learned-opponent={learned.id}>Opponent: {learned.label}{learned.fallbackFromTick !== null
+          ? ` (the scripted general took over at ${clock(learned.fallbackFromTick)})` : ""}</p>}
       </header>
       <nav className="after-action-actions" aria-label="Next battle">
         <button className="parchment-button parchment-button-primary parchment-button-large" onClick={() => start(setup, "rematch", session.recording.version)}>Rematch</button>
@@ -195,7 +212,7 @@ export function Game() {
       </section>}
       <div className="after-action-records">
         <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => save("field-command-report.json", summary, 2)}>Download Report</button>
-        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => { save("field-command-replay.json", session.recording); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
+        <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => { save("field-command-replay.json", replayFor(session)); fieldMetric("replay_downloaded", session.field.setup); }}>Download Replay</button>
         <button className="parchment-button parchment-button-small parchment-button-secondary" onClick={() => void share()}>Share Challenge</button>
         {link && <label>{copied ? "Challenge copied" : "Challenge link"} <input readOnly value={link} onFocus={event => event.target.select()} /></label>}
       </div>
@@ -212,6 +229,10 @@ export function Game() {
   }
 
   const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : entry.preview ? version5 : version3;
+  const learnedPolicy = entry.preview && opponentPolicy ? findPolicy(opponentPolicy) : undefined;
+  const learnedReason = learnedPolicy ? unavailableReason(learnedPolicy, setup, ruleset) : null;
+  // The army the enemy will actually field (a learned general brings the army it was trained with).
+  const enemy = learnedPolicy && !learnedReason ? opponentSetup(setup, ruleset, opponentPolicy) : setup;
   const catalog = ruleset === version ? catalogV1 : rulesV2;
   const costAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
     ruleset === version5 ? variantCost(army[index], specials?.[index]) : catalog[army[index]].cost;
@@ -221,7 +242,7 @@ export function Game() {
     specials?.[index] ? specialRegiments[specials[index]!].name : catalog[army[index]].name;
   const spend = setup.blue.reduce((sum, _, index) => sum + costAt(setup.blue, setup.blueSpecial, index), 0);
   const personnel = setup.blue.reduce((sum, _, index) => sum + peopleAt(setup.blue, setup.blueSpecial, index), 0);
-  const redPersonnel = setup.red.reduce((sum, _, index) => sum + peopleAt(setup.red, setup.redSpecial, index), 0);
+  const redPersonnel = enemy.red.reduce((sum, _, index) => sum + peopleAt(enemy.red, enemy.redSpecial, index), 0);
   const count = setup.blue.filter(artillery).length;
   const cap = Math.ceil(setup.size / 4);
   const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
@@ -301,19 +322,12 @@ export function Game() {
   </ol>;
   const blueFaction = factions[setup.blueFaction ?? "neutral"], redFaction = factions[setup.redFaction ?? "neutral"];
   const smallButton = "parchment-button parchment-button-small";
-  return <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
-    <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a>
-      {/* The same five destinations, in the same order, as the site header on every other page. */}
-      <span className="recruit-site-links">
-        <a href={entry.preview ? "./field-command.html?v2preview=1" : "./field-command.html"} aria-current="page">Play</a>
-        <a href="./multiplayer.html">Multiplayer</a>
-        <a href={entry.preview ? "./experimental/battlefield/?arena=v2" : "./?view=lab&tab=arena"}>AI Arena</a>
-        <a href="./?view=replays">Replays</a>
-        <a href="./?view=lab&tab=overview">Research</a>
-      </span>
-      <MenuAudio /><InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />
-    </nav>
+  return <>
+    {/* The one global header, identical to every other interior page. */}
+    <ImperialHeader active="play"
+      leaveMessage={custom && history.length > 0 ? "Your recruited army has not been saved. Leave recruitment?" : null}
+      controls={<InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />} />
+    <main className={custom ? "field-paper recruitment muster" : "field-paper recruitment battle-selection"}>
     {custom ? <header className="muster-header">
       <h1>Recruit an army</h1>
       <div className="muster-header-actions">
@@ -386,6 +400,8 @@ export function Game() {
           {difficulties.map(item => <button key={item} type="button" aria-pressed={setup.difficulty === item}
             onClick={() => setSetup({ ...setup, difficulty: item })}>{item}</button>)}
         </div><small>{doctrine[setup.difficulty]}</small></fieldset>
+        {entry.preview && <OpponentPicker className="muster-choice" policies={opponentPolicies} selectedId={opponentPolicy}
+          onSelect={setOpponentPolicy} disabledReason={learnedReason} />}
         {entry.preview && <fieldset className="muster-choice"><legend>Victory condition</legend><div className="muster-segments">
           {([["classic", "Objective"], ["multiple", "Three points"], ["elimination", "Elimination"]] as const).map(([mode, label]) =>
             <button key={mode} type="button" aria-pressed={(setup.mode ?? "classic") === mode}
@@ -530,14 +546,15 @@ export function Game() {
           <figcaption><dl>
             <div><dt>Battlefield</dt><dd>{mapName}</dd></div>
             <div><dt>Victory</dt><dd>{victory}</dd></div>
-            <div><dt>Opponent</dt><dd>{setup.difficulty} general. {doctrine[setup.difficulty]}</dd></div>
+            <div><dt>Opponent</dt><dd>{learnedPolicy && !learnedReason ? `${learnedPolicy.label}. ${learnedPolicy.description}`
+              : `${setup.difficulty} general. ${doctrine[setup.difficulty]}`}</dd></div>
             <div><dt>Deployment</dt><dd>You deploy in the blue zone on the left; the enemy deploys on the right.</dd></div>
           </dl></figcaption>
         </figure>
         <section className="muster-side" data-side="red" aria-labelledby="review-red-title">
           <h3 id="review-red-title">Enemy army</h3>
-          <p>{entry.preview ? `${redFaction.name} · ` : ""}{setup.red.length} regiments · {redPersonnel} men</p>
-          {armyList(setup.red, setup.redSpecial)}
+          <p>{entry.preview ? `${redFaction.name} · ` : ""}{enemy.red.length} regiments · {redPersonnel} men</p>
+          {armyList(enemy.red, enemy.redSpecial)}
         </section>
       </div>
       <footer className="muster-review-actions">
@@ -577,12 +594,14 @@ export function Game() {
           const file = event.target.files?.[0]; event.target.value = "";
           if (!file) return;
           try { if (file.size > 24_000_000) throw new Error("Recording is too large.");
-            setImported(readRecording(await file.text())); setUploadError(""); setView("replay");
+            const text = await file.text();
+            setImported(entry.preview ? readAnyRecording(text).recording : readRecording(text)); setUploadError(""); setView("replay");
           } catch (error) { setUploadError(error instanceof Error ? error.message : "Unable to open recording."); }
         }}/></label>{uploadError && <p role="alert">{uploadError}</p>}
       </details>
     </section>
     <p className="recruit-legal"><a href="./?view=privacy">Privacy and analytics</a></p>
-  </main>;
+  </main>
+  </>;
 }
 

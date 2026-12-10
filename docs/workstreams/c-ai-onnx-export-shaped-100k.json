@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "protocol": "field-v5-candidates-v1",
+  "sourceCheckpoint": "docs/phase38c/checkpoints/shaped-100k.zip",
+  "sourceSha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b",
+  "onnxPath": "web/src/live-ai/models/field-candidates-shaped-100k.onnx",
+  "onnxSha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+  "onnxBytes": 197583,
+  "onnxVersion": "1.23.2",
+  "onnxruntimeVersion": "1.32.0",
+  "torchVersion": "2.15.0+cpu",
+  "input": [
+    "observation",
+    "float32",
+    [
+      "batch",
+      580
+    ]
+  ],
+  "output": [
+    "logits",
+    "float32",
+    [
+      "batch",
+      121
+    ]
+  ],
+  "maskContract": "argmax(where(mask, logits, -infinity)); pass index 0 is always legal",
+  "paritySplit": "development",
+  "paritySeeds": [
+    71001,
+    71002
+  ],
+  "parityMaps": [
+    "crossroads",
+    "orchard"
+  ],
+  "parityBattles": 32,
+  "parityDecisions": 1478,
+  "mismatchedActions": 0,
+  "maxAbsLogitError": 2.384185791015625e-06,
+  "parityWins": 29,
+  "publishedExperiment": "shaped-100k",
+  "publishedDigestMatches": 32,
+  "publishedDigestMismatches": 0,
+  "meanOnnxInferenceMs": 0.11720142076243281
+}

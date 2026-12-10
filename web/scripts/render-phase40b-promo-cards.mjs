@@ -1,5 +1,7 @@
 // Render transparent 1920x1080 title cards for the Phase 40B learning promo (v2).
 // Usage: node web/scripts/render-phase40b-promo-cards.mjs <output-directory>
+// Historical (not used by the live site). The ledger figures below count evaluation battles; as distinct
+// games they are 100k 62/64, 500k 53/64 and pilot 0/56. See docs/workstreams/c-ai-claims.md (D1, D2).
 import { resolve } from "node:path";
 import { renderCards } from "./promo-cards-lib.mjs";
 
