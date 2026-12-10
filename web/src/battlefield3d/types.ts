@@ -98,6 +98,8 @@ export interface EffectsLayer {
   readonly object: THREE.Object3D;
   update(input: FrameInput): void;
   stats(): Record<string, number>;
+  /** Optional: light smoke from the scene's sun (warm cast, forward-scattered glow). */
+  setLighting?(sunDirection: THREE.Vector3, sunColor: THREE.ColorRepresentation): void;
   dispose(): void;
 }
 

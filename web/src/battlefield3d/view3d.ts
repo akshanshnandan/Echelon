@@ -131,6 +131,7 @@ export class Battlefield3DView {
     if (this.army) this.scene.add(this.army.object);
     this.effects = layers.effects?.(ctx);
     if (this.effects) this.scene.add(this.effects.object);
+    if (this.effects && this.sky) this.effects.setLighting?.(this.sky.sunDirection, this.sky.sunColor);
     this.overlays = new OverlayLayer(setup, this.heightAt, !!options.multiple);
     this.scene.add(this.overlays.object);
 
