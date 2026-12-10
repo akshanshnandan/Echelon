@@ -742,7 +742,8 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   .imp-campaign { background-attachment: scroll; }
   .imp-campaign__grid, .imp-campaign__movements { grid-template-columns: 1fr; }
   .imp-campaign__movements li + li { margin-left: 0; padding-left: 0; padding-top: 1rem; border-left: 0; border-top: 1px solid #a6814340; }
-  .imp-campaign__tag { padding: .3rem .6rem; font-size: .68rem; letter-spacing: .08em; white-space: nowrap; }
+  /* Never under 12px: one line at 390, wraps rather than overflowing on narrower phones. */
+  .imp-campaign__tag { max-width: 100%; padding: .3rem .6rem; font-size: .75rem; letter-spacing: .06em; }
 }
 
 @media (max-width: 1100px) and (min-width: 701px) {

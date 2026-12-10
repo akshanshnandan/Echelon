@@ -116,4 +116,11 @@ describe("design system", () => {
     for (const corner of ["--corner-tl", "--corner-br"]) expect(css).toContain(corner);
     expect(game).toMatch(/<PageHeading laurels eyebrow="Field Command" title="Select a battle"/);
   });
+
+  it("never shrinks the Campaign concept ribbon below 12px", () => {
+    const css = read(join(src, "imperial/imperial.css"));
+    const sizes = [...css.matchAll(/\.imp-campaign__tag\s*\{[^}]*?font(?:-size)?:[^;]*?([\d.]+)rem/g)].map(match => Number(match[1]));
+    expect(sizes.length).toBeGreaterThanOrEqual(2);
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(.75);
+  });
 });
