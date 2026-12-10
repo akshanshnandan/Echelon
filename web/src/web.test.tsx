@@ -132,6 +132,25 @@ describe("army setup", () => {
       }),
     );
   });
+  it("builds the setup from the Imperial components", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ ai_roster: ["infantry"] }) })));
+    const { container } = render(<Setup config={config} onStart={vi.fn()} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Choose a battle mode" }).className).toContain("imp-heading__title");
+    expect(container.querySelectorAll(".imp-panel.imp-panel--parchment")).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 2, name: "Rules of engagement" })).toBeTruthy();
+    const begin = screen.getByRole("button", { name: /Begin battle/ });
+    expect(begin.className).toContain("imp-btn--crimson");
+    expect(container.querySelectorAll(".imp-btn--crimson")).toHaveLength(1);
+    for (const field of container.querySelectorAll(".field-grid select, .field-grid input")) {
+      expect(field.className).toContain("imp-input");
+    }
+    expect(screen.getByRole("link", { name: "Play Field Command" }).className).toContain("imp-btn--parchment");
+    fireEvent.click(screen.getByRole("button", { name: /Classic/ }));
+    expect(screen.getByRole("button", { name: /Classic/ }).className).toBe("active");
+    fireEvent.click(screen.getByRole("button", { name: /Expanded/ }));
+    expect(screen.getByRole("heading", { level: 2, name: "Assemble your army" })).toBeTruthy();
+    expect(screen.getAllByLabelText(/your army/i)).toHaveLength(1);
+  });
   it("warns when a formation exceeds the cap", () => {
     vi.stubGlobal(
       "fetch",

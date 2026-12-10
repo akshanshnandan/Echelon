@@ -23,12 +23,6 @@
     url("/launch/field-command.jpg") center 42% / cover no-repeat;
 }
 
-.battle-selection .recruit-navigation {
-  gap: .25rem 1.15rem;
-  margin-bottom: 0;
-  border-bottom: 3px double var(--command-brass);
-}
-
 .battle-selection .selection-heading {
   margin: clamp(.65rem, 1.7vh, 1.15rem) 0;
   padding: 0;
@@ -137,7 +131,6 @@
 
 @media (max-width: 650px) {
   .battle-selection { padding: .7rem .8rem 1rem; }
-  .battle-selection .recruit-navigation { gap: 0 .7rem; }
   .selection-modes { grid-template-columns: 1fr; }
   .selection-mode { min-height: 16rem; }
   .selection-mode::after {
