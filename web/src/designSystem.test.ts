@@ -105,4 +105,15 @@ describe("design system", () => {
       ".spectator-chip", ".spectator-count"]) expect(online).toContain(hook);
     for (const hook of [".controls-help", ".controls-help kbd", ".field-ruleset"]) expect(battle).toContain(hook);
   });
+
+  it("gives Select a battle the shared interior scene and gold laurel heading", () => {
+    // The Play flow was the one interior page left on a blurred map with a plain parchment title.
+    const css = read(join(src, "gameplay/battle-selection.css"));
+    const game = read(join(src, "gameplay/Game.tsx"));
+    expect(css).toContain("/imperial/hero/owner-1920.webp");
+    expect(css).not.toContain("/launch/field-command.jpg");
+    expect(css).toMatch(/\.selection-heading \.imp-heading__title\s*\{[^}]*var\(--gold-leaf\)/);
+    for (const corner of ["--corner-tl", "--corner-br"]) expect(css).toContain(corner);
+    expect(game).toMatch(/<PageHeading laurels eyebrow="Field Command" title="Select a battle"/);
+  });
 });
