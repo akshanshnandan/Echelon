@@ -113,3 +113,6 @@ Record for each check: pass or fail, time, browser and network, and any console 
 the felt responsiveness. Attach the Render metrics screenshots and the replay digests. File the report under
 `docs/multiplayer/` (for example `STAGING_RESULTS_<date>.md`) and post the summary to the coordinator. Whether to
 make WebSocket or v6 a default is a separate owner decision after this report; this plan does not propose it.
+
+The M-B3 and M-B4 flags (limits, trusted proxy hops, seamless rooms, matchmaking, catch-up pacing) have
+their own checklist: [`STAGING_ROLLOUT.md`](STAGING_ROLLOUT.md).

@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { constants, deflateRawSync, inflateRawSync } from "node:zlib";
 import { diffView } from "./delta";
-import { checkOrigin, spend, type Budgets } from "./http";
+import { checkOrigin, clientIp, spend, type Budgets } from "./http";
 import type { AnyView, RoomView } from "./protocol";
 import type { Side } from "../gameplay/field";
 import { RoomError, type Rooms } from "./rooms";
@@ -146,6 +146,8 @@ export type SocketOptions = {
   now?: () => number;
   maxSockets?: number;
   maxPerIp?: number;
+  /** [M-B4] Trusted proxies in front of Node (`clientIp`); 0 uses the socket peer. */
+  proxyHops?: number;
   /** Re-read the view this often even without a room change (refreshes `connected` flags). */
   keepaliveMs?: number;
   pingMs?: number;
@@ -328,7 +330,7 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
     const path = (req.url ?? "/").split("?")[0];
     const route = /^\/api\/multiplayer\/([0-9A-F]{12})\/socket$/.exec(path);
     if (!route) return false;
-    const ip = req.socket.remoteAddress ?? "";
+    const ip = clientIp(req, settings.proxyHops);
     try {
       spend(windows, ip + ":socket", 120);
       checkOrigin(req.headers.origin, req.headers.host);

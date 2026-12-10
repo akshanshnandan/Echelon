@@ -19,6 +19,8 @@ export type RoomExtras = {
   pause?: { side: Side; remainingMs: number };
   /** Rematch votes, once the battle has a result. Both true starts a new battle with the same armies. */
   rematch?: Partial<Record<Side, boolean>>;
+  /** [M-B4] The room appears in the public battle list while a battle runs (absent when not listed). */
+  listed?: true;
 };
 /** [B-addition, M-B3] What a spectator sees: a delayed, read-only view with both sides' intent hidden. */
 export type SpectatorView = Omit<RoomView, "side" | "ack"> & { side: null;
@@ -38,3 +40,10 @@ export const onlineRulesets = { v5: "field-v5-online-v1", v6: "field-v6-online-v
 export type OnlineRuleset = keyof typeof onlineRulesets;
 export type MatchRecording = { version: (typeof onlineRulesets)[OnlineRuleset]; setup: Setup;
   commands: { tick: number; side: Side; action: Command }[]; final: Frame; digest: string };
+/** [M-B4] `GET /api/multiplayer/quick` (MATCHMAKING.md §5): still queued, or paired into a room with this seat. */
+export type QuickStatus =
+  | { status: "waiting"; size: Size; waitingMs: number; full?: true }
+  | { status: "matched"; code: string; token: string; side: Side };
+/** [M-B4] One row of `GET /api/multiplayer/rooms` (MATCHMAKING.md §6): nothing a spectator could not already see. */
+export type ListedRoom = { code: string; size: Size; map: RoomSettings["map"]; ruleset?: OnlineRuleset;
+  spectators: number; maxSpectators: number; startedAgoS: number };
