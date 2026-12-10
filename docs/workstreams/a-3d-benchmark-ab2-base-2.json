@@ -1,0 +1,96 @@
+{
+  "label": "ab2-base-2",
+  "base": "http://127.0.0.1:5199",
+  "viewport": "1920x1080",
+  "deviceScaleFactor": 1,
+  "speed": 2,
+  "seconds": 8,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "headless": false,
+  "note": "Headed Chromium on the desktop GPU.",
+  "bundle": {
+    "battlefield3d": {
+      "file": "battlefield3d-CbdDYPEF.js",
+      "kB": 617.36
+    },
+    "fieldCommand": {
+      "file": "fieldCommand-DRX3seS7.js",
+      "kB": 83.14
+    },
+    "index": {
+      "file": "index-H6bDhZUo.js",
+      "kB": 123.01
+    }
+  },
+  "results": [
+    {
+      "quality": "high",
+      "size": 8,
+      "actors": {
+        "regiments": 16,
+        "figures": 469,
+        "horses": 52,
+        "guns": 2,
+        "corpses": 0
+      },
+      "drawCalls": 39,
+      "triangles": 511152,
+      "fps": 41.63,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 50,
+      "renderCpuMedianMs": 5.7,
+      "renderCpuP95Ms": 8.9,
+      "mainThreadCpuPct": 71.33,
+      "scriptCpuPct": 64.73,
+      "jsHeapMB": 58.36,
+      "loadMs": 4839,
+      "sceneBuildMs": 217,
+      "inputLatencyMedianMs": 34.1,
+      "inputLatencyMaxMs": 44.5,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 0,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 0
+      }
+    },
+    {
+      "quality": "high",
+      "size": 25,
+      "actors": {
+        "regiments": 50,
+        "figures": 1489,
+        "horses": 156,
+        "guns": 6,
+        "corpses": 0
+      },
+      "drawCalls": 40,
+      "triangles": 1263866,
+      "fps": 33.89,
+      "frameMedianMs": 16.9,
+      "frameP95Ms": 66.6,
+      "renderCpuMedianMs": 7.3,
+      "renderCpuP95Ms": 9.8,
+      "mainThreadCpuPct": 90.66,
+      "scriptCpuPct": 83.85,
+      "jsHeapMB": 52.47,
+      "loadMs": 3148,
+      "sceneBuildMs": 345,
+      "inputLatencyMedianMs": 86.3,
+      "inputLatencyMaxMs": 96.5,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 13,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 1
+      }
+    }
+  ]
+}

@@ -27,12 +27,34 @@ const colors = {
   select: rgba("#fff0bc", .95), order: rgba("#ffedb9", .85), blueTint: rgba("#8fc4ec", .38), redTint: rgba("#f1a08a", .38),
   slot: rgba("#f5e5b7", .9), blocked: rgba("#ff9985", .95), rangeBlue: rgba("#fae2a7", .8), rangeRed: rgba("#ffb1a0", .8),
   chargeReady: rgba("#f4d58d", .95), chargeAway: rgba("#b8d8c7", .85), earthwork: rgba("#d8b787", .9), pending: rgba("#e8ddb8", .75),
-  hover: rgba("#fff7da", .6),
+  hover: rgba("#fff7da", .6), deployEdge: rgba("#a9dcf0", .7),
 };
 
 /** Width factor for a ribbon point seen from `eye`: distance / reference, clamped to [0.04, 1.4]. */
 export const eyeScale = (eye: { x: number; y: number; z: number; reference: number }, x: number, y: number, heightAt: HeightSampler) =>
   Math.min(1.4, Math.max(0.04, Math.hypot(x - eye.x, y - eye.y, heightAt(x, y) - eye.z) / Math.max(1e-6, eye.reference)));
+
+/** Opacity factor of the regiment side tint by camera distance: 0 within ~14 units, 1 beyond ~45. */
+export const tintFade = (distance: number) => {
+  const t = Math.min(1, Math.max(0, (distance - 14) / 31));
+  return t * t * (3 - 2 * t);
+};
+
+/** Extra side-tint strength far out (0 within 60 units, 1 beyond 120), where figures are a few pixels. */
+export const tintFar = (distance: number) => Math.min(1, Math.max(0, (distance - 60) / 60));
+
+/** Battles up to this many regiments (15v15) get banner plates at wide zoom instead of type glyphs. */
+export const plateBattleLimit = 30;
+
+/**
+ * How a regiment is marked above its morale bar: nothing up close (the figures carry it), a small
+ * side-coloured banner plate on a pole at wide zoom in small battles (so the real formation stays
+ * the thing you look at), or the compact type glyph in big battles. Routing always shows a mark.
+ */
+export function unitMarker(regiments: number, pixelsPerUnit: number, routing: boolean): "none" | "plate" | "glyph" {
+  if (pixelsPerUnit >= 14) return routing ? "glyph" : "none";
+  return regiments <= plateBattleLimit ? "plate" : "glyph";
+}
 
 /** A dynamic batch of flat ribbons that follow the ground. */
 export class RibbonBatch {
@@ -135,12 +157,16 @@ export class RibbonBatch {
   dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 
-/** A subdivided, terrain-conforming flat patch used for static zones (deployment, objectives). */
-function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => Point, nu: number, nv: number, color: string, opacity: number) {
-  const positions: number[] = [], index: number[] = [];
+/**
+ * A subdivided, terrain-conforming flat patch used for static zones (deployment, objectives).
+ * `feather` fades the outermost row of cells to transparent so the zone has no hard plate edge.
+ */
+export function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => Point, nu: number, nv: number, color: string, opacity: number, feather = false) {
+  const positions: number[] = [], index: number[] = [], colours: number[] = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const p = shape(i / nu, j / nv);
     positions.push(p.x, heightAt(p.x, p.y) + lift * .6, p.y);
+    colours.push(1, 1, 1, feather ? Math.min(1, i, nu - i, j, nv - j) : 1);
   }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
     const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
@@ -148,9 +174,10 @@ function groundPatch(heightAt: HeightSampler, shape: (u: number, v: number) => P
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  if (feather) geometry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 4));
   geometry.setIndex(index);
   const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+    vertexColors: feather, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = 5;
   return mesh;
@@ -166,6 +193,7 @@ export class OverlayLayer {
   readonly ribbons: RibbonBatch;
   readonly tints: RibbonBatch;
   private deploy: THREE.Mesh;
+  private deployZone: Point[];
   private objectiveDiscs: THREE.Mesh[] = [];
   private objectiveCenters: Point[];
   private objectiveRadius: number;
@@ -176,7 +204,11 @@ export class OverlayLayer {
     this.tints = new RibbonBatch(heightAt, 30000);
     this.tints.mesh.renderOrder = 6;
     this.object.add(this.tints.mesh, this.ribbons.mesh);
-    this.deploy = groundPatch(heightAt, (u, v) => ({ x: 2 + u * (width / 4 - 2), y: 2 + v * (height - 4) }), 12, 24, "#8acce4", .16);
+    // Deployment zone: a light feathered wash (no hard plate) plus a thin dashed outline drawn as a
+    // ribbon each deploy frame, so the exact legal boundary stays readable.
+    const x0 = 2, x1 = width / 4, y0 = 2, y1 = height - 2;
+    this.deployZone = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    this.deploy = groundPatch(heightAt, (u, v) => ({ x: x0 + u * (x1 - x0), y: y0 + v * (y1 - y0) }), 12, 24, "#8acce4", .13, true);
     this.object.add(this.deploy);
     const center = centerOf(setup.size);
     this.objectiveCenters = multiple ? [-1, 0, 1].map(i => ({ x: center.x, y: center.y + height * i * .22 })) : [center];
@@ -198,6 +230,7 @@ export class OverlayLayer {
     const showObjectives = frame.objectives?.length === 3 || frame.objectives === undefined;
     const r = this.ribbons, t = this.tints;
     r.begin(); t.begin();
+    if (this.deploy.visible) r.polyline(this.deployZone, .1, colors.deployEdge, true, [.9, .55]);
     // Objective rings are ribbons so their outline keeps its on-screen weight when zoomed in.
     this.objectiveDiscs.forEach((disc, i) => {
       const owner = owners[i] ?? null;
@@ -221,7 +254,12 @@ export class OverlayLayer {
       const tint = unit.side === "blue" ? colors.blueTint : colors.redTint;
       const faded: RGBA = unit.routing ? [tint[0], tint[1], tint[2], tint[3] * .5] : tint;
       if (!clean) {
-        t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .35]);
+        // The side tint helps at tactical distances; up close the uniforms and contact shadows carry
+        // it, so the plate fades out instead of reading as a pale board under the ranks.
+        const eye = this.ribbons.eye;
+        const distance = eye ? Math.hypot(unit.x - eye.x, unit.y - eye.y, this.heightAt(unit.x, unit.y) - eye.z) : 45;
+        const near = eye ? tintFade(distance) * (1 + tintFar(distance)) : 1;
+        if (near > .01) t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .28 * near]);
         // Facing chevron ahead of the regiment.
         const f = { x: Math.cos(unit.facing), y: Math.sin(unit.facing) }, s = { x: -f.y, y: f.x };
         const tip = { x: unit.x + f.x * (depth / 2 + .55), y: unit.y + f.y * (depth / 2 + .55) };
@@ -291,13 +329,28 @@ export class OverlayLayer {
       const scale = pixelsPerUnit(unit.x, unit.y);
       const color = unit.side === "blue" ? "#a1d1ec" : "#f1a08a";
       const barWidth = Math.max(18, Math.min(46, scale * 2.2)), barHeight = 3.5;
+      const marker = unitMarker(frame.units.length, scale, !!unit.routing);
       ctx.globalAlpha = unit.routing ? .7 : 1;
+      if (marker === "plate") {
+        // A short staff from the formation up to a small banner plate above the morale bar.
+        const foot = projectToScreen(camera, unit.x, ground + .45, unit.y, width, height);
+        const plateW = 17, plateH = 12, plateY = p.y - 5 - plateH;
+        ctx.strokeStyle = "#1b1d18c8"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(foot.x, Math.max(foot.y, p.y)); ctx.lineTo(p.x, plateY); ctx.stroke();
+        ctx.fillStyle = "#171b17e0";
+        ctx.fillRect(p.x - plateW / 2 - 1, plateY - 1, plateW + 2, plateH + 2);
+        ctx.fillStyle = unit.side === "blue" ? "#7fb6d8" : "#d9806a";
+        ctx.fillRect(p.x - plateW / 2, plateY, plateW, plateH);
+        ctx.font = "600 10px 'Source Sans 3', sans-serif";
+        ctx.fillStyle = "#14181a";
+        ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, plateY + plateH - 2.5);
+      }
       ctx.fillStyle = "#171b17d0";
       ctx.fillRect(p.x - barWidth / 2 - 1, p.y - 1, barWidth + 2, barHeight + 2);
       const morale = unit.morale / (this.setup.map ? rulesV2 : catalog)[unit.kind].morale;
       ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
       ctx.fillRect(p.x - barWidth / 2, p.y, barWidth * Math.max(0, Math.min(1, morale)), barHeight);
-      if (unit.routing || scale < 14) {
+      if (marker === "glyph") {
         ctx.font = "13px 'Source Sans 3', sans-serif";
         ctx.fillStyle = color;
         ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, p.y - 4);
@@ -306,7 +359,7 @@ export class OverlayLayer {
       if (tactical.lastEngagement && tactical.lastEngagement !== "front" && tick - (tactical.lastEngagementTick ?? -99) < 9) {
         ctx.font = "600 11px 'Source Sans 3', sans-serif";
         ctx.fillStyle = tactical.lastEngagement === "rear" ? "#ff9d80" : "#f5d28e";
-        ctx.fillText(tactical.lastEngagement.toUpperCase(), p.x, p.y - 16);
+        ctx.fillText(tactical.lastEngagement.toUpperCase(), p.x, p.y - (marker === "plate" ? 22 : 16));
       }
       ctx.globalAlpha = 1;
     }

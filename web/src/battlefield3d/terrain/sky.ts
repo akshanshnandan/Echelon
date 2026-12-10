@@ -3,17 +3,37 @@
 import * as THREE from "three";
 import type { QualitySettings } from "../types";
 
-export const skyPalette = {
-  zenith: "#5f84b0",
-  upper: "#9db6cc",
-  horizon: "#d6cbad",
+/** Lighting moods. "golden" (default) is a low late-afternoon sun; "day" is the earlier, flatter light. */
+export type LightMood = "golden" | "day";
+
+export type SkyPalette = {
+  zenith: string; upper: string; horizon: string;
   /** Fog and background colour; equals the sky horizon so the landscape fades into the sky. */
-  fog: "#d6cbad",
-  warm: "#f2c98e",
-  sun: "#ffdcaa",
-  ambientSky: "#c6d3e3",
-  ambientGround: "#5e5638",
+  fog: string;
+  warm: string; sun: string; ambientSky: string; ambientGround: string;
+  /** Recommended DirectionalLight and HemisphereLight intensities. */
+  sunIntensity: number; ambientIntensity: number;
+  /** Direction from the scene towards the sun. */
+  sunDirection: [number, number, number];
 };
+
+export const skyPalettes: Record<LightMood, SkyPalette> = {
+  golden: {
+    zenith: "#4d6f9c", upper: "#a3b2bf", horizon: "#e2c597", fog: "#dcc196", warm: "#f4ae66", sun: "#ffd6a0",
+    ambientSky: "#b7c2d2", ambientGround: "#5f4d33", sunIntensity: 3.2, ambientIntensity: .98,
+    // Low in the south-west (~22 degrees): long, raking shadows that model the ground and the ranks
+    // while flat ground still catches enough sun to read as a lit summer field.
+    sunDirection: [-.64, .38, .67],
+  },
+  day: {
+    zenith: "#5f84b0", upper: "#9db6cc", horizon: "#d6cbad", fog: "#d6cbad", warm: "#f2c98e", sun: "#ffdcaa",
+    ambientSky: "#c6d3e3", ambientGround: "#5e5638", sunIntensity: 2.4, ambientIntensity: 1.15,
+    sunDirection: [-.6, .43, .55],
+  },
+};
+
+/** Default palette (golden hour). */
+export const skyPalette = skyPalettes.golden;
 
 const vertex = /* glsl */ `
   varying vec3 vDirection;
@@ -44,8 +64,11 @@ const fragment = /* glsl */ `
 
 export type Sky = {
   object: THREE.Object3D;
+  mood: LightMood;
   sunDirection: THREE.Vector3;
   sunColor: THREE.ColorRepresentation;
+  sunIntensity: number;
+  ambientIntensity: number;
   ambientSky: THREE.ColorRepresentation;
   ambientGround: THREE.ColorRepresentation;
   fogColor: THREE.ColorRepresentation;
@@ -57,14 +80,15 @@ export type Sky = {
 /**
  * Sky dome centred on the camera every frame (radius below the camera far plane). Sun direction
  * points from the scene towards the sun: low in the south-west for long late-afternoon shadows.
- * Recommended lights: DirectionalLight(sunColor, ~2.4) along sunDirection; HemisphereLight(
- * ambientSky, ambientGround, ~1.1). fogDensity is a FogExp2 suggestion for a 25v25 field; with
- * linear fog simply use fogColor.
+ * Recommended lights: DirectionalLight(sunColor, sunIntensity) along sunDirection; HemisphereLight(
+ * ambientSky, ambientGround, ambientIntensity). fogDensity is a FogExp2 suggestion for a 25v25
+ * field; with linear fog simply use fogColor.
  */
-export const defaultSunDirection = () => new THREE.Vector3(-.6, .43, .55).normalize();
+export const defaultSunDirection = (mood: LightMood = "golden") => new THREE.Vector3(...skyPalettes[mood].sunDirection).normalize();
 
-export function createSky(settings: QualitySettings): Sky {
-  const sunDirection = defaultSunDirection();
+export function createSky(settings: QualitySettings, mood: LightMood = "golden"): Sky {
+  const skyPalette = skyPalettes[mood];
+  const sunDirection = defaultSunDirection(mood);
   const material = new THREE.ShaderMaterial({
     vertexShader: vertex, fragmentShader: fragment, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false,
     uniforms: {
@@ -79,7 +103,8 @@ export function createSky(settings: QualitySettings): Sky {
   mesh.frustumCulled = false;
   mesh.renderOrder = -1000;
   return {
-    object: mesh, sunDirection, sunColor: skyPalette.sun, ambientSky: skyPalette.ambientSky, ambientGround: skyPalette.ambientGround,
+    object: mesh, mood, sunDirection, sunColor: skyPalette.sun, sunIntensity: skyPalette.sunIntensity,
+    ambientIntensity: skyPalette.ambientIntensity, ambientSky: skyPalette.ambientSky, ambientGround: skyPalette.ambientGround,
     fogColor: skyPalette.fog, fogDensity: .0024,
     update(camera) { mesh.position.copy(camera.position); },
     dispose() { mesh.geometry.dispose(); material.dispose(); },

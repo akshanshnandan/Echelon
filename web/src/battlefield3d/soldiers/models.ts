@@ -358,10 +358,11 @@ function standard(b: Builder, look: Look, w: number, h: number, poleTop: number)
   const x = W[0], z = W[2];
   b.cyl(0.022, 0.024, poleTop - 0.62, look.wood, [x, (poleTop + 0.62) / 2, z], undefined, 6);
   b.ball(0.05, look.gold, [x, poleTop + 0.04, z], [1, 1.4, 1], 6);
-  // Cloth (part 8): flies behind the pole and waves in the shader.
+  // Cloth (part 8): flies behind the pole and waves in the shader. Sized so the colours read as
+  // the regiment's mark from angled and close views (M-A2), not as a handkerchief.
   b.set(PART.flag, W);
   const cx = x - 0.03 - w / 2, cy = poleTop - 0.1 - h / 2;
-  b.add(new THREE.BoxGeometry(w, h, 0.02, b.hi ? 10 : 5, 1, 1), look.flag, [cx, cy, z]);
+  b.add(new THREE.BoxGeometry(w, h, 0.02, b.hi ? 12 : 6, 1, 1), look.flag, [cx, cy, z]);
   for (const s of [-1, 1]) device(b, look.device, look, cx, cy, z + s * 0.013, Math.min(w, h));
 }
 
@@ -458,13 +459,13 @@ export function buildModel(model: ModelId, side: Side, faction: FactionId, hi: b
     case "officer": man(b, infantry(look, { headgear: "bicorne", knapsack: false, crossbelts: 0, epaulettes: officerTrim,
       sash: blue ? officerTrim : 0xc9a44a, boots: true })); sword(b, look, false); break;
     case "drummer": man(b, infantry(look, { knapsack: false, crossbelts: 1, epaulettes: look.facing })); drum(b, look); break;
-    case "standard": man(b, infantry(look, { knapsack: false, crossbelts: 1, epaulettes: look.facing })); standard(b, look, 0.95, 0.72, 3.25); break;
+    case "standard": man(b, infantry(look, { knapsack: false, crossbelts: 1, epaulettes: look.facing })); standard(b, look, 1.25, 0.95, 3.7); break;
     case "light": case "lightStandard": {
       horse(b, look, look.saddle, false);
       man(b, { look, coat: look.coat, facing: look.facing, trousers: 0xe4dfd0, belts: look.belts, headgear: look.headgear.light,
         braid: look.facing, mounted: true, tails: false, crossbelts: 1 });
       b.mount(true);
-      if (model === "light") sword(b, look, true); else standard(b, look, 0.7, 0.55, 2.9);
+      if (model === "light") sword(b, look, true); else standard(b, look, 0.95, 0.72, 3.3);
       break;
     }
     case "heavy": case "heavyStandard": {
@@ -472,7 +473,7 @@ export function buildModel(model: ModelId, side: Side, faction: FactionId, hi: b
       man(b, { look, coat: look.coat, facing: look.facing, trousers: 0xe4dfd0, belts: look.belts, headgear: "helmet",
         cuirass: true, mounted: true, boots: true, tails: true });
       b.mount(true);
-      if (model === "heavy") sword(b, look, false); else standard(b, look, 0.7, 0.55, 2.9);
+      if (model === "heavy") sword(b, look, false); else standard(b, look, 0.95, 0.72, 3.3);
       break;
     }
     case "gun": gun(b, look); break;

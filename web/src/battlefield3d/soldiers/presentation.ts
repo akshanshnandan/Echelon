@@ -14,7 +14,27 @@ import { regimentFootprint, type Layout } from "../scale";
 /** Animation state ids shared with the vertex shader (see materials.ts). */
 export const STATE = { idle: 0, march: 1, run: 2, charge: 3, fire: 4, reload: 5, melee: 6, rout: 7, fall: 8, turn: 9 } as const;
 /** Per-instance flag bits shared with the vertex shader. */
-export const FLAG = { drum: 1, bow: 2, upright: 4, sword: 8 } as const;
+export const FLAG = { drum: 1, bow: 2, upright: 4, sword: 8, port: 16, unarmed: 32 } as const;
+
+/** Share of routing rankers that have thrown their weapon away (presentation only). */
+export const dropWeaponShare = 0.6;
+
+/**
+ * Per-figure flag bits. Pike blocks level their pikes in the front two ranks only; the ranks
+ * behind hold theirs raised at the port. Routing rankers (foot) mostly throw their weapons away.
+ * Ideas from Echelon's trailer renderer (trailers/engine/army.js, b5fabbe).
+ */
+export function figureFlags(fig: Pick<Figure, "model" | "role" | "rank" | "seed">, activity: Activity, horse: boolean): number {
+  let flags = 0;
+  if (fig.model === "archer") flags |= FLAG.bow;
+  if (fig.role === "standard") flags |= FLAG.upright;
+  else if (fig.role === "officer" || fig.model === "light" || fig.model === "heavy") flags |= FLAG.sword;
+  if (fig.role === "drummer" && (activity === "march" || activity === "run" || activity === "charge" ||
+    activity === "fire" || activity === "melee")) flags |= FLAG.drum;
+  if (fig.model === "pike" && fig.role === "ranker" && fig.rank >= 2) flags |= FLAG.port;
+  if (activity === "rout" && fig.role === "ranker" && !horse && noise(Math.floor(fig.seed * 16777216) + 0x9e37) < dropWeaponShare) flags |= FLAG.unarmed;
+  return flags;
+}
 
 export type ModelId =
   | "line" | "landwehr" | "elite" | "pike" | "archer" | "rifle"
@@ -36,6 +56,17 @@ const TAU = Math.PI * 2;
 /** Field units per model unit for every figure model (a 1.75-unit man is `soldierHeight` tall). */
 export const figureScale = 0.24;
 export const gunScale = (kind: UnitKind) => kind === "siege" ? 0.34 : 0.28;
+
+/**
+ * Legibility boost for distant figures (visual only). Beyond ~50 units from the camera a figure is
+ * only a few pixels tall, so it is drawn up to 1.6x larger, growing smoothly with distance. Slot
+ * positions are unchanged, so a formation keeps its true frontage and footprint; like the side
+ * tint, it is an RTS readability aid, not a change in unit size or in what can be hit or seen.
+ */
+export function farFigureBoost(distance: number) {
+  const t = Math.min(1, Math.max(0, (distance - 50) / 90));
+  return 1 + .6 * t * t * (3 - 2 * t);
+}
 
 export function noise(seed: number) {
   const mixed = Math.imul(Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) ^ (seed << 7), 0x45d9f3b);
@@ -547,13 +578,7 @@ export class Regiment {
       }
       if (state === STATE.march || state === STATE.run || state === STATE.charge || state === STATE.rout)
         fig.cycle = (fig.cycle + gaitRate(state, this.info.horse, fig.speed) * dt) % 1;
-      let flags = 0;
-      if (fig.model === "archer") flags |= FLAG.bow;
-      if (fig.role === "standard") flags |= FLAG.upright;
-      else if (fig.role === "officer" || fig.model === "light" || fig.model === "heavy") flags |= FLAG.sword;
-      if (fig.role === "drummer" && (this.activity === "march" || this.activity === "run" || this.activity === "charge" ||
-        this.activity === "fire" || this.activity === "melee")) flags |= FLAG.drum;
-      fig.flags = flags;
+      fig.flags = figureFlags(fig, this.activity, this.info.horse);
     }
   }
 }
