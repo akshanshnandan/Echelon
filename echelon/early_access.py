@@ -72,7 +72,10 @@ class ContactStore(Protocol):
     name: str
     durable: bool
 
-    def upsert(self, email: str, created: int, consent_version: str, removal_hash: str) -> None: ...
+    def insert_new(self, email: str, created: int, consent_version: str, removal_hash: str) -> bool:
+        """Store the address if it is not already listed. An existing row is left untouched (its signup
+        time, consent version and removal hash are kept). Returns True if a row was added."""
+        ...
 
     def remove_by_token_hash(self, removal_hash: str) -> bool: ...
 
@@ -94,8 +97,11 @@ class MemoryStore:
     def __init__(self):
         self.rows: dict[str, tuple[int, str, str]] = {}
 
-    def upsert(self, email, created, consent_version, removal_hash):
+    def insert_new(self, email, created, consent_version, removal_hash):
+        if email in self.rows:
+            return False
         self.rows[email] = (created, consent_version, removal_hash)
+        return True
 
     def remove_by_token_hash(self, removal_hash):
         match = [email for email, row in self.rows.items() if row[2] == removal_hash]
@@ -145,10 +151,9 @@ class SQLiteStore:
         with closing(self._connect()) as connection:
             return connection.execute(sql, args).fetchall()
 
-    def upsert(self, email, created, consent_version, removal_hash):
-        self._write("INSERT INTO early_access VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET "
-                    "created=excluded.created, consent_version=excluded.consent_version, "
-                    "removal_hash=excluded.removal_hash", (email, created, consent_version, removal_hash))
+    def insert_new(self, email, created, consent_version, removal_hash):
+        return self._write("INSERT INTO early_access VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING",
+                           (email, created, consent_version, removal_hash)) > 0
 
     def remove_by_token_hash(self, removal_hash):
         return self._write("DELETE FROM early_access WHERE removal_hash = ?", (removal_hash,)) > 0
@@ -239,19 +244,38 @@ def public_config() -> dict:
             "contact": current.contact if current.open else ""}
 
 
-def _open_store() -> ContactStore:
+def signup_gate() -> ContactStore:
+    """404 if the flag is off, 503 if the list is not open; otherwise the store. Reads no request data,
+    so the API calls it before parsing the body."""
     current = status()
     if not current.flag:
         raise HTTPException(404, "The Early Access list is unavailable")
     if not current.open:
         raise HTTPException(503, "The Early Access list is not accepting emails yet")
     assert current.store is not None
-    current.store.purge_before(int(time.time()) - RETENTION_SECONDS)
+    return current.store
+
+
+def removal_gate() -> ContactStore:
+    """Like :func:`signup_gate`, but removal keeps working after the list closes while a store is set."""
+    current = status()
+    if not current.flag:
+        raise HTTPException(404, "The Early Access list is unavailable")
+    if current.store is None:
+        raise HTTPException(503, "The Early Access list is not accepting requests yet")
     return current.store
 
 
 def add(email: str, consent: bool, consent_version: str, website: str = "") -> str:
-    store = _open_store()  # refuse before looking at the address
+    """Add an address and return a removal token.
+
+    The response is the same whether or not the address was already listed (no enumeration). A repeat
+    signup changes nothing: the original signup time (so retention is not extended), consent version and
+    removal hash are kept, and the returned token is inert. That also stops someone who types another
+    person's address from obtaining a working removal token for it.
+    """
+    store = signup_gate()  # refuse before looking at the address
+    store.purge_before(int(time.time()) - RETENTION_SECONDS)
     if website:
         raise HTTPException(400, "Signup could not be accepted")
     if consent is not True:
@@ -260,20 +284,17 @@ def add(email: str, consent: bool, consent_version: str, website: str = "") -> s
         raise HTTPException(409, "The consent text has changed. Reload the page and try again.")
     normalized = normalize_email(email)
     removal = secrets.token_urlsafe(32)
-    store.upsert(normalized, int(time.time()), CONSENT_VERSION, token_hash(removal))
+    store.insert_new(normalized, int(time.time()), CONSENT_VERSION, token_hash(removal))
     return removal
 
 
 def remove(token: str) -> None:
+    store = removal_gate()  # 404/503 come first, even for a malformed token
     if not _TOKEN.fullmatch(token or ""):
         raise HTTPException(422, "Invalid removal token")
-    current = status()
-    if not current.flag:
-        raise HTTPException(404, "The Early Access list is unavailable")
-    if current.store is None:
-        raise HTTPException(503, "The Early Access list is not accepting requests yet")
     # Removal works even if the list has since been closed, as long as the store is still configured.
-    current.store.remove_by_token_hash(token_hash(token))
+    # The caller always gets the same answer, so a token cannot be used to learn whether an address exists.
+    store.remove_by_token_hash(token_hash(token))
 
 
 def _cli(argv: list[str] | None = None, out=sys.stdout) -> int:

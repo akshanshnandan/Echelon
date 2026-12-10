@@ -50,7 +50,8 @@ export function EarlyAccess({ config: given, buildEnabled = earlyAccessBuildEnab
   async function remove() {
     setBusy(true); setStatus("");
     try {
-      if (await leaveEarlyAccess()) setStatus("Your email was removed from the Early Access list.");
+      if (await leaveEarlyAccess()) setStatus("Done. If this browser added your email, it has been removed. "
+        + "If your email was already on the list from an earlier signup, ask the privacy contact to delete it.");
       setCanRemove(false);
     } catch (error) { setStatus((error as Error).message); }
     finally { setBusy(false); }

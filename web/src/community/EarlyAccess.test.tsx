@@ -74,7 +74,10 @@ describe("Early Access panel", () => {
     vi.stubGlobal("fetch", fetch);
     render(<EarlyAccess buildEnabled config={OPEN} />);
     fireEvent.click(screen.getByRole("button", { name: "Remove my email" }));
-    await screen.findByText(/was removed/);
+    // The server answers the same for every token, so the message must not overclaim a removal.
+    const message = await screen.findByText(/If this browser added your email, it has been removed/);
+    expect(message.textContent).toMatch(/ask the privacy contact/);
+    expect(screen.queryByText(/^Your email was removed/)).toBeNull();
     expect(fetch).toHaveBeenCalledWith("/api/early-access/remove", expect.objectContaining({ method: "POST" }));
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual({ token: "r".repeat(43) });
     expect(localStorage.getItem(REMOVAL_KEY)).toBeNull();

@@ -120,16 +120,66 @@ class EarlyAccessApiTests(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(self.db.stat().st_mode & 0o777, 0o600)
 
-        # Repeating the address gives the same response shape and rotates the token (no enumeration).
+        # Repeating the address gives the same response, changes nothing stored, and the new token is inert:
+        # no enumeration, no retention extension, and no working removal token for someone else's address.
+        before = self.rows()
         again = self.client.post("/api/early-access", json=signup("ada@example.org"))
         self.assertEqual(again.status_code, 202)
         self.assertEqual(set(again.json()), {"status", "removal_token"})
-        self.assertEqual(len(self.rows()), 1)
-        self.assertEqual(self.client.post("/api/early-access/remove", json={"token": token}).status_code, 200)
-        self.assertEqual(len(self.rows()), 1)  # the old token no longer matches
+        self.assertEqual(len(again.json()["removal_token"]), early_access.TOKEN_LENGTH)
+        self.assertNotEqual(again.json()["removal_token"], token)
+        self.assertEqual(self.rows(), before)
         self.assertEqual(self.client.post("/api/early-access/remove",
-                                          json={"token": again.json()["removal_token"]}).status_code, 200)
+                                          json={"token": again.json()["removal_token"]}).json(), {"status": "removed"})
+        self.assertEqual(self.rows(), before)  # the repeat token removes nothing, and says the same thing
+        self.assertEqual(self.client.post("/api/early-access/remove", json={"token": token}).status_code, 200)
         self.assertEqual(self.rows(), [])
+
+    def test_repeat_signup_keeps_original_time_consent_and_removal_hash(self):
+        self.configure()
+        token = self.client.post("/api/early-access", json=signup()).json()["removal_token"]
+        joined = int(time.time()) - 300 * 24 * 3600  # 300 days ago, inside retention
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("UPDATE early_access SET created = ?, consent_version = ?", (joined, "ea-v0-old"))
+        self.client.post("/api/early-access", json=signup("ADA@example.org"))
+        [(email, created, version, removal_hash)] = self.rows()
+        self.assertEqual((email, created, version, removal_hash),
+                         ("ada@example.org", joined, "ea-v0-old", early_access.token_hash(token)))
+
+    def test_memory_store_keeps_the_first_signup(self):
+        store = early_access.MemoryStore()
+        self.assertTrue(store.insert_new("a@example.org", 1, "v1", "h1"))
+        self.assertFalse(store.insert_new("a@example.org", 2, "v2", "h2"))
+        self.assertEqual(store.rows["a@example.org"], (1, "v1", "h1"))
+
+    def test_closed_list_answers_404_or_503_to_malformed_requests(self):
+        malformed = [{"content": b"{not json", "headers": {"Content-Type": "application/json"}},
+                     {"json": {}}, {"json": {"email": 5}}, {"json": {**signup(), "name": "Ada"}},
+                     {"json": [1, 2]}, {"content": b""}]
+        bad_tokens = [{"json": {"token": "short"}}, {"json": {}}, {"content": b"nope"}]
+        for label, expected in (("flag off", 404), ("not durable", 503)):
+            if label == "not durable":
+                self.configure(ECHELON_EARLY_ACCESS_STORE_DURABLE="")
+            for kwargs in malformed:
+                with self.subTest(label=label, body=kwargs):
+                    web_api.rate_limiter = web_api.RateLimiter()
+                    self.assertEqual(self.client.post("/api/early-access", **kwargs).status_code, expected)
+            for kwargs in bad_tokens:
+                with self.subTest(label=label, removal=kwargs):
+                    web_api.rate_limiter = web_api.RateLimiter()
+                    expected_removal = 404 if label == "flag off" else 422  # a configured store still removes
+                    self.assertEqual(self.client.post("/api/early-access/remove", **kwargs).status_code,
+                                     expected_removal)
+        self.assertFalse(self.db.exists())
+
+    def test_open_list_rejects_malformed_json_with_422(self):
+        self.configure()
+        response = self.client.post("/api/early-access", content=b"{not json",
+                                    headers={"Content-Type": "application/json"})
+        self.assertEqual(response.status_code, 422)
+        self.assertNotIn("not json", response.text)
+        self.assertEqual(self.client.post("/api/early-access", json={"email": "a@example.org"}).status_code, 422)
+        self.assertEqual(self.rows() if self.db.exists() else [], [])
 
     def test_validation(self):
         self.configure()
@@ -230,6 +280,28 @@ class EarlyAccessCliTests(unittest.TestCase):
             encoding="utf-8")
         self.assertIn(f'EARLY_ACCESS_CONSENT_VERSION = "{early_access.CONSENT_VERSION}"', client)
         self.assertIn(f'"{early_access.CONSENT_TEXT}"', client)
+
+
+class CommunityDocsTests(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def test_enable_checklist_requires_double_opt_in_and_scheduled_purge(self):
+        text = (self.ROOT / "docs" / "community" / "EARLY-ACCESS.md").read_text(encoding="utf-8")
+        checklist = text.split("## Enable checklist (owner)", 1)[1].split("\n## ", 1)[0]
+        items = [line for line in checklist.splitlines() if line.startswith("- [ ]")]
+        self.assertTrue(any("double opt-in" in item and "Required" in item for item in items), items)
+        self.assertTrue(any("purge" in item and "schedule" in item.casefold() for item in items), items)
+        self.assertNotIn("purged every time the list is used", text)
+
+    def test_analytics_audit_names_every_track_call_site(self):
+        audit = (self.ROOT / "docs" / "community" / "ANALYTICS-AUDIT.md").read_text(encoding="utf-8")
+        src = self.ROOT / "web" / "src"
+        callers = sorted(path.relative_to(src).as_posix() for path in src.rglob("*.ts*")
+                         if ".test." not in path.name and path.name != "analytics.ts"
+                         and "track(" in path.read_text(encoding="utf-8"))
+        self.assertTrue(callers)
+        missing = [name for name in callers if f"`{name}`" not in audit]
+        self.assertEqual(missing, [], "list these track() call sites in ANALYTICS-AUDIT.md")
 
 
 if __name__ == "__main__":

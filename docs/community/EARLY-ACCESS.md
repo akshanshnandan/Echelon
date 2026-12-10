@@ -29,16 +29,17 @@ The list is open only when **all four** hold:
 
 The web build also needs `VITE_EARLY_ACCESS=1`, otherwise the component never renders a form even if the API is open. Both sides must agree: the build flag alone shows the closed notice.
 
-Order of checks in `POST /api/early-access` (the store is refused **before** the address is looked at):
+Order of checks in `POST /api/early-access` (the store is refused **before** the address, or even the request body, is looked at):
 
-1. Flag off → **404**. Flag on but not ready (store missing, not durable, or no contact) → **503**. The request body is discarded.
-2. Honeypot field `website` filled → 400.
-3. `consent` not exactly `true` → 422.
-4. `consent_version` differs from the server's `CONSENT_VERSION` → 409 ("reload the page"), so nobody is signed up under consent text they did not see.
-5. Email fails strict validation (ASCII, one `@`, real-looking domain labels, ≤254 chars) → 422.
-6. Accepted → **202** with `{status, removal_token}`. The browser keeps the token in `localStorage` (`echelon-early-access-removal`) so the visitor can remove themselves later from the same browser.
+1. Flag off → **404**. Flag on but not ready (store missing, not durable, or no contact) → **503**. This happens before the body is parsed, so malformed requests get the same 404/503 and the body is discarded.
+2. Body is not valid JSON or does not match the schema (missing or unknown fields) → 422.
+3. Honeypot field `website` filled → 400.
+4. `consent` not exactly `true` → 422.
+5. `consent_version` differs from the server's `CONSENT_VERSION` → 409 ("reload the page"), so nobody is signed up under consent text they did not see.
+6. Email fails strict validation (ASCII, one `@`, real-looking domain labels, ≤254 chars) → 422.
+7. Accepted → **202** with `{status, removal_token}`, whether or not the address was already listed. The browser keeps the token in `localStorage` (`echelon-early-access-removal`) so the visitor can remove themselves later from the same browser.
 
-`POST /api/early-access/remove` deletes by token. It keeps working after the list is closed (flag still on, store still configured), so closing the list never strands anyone.
+`POST /api/early-access/remove` deletes by token. Flag off → 404 (before the body is parsed); no store configured → 503. It keeps working after the list is closed (flag still on, store still configured), so closing the list never strands anyone. It always answers `{status: "removed"}`, so a token reveals nothing about whether an address is listed.
 
 ## What is stored
 
@@ -46,14 +47,16 @@ One row per address, and nothing else:
 
 | Column | Content |
 |---|---|
-| `email` | normalised (trimmed, casefolded) address, primary key, so re-signing up just refreshes the row |
-| `created` | Unix time of the latest signup |
+| `email` | normalised (trimmed, casefolded) address, primary key |
+| `created` | Unix time of the **first** signup (a repeat signup does not change it) |
 | `consent_version` | e.g. `ea-v1-2026-12` |
 | `removal_hash` | SHA-256 of the removal token (the token itself is never stored) |
 
 No IP address, user agent, name, referrer or analytics identifier. The SQLite file is created with mode `0600` and `PRAGMA secure_delete=ON`. Rows older than **365 days** are purged on every signup and by the `purge` CLI. Nothing purges on a timer: if the list is closed (no signups), run `purge` on a schedule (see the checklist).
 
-A repeat signup for the same address refreshes `created` (restarting its 365 days) and replaces `removal_hash`, so only the newest removal link works; deleting by address (`python -m echelon.early_access delete <email>`) always works. There is **no double opt-in**: the form cannot prove the person typing owns the address, so nobody may be emailed until they confirm (see the checklist).
+A repeat signup for an address already on the list **changes nothing**: the original `created` (so retention is not extended), `consent_version` and `removal_hash` are kept. The response looks identical (202 with a fresh token), so the form cannot be used to test whether an address is listed, but that fresh token is inert. Only the first browser's removal button works; this also means typing someone else's address never yields a working removal token for it. Anyone else is removed by the operator: `python -m echelon.early_access delete <email>`.
+
+There is **no double opt-in**: the form cannot prove the person typing owns the address, so nobody may be emailed until they confirm (a required checklist item below).
 
 ### Consent text (version `ea-v1-2026-12`)
 
@@ -93,8 +96,8 @@ python -m echelon.early_access export --yes    # CSV for sending invitations; ha
 - [ ] Run `python -m echelon.early_access status` on the server: it must say `reason=open durable=yes`.
 - [ ] Sign up with a test address, restart and redeploy, check `count` is still 1, then remove it with the button.
 - [ ] Link the page from the site (see "For imperial-ui" below).
-- [ ] Before the first email: send each address a confirmation message and mail only those who confirm (double opt-in). The simplest route is importing the export into a newsletter tool that does this (see Storage options); name that tool in the privacy note.
-- [ ] Schedule `python -m echelon.early_access purge` (for example daily) so rows never outlive 365 days, even while signups are closed.
+- [ ] **Required before the first email: double opt-in.** Send each address a confirmation message and mail only those who confirm; never mail an unconfirmed address. The simplest route is importing the export into a newsletter tool that does this (see Storage options); name that tool in the privacy note.
+- [ ] **Required: schedule the purge.** Run `python -m echelon.early_access purge` on a schedule (for example a daily cron or Render cron job) so rows never outlive 365 days, even while signups are closed.
 
 ## Why the current deployment does not qualify as durable
 
@@ -117,7 +120,7 @@ Recommendation: while the game is on Render free, **leave the list off.** If the
 
 ## Adding a hosted adapter
 
-1. Implement the `ContactStore` protocol in `echelon/early_access.py` (or a sibling module): attributes `name`, `durable`, and methods `upsert`, `remove_by_token_hash`, `remove_by_email`, `purge_before`, `count`, `export`. Construction must be cheap (it happens per request) and must not connect until a method is called.
+1. Implement the `ContactStore` protocol in `echelon/early_access.py` (or a sibling module): attributes `name`, `durable`, and methods `insert_new` (add the address only if absent; never overwrite an existing row), `remove_by_token_hash`, `remove_by_email`, `purge_before`, `count`, `export`. Construction must be cheap (it happens per request) and must not connect until a method is called.
 2. Register a factory in `ADAPTERS` under a URL scheme, e.g. `ADAPTERS["libsql"] = _libsql_store`. The factory receives the part after `scheme:///` and the durability attestation, and returns `None` if the target is unusable. Read credentials from their own environment variables, never from the URL in logs.
 3. Add tests mirroring the SQLite ones in `tests/test_early_access.py` (round trip, removal by token, purge, refusal when misconfigured).
 4. Add the provider to the privacy note if it processes the addresses.

@@ -9,10 +9,11 @@ from collections import OrderedDict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .doctrines import WEIGHTS, draft
 from .drafting import RULES, purchase, remaining, remove, validate
@@ -402,16 +403,36 @@ def remove_playtest_contact(request: PlaytestRemovalRequest):
     return {"status": "removed"}
 
 
-@app.post("/api/early-access", status_code=202)
-def early_access_signup(request: EarlyAccessRequest):
+async def _early_access_body(request: Request, model: type[BaseModel]):
+    """Parse the body only after the gate has passed, so a closed list answers 404/503 to any request,
+    well-formed or not, and never reads the address."""
+    try:
+        data = await request.json()
+    except ValueError:
+        raise RequestValidationError([{"type": "json_invalid", "loc": ("body",), "msg": "Invalid JSON",
+                                       "input": None}]) from None
+    try:
+        return model.model_validate(data)
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors(include_input=False, include_url=False)) from None
+
+
+@app.post("/api/early-access", status_code=202, openapi_extra={"requestBody": {"content": {
+    "application/json": {"schema": EarlyAccessRequest.model_json_schema()}}, "required": True}})
+async def early_access_signup(request: Request):
     # Never log the address. The same response is returned for new and repeated addresses.
-    token = early_access.add(request.email, request.consent, request.consent_version, request.website)
+    early_access.signup_gate()
+    body = await _early_access_body(request, EarlyAccessRequest)
+    token = early_access.add(body.email, body.consent, body.consent_version, body.website)
     return {"status": "received", "removal_token": token}
 
 
-@app.post("/api/early-access/remove")
-def early_access_removal(request: EarlyAccessRemovalRequest):
-    early_access.remove(request.token)
+@app.post("/api/early-access/remove", openapi_extra={"requestBody": {"content": {
+    "application/json": {"schema": EarlyAccessRemovalRequest.model_json_schema()}}, "required": True}})
+async def early_access_removal(request: Request):
+    early_access.removal_gate()
+    body = await _early_access_body(request, EarlyAccessRemovalRequest)
+    early_access.remove(body.token)
     return {"status": "removed"}
 
 
