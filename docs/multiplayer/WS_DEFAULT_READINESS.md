@@ -23,7 +23,7 @@ real host behind the real proxy**, never on laptop numbers alone.
 | 5 | Bandwidth | 1.4 KB/s per client on the wire, against 7.9 KB/s for polling with gzip (§10). | Pass |
 | 6 | **Tail latency under contention** | Order visible to opponent, p50 / p95. Quiet host: WS 145 / 247 ms, HTTP 215 / 407 ms. Contended re-run by verifier-2: WS 153 / **720** and 260 / **2398** ms over two runs, HTTP 240 / 427 ms. The per-tick push (view, diff, JSON, deflate per socket) competes with other work on the host. | **Fail: blocking** |
 | 7 | Server CPU / memory | Same total CPU as polling (7.3 % vs 8.0 % of one core). `pump()`+push takes 15–19 ms against 2.9 ms. RSS is +12–20 MB for the per-socket state (§10). | Pass, with a watch item: the push is inside the pump |
-| 8 | Capacity | Limited by policy, not load: 8 battles, 32 rooms, 256 sockets, 16 per IP (§10). Soak with more battles: §12.7. | Pass (policy) |
+| 8 | Capacity | Limited by policy, not load: 8 battles, 32 rooms, 256 sockets, 16 per IP (§10). Soak with more battles (§12.7, throttled host): 0 room or shadow failures at 16–24 rooms on both transports, but no capacity figure yet. | Pass (policy) |
 | 9 | Proxy / host upgrade support | The Vite dev proxy forwards upgrades. **Not yet verified** on the production host and proxy: idle timeouts, upgrade headers, permessage-deflate pass-through. | **Unknown: blocking** |
 | 10 | Fallback | A client that fails to open the socket twice in a row starts polling silently. `create`/`join` are always HTTP. Close codes `4403`/`4404` stop the retries. | Pass |
 | 11 | Browser coverage | The two-browser e2e passes on both transports (`demo-multiplayer.mjs`, integrator gate). Only Chromium has been tested; Firefox and Safari have not. | Partial |
@@ -57,4 +57,10 @@ real host behind the real proxy**, never on laptop numbers alone.
   views, but no WS-level test covers them yet. The flip decision does not interact with these features.
 - The connection indicator measures rtt on both transports, so staging can compare them in the field
   (§12.6).
-- The tick-lag soak (PROTOCOL §12.7) gives capacity numbers for both transports with each clock policy.
+- Tick-lag soak (PROTOCOL §12.7), first run, on a throttled host:
+  - At 16–24 rooms, both transports lost no rooms and no shadows diverged.
+  - The legacy clock over WS degraded worst. At 16 rooms it ran at 0.19× real time with a 442 ms mean
+    pump and 26 socket errors. HTTP ran at 0.68×.
+  - These numbers come from a throttled host, so they are no capacity figure. A post-fix re-soak waits
+    for the throttle to be lifted. Until then, they add to the tail-latency concern in criterion 6 and do
+    not settle it.

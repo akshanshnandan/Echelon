@@ -337,6 +337,10 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
     spectators can't tell early that the battle has ended.
 - **All servers, robustness:** if one room's battle throws an error, only that room is closed. Before this
   change, the error could stop the server and end every room on it. Nothing else changes.
+- **Only on servers with `ECHELON_MULTIPLAYER_CLOCK=catchup` (off by default):** battles that fall behind
+  under load catch up, by up to 2 s, instead of losing that time. Each room always runs at least as many ticks
+  per pump as the default clock, so when the host is starved of CPU a catchup server is never slower than the
+  default server.
 - Servers without the flag look and behave exactly as before.
 
 ### 10.2 Design
@@ -356,12 +360,18 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
   - `.room-banner[data-kind=pause|reconnect]`
   - `.rematch-panel`
   - `.spectator-battle`, `.spectator-chip`, `.spectator-link`, `.spectator-count`
+- **Catchup floor.** The soak showed a flaw in the first catchup budget: one wall-clock budget (25 ms) was
+  shared by all rooms. When the host was starved, the first room spent the whole budget and the other rooms
+  were deferred, so they ran slower than they would on the default clock. Now `clock.guaranteed(now)` returns
+  `min(due, 3)`, which is the default clock's per-pump cap. `stepLive` always runs those ticks. The budget only
+  limits the 4th tick, which repays debt. See PROTOCOL §12.1 and §12.7.
 - **WS default:** not flipped. See [WS_DEFAULT_READINESS.md](../multiplayer/WS_DEFAULT_READINESS.md).
 
 ### 10.3 Tests
 
 - `clock.test.ts`: both policies, debt bounds, and identical recordings under steady, jittery and stalling
-  pumps.
+  pumps. A starved budget never holds a room below the default clock's pace: every room runs its guaranteed
+  ticks, and only debt-repaying ticks are deferred.
 - `rooms-seamless.test.ts`:
   - Flags off leaves the wire format unchanged.
   - The spectator gets the exact delayed battle, with intent hidden for both sides, and the replay only
@@ -374,3 +384,30 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
     (`shadowFailures`).
 - `socket-client.test.ts`: ping RTT, and a spectator over WS.
 - `presence.test.ts`.
+
+### 10.4 Measurements
+
+- **Soak #1** ([PROTOCOL.md §12.7](../multiplayer/PROTOCOL.md)): 8–24 rooms of 15v15 battles, both
+  transports, both clocks, plus spectators.
+  - The host was throttled (board #441), so these numbers measure robustness and are not a capacity
+    figure.
+  - No room failed, no shadow diverged, and no order was refused. Every one of the 16 spectators joined
+    and caught up.
+  - The soak found the catchup budget starvation that 6d9d27a fixes (§10.2).
+  - Tick lag p95 was 600–2510 ms with legacy HTTP and 5000 ms or more (the top histogram bucket) in the
+    most loaded runs.
+- **Re-soak after the fix:** scripted (paired legacy/catchup runs) and deferred until the throttle is
+  lifted (board #442).
+
+### 10.5 Files changed in M-B3
+
+- **Server:** `clock.ts`, `rooms.ts`, `server.ts`, `http.ts`, `ws.ts`, `match.ts`, `protocol.ts`.
+- **Client:** `presence.ts`, `RoomStatus.tsx`, `SpectatorBattle.tsx`, `socket-client.ts`.
+- **Shared, minimal changes:**
+  - Multiplayer UI: `main.tsx`, `OnlineBattle.tsx` (the `extras` slot), `OnlineLobby.tsx`.
+  - Single player: `gameplay/Battle.tsx` (1 line), `gameplay/controls-help.ts`.
+- **Tests:** `clock.test.ts`, `rooms-seamless.test.ts`, `presence.test.ts`, `http.test.ts`,
+  `socket-client.test.ts`, `controls-help.test.ts`.
+- **Scripts:** `web/scripts/load-multiplayer.mjs` (soak options), `web/scripts/demo-multiplayer.mjs`
+  (download wait).
+- **Docs:** `PROTOCOL.md` §12, `WS_DEFAULT_READINESS.md`, this file.
