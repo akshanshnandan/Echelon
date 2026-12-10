@@ -130,8 +130,7 @@ export class Field {
       if (!units.length || this.frame.phase !== "battle") return false;
       if (action.type === "cancel") units.forEach(unit => { unit.orders = []; });
       else {
-        const safe = units.filter(unit => unit.routing && !unit.rallied &&
-          !this.frame.units.some(enemy => enemy.side !== unit.side && active(enemy) && distance(enemy, unit) < 13));
+        const safe = this.rallyable(units);
         if (!safe.length) return false;
         for (const unit of safe) this.rally(unit);
       }
@@ -158,6 +157,12 @@ export class Field {
     } else return false;
     this.actions.push({ tick: this.frame.tick, action: structuredClone(action) });
     return true;
+  }
+
+  /** The rally rule shared by a player's rally and the commander's `commandRally`. */
+  protected rallyable(units: Unit[]) {
+    return units.filter(unit => unit.routing && !unit.rallied &&
+      !this.frame.units.some(enemy => enemy.side !== unit.side && active(enemy) && distance(enemy, unit) < 13));
   }
 
   protected rally(unit: Unit) {

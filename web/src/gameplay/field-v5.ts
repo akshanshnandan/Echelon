@@ -144,8 +144,7 @@ export class FieldV5 extends FieldV4 {
   commandRally(side: "blue" | "red", ids: number[]): boolean {
     if (this.frame.phase !== "battle" || !Array.isArray(ids) || !ids.length || ids.length > this.setup.size ||
         ids.some(id => !Number.isInteger(id)) || new Set(ids).size !== ids.length) return false;
-    const safe = this.selection(ids, side).filter(unit => unit.routing && !unit.rallied &&
-      !this.frame.units.some(enemy => enemy.side !== unit.side && active(enemy) && distance(enemy, unit) < 13));
+    const safe = this.rallyable(this.selection(ids, side));
     for (const unit of safe) this.rally(unit);
     return safe.length > 0;
   }
