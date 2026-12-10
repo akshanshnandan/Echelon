@@ -15,7 +15,8 @@ const maxMatches = 8;
 /**
  * During a battle a seat sees where enemy regiments are and what they are visibly doing, but not
  * their queued orders, destinations, or the target of a charge they are still preparing (neither on
- * the unit nor in its `charge_prepare` event). Launched `charge`/`bayonet` and hit events stay, since
+ * the unit nor in its `charge_prepare` event, nor in the `charge_failed` event of an approach that
+ * was aborted or never launched). Launched `charge`/`bayonet` and hit events stay, since
  * the launch itself is visible. v3/v4 `chargeTarget`/`bayonetTarget` are deliberately left alone:
  * those rulesets set them only at launch, when the attack is already in plain sight.
  */
@@ -27,7 +28,8 @@ export function hideIntent(frame: Frame, viewer: Side, events: Event[] = []) {
     if (unit.chargeApproachTarget !== undefined) unit.chargeApproachTarget = null;
   }
   for (const event of events)
-    if (event.type === "charge_prepare" && event.unit !== undefined && enemy.has(event.unit)) delete event.target;
+    if ((event.type === "charge_prepare" || event.type === "charge_failed") && event.unit !== undefined && enemy.has(event.unit))
+      delete event.target;
   return frame;
 }
 
