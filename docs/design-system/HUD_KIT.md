@@ -115,3 +115,24 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
    within 22%.
 3. **Replay:** the scrubber replaces the roster in the bottom centre (the roster is not interactive
    there). The army plates keep showing strength.
+
+## Shared materials and the online battle
+
+The HUD materials are global tokens in `command-ui.css` (`:root`), because `hud.css` is loaded only
+where `BattleHudKit` is imported and the online and spectator battles still render the older
+`.field-*` markup:
+
+| Token | Material | Used by |
+| --- | --- | --- |
+| `--wood-plate` | dark polished wood band | kit bands (`--hud-plate` aliases it), legacy `.field-hud`, `.field-dock`, minimap |
+| `--wood-tray` | recessed wood tray | order tray, menu lists, log/message/lesson panels, target list |
+| `--wood-block` | carved order block | order plates, regiment cards |
+| `--crimson-pressed` | crimson leather, pressed | selected order, open menu summary, selected regiment |
+
+The online (`OnlineBattle`) and spectator (`SpectatorBattle`) battles get the same look through
+CSS only (`gameplay/battle.css` for the legacy `.field-*` classes, `multiplayer/online.css` for the
+online order bar and side tag): wood bar with a brass inset, a brass-rimmed title plaque, round
+help seal, wood order tray with carved plates (hover lift, press depress, crimson when pressed,
+desaturated when disabled, gold focus outline), a parchment regiment inspection, and the kit
+minimap frame. The side tag is a dark tag with a side-coloured pennant, not a coloured outline.
+No markup, accessible names or game behaviour changed.

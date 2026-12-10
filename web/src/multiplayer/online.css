@@ -122,7 +122,34 @@ button:disabled { cursor: default; }
 .online-lobby .muster-slot > button:disabled { cursor: default; opacity: 1; }
 
 /* ---------- Battle: single-player layout, multiplayer details ---------- */
-.online-battle .field-hud-right .online-side-chip { min-height: 30px; font-size: .8rem; }
+/* Side tag: a dark lacquered tag with the army's pennant, never a coloured outline box. */
+.online-battle .field-hud-right .online-side-chip { gap: .45rem; min-height: 30px; padding: .15rem .6rem; border: 1px solid #0d0805;
+  color: var(--command-paper-light); background: var(--wood-tray); box-shadow: 0 0 0 1px #6e5124; font: 600 .8rem/1 var(--font-display); letter-spacing: .04em; }
+.online-battle .field-hud-right .online-side-chip::before { content: ""; width: .55rem; height: .8rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.online-battle .field-hud-right .online-side-chip.blue::before { background: var(--command-friendly); }
+.online-battle .field-hud-right .online-side-chip.red::before { background: var(--command-opposing); }
+/* Orders: the same recessed tray and carved wood plates as the single-player kit (imperial/hud/hud.css);
+   a pressed or open order is crimson leather. The selectors outrank the battle.css parchment reset. */
+.online-battle .field-orderbar { align-self: start; width: max-content; max-width: 100%; padding: .25rem; border: 1px solid #0d0805;
+  background: var(--wood-tray); box-shadow: 0 0 0 1px #6e5124, 0 0 0 2px #0d0805, inset 0 2px 8px #000d; }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button,
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:is(:hover, [aria-pressed="true"], :disabled) {
+  border: 1px solid #0d0805; border-image: none; border-radius: 1px; background: var(--wood-block);
+  color: #e6cf98; text-shadow: 0 1px 0 #0d0805; filter: none; transform: none;
+  box-shadow: inset 0 1px #e9cf9233, inset 1px 0 #e9cf9214, inset 0 -2px #0009, 0 2px 3px #000b;
+}
+.online-battle :is(.field-orderbar, .field-tactics-menu) .parchment-button::after { display: none; }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button .command-icon { color: var(--command-gold); }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:hover:not(:disabled, [aria-pressed="true"]) {
+  color: #fff0c8; transform: translateY(-1px); box-shadow: inset 0 1px #e9cf924d, inset 1px 0 #e9cf9220, inset 0 -2px #0009, 0 4px 6px #000c; }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 6px #000c; }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:is([aria-pressed="true"]),
+.online-battle .field-orderbar details[open] > summary.parchment-button {
+  border-color: #2a0907; background: var(--crimson-pressed); color: var(--command-gold-light);
+  box-shadow: inset 0 0 0 1px #c8a05c99, inset 0 2px 6px #000a; transform: none; }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:disabled {
+  color: #8a7a62; background: #1d140e; box-shadow: inset 0 1px #e9cf9214; filter: saturate(.3); }
+.online-battle :is(.field-orderbar, .field-tactics-menu) :is(button, summary).parchment-button:focus-visible { outline: 2px solid var(--command-gold-light); outline-offset: 1px; }
 .online-battle canvas { touch-action: none; }
 .online-result { position: absolute; z-index: 30; inset: 50% auto auto 50%; display: grid; gap: .55rem; width: min(36rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem); overflow-y: auto; padding: clamp(1rem, 3vw, 1.8rem); transform: translate(-50%, -50%);
