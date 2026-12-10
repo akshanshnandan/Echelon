@@ -8,7 +8,8 @@ import { CommandTable, CrimsonDrape } from "./imperial/Scenery";
 import { currentHero } from "./imperial/heroArt";
 import { ImperialHeader } from "./imperial/ImperialHeader";
 import { EngravedIconButton, ImperialButton, ImperialDialog, ParchmentButton } from "./imperial/components";
-import { customBattleHref, fieldTrainingHref, imperialHref, isUnifiedPreview, quickBattleHref } from "./imperial/routes";
+import { imperialHref, isUnifiedPreview } from "./imperial/routes";
+import { PlayChooser } from "./imperial/PlayChooser";
 
 type Panel = "play" | "manual" | "trailer" | "playtest" | "about";
 const github = "https://github.com/akshanshnandan/Echelon";
@@ -110,22 +111,7 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
       <button type="button" onClick={onFeedback}>Feedback</button>
     </nav>
 
-    <ImperialDialog open={panel === "play"} onClose={close} title="Choose your battle">
-      <ul className="imp-play-choice">
-        <li>
-          <ImperialButton href={quickBattleHref(v2Routes)} icon="sabres">Quick Battle</ImperialButton>
-          <p>Start at once with a prepared army. No recruitment.</p>
-        </li>
-        <li>
-          <ParchmentButton href={customBattleHref(v2Routes)} icon="flag">Custom Battle</ParchmentButton>
-          <p>Recruit your own regiments, then choose the field and opponent.</p>
-        </li>
-        <li>
-          <ParchmentButton href={fieldTrainingHref(v2Routes)} icon="telescope">Field Training</ParchmentButton>
-          <p>A guided first battle that teaches orders step by step.<small>Optional.</small></p>
-        </li>
-      </ul>
-    </ImperialDialog>
+    <PlayChooser open={panel === "play"} onClose={close} unified={v2Routes} />
 
     <ImperialDialog open={panel === "manual"} onClose={close} title="Field Manual" wide>
       {panel === "manual" && <FieldBook />}

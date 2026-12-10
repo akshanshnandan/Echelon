@@ -64,6 +64,19 @@ describe("ImperialHeader", () => {
     expect(screen.queryByText("Your army is not saved.")?.closest("dialog")?.hasAttribute("open") ?? false).toBe(false);
   });
 
+  it("Play opens the same battle chooser as the homepage instead of a separate page", () => {
+    render(<ImperialHeader active="replays" sound={false} audioCues={false} />);
+    const play = screen.getByRole("link", { name: "Play" });
+    expect(play.getAttribute("href")).toBe("./field-command.html");
+    expect(play.getAttribute("aria-haspopup")).toBe("dialog");
+    const notPrevented = fireEvent.click(play, { button: 0 });
+    expect(notPrevented).toBe(false);
+    const chooser = screen.getByRole("dialog", { name: "Choose your battle" });
+    expect(within(chooser).getByRole("link", { name: "Quick Battle" }).getAttribute("href")).toBe(quickBattleHref(false));
+    expect(within(chooser).getByRole("link", { name: "Custom Battle" })).toBeTruthy();
+    expect(within(chooser).getByRole("link", { name: "Field Training" })).toBeTruthy();
+  });
+
   it("homepage variant is a utility bar without the centre navigation", () => {
     render(<ImperialHeader variant="home" sound={false} audioCues={false} />);
     expect(screen.queryByRole("navigation", { name: "Echelon" })).toBeNull();

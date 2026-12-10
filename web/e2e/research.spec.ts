@@ -9,16 +9,23 @@ async function openDetails(page: Page, title: string) {
   }
 }
 
+async function openResearch(page: Page) {
+  await page.getByRole("navigation", { name: "Echelon" }).getByRole("link", { name: "Research", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Leaderboard" })).toBeVisible();
+}
+
 test("Laboratory fetches each research dataset only when its view opens", async ({ page }) => {
   const requested:string[]=[];
   page.on("request",(request)=>{if(request.url().includes("/research/")) requested.push(new URL(request.url()).pathname);});
   await page.goto("/");
   await page.getByRole("link",{name:"AI Arena",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Live AI Arena"})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Live AI Arena"})).toBeVisible();
   expect(requested).toEqual([]);
   await page.getByRole("button",{name:"Recorded battles"}).click();
   await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
   expect(requested).toEqual(["/research/balanced_vs_cem.json"]);
+  // The Arena is one navigation level; the research views live under the header's Research.
+  await openResearch(page);
   await page.getByRole("button",{name:"Leaderboard"}).click();
   await openDetails(page, "Head to head");
   await expect(page.getByText("ppo_a0",{exact:true}).first()).toBeVisible();
@@ -76,14 +83,16 @@ test("research laboratory loads real artifacts and archived Arena battle", async
   await page.goto("/");
   await page.getByRole("link",{name:"AI Arena",exact:true}).click();
   await expect(page.getByRole("heading", { name: "AI Arena", exact: true, level: 1 })).toBeVisible();
-  await page.getByRole("button", { name: "AI Overview", exact: true }).click();
+  await expect(page.getByRole("button", { name: "AI Overview", exact: true })).toHaveCount(0);
+  await openResearch(page);
   await expect(page.getByRole("heading", { name: "Can AI learn to command an army?" })).toBeVisible();
   await expect(page.getByRole("region", { name: "AI Overview" })).toContainText("verified replay, not live inference");
-  await page.getByRole("button", { name: "Arena", exact: true }).click();
+  await page.getByRole("navigation", { name: "Echelon" }).getByRole("link", { name: "AI Arena", exact: true }).click();
   await page.getByRole("button", { name: "Recorded battles" }).click();
   await expect(page.getByRole("heading", { name: "Recorded AI battles" })).toBeVisible();
   await expect(page.locator("svg[aria-label='Command battlefield']")).toBeVisible();
   await page.screenshot({ path: "../docs/phase18_arena.png", fullPage: true });
+  await openResearch(page);
   await page.getByRole("button", { name: "Leaderboard" }).click();
   await openDetails(page, "Head to head");
   await expect(page.getByText("ppo_a0", { exact: true }).first()).toBeVisible();
@@ -108,7 +117,7 @@ test("research laboratory loads real artifacts and archived Arena battle", async
 test("live Arena runs a server-authoritative scripted match and downloads its verified recording", async ({page}) => {
   await page.goto("/");
   await page.getByRole("link",{name:"AI Arena",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Live AI Arena"})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Live AI Arena"})).toBeVisible();
   await page.getByLabel("Arena map").selectOption("ridge_forest");
   await page.getByLabel("Arena seed").fill("23");
   await page.getByRole("button",{name:"Start live battle"}).click();

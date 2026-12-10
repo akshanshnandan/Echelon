@@ -4,7 +4,7 @@ import type { CommandState } from "./CommandBattlefield";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import { CommandReplayView } from "./CommandReplayView";
-import { HistoricalPanel } from "./imperial/components";
+import { HistoricalPanel, ImperialButton, ParchmentButton } from "./imperial/components";
 import { LaurelSpray } from "./imperial/Crest";
 import { Icon } from "./imperial/Icons";
 import type { IconName } from "./imperial/Icons";
@@ -21,15 +21,24 @@ const rosters:Record<string,string[]> = {
   cavalry:["infantry","cavalry","cavalry","artillery"],
   infantry:["infantry","infantry","infantry","infantry"],
 };
-type GeneralArt = { portrait:string; icon:IconName; doctrine:string };
-/** Doctrines paraphrase CommandGeneral in echelon/command_general_v4.py; portraits are period prints used as emblems. */
+type GeneralArt = { portrait:string; icon:IconName; doctrine:string; strength:string; weakness:string };
+/** Doctrines, strengths and weaknesses paraphrase the rules CommandGeneral follows in
+ *  echelon/command_general_v4.py; they describe behaviour, not measured results.
+ *  Portraits are period prints used as emblems. */
 export const ARENA_GENERAL_ART:Record<string,GeneralArt> = {
-  balanced:{portrait:"officer",icon:"scales",doctrine:"Secures the central objective while the enemy is far off, then attacks the nearest formation. Cavalry hunts the enemy guns."},
-  aggressive:{portrait:"hussar",icon:"sabres",doctrine:"Leaves the objective alone and sends every formation straight at the nearest enemy. Cavalry hunts the enemy guns."},
-  defensive:{portrait:"grenadier",icon:"shield",doctrine:"Secures the central objective and halts to receive an enemy at close range instead of charging home."},
+  balanced:{portrait:"officer",icon:"scales",doctrine:"Secures the central objective while the enemy is far off, then attacks the nearest formation. Cavalry hunts the enemy guns.",
+    strength:"Takes the objective early, then fights for it",weakness:"Turns on whatever is nearest, so it can be drawn away"},
+  aggressive:{portrait:"chasseur",icon:"sabres",doctrine:"Leaves the objective alone and sends every formation straight at the nearest enemy. Cavalry hunts the enemy guns.",
+    strength:"Constant pressure from every formation",weakness:"Ignores the objective entirely"},
+  defensive:{portrait:"grenadier",icon:"shield",doctrine:"Secures the central objective and halts to receive an enemy at close range instead of charging home.",
+    strength:"Holds the objective and receives the attack",weakness:"Never charges home, so it rarely seizes the initiative"},
 };
 export const LEARNED_GENERAL_ART:GeneralArt = {portrait:"cuirassier",icon:"book",
-  doctrine:"A policy learned in the research simulator. It runs only where a local setup enables it, and only in 4 vs 4 battles."};
+  doctrine:"A policy learned in the research simulator. It runs only where a local setup enables it, and only in 4 vs 4 battles.",
+  strength:"Learned from simulated practice, not written rules",weakness:"4 vs 4 only; never tested against human players"};
+const mapNames:Record<string,string> = {open_field:"Open Field",ridge_forest:"Ridge and Forest"};
+/** A battle finished on this page during this visit. Nothing is stored or sent anywhere. */
+type FoughtBattle = { id:string; blue:string; red:string; winner:string|null; reason:string; map:string; seed:number };
 
 function GeneralCard({side,code,available,onChange}:{side:"Blue"|"Red";code:string;available:string[];onChange:(code:string)=>void}) {
   const art = ARENA_GENERAL_ART[code] ?? LEARNED_GENERAL_ART;
@@ -43,6 +52,7 @@ function GeneralCard({side,code,available,onChange}:{side:"Blue"|"Red";code:stri
       <p className="arena-general__side">{side} army{kind ? ` · ${kind} general` : ""}</p>
       <h3>{label}</h3>
       <p className="arena-general__doctrine">{art.doctrine}</p>
+      <dl className="arena-general__traits"><div><dt>Strength</dt><dd>{art.strength}</dd></div><div><dt>Weakness</dt><dd>{art.weakness}</dd></div></dl>
       <label>{side} general<select aria-label={`${side} Arena general`} value={code} onChange={(e)=>onChange(e.target.value)}>{available.map((option)=><option key={option} value={option}>{names[option] ?? option}</option>)}</select></label>
     </div>
   </article>;
@@ -56,7 +66,7 @@ async function api<T>(path:string, body?:unknown):Promise<T> {
   return result as T;
 }
 
-export function LiveArena() {
+export function LiveArena({onOpenRecorded}:{onOpenRecorded?:()=>void} = {}) {
   const [available,setAvailable] = useState<string[]>([]);
   const [blue,setBlue] = useState("balanced");
   const [red,setRed] = useState("aggressive");
@@ -71,6 +81,7 @@ export function LiveArena() {
   const [busy,setBusy] = useState(false);
   const [speed,setSpeed] = useState(1);
   const [error,setError] = useState("");
+  const [fought,setFought] = useState<FoughtBattle[]>([]);
   useEffect(()=>{void api<Config>("/api/config").then((data)=>setAvailable(data.arena_agents ?? []))
     .catch((reason)=>setError((reason as Error).message));},[]);
   const learned = blue.startsWith("ppo_") || red.startsWith("ppo_");
@@ -92,6 +103,8 @@ export function LiveArena() {
         setSession(next);
         if (next.battle.finished) {
           setRunning(false);
+          setFought((list)=>list.some((item)=>item.id===next.id) ? list : [{id:next.id,blue:next.agents.Blue,red:next.agents.Red,
+            winner:next.battle.winner ?? null,reason:next.battle.reason ?? "",map,seed},...list].slice(0,5));
           void api<unknown>(`/api/arena/${next.id}/replay`).then((record)=>{
             setReplay(validateCommandReplay(record));
           }).catch((reason)=>setError((reason as Error).message));
@@ -99,15 +112,14 @@ export function LiveArena() {
       }).catch((reason)=>{if (!cancelled){setRunning(false);setError((reason as Error).message);}});
     },Math.max(80,300/speed));
     return ()=>{cancelled=true;clearTimeout(timer);};
-  },[running,session,speed]);
+  },[running,session,speed,map,seed]);
   function download() {
     if (!replay) return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(replay,null,2)],{type:"application/json"}));
     const link=document.createElement("a");link.href=url;link.download=`echelon-arena-${replay.seed}.json`;
     link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  return <section className="research-view live-arena">
-    <div className="research-context"><div><h2>Live AI Arena</h2><p>Pick two programmed generals and watch them compete in the Command v4 research simulator. Learned generals are available only in local setups that enable them.</p></div></div>
+  return <section className="research-view live-arena" aria-label="Live AI Arena">
     <HistoricalPanel material="wood" title="Choose the generals" className="arena-duel-panel">
       <div className="arena-duel">
         <GeneralCard side="Blue" code={blue} available={available} onChange={setBlue}/>
@@ -115,6 +127,7 @@ export function LiveArena() {
         <GeneralCard side="Red" code={red} available={available} onChange={setRed}/>
       </div>
     </HistoricalPanel>
+    <div className="arena-orders">
     <HistoricalPanel material="parchment" title="Battle settings" className="arena-settings">
     <div className="arena-config">
       <label>Map<select aria-label="Arena map" value={map} onChange={(e)=>setMap(e.target.value)}><option value="open_field">Open Field</option><option value="ridge_forest">Ridge and Forest</option></select></label>
@@ -123,9 +136,18 @@ export function LiveArena() {
       <label>Seed<input aria-label="Arena seed" type="number" min="0" max="2147483647" value={seed} onChange={(e)=>setSeed(Number(e.target.value))}/></label>
     </div>
     </HistoricalPanel>
+    <HistoricalPanel material="wood" title="Battles this visit" className="arena-log"
+      actions={onOpenRecorded && <ParchmentButton size="compact" onClick={onOpenRecorded}>Recorded battles</ParchmentButton>}>
+      {fought.length ? <ol className="arena-log__list">{fought.map((item)=><li key={item.id}>
+        <Icon name="sabres"/><span className="arena-log__match">{(names[item.blue] ?? item.blue).split(" · ")[0]} <i>vs</i> {(names[item.red] ?? item.red).split(" · ")[0]}</span>
+        <span className="arena-log__where">{mapNames[item.map] ?? item.map} · seed {item.seed}</span>
+        <strong className={`arena-log__result arena-log__result--${(item.winner ?? "draw").toLowerCase()}`}>{item.winner ? `${item.winner} won` : "Draw"}</strong>
+      </li>)}</ol> : <p className="arena-log__empty">No battles fought yet. Finished battles from this visit are listed here; nothing is saved when you leave.</p>}
+    </HistoricalPanel>
+    </div>
     <div className="arena-launch">
       <LaurelSpray side="left" className="arena-launch__laurel"/>
-      <button className="parchment-button parchment-button-primary" onClick={()=>void start()} disabled={busy || !available.length || (learned && size!=="skirmish")}><Icon name="sabres"/>Start live battle</button>
+      <ImperialButton size="hero" icon="sabres" onClick={()=>void start()} disabled={busy || !available.length || (learned && size!=="skirmish")}>Start live battle</ImperialButton>
       <LaurelSpray side="right" className="arena-launch__laurel"/>
     </div>
     {error && <p role="alert" className="form-error">{error}</p>}

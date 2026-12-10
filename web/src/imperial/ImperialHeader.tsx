@@ -5,6 +5,7 @@ import { useEffect, useId, useState, type MouseEvent, type ReactNode } from "rea
 import { Crest } from "./Crest";
 import { EngravedIconButton, ImperialButton, ImperialDialog, ParchmentButton } from "./components";
 import { imperialHref, navigationLinks, type ImperialDestination } from "./routes";
+import { PlayChooser } from "./PlayChooser";
 import { useMenuAudioCues, useMenuAudioPreferences } from "../MenuAudio";
 
 /** Small crest + engraved wordmark. Links home with a relative URL. */
@@ -45,6 +46,7 @@ export function ImperialHeader({ active, variant = "interior", controls, leaveMe
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const menuId = useId();
   useMenuAudioCues(audioCues);
 
@@ -66,6 +68,13 @@ export function ImperialHeader({ active, variant = "interior", controls, leaveMe
       if (onNavigate?.(id)) {
         event.preventDefault();
         setMenuOpen(false);
+        return;
+      }
+      // Play has one entry point everywhere: the same chooser as the homepage PLAY button.
+      if (id === "play") {
+        event.preventDefault();
+        setMenuOpen(false);
+        setChoosing(true);
       }
     };
   }
@@ -81,7 +90,8 @@ export function ImperialHeader({ active, variant = "interior", controls, leaveMe
       <nav className="imp-header__nav" id={menuId} aria-label="Echelon">
         <ul>
           {links.map(link => <li key={link.id}>
-            <a href={link.href} aria-current={link.id === active ? "page" : undefined} onClick={follow(link.id)}>{link.label}</a>
+            <a href={link.href} aria-current={link.id === active ? "page" : undefined} onClick={follow(link.id)}
+              aria-haspopup={link.id === "play" ? "dialog" : undefined}>{link.label}</a>
           </li>)}
         </ul>
       </nav>
@@ -90,6 +100,7 @@ export function ImperialHeader({ active, variant = "interior", controls, leaveMe
       {controls}
       {sound && <SoundToggle />}
     </div>
+    <PlayChooser open={choosing} onClose={() => setChoosing(false)} />
     <ImperialDialog open={pending !== null} onClose={() => setPending(null)} title="Leave this page?"
       actions={<>
         <ParchmentButton onClick={() => setPending(null)}>Stay</ParchmentButton>

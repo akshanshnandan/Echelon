@@ -67,12 +67,20 @@ describe("AI Arena", () => {
   const config = { arena_agents: ["balanced", "aggressive", "defensive", "ppo_b_seed1"] };
   const respond = () => vi.fn(() => Promise.resolve(new Response(JSON.stringify(config), { status: 200 })));
 
-  it("titles the arena view and keeps the research title for the other views", () => {
+  it("gives the arena one heading and no laboratory tabs; the research views keep theirs", async () => {
     vi.stubGlobal("fetch", respond());
-    render(<ResearchLab initialView="arena" />);
+    const { unmount } = render(<ResearchLab initialView="arena" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("AI Arena");
-    fireEvent.click(screen.getByRole("button", { name: "AI Overview" }));
+    expect(screen.queryByRole("navigation", { name: "AI Laboratory views" })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2, name: "Live AI Arena" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Methods and data/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Recorded battles" }));
+    expect(screen.getByRole("button", { name: "Live competition" })).toBeTruthy();
+    unmount();
+    render(<ResearchLab initialView="overview" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Can AI learn to command an army?");
+    expect(screen.getByRole("navigation", { name: "AI Laboratory views" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Methods and data/ })).toBeTruthy();
   });
 
   it("shows each chosen general as a portrait card with its doctrine", async () => {
@@ -83,6 +91,9 @@ describe("AI Arena", () => {
     const card = (select: HTMLElement) => select.closest("article")!;
     expect(within(card(blue)).getByRole("heading", { name: "Balanced" })).toBeTruthy();
     expect(card(blue).textContent).toContain(ARENA_GENERAL_ART.balanced.doctrine);
+    expect(card(blue).textContent).toContain(ARENA_GENERAL_ART.balanced.strength);
+    expect(card(blue).textContent).toContain(ARENA_GENERAL_ART.balanced.weakness);
+    expect(screen.getByText(/No battles fought yet/)).toBeTruthy();
     const red = screen.getByRole("combobox", { name: "Red Arena general" });
     expect(within(card(red)).getByRole("heading", { name: "Aggressive" })).toBeTruthy();
     fireEvent.change(blue, { target: { value: "defensive" } });
