@@ -44,7 +44,8 @@ export function generalController(general: General, side: Side): Controller {
   };
 }
 
-function pointsOf(field: FieldV5) {
+/** Objective points as the Arena generals' observation reports them. */
+export function pointsOf(field: FieldV5) {
   const { width, height } = dimensions(field.setup.size);
   return (field.setup.mode === "multiple" ? [.28, .5, .72] : [.5]).map(fraction => ({ x: width / 2, y: height * fraction }));
 }

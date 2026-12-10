@@ -307,3 +307,108 @@ Tests: `inspect-ruleset.test.ts` (v6 names, faction and formation in the panel; 
 in both reading and markup), `order-explain.test.ts` (mixed formation change restricted and accepted by a
 real v5 session; reasons for full refusals; pass-through of deploy, begin and valid orders),
 `controls-help.test.ts`, `online-ruleset.test.ts`.
+
+## 10. M-B3: seamless multiplayer
+
+### 10.1 Changelog (player-facing)
+
+- **Single player, behaviour change since M-B2:** when a v5 selection mixes regiment types, an order now
+  goes to the regiments that can carry it out. The others stay put, and a message says why (for example
+  "Charge: 2 are not cavalry"). Before M-B2 the whole order was refused with "That order is unavailable
+  here." and no regiment moved. Multiplayer already worked this way. Engine rules did not change; the client
+  now sends only the eligible regiments.
+- Replays: the keyboard and mouse help now lists only what works in a replay (click to inspect, box select,
+  camera, Space). It no longer shows right-click orders, O or the 1–9 divisions, which replays disable.
+- Multiplayer help prose matches the bindings: Ctrl+1–9 or Shift+1–9 stores a group.
+- The protocol doc no longer uses a rifle range as its v6 example, because online armies only contain core
+  regiment types.
+- **Multiplayer, only on servers with `ECHELON_MULTIPLAYER_SEAMLESS=1` (off by default):**
+  - A connection indicator (good / fair / poor / offline, with the round trip in ms) in the lobby and the battle bar.
+  - If a player drops, the battle pauses for up to 90 s per player per battle. Both players see a
+    banner with the countdown, and a player who lost their own connection sees how long they have been
+    offline. While paused, the player who is still connected cannot give orders ("The battle is paused
+    while your opponent reconnects"), so neither side gains time.
+  - Rematch from the result screen: both players press Offer / Accept rematch and the same armies fight
+    again. The host can still return both players to the lobby to change armies.
+  - Spectators: "Copy spectator link" in the lobby (`multiplayer.html?spectate=CODE`). Up to 4 spectators
+    per room watch a read-only map 30 s behind the live battle. Neither side's orders are shown. They can
+    download the verified replay once their delayed view reaches the result. The armies, settings and
+    connection status in their lobby stay as they were when the battle began until the delayed view shows
+    the result, so spectators can't tell early that the battle has ended.
+- **All servers, robustness:** if one room's battle throws an error, only that room is closed. Before this
+  change, the error could stop the server and end every room on it. Nothing else changes.
+- **Only on servers with `ECHELON_MULTIPLAYER_CLOCK=catchup` (off by default):** battles that fall behind
+  under load catch up, by up to 2 s, instead of losing that time. Each room always runs at least as many ticks
+  per pump as the default clock, so when the host is starved of CPU a catchup server is never slower than the
+  default server.
+- Servers without the flag look and behave exactly as before.
+
+### 10.2 Design
+
+- **Server, behind flags.** `clock.ts` adds the `catchup` pacing policy (`ECHELON_MULTIPLAYER_CLOCK`).
+  `rooms.ts` adds spectators, the delayed shadow match, the disconnect pause and rematch votes
+  (`ECHELON_MULTIPLAYER_SEAMLESS`), and `MAX_BATTLES` sets the soak cap. The engine is untouched: the
+  shadow replays the live command log with the `verifyOnline` loop, and pacing changes only wall-clock
+  timing. Protocol: [PROTOCOL.md §12](../multiplayer/PROTOCOL.md).
+- **Client.** `presence.ts` holds the pure logic: link quality, RTT EWMA, countdowns, rematch state and
+  spectator labels. `RoomStatus.tsx` renders the indicator, banner and rematch panel. `SpectatorBattle.tsx`
+  is a read-only 2D view. `main.tsx` wires them in, only when the server sends `view.room`.
+  `OnlineBattle.tsx` takes an optional `extras` slot prop, and `OnlineLobby.tsx` takes the spectator
+  link and indicator props.
+- **Style hooks for imperial-ui (unstyled here):**
+  - `.net-indicator[data-quality]`, `.net-indicator-bars`, `.net-indicator-text`
+  - `.room-banner[data-kind=pause|reconnect]`
+  - `.rematch-panel`
+  - `.spectator-battle`, `.spectator-chip`, `.spectator-link`, `.spectator-count`
+- **Catchup floor.** The soak showed a flaw in the first catchup budget: one wall-clock budget (25 ms) was
+  shared by all rooms. When the host was starved, the first room spent the whole budget and the other rooms
+  were deferred, so they ran slower than they would on the default clock. Now `clock.guaranteed(now)` returns
+  `min(due, 3)`, which is the default clock's per-pump cap. `stepLive` always runs those ticks. The budget only
+  limits the 4th tick, which repays debt. See PROTOCOL §12.1 and §12.7.
+- **WS default:** not flipped. See [WS_DEFAULT_READINESS.md](../multiplayer/WS_DEFAULT_READINESS.md).
+
+### 10.3 Tests
+
+- `clock.test.ts`: both policies, debt bounds, and identical recordings under steady, jittery and stalling
+  pumps. A starved budget never holds a room below the default clock's pace: every room runs its guaranteed
+  ticks, and only debt-repaying ticks are deferred.
+- `rooms-seamless.test.ts`:
+  - Flags off leaves the wire format unchanged.
+  - The spectator gets the exact delayed battle, with intent hidden for both sides, and the replay only
+    after the delay.
+  - Spectators get 403 on act, and a full room returns 409.
+  - Pause, grace and rematch.
+  - During a pause, orders from the connected seat return 409 `paused`.
+  - The spectator lobby keeps the armies, settings and connection flags from the start of the battle until
+  the delayed result. A player who drops after the live result shows as dropped only then.
+  - A room that throws is closed on its own (`roomFailures`), and a shadow that diverges is dropped
+    (`shadowFailures`).
+- `socket-client.test.ts`: ping RTT, and a spectator over WS.
+- `presence.test.ts`.
+
+### 10.4 Measurements
+
+- **Soak #1** ([PROTOCOL.md §12.7](../multiplayer/PROTOCOL.md)): 8–24 rooms of 15v15 battles, both
+  transports, both clocks, plus spectators.
+  - The host was throttled (board #441), so these numbers measure robustness and are not a capacity
+    figure.
+  - No room failed, no shadow diverged, and no order was refused. Every one of the 16 spectators joined
+    and caught up.
+  - The soak found the catchup budget starvation that 6d9d27a fixes (§10.2).
+  - Tick lag p95 was 600–2510 ms with legacy HTTP and 5000 ms or more (the top histogram bucket) in the
+    most loaded runs.
+- **Re-soak after the fix:** scripted (paired legacy/catchup runs) and deferred until the throttle is
+  lifted (board #442).
+
+### 10.5 Files changed in M-B3
+
+- **Server:** `clock.ts`, `rooms.ts`, `server.ts`, `http.ts`, `ws.ts`, `match.ts`, `protocol.ts`.
+- **Client:** `presence.ts`, `RoomStatus.tsx`, `SpectatorBattle.tsx`, `socket-client.ts`.
+- **Shared, minimal changes:**
+  - Multiplayer UI: `main.tsx`, `OnlineBattle.tsx` (the `extras` slot), `OnlineLobby.tsx`.
+  - Single player: `gameplay/Battle.tsx` (1 line), `gameplay/controls-help.ts`.
+- **Tests:** `clock.test.ts`, `rooms-seamless.test.ts`, `presence.test.ts`, `http.test.ts`,
+  `socket-client.test.ts`, `controls-help.test.ts`.
+- **Scripts:** `web/scripts/load-multiplayer.mjs` (soak options), `web/scripts/demo-multiplayer.mjs`
+  (download wait).
+- **Docs:** `PROTOCOL.md` §12, `WS_DEFAULT_READINESS.md`, this file.

@@ -353,6 +353,195 @@ online recording". Whichever ruleset it runs, the server's `/arena-local/verify`
 versions. Clients that ignore `ruleset` still work, but they cannot tell the player which rules apply.
 
 The bundled client (M-B2) reads `ruleset`: the lobby and the battle header show "Experimental rules v6", and
-regiment names, the inspection panel and the range ring use `FieldV6` values (`orders.ts` `fieldVersionFor`), for
-example a rifle regiment's 21-pace range. On a v5 server nothing is shown and online inspection is unchanged
-(online armies have no special regiments). Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).
+regiment names, the inspection panel and the range ring use `FieldV6` values (`orders.ts` `fieldVersionFor`), so
+what the player inspects matches the rules the server applies. Online armies contain only the core regiment types
+(no special regiments such as rifles), so no special-regiment range ever appears online. On a v5 server nothing is
+shown and online inspection is unchanged. Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).
+
+## 12. Seamless rooms [B-addition, M-B3, opt-in, not deployed]
+
+Everything in this section is off by default. With none of the flags below set, the wire format,
+pacing and room lifecycle are exactly §1–§11; the tests in `rooms-seamless.test.ts` pin that.
+
+| Env flag | Effect |
+| --- | --- |
+| `ECHELON_MULTIPLAYER_CLOCK=catchup` | Tick pacing policy `catchup` instead of `legacy` (below). |
+| `ECHELON_MULTIPLAYER_SEAMLESS=1` | Spectator seats, disconnect pause, rematch votes, `view.room` extras. |
+| `ECHELON_MULTIPLAYER_MAX_BATTLES=n` | Concurrent battle cap, 1–32 (default 8). For local soak tests only. |
+
+### 12.1 Pacing (`clock.ts`)
+
+The simulation is a pure function of (armies, seed, ruleset, commands with their arrival tick), so
+pacing only changes *when* ticks run in wall-clock time, never what they compute. Archived replays
+and `verifyOnline` are unaffected by either policy.
+
+- `legacy` (default, unchanged): each pump runs at most 3 due ticks per room; debt beyond that is
+  dropped (the battle runs slower than real time). Dropped time is counted in `stats().droppedMs`.
+- `catchup`: each pump runs up to 4 due ticks per room, so a late pump is repaid over the next ones
+  while the debt stays under 2000 ms; debt beyond that (a host stall or suspend) is dropped, so the
+  battle degrades to slower than real time instead of fast-forwarding. `Rooms.pump` also caps the
+  *catch-up* CPU per pump at 25 ms (`pumpBudgetMs`): every room always runs as many due ticks as
+  `legacy` would (up to 3), and only the 4th tick, which repays debt, waits for the budget. Rooms that
+  miss it are counted in `stats().deferred` and repaid on later pumps. The starting room rotates on each
+  pump so the same rooms are not always last. (Before the soak in §12.7 the budget gated the whole
+  room. It is measured in wall time, so on a CPU-starved host the first room's ticks used it up and the
+  other battles stalled, slower than `legacy`.) Every room settles its clock after its step, deferred or
+  not, so debt above 2000 ms is dropped on every pump.
+- Per-tick lateness goes into a histogram: `stats()` reports `lagP50/lagP95/lagP99/lagMax` (ms,
+  cumulative since server start), `ticks` (live ticks run), `clock`.
+
+### 12.2 Disconnect pause (SEAMLESS)
+
+A seat counts as away after 10 s without a request (unchanged rule). With SEAMLESS, when exactly one
+seat is away during a battle, the battle **pauses** instead of running on: the clock is held, no
+ticks run, and `view.room.pause = {side, remainingMs}` is sent to both. Each seat has a 90 s grace
+budget per battle, consumed only while paused for that seat and not refilled. The pause ends when the
+seat returns or its grace runs out; the battle then resumes (with no fast-forward, because the clock
+was held). If both seats are away, the clock is held as before.
+
+While the battle is paused for one seat, the **other seat's orders are refused** with 409 `The battle is
+paused while your opponent reconnects` (`reason: "paused"`). This is a deliberate choice. Otherwise a pause
+would be free planning time for the player who stayed: they could queue a whole manoeuvre against a
+frozen enemy while the opponent cannot answer. That is unfair, and it would reward a player whose
+opponent has a bad connection. The returning seat may order at once (its request is what ends the pause on
+the next pump). Lobby actions, `ping` and `state` are unaffected.
+
+### 12.3 Rematch (SEAMLESS)
+
+`POST {code}/action {"type":"rematch","want":true|false}` from either seat on the result screen.
+`view.room.rematch = {blue, red}` shows the votes. The second `true` vote starts a new battle with the
+same settings and armies. Errors: 400 `Unknown room action` (flag off), 409 `The battle must finish
+first`, 400 `Invalid rematch vote`, 409 `Both players must be connected` (on the deciding vote).
+`lobby` still works as before and clears the votes.
+
+### 12.4 Spectators (SEAMLESS)
+
+`POST /api/multiplayer/spectate {"code"}` → `{code, token, role:"spectator"}`. Errors: 404 `Unknown
+multiplayer endpoint` (flag off), 404 for an unknown room, 409 `This room has no spectator places
+left` (4 per room). Spectators that make no request for 60 s are pruned.
+
+The spectator token works on `GET {code}/state` and `GET {code}/replay`, and over WebSocket
+(`hello` with the spectator token). It returns a `SpectatorView`:
+
+- `side: null`; `seats` and `settings` as for a seat.
+- `match`: a **delayed** copy of the battle, never the live frame. The server replays the live
+  command log into a second match `spectatorDelayMs` (30 s default) behind live, with the same
+  loop as `verifyOnline`; it starts when the first spectator arrives and is dropped when the last
+  one leaves. While the battle runs, `hideIntent` is applied for **both** sides, so a spectator
+  cannot relay either player's orders.
+- `spectator: {delayMs, tick, behindTicks, catchingUp}`. A spectator joining mid-battle sees the
+  delayed copy catch up from tick 0, at most 50 ticks per pump and always within the 25 ms pump
+  budget, whichever clock is used, so a late joiner cannot delay live ticks. `behindTicks` is the
+  nominal delay plus any catch-up left (0 once the feed shows the result). It is never computed from
+  the live tick, which stops at the result and would announce the end early.
+- `room`: the same `RoomExtras` as seats, except that live-only facts follow the battle the feed
+  shows: `pause` only for that battle, and `rematch` votes only once the feed itself shows the result.
+  For the same reason, `settings` and the seats' `army`/`ready`/`connected` stay as they were when that
+  battle started (both connected), until the feed shows its result. Otherwise a return to the lobby, or a
+  player closing the tab, would announce the end.
+- After a rematch or a new start, spectators keep the previous battle until their feed has shown its
+  result for 5 s, then switch to the new battle, which catches up.
+- If the delayed copy ever diverged from the log (impossible while the engine is deterministic), only
+  the copy is dropped and logged (`stats().shadowFailures`). Separately, any error inside one room's
+  pump closes that room alone (`stats().roomFailures`; its players get 404, as for an expired room),
+  so one room can never stop the others.
+
+Every action is refused with 403 `Spectators cannot give orders`. The replay is available only once
+the *delayed* copy shows the result (409 before), so the delay cannot be skipped through it. It is
+verified once per battle and cached.
+
+### 12.5 `view.room` extras (SEAMLESS)
+
+`RoomExtras = {spectators, spectatorDelayMs, pause?: {side, remainingMs}, rematch?: {blue, red}}`.
+It is present only with SEAMLESS, so clients gate all M-B3 UI on `view.room`: the connection
+indicator, pause/reconnect banner, rematch panel and spectator link appear only on such servers.
+
+### 12.6 Round-trip measurement
+
+The WS client sends `{type:"ping", at}` every 2 s; the server's existing `pong {at, tick}` gives the
+round trip. On polling, the client times each `/state` request. Both feed an EWMA (weight 0.25):
+good < 150 ms, fair < 400 ms, poor above, offline while the link is down (`presence.ts`).
+
+### 12.7 Soak measurements (tick lag under load)
+
+`web/scripts/load-multiplayer.mjs` starts its own server on a load-test port and plays N rooms of
+scripted 15v15 battles. Every room has two seats that poll (or hold a socket), issue orders and check
+that the opponent sees them. It reports the following from the server's `stats()` and its own clients:
+
+- the ratio of battle time to wall time (`realTime`)
+- per-tick lag p50 / p95 / p99 / max
+- time dropped by the clock, and debt-repaying ticks deferred by the budget
+- the server's CPU (% of one core), RSS and mean `pump()` time
+- order-visible latency
+- errors, room failures and shadow failures
+
+**Conditions: these numbers are throttled, not benchmarks.**
+
+- Soak #1 ran on the night of 9–10 Dec 2026 on the 22-thread development laptop. Other agents' jobs were
+  running at the same time, including the integration gate and 3–4 vitest runs.
+- The verifier's host audit (board #441) then found that processes the agents start are CPU-throttled.
+  A single-thread busy loop got about 0.5% of one core while the machine was about 94% idle.
+- In these runs the server got 4–13% of a core, while one `pump()` took 7–440 ms. On the quiet baseline
+  (§10), 8 battles used about 7% of a core and a pump took 4–9 ms.
+- Read the table for robustness: whether rooms fail or diverge, and how each policy degrades. Do not
+  read it for capacity.
+- `lagP95 = 5000` is the top bucket of the histogram, so it means "5 s or more".
+
+Soak #1: 60 s per run with `--size 15 --maxBattles 32`. The spectator runs last 120 s, and spectators
+join at 90 s. All runs used the **pre-fix** catchup budget, before commit 6d9d27a.
+
+| run | realTime | lag p50/p95/p99/max ms | dropped s | deferred | CPU % | RSS MB | pump ms | order visible p50/p95 ms | errors |
+|---|---|---|---|---|---|---|---|---|---|
+| legacy-http-8 | 0.568 | 45/2510/5000/7593 | 210 | 0 | 4.5 | 93 | 14.7 | 480/5623 | 1 ECONNRESET |
+| catchup-http-8 | 0.988 | 50/890/2975/3663 | 5 | 261 | 7.2 | 97 | 7.1 | 261/915 | 0 |
+| legacy-http-16 | 0.684 | 175/1420/4275/4470 | 308 | 0 | 8.3 | 115 | 30.1 | 658/2565 | 0 |
+| catchup-http-16 | 0.549 | 1425/5000/5000/12226 | 413 | 1070 | 7.9 | 131 | 37.3 | 1099/3474 | 2 |
+| legacy-http-24 | 0.693 | 185/1455/5000/7013 | 451 | 0 | 11.5 | 119 | 38.2 | 713/2193 | 33 |
+| catchup-http-24 | 0.730 | 700/4645/5000/8829 | 338 | 1328 | 13.3 | 123 | 20.1 | 602/2450 | 0 |
+| legacy-ws-16 | 0.194 | 1130/5000/5000/11567 | 784 | 0 | 3.6 | 140 | 442 | 2485/7315 | 26 socket, 1 closed |
+| catchup-ws-16 | 0.647 | 1045/5000/5000/10918 | 352 | 968 | 6.6 | 143 | 142 | 998/2316 | 0 |
+| catchup-ws-24 | 0.564 | 1360/5000/5000/17678 | 666 | 1766 | 8.6 | 148 | 184 | 770/1954 | 0 |
+| legacy-http-16-stress4 | 0.448 | 455/3725/4690/4885 | 530 | 0 | 5.5 | 130 | 120 | 1358/3811 | 0 |
+| catchup-http-16-stress4 | 0.114 | 2140/5000/5000/31326 | 783 | 557 | 5.2 | 122 | 98 | 2041/4331 | 0 |
+| legacy-spec-8 | 0.894 | 50/600/1775/3550 | 92 | 0 | 6.5 | 136 | 13.9 | 292/1177 | 0 |
+| catchup-spec-8 | 0.863 | 55/3000/5000/10549 | 129 | 868 | 7.5 | 136 | 9.5 | 275/1584 | 0 |
+
+Spectator runs (2 per room, 16 in total):
+
+- **Legacy:** 16/16 joined, state p95 887 ms, delayed view caught up at p50 3656 ms (max 5448 ms),
+  3213 shadow ticks.
+- **Catchup:** 16/16 joined, state p95 1576 ms, caught up at p50 22841 ms (max 29141 ms), 2985 shadow
+  ticks.
+- No spectator failed under either policy.
+
+**Reading**
+
+- **Robustness held throughout.** No run had a room failure or a shadow failure, and no order was
+  refused. Every spectator joined and reached the live delayed view. Under overload the server slows
+  down; it does not lose rooms or diverge.
+- **The pre-fix budget was wrong under starvation.**
+  - At 8 rooms, catchup did what it was built for: 0.988 against 0.568 real time, and 5 s dropped
+    against 210 s.
+  - At 16 rooms and above, and under `--stress 4`, the 25 ms wall-clock budget was used up by the first
+    room's ticks, so the other rooms were deferred. Catchup then ran *slower* than legacy (0.114 against
+    0.448 real time with stress 4). The slow spectator catch-up in the catchup run comes from the same
+    cause.
+  - Fix (6d9d27a, §12.1): every room always runs legacy's ticks, and the budget limits only the
+    debt-repaying 4th tick. Catchup therefore runs at least as many ticks per room per pump as legacy.
+    `clock.test.ts` pins this down with a starved budget.
+- **Overload errors are counted.** Under overload the server can reset kept-alive sockets during an
+  event-loop stall (ECONNRESET), and in WS-16 legacy, sockets dropped. The harness now records these as
+  errors and keeps polling. It used to crash.
+- **Re-soak after the fix: deferred.** The paired runs (legacy/catchup at http-16, http-16-stress4 and
+  ws-24, plus catchup-spec-8) are scripted. The coordinator deferred benchmarks until the host throttle
+  is lifted (board #442), so they have not been run. Expected result: catchup's `realTime` is no lower
+  than legacy's in each pair. Until those numbers exist, `ECHELON_MULTIPLAYER_CLOCK=catchup` stays
+  opt-in, and the soak gives no capacity figure.
+
+Reproduce from `web/`. Run one soak at a time, with nothing else heavy on the host. `--stress n` adds n
+busy-loop processes to imitate a contended host.
+
+```
+node scripts/load-multiplayer.mjs --size 15 --port 8795 --maxBattles 32 --seconds 60 --rooms 16 --clock catchup [--transport ws] [--stress 4]
+node scripts/load-multiplayer.mjs --size 15 --port 8795 --maxBattles 32 --rooms 8 --clock catchup --spectators 2 --seconds 120 --joinAt 90
+```

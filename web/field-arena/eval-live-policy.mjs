@@ -95,7 +95,11 @@ try {
       baselineBySide: evaluate.breakdown(results.filter(r => r.spec.baseline), r => r.spec.side),
     };
   }
+  // Baseline rows run the scripted general with no network, so the engine-level
+  // fallback reason ("load-failed") is not a failure; label it honestly. Artifacts
+  // written before this change carry "load-failed" on baseline rows.
   report.rows = results.map(({ latenciesMs, ...row }) => ({ ...row,
+    ...(row.spec.baseline ? { fallback: "scripted-baseline" } : {}),
     latencyP50: evaluate.summarize([{ ...row, latenciesMs }]).latencyMs.p50 }));
   const text = JSON.stringify(report, null, 1);
   if (out) await writeFile(resolve(process.cwd(), out), text + "\n");

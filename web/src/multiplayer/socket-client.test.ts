@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
-import { Rooms } from "./rooms";
+import { Rooms, type RoomOptions } from "./rooms";
 import { actTimeoutMessage, RoomSocket, socketUrl, type SocketStatus } from "./socket-client";
 import { createOnlineSocket } from "./ws";
 
 const servers: Server[] = [];
 afterEach(() => { for (const server of servers.splice(0)) { server.closeAllConnections(); server.close(); } });
 
-async function setup(enabled = true) {
+async function setup(enabled = true, options: RoomOptions = {}) {
   let now = 1_000_000;
-  const rooms = new Rooms(() => now);
+  const rooms = new Rooms(() => now, "v5", options);
   const sockets = createOnlineSocket(rooms, new Map(), { now: () => now });
   const server = createServer((_, res) => { res.writeHead(404); res.end(); });
   server.on("upgrade", (req, socket, head) => {
@@ -113,6 +113,37 @@ describe("browser WebSocket client", () => {
     await expect(room.act({ type: "ready", ready: true })).rejects.toThrow(actTimeoutMessage);
     expect(actTimeoutMessage).toMatch(/may already have been applied/);
     expect(fake.sent.filter(data => JSON.parse(data).type === "act")).toHaveLength(1);
+    room.stop();
+  });
+
+  it("measures the round trip with ping/pong (M-B3 connection indicator)", async () => {
+    const { rooms, host } = await setup();
+    const blue = rooms.create();
+    const trips: number[] = [];
+    const room = new RoomSocket(blue, socketUrl(blue.code, { protocol: "http:", host }),
+      { view: () => undefined, status: () => undefined, rtt: ms => trips.push(ms) }).start();
+    await until(() => room.open);
+    room.ping(Date.now() - 40);
+    await until(() => trips.length === 1);
+    expect(trips[0]).toBeGreaterThanOrEqual(40);
+    expect(trips[0]).toBeLessThan(4000);
+    room.stop();
+  });
+
+  it("serves a spectator the delayed read-only view and refuses its actions (M-B3)", async () => {
+    const { rooms, host, tick } = await setup(true, { seamless: true, spectatorDelayMs: 1000, cpuNow: () => 0 });
+    const blue = rooms.create(), red = rooms.join(blue.code);
+    for (const seat of [blue, red]) rooms.act(seat.code, seat.token, { type: "ready", ready: true });
+    rooms.act(blue.code, blue.token, { type: "start" });
+    const watcher = rooms.spectate(blue.code);
+    const { room, seen } = watch(handlers => new RoomSocket(watcher, socketUrl(blue.code, { protocol: "http:", host }), handlers).start());
+    await until(() => room.open);
+    for (let i = 0; i < 10; i++) { rooms.view(blue.code, blue.token); rooms.view(red.code, red.token); tick(); }
+    await until(() => (seen.latest as { spectator?: { tick: number } }).spectator?.tick === rooms.watch(blue.code, watcher.token).spectator.tick);
+    const view = seen.latest as { side: null; match: { frame: { tick: number } }; spectator: { tick: number } };
+    expect(view.side).toBeNull();
+    expect(view.match.frame.tick).toBe(rooms.view(blue.code, blue.token).match!.frame.tick - 5);
+    await expect(room.act({ type: "ready", ready: false })).rejects.toThrow(/Spectators cannot give orders/);
     room.stop();
   });
 });

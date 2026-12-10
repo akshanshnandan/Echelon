@@ -55,13 +55,16 @@ export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map()) {
   async function online(req: IncomingMessage, res: ServerResponse, path: string) {
     const ip = req.socket.remoteAddress ?? "";
     const creating = path === "/api/multiplayer/create";
+    const joining = path === "/api/multiplayer/join" || (path === "/api/multiplayer/spectate" && rooms.spectating);
     spend(windows, ip + (creating ? ":create" : req.method === "POST" ? ":write" : ":read"),
       creating ? 12 : req.method === "POST" ? 1200 : 9600);
     if (req.method === "POST") checkOrigin(req.headers.origin, req.headers.host);
-    if (req.method === "POST" && (path === "/api/multiplayer/create" || path === "/api/multiplayer/join")) {
+    if (req.method === "POST" && (creating || joining)) {
       const body = await readBody(req);
       if (path.endsWith("/create")) return json(res, 201, rooms.create());
       if (typeof body.code !== "string" || !/^[0-9A-F]{12}$/.test(body.code)) throw new RoomError(400, "Invalid room code");
+      // [M-B3] Spectator credentials exist only with ECHELON_MULTIPLAYER_SEAMLESS=1 (404 otherwise).
+      if (path.endsWith("/spectate")) return json(res, 200, rooms.spectate(body.code));
       return json(res, 200, rooms.join(body.code));
     }
     const route = /^\/api\/multiplayer\/([0-9A-F]{12})\/(state|action|replay)$/.exec(path);
@@ -69,7 +72,7 @@ export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map()) {
     const [, code, action] = route;
     const token = seatToken(req.headers.authorization);
     if (!token) throw new RoomError(403, "A seat credential is required");
-    if (req.method === "GET" && action === "state") return json(res, 200, rooms.view(code, token));
+    if (req.method === "GET" && action === "state") return json(res, 200, rooms.observe(code, token));
     if (req.method === "GET" && action === "replay") return json(res, 200, rooms.replay(code, token));
     if (req.method === "POST" && action === "action") {
       const ack = rooms.act(code, token, await readBody(req));

@@ -89,8 +89,10 @@ try {
   console.log("Result: blue " + titles[0] + ", red " + titles[1]);
   const [endBlue, endRed] = await Promise.all([state(host), state(guest)]);
   assert.deepEqual(endBlue.match.frame, endRed.match.frame);
-  const download = host.waitForEvent("download");
-  await host.getByRole("button", { name: "Download verified replay" }).click();
+  // On a busy host the result-screen click (3-7 s) plus the server-side /replay verification (5-6 s) can
+  // exceed Playwright's 30 s default, so both waits get 90 s.
+  const download = host.waitForEvent("download", { timeout: 90_000 });
+  await host.getByRole("button", { name: "Download verified replay" }).click({ timeout: 90_000 });
   await (await download).saveAs(replayPath);
   const record = JSON.parse(await readFile(replayPath, "utf8"));
   assert.deepEqual(new Set(record.commands.map(command => command.side)), new Set(["blue", "red"]));

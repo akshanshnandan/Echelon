@@ -4,7 +4,7 @@ import type { Duplex } from "node:stream";
 import { constants, deflateRawSync, inflateRawSync } from "node:zlib";
 import { diffView } from "./delta";
 import { checkOrigin, spend, type Budgets } from "./http";
-import type { RoomView } from "./protocol";
+import type { AnyView, RoomView } from "./protocol";
 import type { Side } from "../gameplay/field";
 import { RoomError, type Rooms } from "./rooms";
 
@@ -160,7 +160,7 @@ export type SocketOptions = {
 type Reply = { type: "ack" | "reject"; seq: number } & Record<string, unknown>;
 type Connection = {
   socket: Duplex; ip: string; code: string; deflate: boolean; reader: FrameReader;
-  token?: string; side?: Side; view?: RoomView; rev: number; revision: number; pushedAt: number;
+  token?: string; side?: Side | "spectator"; view?: RoomView; rev: number; revision: number; pushedAt: number;
   alive: number; pingedAt: number; opened: number; resultFor?: number; closing: boolean;
 };
 
@@ -218,8 +218,11 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
     close(connection, 1011, "Multiplayer service error");
   }
 
+  /** Seat view, or the delayed read-only spectator view (M-B3), typed alike for the delta encoder. */
+  const look = (connection: Connection) => rooms.observe(connection.code, connection.token!) as AnyView as RoomView;
+
   function snapshot(connection: Connection) {
-    const view = rooms.view(connection.code, connection.token!);
+    const view = look(connection);
     connection.view = view;
     connection.rev++;
     connection.revision = rooms.revision(connection.code);
@@ -244,7 +247,7 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
       const revision = rooms.revision(connection.code);
       const time = now();
       if (!force && revision === connection.revision && time - connection.pushedAt < settings.keepaliveMs) return;
-      const view = rooms.view(connection.code, connection.token);
+      const view = look(connection);
       const delta = diffView(connection.view!, view);
       connection.view = view; connection.revision = revision; connection.pushedAt = time;
       if (delta) {
@@ -286,7 +289,7 @@ export function createOnlineSocket(rooms: Rooms, windows: Budgets = new Map(), o
     if (!connection.token) {
       if (input.type !== "hello" || typeof input.token !== "string" || !/^[\w-]{43}$/.test(input.token))
         throw new SocketClose(4400, "Send hello with a seat token first");
-      connection.side = rooms.seat(connection.code, input.token);
+      connection.side = rooms.role(connection.code, input.token);
       connection.token = input.token;
       return snapshot(connection);
     }

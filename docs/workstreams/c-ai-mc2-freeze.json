@@ -1,0 +1,10 @@
+{
+  "purpose": "Workstream C M-C2 roster/size experiment. Frozen before the test pool 150101-150108 is opened. Each arm's final checkpoint is its only candidate; the development grid selected nothing.",
+  "decisionRule": "B (mixed) becomes a new registry entry only if: B beats A (control) on frozen-test wins with 4 Bulwark; B beats A with 8 Vanguard; and B keeps at least 90% of A's 4-Vanguard wins. See c-ai-mc2.md section 4.",
+  "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+  "models": [
+    {"id": "shaped-100k", "checkpoint": "docs/phase38c/checkpoints/shaped-100k.zip", "sha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b"},
+    {"id": "mc2-control", "checkpoint": "docs/workstreams/c-ai-mc2-checkpoints/mc2-control-final.zip", "sha256": "ab0297a5c614eb2f91b7db55758bb53e716036abf4c3f12eb8086e522b9495e8"},
+    {"id": "mc2-mixed", "checkpoint": "docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip", "sha256": "0295cbf13a812ebce34d626d14cf97c2e9dca2c3030f20f934be3c739cf1b35b"}
+  ]
+}

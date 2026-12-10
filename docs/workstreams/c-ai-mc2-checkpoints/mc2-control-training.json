@@ -1,0 +1,33 @@
+{
+  "protocol": "field-v5-candidates-v1",
+  "arm": "control",
+  "base": "docs\\phase38c\\checkpoints\\shaped-100k.zip",
+  "baseSha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b",
+  "networkSeed": 4038,
+  "steps": {
+    "before": 100000,
+    "added": 100000
+  },
+  "trainingSeconds": 346.7230860999989,
+  "trainingSeeds": [
+    140000,
+    150000
+  ],
+  "ppo": {
+    "n_steps": 1000,
+    "batch_size": 125,
+    "n_epochs": 4,
+    "gamma": 0.995,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.015
+  },
+  "episodes": 1974,
+  "outcomes": {
+    "win": 1697,
+    "loss": 277
+  },
+  "byScenario": {
+    "4 Vanguard v Vanguard": 1974
+  },
+  "checkpointSha256": "ab0297a5c614eb2f91b7db55758bb53e716036abf4c3f12eb8086e522b9495e8"
+}

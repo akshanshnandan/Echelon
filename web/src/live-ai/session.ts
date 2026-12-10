@@ -5,9 +5,7 @@ import { version5 } from "../gameplay/rules-v5";
 import { Session } from "../gameplay/session";
 import { stepSeconds } from "../gameplay/field";
 import { PolicyBattle } from "./battle";
-import { PolicyCommander } from "./commander";
 import type { PolicyNetwork } from "./network";
-import { candidateContext } from "./observation";
 import { policyRecordingVersion, type PolicyRecording } from "./recording";
 import type { PolicyEntry } from "./registry";
 
@@ -28,8 +26,9 @@ export class PolicySession extends Session {
     readonly loadTimeoutMs = 20_000) {
     super(setup, version5);
     this.battle = new PolicyBattle(this.field as FieldV5, "red");
-    this.ready = loadNetwork().then(network => {
-      this.battle.commander = new PolicyCommander(network, candidateContext(setup, "red"));
+    // The commander and observation encoder are a separate chunk, fetched only for learned opponents.
+    this.ready = Promise.all([loadNetwork(), import("./runtime")]).then(([network, runtime]) => {
+      this.battle.commander = runtime.createPolicyCommander(network, setup, "red");
       if (!this.battle.fallen) this.status = "ready";
     }, () => { this.status = "fallback"; });
   }

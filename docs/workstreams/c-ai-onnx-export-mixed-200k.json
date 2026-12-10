@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "protocol": "field-v5-candidates-v1",
+  "sourceCheckpoint": "docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip",
+  "sourceSha256": "0295cbf13a812ebce34d626d14cf97c2e9dca2c3030f20f934be3c739cf1b35b",
+  "onnxPath": "web/src/live-ai/models/field-candidates-mixed-200k.onnx",
+  "onnxSha256": "27c9969d6f9286c6c304581bf019dd67e7bc72ada83538c2b3c73fd9ba978f87",
+  "onnxBytes": 197583,
+  "onnxVersion": "1.23.2",
+  "onnxruntimeVersion": "1.32.0",
+  "torchVersion": "2.15.0+cpu",
+  "input": [
+    "observation",
+    "float32",
+    [
+      "batch",
+      580
+    ]
+  ],
+  "output": [
+    "logits",
+    "float32",
+    [
+      "batch",
+      121
+    ]
+  ],
+  "maskContract": "argmax(where(mask, logits, -infinity)); pass index 0 is always legal",
+  "paritySplit": "development",
+  "paritySeeds": [
+    71001,
+    71002
+  ],
+  "parityMaps": [
+    "crossroads",
+    "orchard"
+  ],
+  "parityBattles": 32,
+  "parityDecisions": 1695,
+  "mismatchedActions": 0,
+  "maxAbsLogitError": 2.384185791015625e-06,
+  "parityWins": 26,
+  "publishedExperiment": null,
+  "publishedDigestMatches": 0,
+  "publishedDigestMismatches": 0,
+  "meanOnnxInferenceMs": 0.1597855456882901
+}
