@@ -5,6 +5,7 @@ import {
   CorpsePool, EventIndex, FLAG, Regiment, STATE, dropWeaponShare, figureFlags, figureState, kindInfo, regimentActivity, routFacing, slotTemplate, visibleFigures,
   type ActivityInput, type Figure, type RegimentContext, type UnitView,
 } from "./presentation";
+import { regimentFootprint, volleyDelay, volleyRippleTicks } from "../scale";
 
 function unit(over: Partial<UnitView> = {}): UnitView {
   return {
@@ -171,6 +172,28 @@ describe("pike blocks", () => {
     expect(Math.max(...pikemen.map((f) => f.rank))).toBeGreaterThanOrEqual(2);
     for (const f of pikemen) expect(!!(f.flags & FLAG.port)).toBe(f.rank >= 2);
     expect(figureFlags({ model: "line", role: "ranker", rank: 3, seed: 0.5 }, "melee", false) & FLAG.port).toBe(0);
+  });
+});
+
+describe("volley ripple", () => {
+  it("fires each file when the ripple reaches it, flank to flank, in step with its muzzle flash", () => {
+    const enemy = unit({ id: 1, side: "red", x: 54, facing: Math.PI });
+    const u = unit();
+    const { ctx, events } = context([u, enemy]);
+    const reg = new Regiment(0, u, "france", 1);
+    step(reg, u, ctx, 3);
+    const eventTime = ctx.time;
+    events.scan([{ id: 4, tick: ctx.tick, type: "volley", unit: 0, target: 1 } as Event], ctx.tick, id => id ?? -1);
+    step(reg, u, ctx);
+    const half = regimentFootprint("line", "line").front / 2;
+    const firing = reg.figures.filter(f => f.alive && f.role === "ranker" && f.state === STATE.fire);
+    expect(firing.length).toBeGreaterThan(4);
+    for (const fig of firing) {
+      const expected = eventTime + volleyDelay(reg.template.l[fig.slot], half) * ctx.secPerTick;
+      expect(Math.abs(fig.start - expected)).toBeLessThanOrEqual(0.05);
+    }
+    const starts = firing.map(f => f.start);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(volleyRippleTicks * ctx.secPerTick * 0.5);
   });
 });
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { buildModel, PART, RIDER, TINT } from "./models";
+import { buildModel, horseHipY, horseKneeY, PART, RIDER, TINT } from "./models";
 import { lookFor, reddish } from "./palette";
 import { modelIds } from "./presentation";
-import { createSoldierMaterials, soldierHeader } from "./materials";
+import { MELEE_VARIANTS, createSoldierMaterials, meleeVariant, soldierHeader } from "./materials";
 
 const validParts = new Set<number>([...Object.values(PART), ...[1, 2, 3, 4, 5, 6, 7, 8].map(p => p + RIDER)]);
 
@@ -46,6 +46,30 @@ describe("procedural models", () => {
       if (p === PART.flag + RIDER) flag++;
     }
     expect(horse).toBeGreaterThan(0); expect(rider).toBeGreaterThan(0); expect(flag).toBeGreaterThan(0);
+  });
+
+  it("gives every horse leg a knee: a lower segment pivoting at the knee, below it and above the hoof", () => {
+    for (const hi of [true, false]) {
+      const g = buildModel("lightStandard", "red", "prussia", hi);
+      const pos = g.getAttribute("position"), part = g.getAttribute("aPart");
+      const shins = [PART.shinFL, PART.shinFR, PART.shinHL, PART.shinHR];
+      for (const [k, leg] of [PART.legFL, PART.legFR, PART.legHL, PART.legHR].entries()) {
+        let upperMin = Infinity, lowerMax = -Infinity, lowerMin = Infinity, n = 0;
+        for (let i = 0; i < part.count; i++) {
+          const p = part.getW(i) % TINT;
+          if (p === leg) upperMin = Math.min(upperMin, pos.getY(i));
+          if (p === shins[k]) {
+            n++; lowerMax = Math.max(lowerMax, pos.getY(i)); lowerMin = Math.min(lowerMin, pos.getY(i));
+            expect(part.getY(i)).toBeCloseTo(horseKneeY);
+          }
+        }
+        expect(n).toBeGreaterThan(0);
+        expect(upperMin).toBeGreaterThan(horseKneeY - 0.05);
+        expect(lowerMax).toBeLessThan(horseKneeY + 0.1);
+        expect(lowerMin).toBeLessThan(0.01);
+      }
+    }
+    expect(soldierHeader).toContain(`vec3(piv.x, ${horseHipY.toFixed(4)}, piv.z)`);
   });
 
   it("subdivides flag cloth and devices so they bend together with the wave", () => {
@@ -96,5 +120,18 @@ describe("soldier materials", () => {
     expect(depth.vertexShader).toContain("vec3 transformed = pPos;");
     expect(soldierHeader).not.toContain("${");
     m.dispose();
+  });
+
+  it("splits a melee into thrust, parry and butt-stroke men by seed (crews always thrust)", () => {
+    const counts = { thrust: 0, parry: 0, butt: 0 };
+    for (let i = 0; i < 1000; i++) counts[meleeVariant((i + 0.5) / 1000)]++;
+    expect(counts.thrust).toBeGreaterThan(300);
+    expect(counts.parry).toBeGreaterThan(150);
+    expect(counts.butt).toBeGreaterThan(150);
+    for (let i = 0; i < 50; i++) expect(meleeVariant(i / 50, true)).toBe("thrust");
+    // The shader makes the same choice from the same constants.
+    expect(soldierHeader).toContain("fract(seed * 3.7)");
+    expect(soldierHeader).toContain(`v < ${MELEE_VARIANTS.thrust.toFixed(4)}`);
+    expect(soldierHeader).toContain(`v < ${MELEE_VARIANTS.parry.toFixed(4)}`);
   });
 });
