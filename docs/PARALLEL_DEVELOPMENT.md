@@ -303,7 +303,7 @@ flowchart LR
 - [ ] Every shot is tagged in the shot list as **Gameplay (real build, commit SHA)**, **Recorded replay (digest)**, or **Concept / Future vision**.
 - [ ] Every shot of an unimplemented feature carries an on-screen **"Concept"** or **"Future vision"** label for its full duration, readable on a phone (no smaller than the M1 v2 caption sizes). This covers the persistent wars, human commanders, delegated AI generals, the campaign map, and 3D soldiers until they ship.
 - [ ] Real gameplay is labelled **"Gameplay footage"** or **"Recorded battle replay"**, and replay digests are re-verified before rendering (as the M1 promo scripts do).
-- [ ] No invented numbers: no player counts, frame rates, army sizes or AI win rates beyond verified sources (for example the Phase 38C 0/64 → 70/72 → 61/72 record and its caveats).
+- [ ] No invented numbers: no player counts, frame rates, army sizes or AI win rates beyond verified sources (for example the Phase 38C 0/64 → 70/72 → 61/72 record and its caveats; quote distinct games with it: 0/56, 62/64, 53/64, per [the claims audit](workstreams/c-ai-claims.md)).
 - [ ] No implied release dates or platforms that the owner has not approved.
 - [ ] AI shown on screen is described accurately: programmed general, trained policy, or recorded playback (not live inference) as applicable.
 - [ ] Audio, fonts and art are original or properly licensed (OFL fonts are in `web/public/fonts/`).

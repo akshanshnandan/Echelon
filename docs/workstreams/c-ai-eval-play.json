@@ -1,0 +1,5758 @@
+{
+ "schemaVersion": 1,
+ "policy": {
+  "id": "field-candidates-shaped-100k",
+  "onnxSha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+  "encoding": "field-v5-candidates-v1"
+ },
+ "grid": "play",
+ "gridDigest": "6a3346f1a8f37fd2cb1cf4e0d6069f75178ab47a021a30b4ada03faf5efc9974",
+ "games": 180,
+ "wallSeconds": 4.865300599999999,
+ "runtime": {
+  "node": "v26.14.0",
+  "platform": "win32 x64",
+  "inference": "onnxruntime-web wasm, 1 thread"
+ },
+ "command": "node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json",
+ "summary": {
+  "policy-vs-scripted": {
+   "games": 90,
+   "wins": 80,
+   "draws": 0,
+   "distinctGames": 90,
+   "distinctWins": 80,
+   "decisions": 4504,
+   "commands": 3275,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallbacks": 0,
+   "latencyMs": {
+    "p50": 0.07369999999991705,
+    "p95": 0.17029999999999745,
+    "max": 9.727800000000002,
+    "mean": 0.09327322380106545
+   }
+  },
+  "scripted-baseline": {
+   "games": 90,
+   "wins": 43,
+   "draws": 10,
+   "distinctGames": 90,
+   "distinctWins": 43,
+   "decisions": 0,
+   "commands": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "fallbacks": 0,
+   "latencyMs": {
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  }
+ },
+ "breakdown": {
+  "byOpponentRoster": {
+   "Bulwark": {
+    "games": 30,
+    "wins": 25,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 25,
+    "decisions": 1705,
+    "commands": 1069,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.07150000000001455,
+     "p95": 0.16909999999995762,
+     "max": 2.214200000000119,
+     "mean": 0.09062621700879911
+    }
+   },
+   "Outriders": {
+    "games": 30,
+    "wins": 26,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 26,
+    "decisions": 1556,
+    "commands": 1253,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.07360000000016953,
+     "p95": 0.151299999999992,
+     "max": 0.787900000000036,
+     "mean": 0.08658476863753295
+    }
+   },
+   "Vanguard": {
+    "games": 30,
+    "wins": 29,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 29,
+    "decisions": 1243,
+    "commands": 953,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.07619999999997162,
+     "p95": 0.22020000000009077,
+     "max": 9.727800000000002,
+     "mean": 0.1052767497988697
+    }
+   }
+  },
+  "byDoctrine": {
+   "aggressive": {
+    "games": 30,
+    "wins": 29,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 29,
+    "decisions": 1412,
+    "commands": 1051,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.07450000000017099,
+     "p95": 0.16820000000006985,
+     "max": 0.7857999999999947,
+     "mean": 0.0914415014164315
+    }
+   },
+   "balanced": {
+    "games": 30,
+    "wins": 28,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 28,
+    "decisions": 1433,
+    "commands": 1031,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.0809999999999036,
+     "p95": 0.2139999999999418,
+     "max": 9.727800000000002,
+     "mean": 0.11011137473831278
+    }
+   },
+   "defensive": {
+    "games": 30,
+    "wins": 23,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 23,
+    "decisions": 1659,
+    "commands": 1193,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06909999999993488,
+     "p95": 0.1352999999999156,
+     "max": 0.508600000000115,
+     "mean": 0.08028788426762827
+    }
+   }
+  },
+  "byMap": {
+   "countryside": {
+    "games": 9,
+    "wins": 7,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 7,
+    "decisions": 460,
+    "commands": 338,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06940000000008695,
+     "p95": 0.1494000000000142,
+     "max": 0.508600000000115,
+     "mean": 0.08150108695652396
+    }
+   },
+   "crossroads": {
+    "games": 9,
+    "wins": 6,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 6,
+    "decisions": 520,
+    "commands": 327,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.12369999999998527,
+     "p95": 0.296799999999962,
+     "max": 9.727800000000002,
+     "mean": 0.16972730769230723
+    }
+   },
+   "forest": {
+    "games": 9,
+    "wins": 9,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 9,
+    "decisions": 409,
+    "commands": 311,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06420000000002801,
+     "p95": 0.11449999999990723,
+     "max": 0.787900000000036,
+     "mean": 0.07428361858191392
+    }
+   },
+   "marshland": {
+    "games": 9,
+    "wins": 9,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 9,
+    "decisions": 463,
+    "commands": 303,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.0773999999996704,
+     "p95": 0.14899999999988722,
+     "max": 0.4099999999998545,
+     "mean": 0.09187840172785351
+    }
+   },
+   "orchard": {
+    "games": 9,
+    "wins": 7,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 7,
+    "decisions": 436,
+    "commands": 321,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.08519999999998618,
+     "p95": 0.1755000000000564,
+     "max": 0.6403999999999996,
+     "mean": 0.09907660550458772
+    }
+   },
+   "pass": {
+    "games": 9,
+    "wins": 7,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 7,
+    "decisions": 486,
+    "commands": 367,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06669999999985521,
+     "p95": 0.1329000000000633,
+     "max": 0.5468999999998232,
+     "mean": 0.07576810699588106
+    }
+   },
+   "plains": {
+    "games": 18,
+    "wins": 17,
+    "draws": 0,
+    "distinctGames": 18,
+    "distinctWins": 17,
+    "decisions": 819,
+    "commands": 628,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06629999999995562,
+     "p95": 0.1310000000000855,
+     "max": 2.214200000000119,
+     "mean": 0.0792096459096394
+    }
+   },
+   "river": {
+    "games": 9,
+    "wins": 9,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 9,
+    "decisions": 495,
+    "commands": 365,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.07649999999989632,
+     "p95": 0.17350000000010368,
+     "max": 0.4293999999999869,
+     "mean": 0.09133959595959722
+    }
+   },
+   "settlement": {
+    "games": 9,
+    "wins": 9,
+    "draws": 0,
+    "distinctGames": 9,
+    "distinctWins": 9,
+    "decisions": 416,
+    "commands": 315,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": 0.06649999999990541,
+     "p95": 0.12609999999995125,
+     "max": 0.4030999999999949,
+     "mean": 0.07530216346155126
+    }
+   }
+  },
+  "baselineByOpponentRoster": {
+   "Bulwark": {
+    "games": 30,
+    "wins": 17,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 17,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   },
+   "Outriders": {
+    "games": 30,
+    "wins": 15,
+    "draws": 0,
+    "distinctGames": 30,
+    "distinctWins": 15,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   },
+   "Vanguard": {
+    "games": 30,
+    "wins": 11,
+    "draws": 10,
+    "distinctGames": 30,
+    "distinctWins": 11,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   }
+  },
+  "baselineByDoctrine": {
+   "aggressive": {
+    "games": 30,
+    "wins": 12,
+    "draws": 6,
+    "distinctGames": 30,
+    "distinctWins": 12,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   },
+   "balanced": {
+    "games": 30,
+    "wins": 17,
+    "draws": 3,
+    "distinctGames": 30,
+    "distinctWins": 17,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   },
+   "defensive": {
+    "games": 30,
+    "wins": 14,
+    "draws": 1,
+    "distinctGames": 30,
+    "distinctWins": 14,
+    "decisions": 0,
+    "commands": 0,
+    "illegalSelections": 0,
+    "rejected": 0,
+    "fallbacks": 0,
+    "latencyMs": {
+     "p50": null,
+     "p95": null,
+     "max": null,
+     "mean": null
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 385,
+   "control": {
+    "blue": 27,
+    "red": 1
+   },
+   "digest": "1e6b9dbb50169d890475dd46664c581d2359c0bb5860198c422aed5b11e36006",
+   "decisions": 39,
+   "commands": 33,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.26320000000009713
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 616,
+   "control": {
+    "blue": 20,
+    "red": 0
+   },
+   "digest": "4544e6db900d4cb679ceef18fc77675aadce87998f27462c33959d5760de4212",
+   "decisions": 62,
+   "commands": 29,
+   "passes": 33,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.14790000000004966
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 523,
+   "control": {
+    "blue": 35,
+    "red": 1
+   },
+   "digest": "a463bcdfc33593cab4dac753b3030eea6d8887af6ac978a56fe7dea6f93e3329",
+   "decisions": 53,
+   "commands": 38,
+   "passes": 15,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.13750000000004547
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 366,
+   "control": {
+    "blue": 28,
+    "red": 1
+   },
+   "digest": "56ae60f1d76ce7cff839a428a89c4a1a95f87ec088304f44c3b95567d7f4bfaa",
+   "decisions": 37,
+   "commands": 31,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.2397000000000844
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "won": true,
+   "ticks": 845,
+   "control": {
+    "blue": 18,
+    "red": 425
+   },
+   "digest": "3f91f1f775595140c6e3672faa8bddb7f980f8cae46f8c181f016d03a6972667",
+   "decisions": 85,
+   "commands": 45,
+   "passes": 40,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.12560000000007676
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 589,
+   "control": {
+    "blue": 34,
+    "red": 1
+   },
+   "digest": "eea622eebac5df082839007fa3d62c53d416f466ee30acfb0337f995a3a5372d",
+   "decisions": 59,
+   "commands": 46,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.09090000000003329
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 404,
+   "control": {
+    "blue": 0,
+    "red": 5
+   },
+   "digest": "d95379241da49222fd3e2fa12ce617197f2a044b2048e045906cf45d0465e86d",
+   "decisions": 41,
+   "commands": 29,
+   "passes": 12,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.09000000000003183
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 616,
+   "control": {
+    "blue": 20,
+    "red": 0
+   },
+   "digest": "e678d603878a8263d1b2ced6eae24d5b7f6d1c530430c4ae08796c3818e077c2",
+   "decisions": 62,
+   "commands": 32,
+   "passes": 30,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.1168999999999869
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 813,
+   "control": {
+    "blue": 17,
+    "red": 0
+   },
+   "digest": "88a91a1ca58e290f5d06860605017ca920d4cd62ddb11af31cd43e8b168e5208",
+   "decisions": 82,
+   "commands": 44,
+   "passes": 38,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10760000000004766
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 429,
+   "control": {
+    "blue": 33,
+    "red": 1
+   },
+   "digest": "88700a75886b2d7d2656a938652134e5f0d8235da680a6016d68155929ccb15e",
+   "decisions": 43,
+   "commands": 35,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.11789999999996326
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 444,
+   "control": {
+    "blue": 14,
+    "red": 1
+   },
+   "digest": "0c2e0df2c9447bd72a03b727614ad05a04daed95bfb11fa7e5c9577bc9cb43c3",
+   "decisions": 45,
+   "commands": 21,
+   "passes": 24,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10940000000005057
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 555,
+   "control": {
+    "blue": 26,
+    "red": 1
+   },
+   "digest": "e7aa71151a9a7ccbac242ede3b9be4389d94af4049ccb3a0ef8d35f15d4a7aea",
+   "decisions": 56,
+   "commands": 50,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10410000000001673
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 470,
+   "control": {
+    "blue": 43,
+    "red": 7
+   },
+   "digest": "b091e0888375f6af477791e7e61af362a419c11f670c1eb6aa8a9e0c5857e450",
+   "decisions": 47,
+   "commands": 41,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.09590000000002874
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 431,
+   "control": {
+    "blue": 14,
+    "red": 1
+   },
+   "digest": "4ca0d679700a97f1236d640df8c478ae7f67d1878c85812726e816f6c9eb3a3a",
+   "decisions": 44,
+   "commands": 28,
+   "passes": 16,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07400000000006912
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 484,
+   "control": {
+    "blue": 38,
+    "red": 1
+   },
+   "digest": "5558527237e2d0996074e3c2da82ad8f7ce5d30166b696f6bbcc11c3c803cc91",
+   "decisions": 49,
+   "commands": 44,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0705000000000382
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 448,
+   "control": {
+    "blue": 1,
+    "red": 11
+   },
+   "digest": "71d543326a4733a92ba133cbe8651057ed2f2a94e8556ef91165eab86315c2c8",
+   "decisions": 45,
+   "commands": 22,
+   "passes": 23,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10079999999993561
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 439,
+   "control": {
+    "blue": 13,
+    "red": 1
+   },
+   "digest": "6bd7ef4500b221262efb5a1a7ee5a95dc81c3c95ceb13529a1b2b4f043eaf1e0",
+   "decisions": 44,
+   "commands": 37,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07240000000001601
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 628,
+   "control": {
+    "blue": 9,
+    "red": 0
+   },
+   "digest": "d0e2be660c0dc79de24e0652869a313d47ad1f5755317eeddba06627543e9e7e",
+   "decisions": 63,
+   "commands": 43,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06880000000001019
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 355,
+   "control": {
+    "blue": 22,
+    "red": 1
+   },
+   "digest": "7b54b92f36fb255d1a6d3dc86605b01025e2ca53e2efbbe1434059d5b81d486a",
+   "decisions": 36,
+   "commands": 26,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.12119999999981701
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 391,
+   "control": {
+    "blue": 16,
+    "red": 1
+   },
+   "digest": "e08614fc7e381ea16dda02a9e14abd253c36b13af4a56c1f769218a406dad910",
+   "decisions": 40,
+   "commands": 30,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.08020000000010441
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 497,
+   "control": {
+    "blue": 53,
+    "red": 1
+   },
+   "digest": "a02ee794e6d1cf619b5293ec4cd10ab01ccee223ce0a8d6175ad038e4d33f4f7",
+   "decisions": 50,
+   "commands": 41,
+   "passes": 9,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07839999999987413
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 449,
+   "control": {
+    "blue": 25,
+    "red": 1
+   },
+   "digest": "3a0031daeeba07a50340bcdd1b81beded1bd61160397ccb0a94304598b2e4766",
+   "decisions": 45,
+   "commands": 30,
+   "passes": 15,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06009999999992033
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 439,
+   "control": {
+    "blue": 15,
+    "red": 1
+   },
+   "digest": "878f9ee3189d9f875dbc767567ad068af1eaa03345a91a26282c310e101aa1c9",
+   "decisions": 44,
+   "commands": 31,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06660000000010768
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 390,
+   "control": {
+    "blue": 187,
+    "red": 1
+   },
+   "digest": "f790c55bf8cb12ffa621babb0e864f32bdbf05c2491a0bb4b6ee1b5630613404",
+   "decisions": 39,
+   "commands": 35,
+   "passes": 4,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07719999999994798
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 365,
+   "control": {
+    "blue": 5,
+    "red": 1
+   },
+   "digest": "0a24ff0f6f370533dba79f5b87e64a85dd1952560ac7fc3f1ab23f7c58e92053",
+   "decisions": 37,
+   "commands": 31,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07160000000021682
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 527,
+   "control": {
+    "blue": 15,
+    "red": 0
+   },
+   "digest": "6290402032dc35e27ac5a832e84ff4b8cfe167f85f1f0b7b1675750f47dd5859",
+   "decisions": 53,
+   "commands": 34,
+   "passes": 19,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07949999999982538
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 600,
+   "control": {
+    "blue": 9,
+    "red": 1
+   },
+   "digest": "e94922019b8211d96bb92495bd29defc539046992b9116972761909d6e2d6aff",
+   "decisions": 60,
+   "commands": 48,
+   "passes": 12,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06619999999998072
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 375,
+   "control": {
+    "blue": 37,
+    "red": 1
+   },
+   "digest": "09d179a83454b321465136ff54c9b04d03774cd1331bcb5866e724a4b66a7969",
+   "decisions": 38,
+   "commands": 28,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07240000000001601
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 422,
+   "control": {
+    "blue": 20,
+    "red": 1
+   },
+   "digest": "89c30ee91739f37d847ed385de14ad6fedf3a42e01b28314a6dee46d3fb6e61a",
+   "decisions": 43,
+   "commands": 30,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0647999999998774
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 498,
+   "control": {
+    "blue": 43,
+    "red": 1
+   },
+   "digest": "dbd477d176ed163688d0d8550e8a1aca5aa4db412e632fbb9e570f8392e6f0f5",
+   "decisions": 50,
+   "commands": 40,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.062099999999873035
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 360,
+   "control": {
+    "blue": 37,
+    "red": 5
+   },
+   "digest": "eba287accc99f26b8219b2ad844d1fa000c69b14e62d7be44fe5ec93c690f66e",
+   "decisions": 36,
+   "commands": 31,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07410000000004402
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 19,
+    "red": 311
+   },
+   "digest": "01f420f4eba08711446ca7a1df47ffceda97e3572bc12a170a7b4ec38bc64f2c",
+   "decisions": 62,
+   "commands": 29,
+   "passes": 33,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.11040000000002692
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 458,
+   "control": {
+    "blue": 42,
+    "red": 1
+   },
+   "digest": "030527f672611370f45096d357890bef8245276e8d317e9c58393129f61593da",
+   "decisions": 46,
+   "commands": 41,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0624000000000251
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 409,
+   "control": {
+    "blue": 0,
+    "red": 2
+   },
+   "digest": "50d549c0c12e6442af00b01e6e492c07fd0270dc752b88d8df705993d4c07d26",
+   "decisions": 41,
+   "commands": 28,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.060400000000072396
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 21,
+    "red": 182
+   },
+   "digest": "e1fc5cab0b4dd625c88b3dbdbdab1666c4630531b25ec78c9d6d99fc23cbfc66",
+   "decisions": 88,
+   "commands": 81,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06809999999995853
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 557,
+   "control": {
+    "blue": 17,
+    "red": 0
+   },
+   "digest": "bbeda6a434e1527f5c93592095fabb44f056b92b59ad580cb2500065a1ec5319",
+   "decisions": 56,
+   "commands": 30,
+   "passes": 26,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07369999999991705
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 431,
+   "control": {
+    "blue": 11,
+    "red": 1
+   },
+   "digest": "53236e3cca7733b35a28223aa2c768aeba891158da0525110f011b46e2792a28",
+   "decisions": 44,
+   "commands": 25,
+   "passes": 19,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05929999999989377
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 484,
+   "control": {
+    "blue": 13,
+    "red": 1
+   },
+   "digest": "2621a682e9da029d379693da7f9066f93c83dda12a0432a5f63d9b9f979a4d47",
+   "decisions": 49,
+   "commands": 42,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06199999999989814
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 433,
+   "control": {
+    "blue": 128,
+    "red": 1
+   },
+   "digest": "8291899adcd48af504a170d1ff06eb12bab8ed3fe9616de77279da91419d3b00",
+   "decisions": 44,
+   "commands": 32,
+   "passes": 12,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10249999999996362
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 435,
+   "control": {
+    "blue": 16,
+    "red": 1
+   },
+   "digest": "2c4e5d27e07c001ea5e713f8a58a999b90f8ac81d6526551c754410c5bd1e85c",
+   "decisions": 44,
+   "commands": 24,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06590000000005602
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 389,
+   "control": {
+    "blue": 11,
+    "red": 55
+   },
+   "digest": "6c4b598b06aaa86f3b6090d288bc4bd2c6f443b162e74cf694247df31b6e9675",
+   "decisions": 39,
+   "commands": 28,
+   "passes": 11,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06229999999982283
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 406,
+   "control": {
+    "blue": 165,
+    "red": 1
+   },
+   "digest": "e7569bbec8e1138a3d325482c87474b0829991ca36f95b9a853096908dd6af6e",
+   "decisions": 41,
+   "commands": 37,
+   "passes": 4,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06430000000000291
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 470,
+   "control": {
+    "blue": 1,
+    "red": 1
+   },
+   "digest": "97c42bf013357444751e8924e146bcf98c39f90aba71c3208ef9b75ca2960b52",
+   "decisions": 47,
+   "commands": 38,
+   "passes": 9,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05709999999999127
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 517,
+   "control": {
+    "blue": 10,
+    "red": 1
+   },
+   "digest": "ca0b51a09ed9a09415f25de772624d24511b867a6610b987c16febcf048f5027",
+   "decisions": 52,
+   "commands": 43,
+   "passes": 9,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06120000000009895
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 488,
+   "control": {
+    "blue": 13,
+    "red": 71
+   },
+   "digest": "77887be6f97babb598c745a6266ed89541fb55793ddea4108f7e49aac73e9684",
+   "decisions": 49,
+   "commands": 42,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0727999999999156
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 420,
+   "control": {
+    "blue": 30,
+    "red": 1
+   },
+   "digest": "7e90d08be8a4616c01e24411a42bef3238e3238e5672baeb115a82af03034cb7",
+   "decisions": 42,
+   "commands": 31,
+   "passes": 11,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07829999999989923
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 479,
+   "control": {
+    "blue": 12,
+    "red": 1
+   },
+   "digest": "132773b2ca5b6bf87bdf727dad8c40f2c00df941bd8fc30cf3a1c7e8cf4180b8",
+   "decisions": 48,
+   "commands": 41,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.15240000000017062
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 440,
+   "control": {
+    "blue": 60,
+    "red": 1
+   },
+   "digest": "fc0e8dbaeeed65e38d514f601ce1638fce7f68892af84f8996cb2b7e0ab122db",
+   "decisions": 44,
+   "commands": 38,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10729999999989559
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 407,
+   "control": {
+    "blue": 45,
+    "red": 1
+   },
+   "digest": "dffa11f608d85fe0c0018bd974df6f932dd11a91e3a6674f459ccb7d1d71a74a",
+   "decisions": 41,
+   "commands": 35,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.13550000000009277
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 739,
+   "control": {
+    "blue": 12,
+    "red": 272
+   },
+   "digest": "1379d57e0f8d768c3557aaa859aa845433a9382de875fcab8874aa77bea9c17b",
+   "decisions": 74,
+   "commands": 46,
+   "passes": 28,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05550000000016553
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 413,
+   "control": {
+    "blue": 146,
+    "red": 1
+   },
+   "digest": "78c6d861590a3cd5541964f53ea8600cab445d526257bc0aaa2b5cd2503e01ad",
+   "decisions": 42,
+   "commands": 38,
+   "passes": 4,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0724999999999909
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 408,
+   "control": {
+    "blue": 5,
+    "red": 1
+   },
+   "digest": "4a5551780cecb19775c49099b80dec9b9185bb7123c4b248ba161fd0d5d0a7a0",
+   "decisions": 41,
+   "commands": 33,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.080600000000004
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 11,
+    "red": 295
+   },
+   "digest": "9cf627729b03ad35009fe3a8f1554e2195f99f1722e325e9b742dfa787a2d411",
+   "decisions": 88,
+   "commands": 36,
+   "passes": 52,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05920000000014625
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 749,
+   "control": {
+    "blue": 5,
+    "red": 1
+   },
+   "digest": "5159a93f5aee0bbe0529b6b5f9b96fa50322a3a76c160acea6d0d1d54b52edc1",
+   "decisions": 75,
+   "commands": 67,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07480000000009568
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 425,
+   "control": {
+    "blue": 43,
+    "red": 8
+   },
+   "digest": "ad5deb16b8a81d09e7a14c09fdccb1a2bd5ce79f952af6bdd4ab7f328bd7693c",
+   "decisions": 43,
+   "commands": 29,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07169999999996435
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 479,
+   "control": {
+    "blue": 20,
+    "red": 1
+   },
+   "digest": "3d12f4aab3fa37deea62ff680a7a1d22d1ab1559d33c951317382dc1573aa529",
+   "decisions": 48,
+   "commands": 23,
+   "passes": 25,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10819999999989705
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 431,
+   "control": {
+    "blue": 50,
+    "red": 1
+   },
+   "digest": "e8b646dfffabe2816699bb49e00a7567c853afb851819cf75d05a1f78e9468b3",
+   "decisions": 44,
+   "commands": 32,
+   "passes": 12,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.13790000000017244
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 425,
+   "control": {
+    "blue": 42,
+    "red": 1
+   },
+   "digest": "cd7a57d857a3e123edca11975f941e8379bdaef6205dc1fe3d19b173745452c1",
+   "decisions": 43,
+   "commands": 36,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.12459999999964566
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 477,
+   "control": {
+    "blue": 18,
+    "red": 1
+   },
+   "digest": "e0efa65791adcf36d9e950a9ba7553951581ddb9d5dc379abc71ce98dd7986b0",
+   "decisions": 48,
+   "commands": 28,
+   "passes": 20,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.11639999999988504
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 436,
+   "control": {
+    "blue": 121,
+    "red": 1
+   },
+   "digest": "1b8cd9286c98e050057f7d5142dc45609db6a423a3710fc5a24f8d66c7c884bc",
+   "decisions": 44,
+   "commands": 37,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06740000000036162
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 507,
+   "control": {
+    "blue": 0,
+    "red": 116
+   },
+   "digest": "1397770fbffe0e9ab134a4ef1a815e92fc08c6b2945080a7537473e2d57b08ec",
+   "decisions": 51,
+   "commands": 41,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06830000000036307
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 17,
+    "red": 315
+   },
+   "digest": "97ae6eccfde07bd6eb672a59208b80018f1bceaa0f51d7930ec5fa20bb597fb7",
+   "decisions": 88,
+   "commands": 32,
+   "passes": 56,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06239999999979773
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 540,
+   "control": {
+    "blue": 15,
+    "red": 89
+   },
+   "digest": "a2cc88d24fa0c57e21e2f6ffaacf346254ec5b6cdacbbb9147c299924fde9956",
+   "decisions": 54,
+   "commands": 45,
+   "passes": 9,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06700000000000728
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 387,
+   "control": {
+    "blue": 40,
+    "red": 1
+   },
+   "digest": "6eedbfeb2360e70e10f2092d922f6eedab221a73a1101ce1b977151210261e53",
+   "decisions": 39,
+   "commands": 30,
+   "passes": 9,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0682000000001608
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 506,
+   "control": {
+    "blue": 19,
+    "red": 1
+   },
+   "digest": "3f88ef88aa8193cf8b1ed7976c0deb1aaebf277050f7d982a2cc0e2abbbb705e",
+   "decisions": 51,
+   "commands": 33,
+   "passes": 18,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06140000000004875
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 490,
+   "control": {
+    "blue": 41,
+    "red": 1
+   },
+   "digest": "cbee26a580bc7cb1d2b7d3897af41810ad16209080cbfcc2989c018314be728d",
+   "decisions": 49,
+   "commands": 36,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05709999999999127
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 373,
+   "control": {
+    "blue": 41,
+    "red": 1
+   },
+   "digest": "a8911d22d8741da64c7744e118bcb0d6f2e30caba0038d6d8b5d43b9362ef509",
+   "decisions": 38,
+   "commands": 33,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06989999999996144
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 468,
+   "control": {
+    "blue": 19,
+    "red": 102
+   },
+   "digest": "d37671575008a8043b43b98c8cd362abab1a7f8ac5111d6cefbcb45d665ad39d",
+   "decisions": 47,
+   "commands": 33,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06620000000020809
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 426,
+   "control": {
+    "blue": 48,
+    "red": 1
+   },
+   "digest": "1fc36e694038c52cd0ea64027730dd1e0e06ecb1dbfb7d03c6f1800814a3f0dc",
+   "decisions": 43,
+   "commands": 38,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06349999999974898
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 439,
+   "control": {
+    "blue": 9,
+    "red": 1
+   },
+   "digest": "d60643e51606026fe161a41bababc93b19b22ca882b495e4984d5d0306b7ea21",
+   "decisions": 44,
+   "commands": 36,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.11200000000008004
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 616,
+   "control": {
+    "blue": 18,
+    "red": 1
+   },
+   "digest": "c3c6436adc11e993194a8ef57e90ff9c314a386fdd1d4a67918a3d16c0d14b9a",
+   "decisions": 62,
+   "commands": 39,
+   "passes": 23,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07310000000006767
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 422,
+   "control": {
+    "blue": 11,
+    "red": 1
+   },
+   "digest": "5c374d918ef802fe4c6e2404b1d3d194d9e8fe21a2f2fdc265b0706df2d2c828",
+   "decisions": 43,
+   "commands": 37,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07339999999976499
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 449,
+   "control": {
+    "blue": 41,
+    "red": 1
+   },
+   "digest": "79635a7849eba49e355466e3676b00fdb084ad297ff042afe5457982e226c915",
+   "decisions": 45,
+   "commands": 32,
+   "passes": 13,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06669999999985521
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 688,
+   "control": {
+    "blue": 12,
+    "red": 1
+   },
+   "digest": "0897bbb4c3350e21030535b63ea73527b6ad50729215a5ce77e111fdf898dd63",
+   "decisions": 69,
+   "commands": 38,
+   "passes": 31,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06839999999965585
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 62,
+    "red": 0
+   },
+   "digest": "3d6102162cb6e4cba393a70ddbd0a8dd1895207a2de92616f0bb2415726c5666",
+   "decisions": 88,
+   "commands": 71,
+   "passes": 17,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06440000000020518
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 401,
+   "control": {
+    "blue": 48,
+    "red": 1
+   },
+   "digest": "0264d8c73e7d6d7511a55f7155b906286f3c439aca92601f46e9cc1a638064a0",
+   "decisions": 41,
+   "commands": 36,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10840000000007421
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 468,
+   "control": {
+    "blue": 12,
+    "red": 1
+   },
+   "digest": "b5ec18e8365908f54c41c03110f8e85f6929b6bda0fda17b0644d81bb853311f",
+   "decisions": 47,
+   "commands": 26,
+   "passes": 21,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.10270000000036816
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 445,
+   "control": {
+    "blue": 224,
+    "red": 1
+   },
+   "digest": "0faef1150682632646b09ef4c3e458e31ebbbe8b9f3cbb62b0267e281e745509",
+   "decisions": 45,
+   "commands": 41,
+   "passes": 4,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.07450000000017099
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 403,
+   "control": {
+    "blue": 5,
+    "red": 1
+   },
+   "digest": "869ee12f65f410eb72dce05e9fc52377938828226ca12faeb66af0e051d9669d",
+   "decisions": 41,
+   "commands": 33,
+   "passes": 8,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06260000000020227
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 11,
+    "red": 48
+   },
+   "digest": "3b4e8d202f664bc2ffa99564db57ef0c2c65b7a9d8ed77415aef1382eab389b8",
+   "decisions": 62,
+   "commands": 48,
+   "passes": 14,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0543999999999869
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 478,
+   "control": {
+    "blue": 6,
+    "red": 1
+   },
+   "digest": "6513cb62d7674c975c06a7179e582b76969bf0928c4a6d1b34aaa7fdb4a14d99",
+   "decisions": 48,
+   "commands": 42,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.056300000000192085
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 348,
+   "control": {
+    "blue": 37,
+    "red": 1
+   },
+   "digest": "d3848f7be86842046caa26bf2eb17080ed8e1ea7ad7005a5efca72188e6b090a",
+   "decisions": 35,
+   "commands": 29,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05739999999968859
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 478,
+   "control": {
+    "blue": 17,
+    "red": 1
+   },
+   "digest": "06203249de708437bb9ee8edd0fe58eb8dbc373a7d2fa4d4944b6b4003085c29",
+   "decisions": 48,
+   "commands": 30,
+   "passes": 18,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06480000000010477
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 475,
+   "control": {
+    "blue": 53,
+    "red": 1
+   },
+   "digest": "268a7f67fb6c173336f84e44954bd9a1e8cbee738f3766bd356fd8e80953c531",
+   "decisions": 48,
+   "commands": 38,
+   "passes": 10,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.09999999999990905
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 381,
+   "control": {
+    "blue": 41,
+    "red": 1
+   },
+   "digest": "01410e37b6036eedc7163515b172ba028339b747f6530e20a4af6f7511b88482",
+   "decisions": 39,
+   "commands": 34,
+   "passes": 5,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.06410000000005311
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 619,
+   "control": {
+    "blue": 17,
+    "red": 257
+   },
+   "digest": "d7b2cb47fd3afc10abf9c2da9f0df8cb1b69b15de931962befc465e83824dca0",
+   "decisions": 62,
+   "commands": 32,
+   "passes": 30,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.05420000000003711
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 402,
+   "control": {
+    "blue": 118,
+    "red": 1
+   },
+   "digest": "8a03aae6269214302aca8b4da41b49d63ebf1287b3943b9c298d7bc62f1b7e89",
+   "decisions": 41,
+   "commands": 37,
+   "passes": 4,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.057299999999941065
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 400,
+   "control": {
+    "blue": 12,
+    "red": 1
+   },
+   "digest": "8e7d8c2e95c349ffccb77715e097acc0da6d493a881a1ebacafe8ca85dd9518e",
+   "decisions": 40,
+   "commands": 33,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.058100000000194996
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 501,
+   "control": {
+    "blue": 18,
+    "red": 1
+   },
+   "digest": "5d15067f22948db3244d4d9efc37ab4be0058cf99e5a27ff2d1ce90a857f6f8c",
+   "decisions": 51,
+   "commands": 44,
+   "passes": 7,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0625
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders"
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 508,
+   "control": {
+    "blue": 6,
+    "red": 1
+   },
+   "digest": "d2881476764ea5fb0f706b881d1db58d8b91f430fb9e8e961b953a153f117763",
+   "decisions": 51,
+   "commands": 45,
+   "passes": 6,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": null,
+   "latencyP50": 0.0603000000000975
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 768,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "f717aac00c8c98ddd7acae9bbbdb2bcd93e332fc9baffabff180bd79559b2b74",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 324
+   },
+   "digest": "0414a558ecf5eb1fdffebcbf186d825689e4c954559caeea24667cb5a8c6e75f",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 557,
+   "control": {
+    "blue": 8,
+    "red": 1
+   },
+   "digest": "d7eedd587ed2c69809ab97a74d1924ac9e6d2d4ce702dc3f655354d8ed96581e",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 616,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "a4fb95668a0afa32d9de1b76a5cb09f60ed40f1324b7a5a194e1b87c4e4e034a",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 472,
+   "control": {
+    "blue": 1,
+    "red": 10
+   },
+   "digest": "678a059cc3689fbc3aa218da13315f420d25881731e19f52d7901b9167688a25",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 706,
+   "control": {
+    "blue": 7,
+    "red": 0
+   },
+   "digest": "2a9219ce1f1a0e44a889d1acef76d6d0b20fbfe8e69422d221271462754de266",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "58902977a3f146581d500a30e9e5aa79ff1485753eb10943aa237122ee0fcfa6",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 616,
+   "control": {
+    "blue": 14,
+    "red": 0
+   },
+   "digest": "0fd16da1d02d8501b37015824c69c45ef26bcee460921cc5bb1dfae7fbd055c6",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "crossroads",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 643,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "b90cacfb83c2836a319bc5c734d075a65afe1521bd6808205d5fce9caa236a76",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 28,
+    "red": 0
+   },
+   "digest": "f9b46a84eeebffaa75750bdc64dd0b0677fbc5b5865f913c1c058013874d1f41",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 9,
+    "red": 178
+   },
+   "digest": "1b87fbdcc79f3050e257c3409d269f05ad67a4d823482d7952f12df7d3a2d2ef",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 700,
+   "control": {
+    "blue": 21,
+    "red": 1
+   },
+   "digest": "28640f97883a799fca4bdf59062acd33d16341dd19e71da6472e20038f5f671f",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 428,
+   "control": {
+    "blue": 29,
+    "red": 8
+   },
+   "digest": "8f091c4e424576b9e7e47c1093b210ce5ba2728652f346a1767da6f42a019c00",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Orchard Vale secured",
+   "won": true,
+   "ticks": 864,
+   "control": {
+    "blue": 6,
+    "red": 425
+   },
+   "digest": "54988423904734b820bbeb4ecc75d5bbb0a675778e96caabdf91520a2a211c90",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 19,
+    "red": 0
+   },
+   "digest": "a522807eb34ff50d40f23f3dd5a79e8ac9f35e2df362c200a20af75cf94062fa",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 789,
+   "control": {
+    "blue": 7,
+    "red": 0
+   },
+   "digest": "de1c11cacf52d60a74fc09419629a233141ed2fc8393ecb4169787f3edadbbc0",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 15,
+    "red": 74
+   },
+   "digest": "33552e4a685df739e8ed075390bc6969d6bd1fbf8a97851956dcc3bf7b84b993",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "orchard",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 10,
+    "red": 252
+   },
+   "digest": "c1b62489039da5ab5f60c1ec80373e589994b6262685ca26c58a09b474de8e97",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 762,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "04c7a82238c9eee7042509e85ae9719c41afaa4af059b1d313e4dfe9265d027d",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 246
+   },
+   "digest": "88560d89138ac08ef05540023d508a0f030f3233212a4b7c72d315b7f14d7e02",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 537,
+   "control": {
+    "blue": 30,
+    "red": 1
+   },
+   "digest": "f3d11761567034209119f38ab09d8252eea8f24342a9045ef5cd54b3507925f0",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 635,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "91faf3d5b6fa9afac06158869968c92884b2ab996025a2cc01089be4f0b995f5",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 623,
+   "control": {
+    "blue": 0,
+    "red": 83
+   },
+   "digest": "e2f42cedca600807edbcb0dc1add15724cfb49f4ed1b9fbbb5acfdafa6c8c2eb",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 546,
+   "control": {
+    "blue": 29,
+    "red": 0
+   },
+   "digest": "5acf0ef0469f81ae960b4894752154f2d44d22f2d7cc083de2fd11d158968494",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "a3ab624ca4bdbc7ce8dc6282d30625c0aa9b7731876afa6af330dd8f4aa8d97f",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 12,
+    "red": 142
+   },
+   "digest": "fecaf32dae3472f23ef6f42f2a65990488394b6dc6fcc6cd5b0204036cf69e2d",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90101,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 655,
+   "control": {
+    "blue": 1,
+    "red": 1
+   },
+   "digest": "79d57ab973b29d908cab86c16716965cff753f693dcf2ae344e44764a994e5c4",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 801,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "753799c7595df22d72824baa162ae2f6735bf1bd4bb9fa9252765e2c62364379",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "won": true,
+   "ticks": 856,
+   "control": {
+    "blue": 0,
+    "red": 425
+   },
+   "digest": "3f5064d247491d3893914fcdcf9c432703409ef6d0954ebd60e43415e2aebf2b",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 578,
+   "control": {
+    "blue": 7,
+    "red": 1
+   },
+   "digest": "63253f74f337787132c8b121b7f6a29f04584b92b3f104464d326ad1a23aa93e",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 594,
+   "control": {
+    "blue": 1,
+    "red": 0
+   },
+   "digest": "e01ffdc076d93d352c3ab5dbdc0d9bfff2adfa462a503632beded8a43333b33c",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Crossroads secured",
+   "won": true,
+   "ticks": 857,
+   "control": {
+    "blue": 0,
+    "red": 425
+   },
+   "digest": "8b32f2960f57199cae34044a16607ca5c9e1239be462ffc8377958ff0b8b7e0d",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 855,
+   "control": {
+    "blue": 44,
+    "red": 1
+   },
+   "digest": "357bc0f40ddd2bdf114185c453d528f731e2864f4ff8be8e662565810e6cb4ce",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "4a3082f1522ca4d04e489e23a1e41824ad0d7de981579c199c738eb9b9df55e1",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 12,
+    "red": 246
+   },
+   "digest": "dbdfc18f8baa60aebf7ff124b6e86a193b9771793c8a95771bd471d6f35d7c59",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90102,
+    "size": 4,
+    "map": "countryside",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "aa6d5d18db850ce9ce978ceaf7d0f3cebd18aa60097580d41704ff7bf62e409f",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "f7e527094dc71ce50bbfad6404f747869636edacdb824da41a986cf2f6531615",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 2,
+    "red": 201
+   },
+   "digest": "1dd529eb57ae488fd4009c49e7fd9bf53f099b145135c019a012586de5ff1e53",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 797,
+   "control": {
+    "blue": 35,
+    "red": 0
+   },
+   "digest": "7249058beccccd4a0072cff68ac4a764b6205bfcf5f478e8d3ada2daa34238a1",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 740,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "bea4f6dd82c0f95e75169f7c7156f9b9d3b1a2d6ae97e9d225a844b99fddc008",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 343
+   },
+   "digest": "d4b4cd2171216dabbfacd298a6d2d3e4037aa60c741c31e9609516639223a169",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 63,
+    "red": 0
+   },
+   "digest": "2cef7da84a5998747846b97cfb37636dbe5bc40489eee1ca2089efdc75407fac",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 16,
+    "red": 0
+   },
+   "digest": "435aab689a6745a185469a9c8787459f6aad65b999f82a714dac7b837c3dadbc",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 25,
+    "red": 0
+   },
+   "digest": "4db18ccb730db845b68736e00bf43266de181b76d14566c4dfac609e594a270c",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90103,
+    "size": 4,
+    "map": "forest",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 22,
+    "red": 328
+   },
+   "digest": "1c012df3141e66d4615e8b969a2b4d8b529946f4d2b607aa69c527639c476580",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "27708a9a4048583302e275a4e013d83abfeb5c8d775a548d81804348eb1231bb",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 521,
+   "control": {
+    "blue": 1,
+    "red": 15
+   },
+   "digest": "fe32ab5c0d191e222e668304b6707725907da411890b70887fa6be78cdbd82bc",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 22,
+    "red": 0
+   },
+   "digest": "6aca4116983918f20c39b304a0627b9472bbb45d3e8a5469af68ff3ad8ae79a0",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 560,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "c694525da253523c124227168128ab6bcf0f3096df7b5c1ab5b33618f9944103",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 179
+   },
+   "digest": "75e653475b7fccebd3842e1a6f47b72656b80f610c0fa715eb63e9ee63e925d5",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 12,
+    "red": 0
+   },
+   "digest": "7f9f09af58bc3b60dc522e90b6b11c2f532e0105fb5ee8920d067af91d491b94",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 770,
+   "control": {
+    "blue": 1,
+    "red": 0
+   },
+   "digest": "8696d2ef0d0a6ab21c2a19e0c20ab69d4fe74998afa1ec01124604b758993ef8",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 20,
+    "red": 0
+   },
+   "digest": "5870776cd800db54b6e05abebb510a37c53952bfc0ada582c4a6bd9a2361972f",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90104,
+    "size": 4,
+    "map": "river",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 1,
+    "red": 0
+   },
+   "digest": "8fd08a63e55effffaa72e30a0b223c0be4795f32105175cec5d9d84a547ed256",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "ee8192f6140e32d71008fa264c7f312c0f71e464983186819d2eeaba64e975e2",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 590,
+   "control": {
+    "blue": 1,
+    "red": 23
+   },
+   "digest": "4dd61aaae4eeea864165be1414086f255e97ad192a1abd0ef1bbd9865415d9a1",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 680,
+   "control": {
+    "blue": 7,
+    "red": 1
+   },
+   "digest": "354a6eee57ab6656e0ef9c8b9f16989541f39ee9f46acec53775035046fdee55",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 662,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "5fa16450d244e9ee11e9b1547928775de1bff11506d7158457c44d7c62057eaf",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 120
+   },
+   "digest": "037482e112e4d3f20111271fd807f5b65aeaa53ff35120052c4fb5be92b8a947",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 668,
+   "control": {
+    "blue": 0,
+    "red": 3
+   },
+   "digest": "a7bf73bc4d321e135f7f8a40317af9784523ba9fb5e0ec3fb03e12a85d871296",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "fbea9c338138be27e43f12c5699de6daf1863f6ef748d42cf9443caf17d70d42",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 30,
+    "red": 0
+   },
+   "digest": "ffdf8c25ab518282a5c897b399703578c2d86b3b9c6051a37a8f1dd62b8d9ee4",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90105,
+    "size": 4,
+    "map": "marshland",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 28,
+    "red": 287
+   },
+   "digest": "80ab3457f1cdc604f18fa0145e3fb24c43437e302315fec5e50e1ed764341fff",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 687,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "74148adff16c66a31918401c0757344029b07746b024ff4dc5e631b2c665f157",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 404
+   },
+   "digest": "d94bb0af790043e50683ac3b874db506eb124836f11f0f9e01f8fb1e872e67d6",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 546,
+   "control": {
+    "blue": 6,
+    "red": 1
+   },
+   "digest": "211489106a5f47ad284be3072c9274f8b09cd0db08ccacb22ea7bd40964924e7",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 610,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "bf6a9e7bae1d5843e4ecb8a2524079256d3918c61bd3e6610cc0537d2421642a",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 388
+   },
+   "digest": "8874fdd6de6c5e3d296faa36389532d5cf2b97482e10eaf1bbe1b4cc2d549808",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 619,
+   "control": {
+    "blue": 37,
+    "red": 0
+   },
+   "digest": "4c264b1bb2551b9686617cf779afc556052227fb07c1abe93e0b011bb8f40968",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "24bbe051e4f17d4c7e03e6acb38e09e11e2e118da36b82efa75a416c8cbf72b1",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 618,
+   "control": {
+    "blue": 20,
+    "red": 0
+   },
+   "digest": "76b88476c7bd494c8f5559c8fb8032b273f48fa91ca1a94ce25fdcd0329456d7",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90106,
+    "size": 4,
+    "map": "settlement",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 2,
+    "red": 0
+   },
+   "digest": "1b5dd5f2f55db1e664a72f39e02430091cd9ede3c0c53f6c36ffdfbc5337891c",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 686,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "7d3310232371a3818d176cff53978d19ffc27c3b948d0636184412efad0eca05",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 0,
+    "red": 64
+   },
+   "digest": "424ebc36325c5315bd85eea09941bcc383ee0894164bb5af624eff8f2decee78",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 21,
+    "red": 0
+   },
+   "digest": "4d6a35da68a5d83afa746caa7f57c32b8b2ca832c3ab75fd909d3580e0df1448",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 713,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "c6218a85722916cb2f5166db44e488132ed78a356a16fea8cfae501051a61200",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 178
+   },
+   "digest": "7c14385cf733694168499c1e7a69170435694945ccabfa037a2b202738fd1f62",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 15,
+    "red": 0
+   },
+   "digest": "602d50710830bf8f0f98755e99bac89c713646b23c658ec2077c0fd1dba67d01",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "697f53c41000589758b57bdf597400948d8013432b0193cdec44d93eee4ee336",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 20,
+    "red": 0
+   },
+   "digest": "9dfcf387455d2343086721ea084328d70cd61528f93626ea68f3d6244de19ad6",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90107,
+    "size": 4,
+    "map": "pass",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 3,
+    "red": 0
+   },
+   "digest": "38e91ade559c3657421b63b2bc32da9976065a933d604594378cf1f8f8aea0cc",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Army broken",
+   "won": true,
+   "ticks": 800,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "1a70c334e13e64130ae43607eac1d60a3ba4e0d9fa8e2d9eb06f850a87be4d5b",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 352
+   },
+   "digest": "8d907da80267b70ebca242af482b69c23aac90149f0fb2253000b47b1f3bbab7",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "balanced",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 16,
+    "red": 0
+   },
+   "digest": "49ab977c7ce9844686a3e646b8954b137f3c6fadcb3ec84a64f90ce2bedd9c86",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": null,
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 607,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "4ad3d1454dc490a6d807316b2d43fa01fcc739308a0a29a1a41cc6e1718c2bc4",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 617,
+   "control": {
+    "blue": 1,
+    "red": 22
+   },
+   "digest": "ee5bc222cbf87b74b3a787edd8cf4a2135a7e17f14a62c9178a24a42b392c04c",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "aggressive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Army broken",
+   "won": false,
+   "ticks": 613,
+   "control": {
+    "blue": 10,
+    "red": 0
+   },
+   "digest": "b179382991d47e7f031f16f60211aef4eea276a54739a0293050eccc74c59c65",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Vanguard",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 0
+   },
+   "digest": "e4e123f88abbcab722b83d39e59bb2d7646bd83c9a78d3cd719d05b0c9e62319",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Bulwark",
+    "baseline": true
+   },
+   "winner": "blue",
+   "reason": "Time limit",
+   "won": false,
+   "ticks": 875,
+   "control": {
+    "blue": 11,
+    "red": 0
+   },
+   "digest": "df561ca191f815187722f99f3f049269710ab3a73802110fa706854135f886ab",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  },
+  {
+   "spec": {
+    "kind": "scripted",
+    "seed": 90108,
+    "size": 4,
+    "map": "plains",
+    "side": "red",
+    "doctrine": "defensive",
+    "roster": "Vanguard",
+    "opponentRoster": "Outriders",
+    "baseline": true
+   },
+   "winner": "red",
+   "reason": "Time limit",
+   "won": true,
+   "ticks": 875,
+   "control": {
+    "blue": 0,
+    "red": 1
+   },
+   "digest": "5a1ac113f1569d788b88cceac4c42bb0bd277a21a976d3d2525a76e604ebb788",
+   "decisions": 0,
+   "commands": 0,
+   "passes": 0,
+   "illegalSelections": 0,
+   "rejected": 0,
+   "opponentRejected": 0,
+   "fallback": "load-failed",
+   "latencyP50": null
+  }
+ ]
+}
