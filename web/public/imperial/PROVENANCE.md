@@ -30,7 +30,6 @@ painting below is the alternate (`/?hero=wagram`).
 | `portraits/portrait-cuirassier.webp` | *Wounded Cuirassier Leaving the Field* | Théodore Géricault (1824) | 1814 | Crop 3:4 | [Commons file](https://commons.wikimedia.org/wiki/File:Cuirassier_bless%C3%A9_quittant_le_feu_-_Th%C3%A9odore_G%C3%A9ricault_-_Mus%C3%A9e_du_Louvre_Peintures_INV_4886.jpg) |
 | `portraits/portrait-grenadier.webp` | *Guard Grenadier at Eylau* | Édouard Detaille (1912) | 1893 | Crop 3:4 | [Commons file](https://commons.wikimedia.org/wiki/File:Guard_Grenadier_at_Eylau.jpg) |
 | `portraits/portrait-officer.webp` | *Portrait of Count Honoré de La Riboisière* | Antoine-Jean Gros (1835) | 1815 | Crop 3:4 | [Commons file](https://commons.wikimedia.org/wiki/File:Gros_-_Portrait_du_comte_Honor%C3%A9_de_La_Riboisi%C3%A8re_(1788-1868).jpg) |
-| `portraits/portrait-hussar.webp` | *Grande Armée – 10th Regiment of Hussars* | Carle Vernet (1836) | 1812 | Crop 3:4 | [Commons file](https://commons.wikimedia.org/wiki/File:Grande_Arm%C3%A9e_-_10th_Regiment_of_Hussars-2.jpg) |
 
 Licence for all of the above: public domain (PD-Art / PD-old-100 or PD-old-auto-expired as tagged on
 Commons). Attribution is given as a courtesy.
@@ -46,6 +45,7 @@ Commons). Attribution is given as a courtesy.
 | Velvet drape `scenery/drape.webp` | `web/scripts/build-scenery.py` | Original, procedurally rendered by the script (numpy/Pillow): fold heightfield, velvet sheen, damask, galloon, bullion fringe, tie-back cord and tassels. No source imagery. |
 | Lit command table `scenery/owner-table.webp` | `web/scripts/build-scenery.py` | Matte cut-out of the bottom-left props (inkwell, spyglass, map, wax seal) from the owner-supplied concept painting `hero/owner-1920.webp` (same licence and provenance as that painting); identical pixels, drawn above the legibility veil |
 | Brass corner pieces, paper edge, fibres | `web/src/command-ui.css` (`--corner-*`, `--paper-edge`, `--paper-fibres`) | Inline SVG data URIs |
+| `portraits/portrait-horseman.webp` (Maneuver general) | Research overview dossier | Byte-identical copy of the regiment portrait `web/public/regiments/light.webp`: an original image-generated fictional subject made for Echelon (see `docs/field-command/ASSETS.md`). It replaced a light-ground hand-coloured print so every dossier portrait shares the dark oil ground. |
 
 ## Fonts (SIL Open Font License 1.1)
 

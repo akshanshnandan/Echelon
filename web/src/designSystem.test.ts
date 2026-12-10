@@ -90,4 +90,19 @@ describe("design system", () => {
     const restyled = /\.(?:research-tabs|arena-mode-tabs)[^{]*\bbutton\b[^{]*\{/;
     expect(files(src, /\.css$/).filter(path => restyled.test(read(path))).map(path => relative(src, path))).toEqual([]);
   });
+
+  it("never lets the legacy gold .field-primary paint over the crimson parchment-button-primary plate", () => {
+    // Quick Battle carries both classes; an unguarded `.field-paper .field-primary { background }` made it gold.
+    const unguarded = /(?<!:not\()\.field-primary(?![\w-])(?!:not\(\.parchment-button\))[^{,]*\{[^}]*background/;
+    const offenders = files(src, /\.css$/).flatMap(path => read(path).split("}")
+      .filter(rule => unguarded.test(`${rule}}`)).map(rule => `${relative(src, path)}: ${rule.trim().split("{")[0]}`));
+    expect(offenders).toEqual([]);
+  });
+
+  it("styles the shared multiplayer room and controls-help hooks", () => {
+    const online = read(join(src, "multiplayer/online.css")), battle = read(join(src, "gameplay/battle.css"));
+    for (const hook of [".net-indicator[data-quality=offline]", ".room-banner[data-kind=reconnect]", ".rematch-panel",
+      ".spectator-chip", ".spectator-count"]) expect(online).toContain(hook);
+    for (const hook of [".controls-help", ".controls-help kbd", ".field-ruleset"]) expect(battle).toContain(hook);
+  });
 });

@@ -143,6 +143,52 @@ button:disabled { cursor: default; }
 .online-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .online-result-actions p { flex-basis: 100%; margin: 0; color: #5b4a37; }
 
+/* ---------- Room status (M-B3 RoomStatus.tsx, SpectatorBattle.tsx) ---------- */
+/* Connection: three engraved brass bars, lit in brass when the link is good and fading to crimson. */
+.net-indicator {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 30px; padding: .15rem .55rem;
+  border: 1px solid #a6814399; border-radius: 2px; background: #1a120cd9; color: #e7d3a6;
+  font: 700 .8rem/1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.net-indicator-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.net-indicator-bars i { display: block; width: 4px; background: #5a4630; box-shadow: inset 0 0 0 1px #00000040; }
+.net-indicator-bars i:nth-child(1) { height: 5px; }
+.net-indicator-bars i:nth-child(2) { height: 9px; }
+.net-indicator-bars i:nth-child(3) { height: 14px; }
+.net-indicator[data-quality=good] .net-indicator-bars i { background: var(--command-brass-bright); }
+.net-indicator[data-quality=fair] .net-indicator-bars i:nth-child(-n+2) { background: var(--command-brass); }
+.net-indicator[data-quality=poor] .net-indicator-bars i:nth-child(1) { background: #c0503f; }
+.net-indicator[data-quality=poor] { color: #f0b5a4; border-color: #8d2a2199; }
+.net-indicator[data-quality=offline] { color: #f0b5a4; border-color: #8d2a21; background: #3a0f0ce6; }
+.net-indicator[data-quality=offline] .net-indicator-bars i { background: #5a2a22; }
+
+/* Pause and reconnect notices: a dispatch pinned to the top of the field. "pause" is a parchment
+   order (the server is holding the battle); "reconnect" is crimson leather (our own link is down). */
+.field-stage > .room-banner {
+  top: .7rem; left: 50%; z-index: 6; transform: translateX(-50%); width: max-content; max-width: min(34rem, calc(100% - 1.4rem));
+  padding: .55rem 1.1rem; border: 2px solid #a68143; border-radius: 2px; text-align: center;
+  color: #2a1a0d; background: var(--paper-fibres) 0 0 / 240px 120px, var(--command-paper);
+  box-shadow: inset 0 0 18px #8a6d4255, 0 0 0 1px #140c07, 0 10px 26px #0a0807c0;
+  font: 600 1rem/1.35 var(--font-body);
+}
+.field-stage > .room-banner[data-kind=reconnect] {
+  color: #f6e3bf; background: linear-gradient(180deg, #7a221c, #4a120f);
+  box-shadow: inset 0 1px 0 #ffffff1f, inset 0 0 14px #00000059, 0 0 0 1px #140c07, 0 10px 26px #0a0807c0;
+}
+
+/* Rematch offer inside the after-action report: a ruled entry in the same parchment. */
+.rematch-panel { display: grid; justify-items: center; gap: .45rem; padding: .55rem 0; border-bottom: 1px solid #9b815366; }
+.rematch-panel p { margin: 0; color: #4b3c2c; font-style: italic; }
+.rematch-panel[data-theirs] p { color: #701d18; font-style: normal; font-weight: 700; }
+.rematch-panel[data-mine] .parchment-button { filter: saturate(.8); }
+
+/* Spectators: a neutral parchment chip in the HUD, a quiet copy link and watcher count in the lobby. */
+.spectator-chip {
+  display: inline-flex; align-items: center; min-height: 30px; padding: .2rem .7rem; border: 1px solid #a68143; border-radius: 2px;
+  color: #2a1a0d; background: var(--command-paper); font: 700 .8rem/1.1 var(--font-body); letter-spacing: .03em; white-space: nowrap; cursor: help;
+}
+.spectator-count { color: #cdb98f; font: 600 .9rem var(--font-body); font-variant-numeric: tabular-nums; }
+
 @media (max-width: 1100px) {
   .online-landing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "eyebrow eyebrow" "title title" "lede lede" "host join" "steps steps" "msg msg"; row-gap: 0; }

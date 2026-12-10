@@ -150,7 +150,8 @@ PORTRAITS = {
     "portrait-cuirassier": ("10-wounded-cuirassier-gericault.jpg", 0.52, 0.30, 0.52),
     "portrait-grenadier": ("11-guard-grenadier-detaille.jpg", 0.52, 0.36, 0.56),
     "portrait-officer": ("12-riboisiere-gros.jpg", 0.50, 0.36, 0.78),
-    "portrait-hussar": ("13-hussar-10th-carle-vernet.jpg", 0.27, 0.40, 0.46),
+    # portrait-horseman (Maneuver) is a copy of web/public/regiments/light.webp; the former
+    # light-ground hussar print did not match the dark oil ground of the others.
 }
 
 

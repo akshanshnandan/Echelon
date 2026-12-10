@@ -240,10 +240,13 @@
 
 /* ---------- Tools under the table ---------- */
 .recruit-tools { display: flex; flex-wrap: wrap; align-items: start; gap: .45rem .65rem; margin-top: 1.2rem; }
-.recruit-tools details { margin: 0; padding: .3rem .8rem; border: 1px solid #a6814380; color: var(--command-paper-light);
+/* Closed, each tool is a small parchment plate (the summary carries .parchment-button); open, it
+   unfolds into a dark wood tray holding its fields. */
+.recruit-tools details { margin: 0; color: var(--command-paper-light); }
+.recruit-tools details[open] { flex-basis: 100%; padding: .5rem .8rem .7rem; border: 1px solid #a6814380;
   background: var(--texture-wood) 0 0 / 512px, #1f140d; box-shadow: 0 0 0 1px #140c07, inset 0 0 20px #000a, 0 6px 14px #0008; }
-.recruit-tools details[open] { flex-basis: 100%; padding-bottom: .7rem; }
-.recruit-tools summary { min-height: 36px; padding: 0; display: flex; align-items: center; cursor: pointer; font: 700 1rem var(--font-display); color: var(--command-paper-light); }
+.recruit-tools summary { list-style: none; cursor: pointer; }
+.recruit-tools summary::-webkit-details-marker { display: none; }
 .recruit-tools .field-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-top: .4rem; }
 .recruit-tools label { display: grid; gap: .2rem; color: #d9c7a1; font: 600 .875rem var(--font-body); }
 .recruit-tools input:not([type=file]) { min-height: 36px; padding: .3rem .5rem; background: #e7d4ac; color: var(--command-text); border: 1px solid #8b714b; border-radius: 2px; }

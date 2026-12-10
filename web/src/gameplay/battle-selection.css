@@ -2,12 +2,15 @@
  * Battle selection: the first page of Field Command. Two illustrated choices on a dark
  * wood table, with Field Training below. Text buttons use the shared parchment buttons.
  */
-.battle-selection {
+/* Full bleed like the muster; the padding centres the content column. */
+.recruitment.battle-selection {
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: none;
+  margin: 0;
   min-height: 100svh;
   padding: clamp(1rem, 2.5vw, 2.8rem) max(1rem, calc((100vw - 86rem) / 2));
   background: #1f1a15;
@@ -130,7 +133,7 @@
 }
 
 @media (max-width: 650px) {
-  .battle-selection { padding: .7rem .8rem 1rem; }
+  .recruitment.battle-selection { padding: .7rem .8rem 1rem; }
   .selection-modes { grid-template-columns: 1fr; }
   .selection-mode { min-height: 16rem; }
   .selection-mode::after {

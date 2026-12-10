@@ -310,6 +310,7 @@ export function Game() {
   </ol>;
   const blueFaction = factions[setup.blueFaction ?? "neutral"], redFaction = factions[setup.redFaction ?? "neutral"];
   const smallButton = "parchment-button parchment-button-small";
+  const toolSummary = `${smallButton} parchment-button-secondary`;
   return <>
     {/* The one global header, identical to every other interior page. */}
     <ImperialHeader active="play"
@@ -552,7 +553,7 @@ export function Game() {
     </section>
     </div>
     <section className="recruit-tools" aria-label="Battle tools">
-      <details className="field-presets"><summary>Saved armies</summary>
+      <details className="field-presets"><summary className={toolSummary}>Saved armies</summary>
         <div className="field-actions"><label>Army name <input value={presetName} maxLength={32} onChange={event => setPresetName(event.target.value)} /></label>
           <button type="button" className={smallButton} disabled={!legalSetup || !presetName.trim()} onClick={() => {
             const name = presetName.trim();
@@ -570,11 +571,11 @@ export function Game() {
           }}>{item.name}</button><button type="button" className="recruit-remove" aria-label={`Delete ${item.name}`} onClick={() => store(saved.filter(other => other !== item))}>&times;</button></span>)}
         </div>
       </details>
-      <details><summary>Battle challenges</summary><div className="field-actions">
+      <details><summary className={toolSummary}>Battle challenges</summary><div className="field-actions">
         {challenges.map(challenge => <button type="button" className={`${smallButton} parchment-button-secondary`} title={challenge.brief} key={challenge.name}
           onClick={() => start(challenge.setup, "challenge")}>{challenge.name}</button>)}
       </div></details>
-      <details open={location.hash === "#replay-upload"}><summary>Replay import</summary>
+      <details open={location.hash === "#replay-upload"}><summary className={toolSummary}>Replay import</summary>
         <label className="field-import">Open Replay <input id="replay-upload" aria-label="Open Replay" type="file" accept=".json,application/json" onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = "";
           if (!file) return;

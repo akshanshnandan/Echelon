@@ -20,8 +20,8 @@ button { cursor: pointer; }
 :where(button:not(:disabled):hover, button[aria-pressed="true"]) { border-color: #e9ce94; background: #454831; }
 :focus-visible { outline: 2px solid #efd5a0; outline-offset: 2px; }
 input[type="range"] { accent-color: var(--gold); }
-.field-primary { background: var(--gold); color: #2a2617; border-color: #e6c781; font-weight: 700; }
-.field-primary:not(:disabled):hover { background: #f8dea1; }
+.field-primary:not(.parchment-button) { background: var(--gold); color: #2a2617; border-color: #e6c781; font-weight: 700; }
+.field-primary:not(.parchment-button):not(:disabled):hover { background: #f8dea1; }
 .field-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 .field-paper { width: min(100% - 1.5rem, 76rem); margin: 0 auto; padding-block: min(6vw, 3rem); }
 .field-paper header { border-bottom: 1px solid var(--rule); margin-bottom: 1rem; padding-bottom: 0.8rem; }
@@ -43,4 +43,4 @@ input[type="range"] { accent-color: var(--gold); }
 .field-paper .field-table :is(td,th) { font-variant-numeric: tabular-nums; }
 
 .field-presets { margin-top: 1rem; }
-.field-presets summary { cursor: pointer; padding: .6rem 0; }
+.field-presets summary:not(.parchment-button) { cursor: pointer; padding: .6rem 0; }
