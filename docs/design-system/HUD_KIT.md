@@ -45,6 +45,13 @@ Rules:
 - `BattleHudLayout clean` hides both bands for a clean view (if the screen offers that toggle); the
   brand and a single "Show HUD" control remain.
 - No page scroll during a battle at any viewport; overflow scrolls inside the roster or command bar.
+  Where they scroll sideways (≤900 px wide or ≤460 px tall) a sticky wood fade on their right edge is
+  the cue that more lies beyond. It is not a mask, so the fixed order sheet is never clipped. Scrollbars
+  are thin brass for a mouse and hidden under `pointer: coarse`. Plates size to their word and are never
+  squeezed (no "Tactic"). Touch also hides the engraved key caps, since no keyboard is there to use them.
+- The details dispatch is a ledger of whole readings that pack side by side behind a faint ink rule.
+  They stay at 0.9rem in upright dark ink, with italic notes, and the whole ledger fits the short
+  (≤800 px) table without scrolling.
 - The global `ImperialHeader` is not shown in a live battle. `HudBrand` replaces it and must open
   `LeaveBattleDialog` (never navigate directly).
 

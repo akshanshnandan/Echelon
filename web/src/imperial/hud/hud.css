@@ -175,6 +175,10 @@
   .imp-hud-minimap { max-width: 48vw; }
   .imp-hud-details__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Touch screens have no keyboard to press: the key caps go (aria-keyshortcuts stays on the plate). */
+@media (pointer: coarse) {
+  .imp-hud-command kbd { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .imp-hud-card, .imp-hud-command { transition: none; }
   .imp-hud-card:hover:not(:disabled), .imp-hud-command:is(:hover, :active):not(:disabled) { transform: none; }

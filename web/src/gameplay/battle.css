@@ -207,7 +207,7 @@
   align-items: stretch; height: var(--battle-deck); gap: .65rem; padding-block: .4rem;
 }
 .battle-unit-details { grid-area: details; display: grid; min-width: 0; min-height: 0; }
-.battle-unit-details > .imp-hud-details { min-height: 0; padding: .35rem .65rem .4rem; overflow-y: auto; }
+.battle-unit-details > .imp-hud-details { min-height: 0; padding: .35rem .65rem .4rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--command-brass) transparent; }
 .battle-command-deck > .field-orderbar { grid-area: orders; min-width: 0; min-height: 0; }
 .battle-command-deck > .battle-roster-section { grid-area: roster; }
 
@@ -240,11 +240,14 @@
 .regiment-inspection span { font-size: 12px; }
 .regiment-inspection progress { height: 4px; color: #8abfde; }
 /* Inside the kit's parchment dispatch the inspection drops its own dark box and reads as ink on paper. */
-.battle-command-deck .regiment-inspection { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .05rem .8rem; padding: 0; color: var(--command-text); background: none; border: 0; }
-.battle-command-deck .regiment-inspection > :is(strong, small:first-of-type) { grid-column: 1 / -1; }
+/* A ledger of readings: each reading stays whole (never "19 / ammo") and they pack side by side behind a
+   faint ink rule, so the dispatch fills its width instead of running one short line per reading. */
+.battle-command-deck .regiment-inspection { display: flex; flex-wrap: wrap; align-content: start; gap: .1rem .7rem; padding: 0; color: var(--command-text); background: none; border: 0; }
+.battle-command-deck .regiment-inspection > :is(strong, progress) { flex: 0 0 100%; }
+.battle-command-deck .regiment-inspection > span { padding-left: .4rem; border-left: 2px solid #6b4f2a59; }
 .battle-command-deck .regiment-inspection strong { margin-bottom: .1rem; padding-bottom: .1rem; border-bottom: 1px solid #6b4f2a66; color: var(--command-text); }
-.battle-command-deck .regiment-inspection small { color: var(--command-muted); font: italic 500 .8rem/1.25 var(--font-body); }
-.battle-command-deck .regiment-inspection span { font: 500 .8rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; }
+.battle-command-deck .regiment-inspection small { color: var(--command-text); font: italic 600 .9rem/1.25 var(--font-body); }
+.battle-command-deck .regiment-inspection span { font: 500 .9rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; }
 /* The faction line carries the faction colour inline; darken it so it reads on parchment without losing the hue. */
 .battle-command-deck .regiment-inspection small[style] { filter: brightness(.5) saturate(1.3); }
 .battle-command-deck .regiment-inspection[data-army="red"] { padding-left: .45rem; border-left: 3px solid var(--command-opposing); }
@@ -357,6 +360,11 @@
   .battle-command-deck .imp-hud-command .imp-hud-icon { width: 18px; height: 18px; }
   .field-roster-tools .parchment-button-small { min-height: 26px; padding-block: .1rem; font-size: .92rem; }
   .field-battle .field-dock.battle-command-deck { padding-block: .3rem; }
+  /* The short table's dispatch: tighter leading so a regiment's whole ledger fits without scrolling. */
+  .battle-unit-details > .imp-hud-details { padding-block: .2rem .25rem; }
+  .battle-command-deck .regiment-inspection { row-gap: 0; }
+  .battle-command-deck .regiment-inspection strong { margin-bottom: 0; }
+  .battle-command-deck .regiment-inspection :is(small, span) { line-height: 1.18; }
   .battle-roster-section { gap: .2rem; }
   .field-groups .brass-icon-button { height: 28px; min-width: 28px; }
   /* The table is too short for portrait cards: lay each card out sideways, portrait left, name and bars right. */
@@ -383,7 +391,7 @@
   .battle-command-deck .regiment-inspection { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .field-orderbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+  .field-orderbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--command-brass) transparent; padding-bottom: 2px; }
   .field-orderbar > * { flex: none; }
   .field-battle .field-dock.battle-command-deck { grid-template-columns: 10.5rem auto minmax(0, 1fr); }
   /* The order bar can scroll sideways here, which would clip a dropdown: open order menus as a sheet above the table. */
@@ -415,11 +423,16 @@
   /* No dispatch on phones: the kit's details and the online deck's loose inspection both give way (the grid has no cell for them). */
   .battle-unit-details, .battle-command-deck > .regiment-inspection { display: none; }
   .battle-command-deck > .field-orderbar { padding-bottom: 0; }
-  .battle-command-deck .imp-hud-commands { grid-template-rows: 46px; grid-auto-columns: minmax(3.4rem, auto); gap: .2rem; }
+  /* Plates size to their word ("Tactics" was clipped at a 3.4rem track); the tray scrolls instead. */
+  .battle-command-deck .imp-hud-commands { grid-template-rows: 46px; grid-auto-columns: max-content; gap: .2rem; }
+  .battle-command-deck .imp-hud-command { min-width: 3.4rem; }
   .battle-command-deck .imp-hud-command { gap: .1rem; padding: .1rem .3rem; font-size: .72rem; }
   .battle-command-deck .imp-hud-command .imp-hud-icon { width: 18px; height: 18px; }
   .battle-command-deck .battle-roster-section { display: contents; }
-  .battle-command-deck .field-roster-tools { grid-area: tools; }
+  .battle-command-deck .field-roster-tools { grid-area: tools; gap: .2rem; }
+  /* Narrower tools give the order tray room for its first three plates whole (Order, Hold, Tactics). */
+  .battle-command-deck .field-roster-tools .parchment-button-small { padding-inline: .45rem; }
+  .battle-command-deck .field-groups { gap: .15rem; padding-inline: .2rem; }
   .battle-command-deck .field-roster { grid-area: roster; }
   .field-roster .battle-regiment { flex-basis: 5.4rem; width: 5.4rem; }
   .field-roster[data-size="25"] .battle-regiment, .field-roster[data-size="15"] .battle-regiment { flex-basis: 4rem; width: 4rem; }
@@ -444,7 +457,9 @@
     grid-template: "orders tools roster" minmax(0, 1fr) / minmax(0, 1.1fr) auto minmax(10rem, 1fr); gap: .4rem; padding-block: .25rem;
   }
   .battle-unit-details, .battle-command-deck > .regiment-inspection { display: none; }
-  .battle-command-deck .imp-hud-commands { grid-template-rows: minmax(0, 1fr); grid-auto-columns: minmax(3.6rem, auto); }
+  .battle-command-deck > .field-orderbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--command-brass) transparent; }
+  .battle-command-deck .imp-hud-commands { grid-template-rows: minmax(0, 1fr); grid-auto-columns: max-content; }
+  .battle-command-deck .imp-hud-command { min-width: 3.6rem; }
   .battle-command-deck .imp-hud-command { flex-direction: row; gap: .25rem; padding-inline: .35rem; font-size: .76rem; }
   .battle-command-deck .imp-hud-command .imp-hud-icon { width: 16px; height: 16px; }
   .battle-command-deck .battle-roster-section { display: contents; }
@@ -455,6 +470,16 @@
   .field-roster .regiment-card-strength { padding: 0 2px; font-size: 10px; }
   .field-roster .regiment-card-name { font-size: .8rem; -webkit-line-clamp: 1; line-clamp: 1; }
   .battle-minimap-frame { width: 104px; }
+}
+/* Scroll cue wherever the tray and roster scroll sideways: a sticky wood fade pinned to their right edge
+   while more lies beyond it (no mask, so the fixed Tactics sheet is never clipped). */
+@media (max-width: 900px), (max-height: 460px) {
+  .field-battle :is(.field-orderbar, .field-roster)::after { content: ""; position: sticky; right: 0; z-index: 1; flex: none; align-self: stretch; width: 1.25rem; margin-left: -.35rem;
+    pointer-events: none; background: linear-gradient(90deg, #1a100a00, #1a100ae6 70%); }
+}
+/* Touch: swipe scrolls the tray and roster; the wood fade above is the cue, so no grey scrollbars. */
+@media (max-width: 900px) and (pointer: coarse), (max-height: 460px) and (pointer: coarse) {
+  .field-battle .field-orderbar, .field-battle .field-roster, .field-battle.online-battle .battle-command-deck > .field-orderbar { scrollbar-width: none; }
 }
 
 /* ---------- Dialogs opened from the battle ---------- */
