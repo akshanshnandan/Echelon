@@ -60,6 +60,8 @@ void soldierPose() {
   bool bowF = (fl & ${FLAG.bow}) != 0;
   bool upright = (fl & ${FLAG.upright}) != 0;
   bool swordF = (fl & ${FLAG.sword}) != 0;
+  bool portF = (fl & ${FLAG.port}) != 0;
+  bool unarmedF = (fl & ${FLAG.unarmed}) != 0;
 
   if (part >= 1 && part <= 8) {
     float legA = 0.0, legL0 = 0.0, legR0 = 0.0, lean = 0.0, bob = 0.0, headYaw = 0.0;
@@ -118,6 +120,11 @@ void soldierPose() {
       else if (act == ${STATE.rout}) { wTh = -1.2; wT = vec3(0.1, 0.95, 0.3); }
       else { wTh = 0.0; wT = ${v3(pivots.weapon)}; aR = vec2(0.12, 0.04); }
     }
+    if (portF && (act == ${STATE.melee} || act == ${STATE.charge})) {
+      // Rear pike ranks hold their pikes raised at the port behind the levelled front two.
+      wTh = -0.4; wT = vec3(0.22, 1.1, 0.14); aR = vec2(0.7, 0.25); aL = vec2(0.85, -0.3);
+      if (act == ${STATE.melee}) { lean = -0.06; legL0 = 0.2; legR0 = -0.15; }
+    }
     if (upright) {
       wTh = (act == ${STATE.run} || act == ${STATE.charge}) ? -0.25 : act == ${STATE.rout} ? -0.5 : 0.0;
       wT = vec3(0.1, 1.05, 0.25); aR = vec2(0.3, 0.15);
@@ -149,6 +156,8 @@ void soldierPose() {
       mat3 r = sRotZ(wTh);
       p = piv + (wT - ${v3(pivots.weapon)}) + r * (p - piv);
       n = r * n;
+      // Thrown away in the rout: collapse the weapon to a point (zero-area, draws nothing).
+      if (unarmedF && part == ${PART.weapon}) p = wT;
     }
     if (part != ${PART.legL} && part != ${PART.legR}) sRot(p, n, ${v3(pivots.torso)} + off, sRotZ(lean));
     p.y += bob;
