@@ -117,6 +117,18 @@ describe("design system", () => {
     expect(game).toMatch(/<PageHeading laurels eyebrow="Field Command" title="Select a battle"/);
   });
 
+  it("gives every alert the shared paper notice and every wait the shared compass line", () => {
+    // Replays showed a bare pink "Request failed" line and the legacy view a grey "loading" div.
+    const imperial = join(src, "imperial/imperial.css");
+    const css = read(imperial);
+    expect(css).toMatch(/\.imp-notice, \.form-error \{[^}]*var\(--command-burgundy\)/);
+    expect(css).toMatch(/\.imp-wait::before \{[^}]*animation: imp-wait-turn/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.imp-wait::before \{ animation: none; \}/);
+    for (const sheet of stylesheets.filter(path => path !== imperial)) expect(read(sheet), sheet).not.toMatch(/\.form-error\b|\.loading\s*\{/);
+    expect(read(join(src, "App.tsx"))).not.toContain('className="loading"');
+    expect(read(join(src, "ResearchLab.tsx"))).toContain('<p className="imp-wait" role="status">');
+  });
+
   it("never shrinks the Campaign concept ribbon below 12px", () => {
     const css = read(join(src, "imperial/imperial.css"));
     const sizes = [...css.matchAll(/\.imp-campaign__tag\s*\{[^}]*?font(?:-size)?:[^;]*?([\d.]+)rem/g)].map(match => Number(match[1]));

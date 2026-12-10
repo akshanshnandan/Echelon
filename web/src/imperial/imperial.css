@@ -335,6 +335,43 @@
 .imp-dispatch__body { font: 400 1.12rem/1.5 var(--font-body); }
 .imp-dispatch__seal { position: absolute; right: 1rem; bottom: .6rem; width: 3.4rem; height: 3.4rem; filter: drop-shadow(0 2px 2px #0008); }
 
+/* ---------- Notices & waiting ----------
+   Every alert is the same torn paper slip, pressed with a crimson seal, in dark ink. `.form-error` is the
+   app-wide alert hook (Replays, Research, Setup, legacy views), so it shares the rule instead of a
+   per-route override. `.imp-wait` is the one waiting line: a slowly turning brass compass and engraved caps. */
+.imp-notice, .form-error {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem;
+  width: fit-content; max-width: min(52rem, 100%); min-height: 3.2rem; margin: 1rem 0; padding: .65rem 1.2rem .65rem 3.7rem;
+  color: #4a1410; font: 600 1.05rem/1.4 var(--font-body); letter-spacing: 0; text-align: left;
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment-light) center / 512px, var(--command-paper-light);
+  border: 0; border-left: 4px solid var(--command-burgundy); border-radius: 0;
+  box-shadow: inset 0 0 26px #6b4a2455, inset 0 0 0 1px #6b4f2a55, 0 3px 8px #0a080788;
+}
+.imp-notice::before, .form-error::before {
+  content: ""; position: absolute; left: .85rem; top: 50%; width: 2rem; height: 2rem; translate: 0 -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23701d18' stroke='%233d0f0c' stroke-width='1.4' d='M16 1.5c2.6 0 3.6 1.6 5.6 2.1s3.6 0 4.6 2 .5 3.6 1.5 5.1 2.6 3 2 5.6-2 3-2.5 5 0 4-2 5.6-3.6.5-5.6 2-3 2-5.6 2-3.6-1.5-5.6-2-3.6 0-4.6-2-.5-3.6-1.5-5.1-2.6-3-2-5.6 2-3 2.5-5 0-4 2-5.6 3.6-.5 5.6-2 3-2 5.6-2z'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%233d0f0c' stroke-opacity='.7'/%3E%3Cpath d='M16 10.2v7.4' stroke='%23e3bf76' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='21.6' r='1.6' fill='%23e3bf76'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.imp-notice--page { margin: clamp(2rem, 12vh, 7rem) auto; }
+/* A notice standing alone in a page column (Replays, Research) centres under the centred heading. */
+main > .form-error { margin-inline: auto; }
+.form-error button { margin-left: auto; }
+.imp-wait {
+  display: flex; align-items: center; justify-content: center; gap: .9rem; margin: clamp(1.5rem, 8vh, 5rem) auto;
+  color: var(--command-gold-light); font: 700 1rem/1.3 var(--font-display); letter-spacing: .16em; text-transform: uppercase;
+  text-shadow: 0 1px 2px #000;
+}
+.imp-wait::before {
+  content: ""; flex: none; width: 1.8rem; height: 1.8rem; animation: imp-wait-turn 6s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23c8a05c'%3E%3Ccircle cx='16' cy='16' r='14' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='10.5' stroke-opacity='.55'/%3E%3Cpath fill='%23c8a05c' stroke='none' d='M16 4l2.2 9.8L16 16l-2.2-2.2zM16 28l-2.2-9.8L16 16l2.2 2.2z'/%3E%3Cpath fill='%23a68143' stroke='none' d='M4 16l9.8-2.2L16 16l-2.2 2.2zM28 16l-9.8 2.2L16 16l2.2-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@keyframes imp-wait-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .imp-wait::before { animation: none; } }
+@media (max-width: 560px) {
+  .imp-notice, .form-error { font-size: 1rem; padding-left: 3.3rem; }
+  .imp-notice::before, .form-error::before { left: .7rem; width: 1.8rem; height: 1.8rem; }
+  .imp-wait { font-size: .88rem; letter-spacing: .1em; text-align: center; }
+}
+
 /* ---------- Regiment card ---------- */
 .imp-regiment {
   display: grid; grid-template-columns: 4.6rem 1fr; gap: .85rem; align-items: start; width: 100%; padding: .6rem; margin: 0;

@@ -143,7 +143,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
       <p className="dossier-provenance">Recorded trained-general playback is a verified replay, not live inference. The live arena uses programmed generals unless a local setup explicitly enables learned models. The candidate general was trained in the Field Command arena environment. The Research Lab tab also reports a separate Command v4 simulator study with different rules and results.</p>
     </section>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    {!error && loading && <p role="status">Loading verified research artifacts…</p>}
+    {!error && loading && <p className="imp-wait" role="status">Loading verified research artifacts…</p>}
     {view==="arena" && arenaMode==="live" && <LiveArena onOpenRecorded={()=>setArenaMode("archive")}/>}
     {view==="experiments" && curves && <AdvancedResearch data={curves}/>}
     {view==="experiments" && curves && shapedCurves && <RewardShapingStudy sparse={curves} shaped={shapedCurves}/>}

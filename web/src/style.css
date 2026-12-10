@@ -346,14 +346,6 @@ footer .brand {
 .classic-roster div span {
   color: #d7aa63;
 }
-.form-error {
-  color: #f0a38b;
-  background: #603c372c;
-  border: 1px solid #955848;
-  border-radius: 5px;
-  padding: 9px 12px;
-  font-size: 13px;
-}
 .start-button {
   width: 100%;
   margin-top: 22px;
@@ -760,10 +752,6 @@ footer .brand {
 }
 .replay-empty p {
   color: #9eb3aa;
-}
-.loading {
-  padding: 80px;
-  color: #b3c8be;
 }
 @media (max-width: 1000px) {
   .setup-columns,

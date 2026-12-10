@@ -373,10 +373,10 @@ export default function App() {
                 busy={busy}
                 error={error}
               />
+            ) : error ? (
+              <p className="form-error imp-notice--page" role="alert">{error}</p>
             ) : (
-              <div className="loading">
-                {error || "Preparing command center…"}
-              </div>
+              <p className="imp-wait" role="status">Preparing command center…</p>
             )
           ) : commandGame ? (
             <CommandView initial={commandGame} onNew={newBattle} onReplay={(record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);setView("replay");}} />
