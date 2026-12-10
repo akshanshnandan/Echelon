@@ -1,0 +1,50 @@
+{
+  "protocol": "field-v5-candidates-v1",
+  "arm": "mixed",
+  "base": "docs\\phase38c\\checkpoints\\shaped-100k.zip",
+  "baseSha256": "6f3dfed4f122a0da30c3f9d23ac707cab91b44c5b812f0b6aec829822ecfce3b",
+  "networkSeed": 4038,
+  "steps": {
+    "before": 100000,
+    "added": 100000
+  },
+  "trainingSeconds": 990.1946585999976,
+  "trainingSeeds": [
+    140000,
+    150000
+  ],
+  "ppo": {
+    "n_steps": 1000,
+    "batch_size": 125,
+    "n_epochs": 4,
+    "gamma": 0.995,
+    "learning_rate": 0.0003,
+    "ent_coef": 0.015
+  },
+  "episodes": 1337,
+  "outcomes": {
+    "win": 597,
+    "loss": 740
+  },
+  "byScenario": {
+    "8 Vanguard v Vanguard": 95,
+    "8 Vanguard v Bulwark": 76,
+    "8 Vanguard v Outriders": 69,
+    "4 Outriders v Vanguard": 78,
+    "8 Outriders v Bulwark": 82,
+    "4 Outriders v Bulwark": 74,
+    "8 Bulwark v Outriders": 58,
+    "4 Bulwark v Bulwark": 82,
+    "4 Bulwark v Outriders": 60,
+    "8 Outriders v Outriders": 81,
+    "4 Vanguard v Bulwark": 78,
+    "4 Vanguard v Vanguard": 67,
+    "4 Bulwark v Vanguard": 79,
+    "8 Bulwark v Vanguard": 75,
+    "4 Outriders v Outriders": 76,
+    "8 Bulwark v Bulwark": 81,
+    "4 Vanguard v Outriders": 69,
+    "8 Outriders v Vanguard": 57
+  },
+  "checkpointSha256": "0295cbf13a812ebce34d626d14cf97c2e9dca2c3030f20f934be3c739cf1b35b"
+}
