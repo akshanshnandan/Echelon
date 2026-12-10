@@ -81,6 +81,14 @@ Rules, contracts, save schema, design notes and visual direction are in
   province is not adjacent. (2) Standards sit right of the province centre, and the layout test checks
   that tokens, labels and settlements stay inside their province. (3) Focus returns to the Diplomacy
   button after Esc or Close. (4) Labels are larger, and routes are trimmed and bowed away from labels.
+- **M-D3 rework after verifier #402 (geography v2).** The first pass still read as a grid. The rework
+  keeps the 4-neighbour adjacency (no rule or digest change) and replaces corner jitter with designed
+  row and column waves, puts a lake, peak cluster or marsh on every inner corner (no "+" junctions, no
+  diagonal contact), adds hand-placed coast cuts, capes, peninsulas and islands, and ends both rivers
+  in estuaries. Marks are drawn at 0.78 scale and the layout search relaxes only cramped provinces.
+  Names are 2.9 units in a tighter 159 × 124 frame (about 14.4 px at 1280 × 720). The tooltip stands
+  beside the hovered province, Load restores the chronicle, and notices float without shifting the
+  layout. Details in CAMPAIGN_DESIGN §8.
 
 ## Tests
 
@@ -98,8 +106,8 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `soak.test.ts` | 50-turn AI-vs-AI soak with five scripted AIs, per-turn invariants, zero rejections and zero unpaid upkeep, reproducible digest, save at turn 25 then continue, replay. Also 30-turn soaks on three more seeds, also with zero unpaid upkeep. |
 | `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
-| `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact. Outlines are organic, not lattice squares. Rivers run only along linked borders and out to sea. The centre, settlement, standards and label stay inside each province. Forests and mountains have stipple, and the cartouche, compass and sea names sit at sea. |
-| `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths. Tooltips on hover and focus. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
+| `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact and no contact between diagonals. No "+" junction: 16 corner features each touched by four provinces, and no point shared by three. Provinces and features tile the mainland. Outlines are organic. No border runs straight across three provinces. The silhouette is irregular, with the western cape and eastern peninsula. Rivers run only along linked borders and end in an estuary at sea. Every mark keeps at least about 1 unit inside its province and a lone standard leaves the middle free. Cartouche, compass and sea names sit at sea inside a frame of at most 160 × 125. |
+| `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths, and tooltip placement beside (never over) the province. Tooltips on hover and focus. Load restores the chronicle and the notice floats above the layout. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
 
 Set `CAMPAIGN_LOG=1` to print the first 10 soak turns.
 
@@ -177,6 +185,24 @@ errors at any size.
   - The vignette no longer uses `mix-blend-mode`, which forced extra compositing.
   - Province hit areas no longer re-render on selection. Before the split, the map render took 4.7 ms
     median per click.
+
+**Results at the M-D3 rework (#402).** Headed Chromium on the Vite dev server at 1440×900, 1280×720,
+1280×800 and 390×844 (DPR 2). The host was CPU-throttled (#441), so no timing numbers were taken.
+
+- **Tests:** 77 tests in 11 files pass in `src/campaign` and `src/campaign-ui` (mapArt 10,
+  campaignUi 16). The full web suite passes: 84 files, 512 passed, 1 skipped (`--maxWorkers=1`).
+  `tsc --noEmit` exits 0.
+- **Geometry (from the generator):** the worst straight run across three provinces is 2.7 units off
+  its chord (others 3.5 to 13). The mainland fills 72% of its bounding box. No point is shared by
+  three provinces. Every province keeps at least 1.0 unit of margin and leaves its middle uncovered.
+- **Text on screen at 1280×720:** province names, the cartouche subtitle, the sea names and the compass
+  N are all at least 14.4 px (17.3 px at 1440, 13.1 px on the phone). The exception is the regiment
+  count on each standard, a badge numeral at 8.1 px. The standard's accessible name also gives the count.
+- **Tooltip:** for Brennholt, Valdheim and Tallow Downs it overlaps the hovered province's box by 0 px
+  and stays inside the viewport.
+- **Load:** the chronicle is restored from the save (2 of 2 entries), and the "Loaded" notice moves the
+  layout by 0 px.
+- No horizontal overflow and no console errors at any size.
 
 **Sample log (seed 42, turns 4–6):**
 

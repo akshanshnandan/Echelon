@@ -333,14 +333,14 @@ M-D3 replaces the lattice look with organic, hand-inked geography. It is present
 its adjacency graph, the rules, saves and digests are unchanged.
 
 **Generated once, committed as data.** `web/src/campaign-ui/mapArt.ts` turns the scenario's lattice
-into art, and the result for The Five Crowns is committed as `five-crowns-art.json` (about 75 KB).
+into art, and the result for The Five Crowns is committed as `five-crowns-art.json` (about 120 KB).
 The page imports the JSON; other scenarios are generated on first use. The generator uses only
 arithmetic, `Math.floor`, `Math.hypot` and string hashes (no trigonometry, no `Math.random`), so it
 gives the same numbers on every engine. A test fails if the committed file drifts from the generator.
 Regenerate it from `web/` with:
 
 ```
-CAMPAIGN_ART_WRITE=1 npx vitest run src/campaign-ui/mapArt.test.ts --maxWorkers=1
+CAMPAIGN_ART_WRITE=1 npx vitest run src/campaign-ui/mapArt.test.ts --maxWorkers=1 --testTimeout=600000
 ```
 
 **Why not Voronoi.** The coordinator suggested Voronoi cells. Voronoi neighbours follow a Delaunay
@@ -349,16 +349,49 @@ borders here that the core does not have. The map would then show neighbours tha
 other, and changing the core's adjacency to match would be a rule change that breaks M-D1 digests and
 saves. Instead the lattice topology is kept exactly and its borders are bent:
 
-- **Corners:** interior lattice corners jitter (±2.5 x, ±2.2 y). Coast corners are pushed out into
-  headlands and bays and slid along the coast; the four corners of the landmass are pulled in.
-- **Edges:** each border is midpoint-displaced (4 levels inside, 5 on the coast with an outward
-  bias). Both neighbours read the same cached points, so shared borders meet exactly.
-- **Warp:** two octaves of value noise (1.6 units at 30, 0.8 at 14) bend every line and centre alike.
-- **Topology test:** every pair the core links shares a border of at least 5 points; the three
-  impassable pairs are the only other contacts and are drawn as ridges; diagonal neighbours meet at a
-  single point at most. Fewer than 10% of outline segments are axis-aligned.
-- **Layout centre:** each province's centre is nudged (up to 3 units) to where the settlement, the
-  standards and the name label sit deepest inside its outline. A test checks they all fit.
+**Geography v2 (M-D3 rework, `mapArtVersion` 2).** Verifier #402 rejected the first pass because the
+map still read as a board-game grid: straight rows and columns, "+" junctions and a rounded-square
+coast. The rework keeps the 4-neighbour topology (so no rule, save or digest changes) and breaks the
+grid in four ways:
+
+- **Waves, not jitter.** Every corner follows a designed row and column wave (`dressing.waves`):
+  `y` lifts or lowers each lattice column and `x` shifts each lattice row by up to 6 units, plus a
+  0.35 phase-shifted copy and ±2 units of seeded jitter. Neighbouring columns share most of their
+  wave, so the provinces between them keep their width while every row and column of borders swings.
+  A test walks every run of three consecutive borders along one lattice line and requires the
+  junctions to stray more than 2.5 units from the chord (worst case 2.7, most runs 4 to 13).
+- **Features at every inner corner.** Where four provinces would meet in a "+", a lake, a peak cluster
+  or a marsh sits instead (16 in all: 7 lakes, 5 peaks, 4 marshes). Its four borders join the rim up to
+  30° away from the compass points, so diagonal provinces never touch (0 shared points, tested) and no
+  point is shared by more than two provinces (tested). Provinces plus features tile the mainland
+  exactly (area test).
+- **Noisy borders.** Each shared border is a 5-octave midpoint-displacement line whose first bend is
+  23% of its length; coast borders follow hand-placed capes and bays.
+- **A real coast.** Hand-placed outer corners (a deep cut under Windrake, softer ones elsewhere, a cape
+  off Stormwatch), the Greywold cape in the west, the Saltreach peninsula in the east, the Kesharn
+  headland in the north, lobes along the south and six islands. The mainland covers 72% of its bounding
+  box (tested below 78%). Both rivers end in a widening estuary that reaches open sea (tested).
+
+**Fitting the marks.** Settlements and standards are drawn at 0.78 scale around their anchors and the
+name sits just below them, in one or two lines (names wider than 11 units break at a space). Each
+province's layout centre is searched over ±8 units for the spot where every mark keeps at least one
+unit of margin from the outline (margins above that count as equal), preferring spots where a lone
+standard leaves the middle of the province free by 0.5 units (so the middle stays clickable), then the
+spot nearest the centroid. If a province still has less than one unit of margin, or no spot leaves
+its middle free, only its own corners and borders are relaxed (corners ×0.88, borders ×0.8 per pass,
+borders never below 40% of their bend, waves never below half) and the search runs again, for at most
+12 passes. In The Five Crowns every province ends with at least 1 unit of margin and its middle
+uncovered (tested).
+
+**Label size.** Names are 2.9 map units and never shrink (the longest single word fits in 13.4
+units). Sea names, the cartouche subtitle and the compass N are at least 2.9 units too. The frame is
+cropped tightly (159 × 124 units), so a 1280 × 720 window draws all of them at about 14.4 px or more.
+The regiment count on a standard is a small badge numeral (about 8 px). The standard's accessible name
+also gives it.
+
+**Topology test.** Every pair the core links shares a border of at least 5 points; the three
+impassable pairs are the only other contacts and are drawn as ridges. Fewer than 10% of outline
+segments are axis-aligned.
 
 **Dressing.** A coastline ring chained from the coast edges, with three fading waterlines in the sea.
 Rivers (Tallow, Seravel) follow lattice-corner chains along borders between linked provinces, widen
@@ -392,13 +425,20 @@ count. Three pips on the base rate strength against paper strength (`world.fullS
 or more, 2 at 40% or more, else 1. Labels read "Army N, k regiments, strength S of F".
 
 **Tooltip.** `MapTooltip.tsx` keeps its own state and is driven through an imperative handle, so
-hovering repositions one element without re-rendering the map. It opens on mouse hover and on keyboard
-focus, flips at the viewport edges, and shows only core facts: name, holder, terrain and move cost,
-income, city, defences, siege and the armies present.
+hovering places one element without re-rendering the map. It opens on mouse hover and on keyboard
+focus and stands beside the province's on-screen bounds (`placeBeside`: right, else left, else below,
+else above), so it never covers the province's own name, settlement or standards. It shows only core
+facts: name, holder, terrain and move cost, income, city, defences, siege and the armies present.
 
 **Verifier notes from M-D2, folded in.** A click on a non-adjacent province keeps the plotted route and
 the selection and says why ("X is not adjacent to Y"), in a hint floating over the map so the map does
 not jump. Standards no longer cover the province centre. Closing the diplomacy dialog returns focus to
-the Diplomacy button. Labels are 2.6 map units (shrunk only for long names) and sit above routes.
+the Diplomacy button. Labels sit above routes.
+
+**Verifier notes from #402, folded in.** (1) Geography v2 above. (2) The tooltip anchors beside the
+province. (3) Loading a save restores the chronicle (it is derived from the last turn record), and
+notices float in a zero-height overlay that fades after six seconds, so Save and Load never push the
+map down. (4) Names are 2.9 units and the cartouche subtitle 2.9 units in the tighter frame. (5)
+Standards and settlements are placed by the layout search, not on the bounding-box centre.
 
 **Performance.** Measured in Chromium on the dev server: see `docs/workstreams/d-campaign.md`.

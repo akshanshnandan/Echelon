@@ -25,6 +25,11 @@ const activate = (fn: () => void) => (event: KeyboardEvent) => {
   if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fn(); }
 };
 const f = (n: number) => Math.round(n * 100) / 100;
+/** Draws a mark at layout.markScale around its own anchor. */
+const scaleAbout = (x: number, y: number) => {
+  const k = layout.markScale;
+  return `matrix(${k} 0 0 ${k} ${f(x * (1 - k))} ${f(y * (1 - k))})`;
+};
 
 /** Strength pips on a standard: 3 at three quarters of paper strength or more, 2 at two fifths, else 1. */
 export function strengthPips(army: Army): number {
@@ -62,7 +67,7 @@ export function routePath(points: Point[]): string {
 function Settlement({ at, size, fortress, capital, besieged }: { at: Point; size: number; fortress: number; capital: boolean; besieged: boolean }) {
   const [x, y] = at;
   return (
-    <g className="cmp-settlement" aria-hidden="true">
+    <g className="cmp-settlement" aria-hidden="true" transform={scaleAbout(x, y)}>
       {fortress > 0 && (fortress === 2
         ? <path className="cmp-fort" d={`M${x} ${y - 3.4}l1.1 1.5h1.9l-.6 1.8l1.2 1.5l-1.9.4l-.6 1.8l-1.1-1.3l-1.1 1.3l-.6-1.8l-1.9-.4l1.2-1.5l-.6-1.8h1.9z`} />
         : <path className="cmp-fort" d={`M${x - 1.6} ${y + 1.8}v-3.2h.8v.8h.8v-.8h.8v.8h.8v-.8h.8v3.2z`} />)}
@@ -83,7 +88,7 @@ const Standard = memo(function Standard({ army, x, y, colour, mine, selected, on
   const pips = strengthPips(army);
   const px = x - 1.7;
   return (
-    <g className="cmp-standard" data-selected={selected || undefined} data-mine={mine || undefined} data-pips={pips}
+    <g className="cmp-standard" data-selected={selected || undefined} data-mine={mine || undefined} data-pips={pips} transform={scaleAbout(x, y)}
       role={mine ? "button" : "img"} tabIndex={mine ? 0 : undefined} aria-label={label} aria-pressed={mine ? selected : undefined}
       onClick={mine ? (e) => { e.stopPropagation(); onClick(); } : undefined}
       onKeyDown={mine ? activate(onClick) : undefined}>
@@ -105,10 +110,8 @@ const Standard = memo(function Standard({ army, x, y, colour, mine, selected, on
 type MapEvents = {
   onProvince(id: ProvinceId): void;
   onArmy(id: number): void;
-  enter(id: ProvinceId, x: number, y: number): void;
-  move(x: number, y: number): void;
+  enter(id: ProvinceId, target: Element): void;
   leave(id: ProvinceId): void;
-  focus(id: ProvinceId, event: FocusEvent<Element>): void;
 };
 
 type ProvinceHitsProps = { art: MapArt; labels: Map<ProvinceId, string>; colours: Record<NationId, string>; ownership: string; events: MapEvents };
@@ -124,10 +127,9 @@ const ProvinceHits = memo(function ProvinceHits({ art, labels, colours, ownershi
       {art.provinces.map(({ id, d }, i) => (
         <g key={id} className="cmp-province" data-owner={owners[i]} data-province={id} role="button" tabIndex={0} aria-label={labels.get(id)}
           onClick={() => events.onProvince(id)} onKeyDown={activate(() => events.onProvince(id))}
-          onMouseEnter={(e: MouseEvent) => events.enter(id, e.clientX, e.clientY)}
-          onMouseMove={(e: MouseEvent) => events.move(e.clientX, e.clientY)}
+          onMouseEnter={(e: MouseEvent) => events.enter(id, e.currentTarget)}
           onMouseLeave={() => events.leave(id)}
-          onFocus={(e) => events.focus(id, e)}
+          onFocus={(e: FocusEvent) => events.enter(id, e.currentTarget)}
           onBlur={() => events.leave(id)}>
           <path className="cmp-province__hit" d={d} style={{ fill: colours[owners[i]] }} />
         </g>
@@ -182,6 +184,15 @@ const StaticInk = memo(function StaticInk({ art }: { art: MapArt }) {
         {art.provinces.map(p => p.fill && <path key={`f${p.id}`} className="cmp-glyph-fill" d={p.fill} />)}
         {art.provinces.map(p => <path key={`i${p.id}`} className="cmp-glyph-ink" d={p.ink} />)}
       </g>
+      <g className="cmp-deco cmp-features" aria-hidden="true">
+        {art.features.map((ft, i) => (
+          <g key={i} className={`cmp-feature cmp-feature--${ft.kind}`}>
+            <path className="cmp-feature__body" d={ft.d} />
+            {ft.fill && <path className="cmp-feature__fill" d={ft.fill} />}
+            <path className="cmp-feature__ink" d={ft.ink} />
+          </g>
+        ))}
+      </g>
       <g className="cmp-deco cmp-edges" aria-hidden="true">
         {art.edges.map(e => <path key={e.between.join("-")} className="cmp-edge" d={e.d} />)}
       </g>
@@ -202,6 +213,12 @@ const UpperInk = memo(function UpperInk({ art }: { art: MapArt }) {
             </g>
           );
         }))}
+        {art.rivers.map(river => river.mouth && (
+          <g key={`${river.name}-mouth`} className="cmp-estuary">
+            <path className="cmp-estuary__water" d={river.mouth.fill} />
+            <path className="cmp-estuary__banks" d={river.mouth.banks} />
+          </g>
+        ))}
       </g>
       <g className="cmp-deco cmp-coast" aria-hidden="true">
         <path className="cmp-coast__bleed" d={art.land} />
@@ -224,14 +241,18 @@ const Labels = memo(function Labels({ art, scenario }: { art: MapArt; scenario: 
     <g className="cmp-deco cmp-labels" aria-hidden="true">
       {art.provinces.map(p => {
         const name = scenario.provinces.find(d => d.id === p.id)!.name;
+        const font = layout.labelFont(name);
+        const lines = layout.labelLines(name);
         return (
-          <text key={p.id} className="cmp-label" x={p.centre[0]} y={f(p.centre[1] + layout.labelY)} style={{ fontSize: `${f(layout.labelFont(name))}px` }}>
-            {name}
+          <text key={p.id} className="cmp-label" x={p.centre[0]} y={f(p.centre[1] + layout.labelY)} style={{ fontSize: `${f(font)}px` }}>
+            {lines.length === 1 ? name : lines.map((text, i) => (
+              <tspan key={i} x={p.centre[0]} dy={i ? f(layout.lineStep(font)) : 0}>{text}</tspan>
+            ))}
           </text>
         );
       })}
       {art.seaLabels.map(s => (
-        <text key={s.text} className="cmp-sea-label" transform={`translate(${s.at[0]} ${s.at[1]}) rotate(${s.rotate})`}>{s.text}</text>
+        <text key={s.text} className="cmp-sea-label" style={{ fontSize: `${s.size}px` }} transform={`translate(${s.at[0]} ${s.at[1]}) rotate(${s.rotate})`}>{s.text}</text>
       ))}
     </g>
   );
@@ -243,7 +264,7 @@ function Cartouche({ box: { x, y, w, h }, title, turn }: { box: MapArt["cartouch
       <path className="cmp-cartouche__scroll" d={`M${x} ${y + 1.5}q0-1.5 1.5-1.5h${w - 3}q1.5 0 1.5 1.5v${h - 3}q0 1.5-1.5 1.5h${-(w - 3)}q-1.5 0-1.5-1.5z`} />
       <rect className="cmp-cartouche__rule" x={x + 1.1} y={y + 1.1} width={w - 2.2} height={h - 2.2} />
       <text className="cmp-cartouche__title" x={x + w / 2} y={y + h * 0.52}>{title}</text>
-      <text className="cmp-cartouche__sub" x={x + w / 2} y={y + h * 0.8}>A chart of the realms · turn {turn}</text>
+      <text className="cmp-cartouche__sub" x={x + w / 2} y={y + h * 0.8}>The realms · turn {turn}</text>
     </g>
   );
 }
@@ -301,20 +322,15 @@ export function CampaignMap({ state, player, selectedArmy, selectedProvince, rou
     return here.map((army, i) => ({ army, x: f(cx + xs[i]), y: f(cy + layout.tokenY) }));
   }), [scenario, state, centres]);
 
-  const focusAt = (event: FocusEvent<Element>) => {
-    const r = event.currentTarget.getBoundingClientRect();
-    return [r.left + r.width * 0.7, r.top + r.height * 0.3] as const;
-  };
   // Stable handlers, so memoised provinces and standards re-render only when their own props change.
   const latest = useRef({ onProvince, onArmy });
   latest.current = { onProvince, onArmy };
   const events = useMemo<MapEvents>(() => ({
     onProvince: id => latest.current.onProvince(id),
     onArmy: id => latest.current.onArmy(id),
-    enter: (id, x, y) => tip.current?.show(id, x, y),
-    move: (x, y) => tip.current?.move(x, y),
+    // The tooltip stands beside the province's on-screen bounds, so it never hides the province itself.
+    enter: (id, target) => tip.current?.show(id, target.getBoundingClientRect()),
     leave: id => tip.current?.hide(id),
-    focus: (id, event) => { const [x, y] = focusAt(event); tip.current?.show(id, x, y); },
   }), []);
   const routePoints = (from: ProvinceId, path: ProvinceId[]) => [from, ...path].map(centre);
 

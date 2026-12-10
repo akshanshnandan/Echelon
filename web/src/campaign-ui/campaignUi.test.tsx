@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { analyticBridge, fiveCrowns, newSession, playTurn, scriptedOrderSet, stateDigest, world, type Order } from "../campaign";
+import { analyticBridge, fiveCrowns, newSession, playTurn, saveCampaign, scriptedOrderSet, stateDigest, world, type CampaignSession, type Order } from "../campaign";
 import { CampaignDevPage } from "./CampaignDevPage";
 import { routePath, strengthPips } from "./CampaignMap";
 import { campaignDevEnabled } from "./devGate";
 import { nationColours } from "./geometry";
 import { describeOrder, reasonText, upsertOrder } from "./labels";
 import { mapArtFor } from "./mapArt";
+import { placeBeside } from "./MapTooltip";
 
 afterEach(cleanup);
 
@@ -38,6 +39,24 @@ describe("map drawing helpers", () => {
     expect(routePath([[10, 10]])).toBe("");
     expect(routePath([[10, 10], [30, 10]])).toMatch(/^M11\.6 10Q\S+ \S+ 27\.8 10$/);
     expect(routePath([[10, 10], [30, 10], [30, 30]]).match(/C/g)).toHaveLength(2);
+  });
+  it("places the tooltip beside the province, never over it", () => {
+    const view = { left: 0, top: 0, right: 800, bottom: 600 };
+    const overlaps = (a: { left: number; top: number; right: number; bottom: number }, l: number, t: number, w: number, h: number) =>
+      l < a.right && l + w > a.left && t < a.bottom && t + h > a.top;
+    const cases = [
+      { anchor: { left: 100, top: 200, right: 200, bottom: 300 }, side: "right" },
+      { anchor: { left: 600, top: 200, right: 700, bottom: 300 }, side: "left" },
+      { anchor: { left: 20, top: 20, right: 780, bottom: 300 }, side: "below" },
+      { anchor: { left: 20, top: 400, right: 780, bottom: 590 }, side: "above" },
+    ];
+    for (const { anchor, side } of cases) {
+      const spot = placeBeside(anchor, 270, 140, view);
+      expect(spot.side).toBe(side);
+      expect(overlaps(anchor, spot.left, spot.top, 270, 140), side).toBe(false);
+      expect(spot.left).toBeGreaterThanOrEqual(0); expect(spot.left + 270).toBeLessThanOrEqual(800);
+      expect(spot.top).toBeGreaterThanOrEqual(0); expect(spot.top + 140).toBeLessThanOrEqual(600);
+    }
   });
 });
 
@@ -136,6 +155,26 @@ describe("campaign dev page", { timeout: 30_000 }, () => {
     expect(screen.getByRole("tooltip").textContent).toContain("Brenn Confederacy");
     fireEvent.blur(brennholt);
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("restores the chronicle on load and floats the notice without shifting the layout", async () => {
+    let session: CampaignSession = newSession(42, analyticBridge);
+    // Play on until a turn leaves something in the chronicle (quiet turns only log the turn itself).
+    const lastEvents = () => session.history[session.history.length - 1].events.filter(e => e.type !== "turn").map(e => e.text);
+    for (let i = 0; i < 3 || (i < 20 && lastEvents().length === 0); i++) session = playTurn(session, scriptedOrderSet(session.state), analyticBridge).session;
+    const expected = lastEvents();
+    expect(expected.length).toBeGreaterThan(0);
+    render(<CampaignDevPage seed={42} />);
+    const chronicle = screen.getByRole("region", { name: "Chronicle" });
+    expect(chronicle.textContent).toContain("Nothing has happened yet");
+    const input = document.querySelector(".cmp-file input") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([saveCampaign(session)], "save.json", { type: "application/json" })] } });
+    const notice = await screen.findByText(`Loaded turn ${session.state.turn}.`);
+    expect([...chronicle.querySelectorAll("li")].map(li => li.textContent)).toEqual(expected);
+    expect(page().dataset.digest).toBe(stateDigest(session.state));
+    // The notice lives in a zero-height overlay just above the layout, so the map does not move.
+    expect(notice.parentElement?.className).toBe("cmp-notices");
+    expect(notice.parentElement?.nextElementSibling?.className).toBe("cmp-layout");
   });
 
   it("outlines the selected province and draws standards with strength pips", () => {

@@ -32,7 +32,6 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   const [route, setRoute] = useState<ProvinceId[]>([]);
   const [selectedProvince, setSelectedProvince] = useState<ProvinceId | null>(null);
   const [diplomacy, setDiplomacy] = useState(false);
-  const [chronicle, setChronicle] = useState<CampaignEvent[]>([]);
   const [notice, setNotice] = useState("");
   const [routeHint, setRouteHint] = useState("");
   const diplomacyButton = useRef<HTMLButtonElement>(null);
@@ -42,6 +41,11 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   const colours = useMemo(() => nationColours(scenario), [scenario]);
   const me = world.nationState(state, player);
   const digest = useMemo(() => stateDigest(state), [state]);
+  // The chronicle is the last turn's record, so a loaded save shows what happened just as a played turn does.
+  const chronicle = useMemo<CampaignEvent[]>(() => {
+    const last = session.history[session.history.length - 1];
+    return last ? last.events.filter(e => e.type !== "turn") : [];
+  }, [session]);
 
   const resetSelection = () => { setSelectedArmy(null); setRoute([]); setRouteHint(""); };
   const addOrder = (order: Order) => {
@@ -78,7 +82,6 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
     delete ai[player];
     const { session: next, result } = playTurn(session, me && !me.eliminated ? { ...ai, [player]: draft } : ai, analyticBridge);
     setSession(next);
-    setChronicle(result.events.filter(e => e.type !== "turn"));
     setNotice(result.rejected.filter(r => r.nation === player).length ? "Some of your orders were rejected by the validator." : "");
     setDraft([]);
     resetSelection();
@@ -97,7 +100,7 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
     try {
       const loaded = loadCampaign(await file.text());
       if (loaded.bridge !== analyticBridge.id) throw new Error(`This map plays ${analyticBridge.id}, the save uses ${loaded.bridge}.`);
-      setSession(loaded); setDraft([]); resetSelection(); setChronicle([]);
+      setSession(loaded); setDraft([]); resetSelection();
       setNotice(`Loaded turn ${loaded.state.turn}.`);
     } catch (e) { setNotice(`Could not load the save: ${(e as Error).message}`); }
   }
@@ -132,8 +135,11 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
           <button type="button" className="cmp-btn cmp-btn--primary" onClick={endTurn}>End turn</button>
         </div>
       </header>
-      {notice && <p className="cmp-notice" role="status">{notice}</p>}
-      {me?.eliminated && <p className="cmp-notice" role="status">{nationName(state, player)} has fallen. Ending the turn lets the other courts play on.</p>}
+      {/* Notices float over the top of the layout, so saving or loading never pushes the map down. */}
+      <div className="cmp-notices">
+        {notice && <p key={notice} className="cmp-notice cmp-notice--transient" role="status">{notice}</p>}
+        {me?.eliminated && <p className="cmp-notice" role="status">{nationName(state, player)} has fallen. Ending the turn lets the other courts play on.</p>}
+      </div>
 
       <div className="cmp-layout">
         <div className="cmp-mapframe">
