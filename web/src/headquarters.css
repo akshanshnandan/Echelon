@@ -29,6 +29,10 @@
 .app-shell .beta-panel h2 { color: #4a1410; letter-spacing: .06em; text-transform: uppercase; }
 .app-shell .beta-panel h2 { font-family: var(--font-display); }
 .app-shell .beta-panel :focus-visible { outline-color: #665019; }
+/* The heading takes focus only so screen readers announce the document; it is not a control, so it
+   should not wear a focus frame that reads as an input box (phase12.css forces a global !important
+   focus ring, so this exception has to match it). */
+.app-shell .beta-panel h2[tabindex="-1"]:focus { outline: none !important; }
 
 /* Battle archive: the golden-hour field behind a laurelled heading, a wood command strip and the
    parchment ledger of recordings (ArchiveLedger, styled in imperial.css). */
