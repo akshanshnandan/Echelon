@@ -83,6 +83,10 @@ describe("battle HUD wiring", () => {
     expect(css).toMatch(/@supports \(animation-timeline: scroll\(\)\)[\s\S]*?::before \{ animation: hud-edge-fade-in[^}]*animation-timeline: scroll\(x nearest\)/);
     expect(css).toMatch(/\(pointer: coarse\)[^{]*\{[^@]*scroll-snap-type: x mandatory; scroll-padding-inline: var\(--edge-fade\)/);
     expect(css).toMatch(/:is\(\.field-orderbar \.imp-hud-commands, \.field-roster\) > \* \{ scroll-snap-align: start; \}/);
+    // The kit's command row scrolls on its own elsewhere (hud.css); inside the order bar it must not be a
+    // scroll container, or its plates snap against it and the bar never settles (#593.1).
+    expect(readFileSync(join(here, "../imperial/hud/hud.css"), "utf8")).toMatch(/\.imp-hud-commands \{[^}]*overflow-x: auto/);
+    expect(css).toMatch(/max-height: 460px\) \{[^@]*\.field-battle \.field-orderbar > \.imp-hud-commands \{ overflow: visible; \}/);
     // No mask on the strips: a mask would clip the fixed Tactics sheet that opens from the tray.
     expect(css).not.toMatch(/\.field-(orderbar|roster)[^{]*\{[^}]*mask-image/);
   });

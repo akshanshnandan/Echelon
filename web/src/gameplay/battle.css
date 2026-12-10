@@ -482,10 +482,15 @@
    and the right one leaves at the end (#585.3: a cut "ET" at the left had no cue). */
 @media (max-width: 900px), (max-height: 460px) {
   .field-battle :is(.field-orderbar, .field-roster) { --edge-fade: 1.6rem; }
+  /* The kit's command row is its own scroller elsewhere; here the order bar scrolls, so the row must not,
+     or touch snapping registers its plates against the row and the bar has nothing to settle on (#593.1). */
+  .field-battle .field-orderbar > .imp-hud-commands { overflow: visible; }
   .field-battle :is(.field-orderbar, .field-roster)::after { content: ""; position: sticky; right: 0; z-index: 1; flex: none; align-self: stretch; width: var(--edge-fade); margin-left: -.35rem;
     pointer-events: none; background: linear-gradient(90deg, #1a100a00, #1a100ad9 55%, #1a100a); box-shadow: 4px 0 0 #1a100a; }
   .field-battle :is(.field-orderbar, .field-roster)::before { content: ""; position: sticky; left: 0; z-index: 1; flex: none; align-self: stretch; width: var(--edge-fade);
-    margin-right: calc(-1 * var(--edge-fade) - .35rem); pointer-events: none; opacity: 0; background: linear-gradient(270deg, #1a100a00, #1a100ad9 55%, #1a100a);
+    margin-right: calc(-1 * var(--edge-fade) - .35rem); pointer-events: none; opacity: 0;
+    /* Nearly opaque: a snapped plate starts at its inner edge, so it only ever covers a cut fragment. */
+    background: linear-gradient(270deg, #1a100a59, #1a100ae6 35%, #1a100a 70%);
     /* Covers the strip's padding too, so no sliver of a cut card shows beyond the fade. */
     box-shadow: -4px 0 0 #1a100a; }
   @supports (animation-timeline: scroll()) {
