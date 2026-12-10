@@ -14,25 +14,32 @@ export function resumeSteps(runs: { segments?: TrainingSegment[] }[]): number[] 
 }
 
 /**
- * An SVG path `d` through the finite points, with a new sub-path ("M") at the first point of each
- * training segment, so no line joins one segment to the next.
+ * An SVG path `d` through the finite points, with a new sub-path ("M") at the first drawn point of each
+ * training segment, so no line joins one segment to the next. `warmup` skips the first N finite points
+ * of every segment: use it for last-100-episode averages, whose window restarts empty at each segment
+ * start (the first points cover one or two episodes and swing between -1 and +1). Losses need none.
  */
 export function rolloutPath<P extends { steps: number }>(points: P[], value: (point: P) => number | null | undefined,
-  segments: TrainingSegment[] | undefined, x: (steps: number) => number, y: (value: number) => number): string {
+  segments: TrainingSegment[] | undefined, x: (steps: number) => number, y: (value: number) => number, warmup = 0): string {
   const starts = (segments ?? []).map(segment => segment.start_steps).filter(step => step > 0).sort((a, b) => a - b);
-  let next = 0;
+  let segment = 0, seen = 0, drawnSegment = -1;
   const parts: string[] = [];
-  let open = false;
   for (const point of points) {
     const v = value(point);
     if (typeof v !== "number" || !Number.isFinite(v)) continue;
-    let resumed = false;
-    while (next < starts.length && point.steps > starts[next]) { next += 1; resumed = true; }
-    parts.push(`${open && !resumed ? "L" : "M"}${x(point.steps).toFixed(2)},${y(v).toFixed(2)}`);
-    open = true;
+    let current = segment;
+    while (current < starts.length && point.steps > starts[current]) current += 1;
+    if (current !== segment) { segment = current; seen = 0; }
+    seen += 1;
+    if (seen <= warmup) continue;
+    parts.push(`${drawnSegment === segment ? "L" : "M"}${x(point.steps).toFixed(2)},${y(v).toFixed(2)}`);
+    drawnSegment = segment;
   }
   return parts.join(" ");
 }
+
+/** Logged points hidden at the start of each segment for the windowed (last-100-episode) averages. */
+export const EPISODE_WINDOW_WARMUP = 8;
 
 /** Dashed rules where training resumed from a checkpoint, inside the 48–642 × 38–224 plot area, labelled above it. */
 export function ResumeMarks({ steps, x }: { steps: number[]; x: (steps: number) => number }) {
@@ -44,11 +51,17 @@ export function ResumeMarks({ steps, x }: { steps: number[]; x: (steps: number) 
   </g>;
 }
 
-/** The note that explains the dashed rules; renders nothing when no run was resumed. */
-export function ResumeNote({ steps }: { steps: number[] }) {
-  if (!steps.length) return null;
-  return <p className="research-note research-chart-resume-note">Training resumed from a saved checkpoint
-    at {steps.map(step => step.toLocaleString()).join(" and ")} decisions (dashed rules). The lines are broken there. The
-    last-100-episode averages restart at each resume, so the first points after it cover only a few episodes and swing
-    widely; they are recorded data, drawn as logged.</p>;
+/**
+ * The note that explains the dashed rules and, for windowed averages, the hidden warm-up points.
+ * Renders nothing when there is neither.
+ */
+export function ResumeNote({ steps, windowed = false }: { steps: number[]; windowed?: boolean }) {
+  if (!steps.length && !windowed) return null;
+  return <p className="research-note research-chart-resume-note">
+    {steps.length > 0 && <>Training resumed from a saved checkpoint at {steps.map(step => step.toLocaleString()).join(" and ")} decisions
+      (dashed rules), so the lines are broken there. </>}
+    {windowed && <>The last-100-episode average restarts empty at the start of each training segment, and its first points
+      cover only one or two episodes. The first {EPISODE_WINDOW_WARMUP} logged points of each segment are therefore not
+      drawn. The downloadable data keeps every point.</>}
+  </p>;
 }

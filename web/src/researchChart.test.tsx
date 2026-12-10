@@ -30,6 +30,20 @@ describe("research chart paths", () => {
     ])).toEqual([25024, 50048]);
   });
 
+  it("skips the warm-up points of every segment for windowed averages and restarts the line after them", () => {
+    const points = [10, 20, 30, 40, 50, 60].map((steps, index) => ({ steps, v: index }));
+    // Segments: 0..30 and 30..60. With warmup 1, the first point of each segment is hidden.
+    const d = rolloutPath(points, point => point.v, [{ start_steps: 0 }, { start_steps: 30 }], x, y, 1);
+    expect(d).toBe("M2.00,1.00 L3.00,2.00 M5.00,4.00 L6.00,5.00");
+  });
+
+  it("explains the hidden warm-up points only for windowed metrics", () => {
+    const { container } = render(<ResumeNote steps={[]} windowed />);
+    expect(container.textContent).toMatch(/first 8 logged points of each segment are therefore not\s+drawn/);
+    expect(container.textContent).toMatch(/downloadable data keeps every point/);
+    expect(container.textContent).not.toMatch(/resumed/);
+  });
+
   it("labels each resume and explains it, or says nothing for an unbroken run", () => {
     const { container } = render(<><svg><ResumeMarks steps={[25024, 50048]} x={x} /></svg><ResumeNote steps={[25024, 50048]} /></>);
     expect(container.querySelectorAll(".research-chart-resumes line")).toHaveLength(2);
