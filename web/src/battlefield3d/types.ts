@@ -9,7 +9,7 @@
 import type * as THREE from "three";
 import type { GeneratedBattlefield } from "../gameplay/battlefield-generator";
 import type { Size, UnitKind } from "../gameplay/catalog";
-import type { Event, Frame, Point } from "../gameplay/field";
+import type { Event, Frame, Point, Side } from "../gameplay/field";
 import type { FactionId } from "../gameplay/factions";
 import type { Overlay } from "../gameplay/map";
 import type { MapId } from "../gameplay/terrain";
@@ -27,6 +27,8 @@ export type BattlefieldSetup = {
   red: readonly UnitKind[];
   blueFaction?: FactionId;
   redFaction?: FactionId;
+  /** The local player's side (presentation only: the opening camera frames this army). Default blue. */
+  player?: Side;
 };
 
 export type QualitySettings = {

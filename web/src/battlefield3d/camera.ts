@@ -52,6 +52,95 @@ export function fitDistance(camera: THREE.PerspectiveCamera, bounds: Bounds, yaw
   return hi;
 }
 
+/**
+ * Opening command view (M-A4): the player's own army seen from behind and above, looking towards
+ * the enemy, close enough that ranks, uniforms and colours read as soldiers rather than markers.
+ * `window` is the screen region (NDC) the army must fit. The battle canvas sits between the top bar
+ * and the bottom HUD, so the window is most of the canvas, kept off its edges (minimap, markers). The army's near edge sits at the bottom of the window (`anchor`), so the view looks
+ * over the lines towards the enemy instead of leaving an empty foreground. The distance is capped
+ * at `maxDistance` (field units, about 29 px per unit at 1080 px tall) and never exceeds the
+ * whole-field fit: a wide army keeps its centre in view and its wings run off the sides (the
+ * roster, minimap and Fit reach them), rather than shrinking every soldier to a marker.
+ */
+export const armyView = {
+  pitch: 0.56, window: { left: -0.88, right: 0.88, bottom: -0.76, top: 0.8 }, minDistance: 16, maxDistance: 32,
+  pad: 2, lead: 14, anchor: "bottom", margin: 0.06,
+} as const;
+export type ScreenWindow = { left: number; right: number; bottom: number; top: number };
+
+const probePoint = new THREE.Vector3();
+/**
+ * Projected NDC extent of ground points (x/y field) for a pose, or undefined if any is behind the
+ * eye. `minYIn` is the lowest point among those within `across` (NDC x range), if any.
+ */
+function projectedExtent(camera: THREE.PerspectiveCamera, points: readonly Point[], pose: CameraPose, heightAt: HeightSampler,
+  across?: { left: number; right: number }) {
+  applyPose(camera, pose, heightAt);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minYIn = Infinity;
+  for (const p of points) {
+    probePoint.set(p.x, heightAt(p.x, p.y) + 0.2, p.y).project(camera);
+    if (probePoint.z > 1) return undefined;
+    minX = Math.min(minX, probePoint.x); maxX = Math.max(maxX, probePoint.x);
+    minY = Math.min(minY, probePoint.y); maxY = Math.max(maxY, probePoint.y);
+    if (across && probePoint.x >= across.left && probePoint.x <= across.right) minYIn = Math.min(minYIn, probePoint.y);
+  }
+  return { minX, maxX, minY, maxY, minYIn };
+}
+
+/**
+ * Target and distance that frame `points` inside `window` at the given yaw/pitch (pure). The
+ * distance is the smallest that fits (bisection), and the target is slid along the ground so the
+ * points sit centred in the window, which may be off-centre (HUD bands). With `anchor: "bottom"`
+ * the box is centred across and its lowest point is placed `margin` above the window bottom. When
+ * the points cannot fit by `limits.max` they overflow the window evenly across (and upwards).
+ */
+export function framePoints(camera: THREE.PerspectiveCamera, points: readonly Point[], yaw: number, pitch: number, heightAt: HeightSampler,
+  window: ScreenWindow, limits: { min: number; max: number }, placement: { anchor?: "centre" | "bottom"; margin?: number } = {}) {
+  const bottom = placement.anchor === "bottom", margin = placement.margin ?? 0;
+  const probe = camera.clone();
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  let target = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  const right = { x: Math.sin(yaw), y: -Math.cos(yaw) }, forward = { x: -Math.cos(yaw), y: -Math.sin(yaw) };
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 10);
+  const midX = (window.left + window.right) / 2, midY = (window.bottom + window.top) / 2;
+  const halfX = (window.right - window.left) / 2, halfY = (window.top - window.bottom) / 2;
+  let distance = limits.max;
+  for (let pass = 0; pass < 4; pass++) {
+    // Smallest distance at which the points (relative to the window centre) fit its half-extents.
+    let lo = limits.min, hi = limits.max;
+    const fits = (d: number) => {
+      const e = projectedExtent(probe, points, { target, distance: d, yaw, pitch }, heightAt);
+      if (!e) return false;
+      if (bottom) return e.maxX - e.minX <= 2 * halfX && e.maxY - e.minY <= 2 * halfY - margin;
+      return Math.max(e.maxX - midX, midX - e.minX) <= halfX && Math.max(e.maxY - midY, midY - e.minY) <= halfY;
+    };
+    if (fits(lo)) hi = lo;
+    else if (!fits(hi)) lo = hi;
+    for (let i = 0; i < 26 && hi - lo > 0.05; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+    distance = hi;
+    // Slide the target so the projected box is centred in the window (each axis is monotonic).
+    for (const [axis, want, key] of [[forward, bottom ? window.bottom + margin : midY, "y"], [right, midX, "x"]] as const) {
+      const centre = (s: number) => {
+        const e = projectedExtent(probe, points, { target: { x: target.x + axis.x * s, y: target.y + axis.y * s }, distance, yaw, pitch }, heightAt, window);
+        // Bottom anchor: the lowest point actually on screen across (wings that overflow the
+        // sides, perhaps deployed further back, must not hold the visible army up).
+        const low = e && Number.isFinite(e.minYIn) ? e.minYIn : e?.minY ?? NaN;
+        return e ? (key === "y" ? (bottom ? low : (e.minY + e.maxY) / 2) : (e.minX + e.maxX) / 2) : NaN;
+      };
+      // Moving the target forward/right moves the points down/left on screen.
+      let a = -span, b = span;
+      for (let i = 0; i < 24; i++) {
+        const s = (a + b) / 2, c = centre(s);
+        if (!Number.isFinite(c)) { b = s; continue; }
+        if (c > want) a = s; else b = s;
+      }
+      const s = (a + b) / 2;
+      target = { x: target.x + axis.x * s, y: target.y + axis.y * s };
+    }
+  }
+  return { target, distance };
+}
+
 export function applyPose(camera: THREE.PerspectiveCamera, pose: CameraPose, heightAt: HeightSampler) {
   poseToPosition(pose, heightAt, camera.position);
   const ground = heightAt(pose.target.x, pose.target.y);
@@ -119,6 +208,31 @@ export class RtsCamera {
     else this.goal.distance = 9;
     if (focus && name !== "overhead") this.goal.target = this.clampTarget(focus);
     this.fitted = 0;
+  }
+
+  /**
+   * Opening command view (`armyView`): looks along `toward` (field radians, e.g. from the player's
+   * army to the enemy) from behind, framing `points` (the army's footprints) within the HUD-free
+   * window. `immediate` snaps there (initial view) instead of gliding.
+   */
+  frameArmy(points: readonly Point[], toward: number, immediate = false) {
+    if (points.length === 0) { this.preset("reset"); return; }
+    this.follow = undefined;
+    const yaw = this.pose.yaw + wrapAngle(toward + Math.PI - this.pose.yaw);
+    this.goal.yaw = yaw;
+    this.goal.pitch = armyView.pitch;
+    const fit = this.refit();
+    // Narrower than 16:9 (portrait phones) the cap grows with the square root of the lost width,
+    // so the middle of the line stays on screen rather than the gap between two regiments.
+    const narrow = Math.max(1, (16 / 9) / Math.max(0.1, this.camera.aspect));
+    const max = Math.min(fit, armyView.maxDistance * Math.sqrt(narrow));
+    const framed = framePoints(this.camera, points, yaw, armyView.pitch, this.heightAt, armyView.window,
+      { min: Math.min(armyView.minDistance, max), max }, armyView);
+    this.goal.target = this.clampTarget(framed.target);
+    this.goal.distance = framed.distance;
+    this.fitted = 0;
+    this.glide = immediate ? 0 : presetGlide;
+    if (immediate) Object.assign(this.pose, this.goal, { target: { ...this.goal.target } });
   }
 
   /**

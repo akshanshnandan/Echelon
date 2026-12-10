@@ -119,6 +119,32 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
 * **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
   before (benchmark gate below).
 
+### Readable soldiers at the default camera (M-A4)
+
+The old default was the whole-field fit from the south: at 1920×1080 an 8v8 regiment got about
+8 px per field unit, a soldier was 3 px tall and every regiment read as its marker plate. Now:
+
+* **Opening command view** (`RtsCamera.frameArmy`, `armyView` in `camera.ts`; `openingPlan` in
+  `view3d.ts`). The battle opens behind the player's own army looking towards the enemy (Blue looks
+  east, Red west), with the army's rear rank anchored near the bottom of the battle canvas (which sits between the
+  top bar and the bottom HUD) and its standards and markers inside it. The distance is the smallest that frames the army,
+  capped at 32 field units (about 30 px per unit at 1080 px tall, four times the old view). A wide
+  army keeps its centre on screen and its wings run off the sides; on screens narrower than 16:9
+  the cap grows with the square root of the lost width, so a 390×844 phone opens on the middle of
+  Blue's line (it used to show the objective and none of Blue's troops). **Reset view** returns to
+  this view around the army where it now stands; **Fit** is still the whole field. The player's
+  side comes from `BattlefieldSetup.player` (presentation only; OnlineBattle passes its seat).
+* **Figure legibility** (`farFigureBoost`, `soldiers/presentation.ts`). Figures beyond 16 units
+  from the camera are drawn progressively larger, easing out to 1.6x by 60 units, so a soldier is
+  about 1.35x at the opening distance and ranks, coats, white belts and standards read. Close and
+  ground-level views are untouched. Slot positions, frontage, footprints, picking and every rule
+  are unchanged: this is a visual aid only, with no gameplay effect.
+* **Markers.** At the opening view the pixels per unit are above the plate threshold (14), so
+  regiments show their soldiers and morale bars, not plates. Plates and glyphs still appear when
+  zoomed out (Fit, big battles).
+* `web/scripts/look-readability.mjs` captures the default view in deployment and after Reset with
+  the lines in contact, with native-size crops and px-per-unit metrics.
+
 ### Replays and other screens (M-A2)
 
 * **Single-player replays already render in 3D.** "Watch Replay" and the replay import both open
@@ -166,8 +192,8 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
     only when the preset has the surround.
   * There is also a rutted cart track, a loam floor under woods, and lighter hedges.
   * All of this is visual only: boundaries and movement are unchanged.
-* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead, Fit
-  and Reset stay centred on the field.
+* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead and Fit
+  stay centred on the field. (Since M-A4, Reset opens the army command view described above.)
 
 ### Field, formations and smoke (M-A2 part 1)
 
@@ -360,8 +386,13 @@ same handler as before.
   On phones the dispatch panel is hidden, and orders become one scrolling row above the roster.
   Landscape phones use a single-row table, and the clock stays visible.
   When the order bar has to scroll, open order menus appear as a sheet above the table.
+- **Keys and menus** (`web/src/gameplay/hudControls.ts`, after verifier-2 #541):
+  - `hotkeyOrder` is the single key → order map: O move, C charge, R withdraw, B bayonet (experimental rules only). It also checks the ruleset, replay and selection. `battleHudWiring.test` checks that each plate's `keys` cap arms the same order as clicking it.
+  - Only one order menu (Tactics, Formation, More orders) is open at a time. Opening one closes the others.
+  - The first Escape closes an open menu and keeps the selection. The next Escape cancels targeting or clears the selection, as before.
+  - The 3D e2e step (`field-command.spec.ts`, "3D battlefield keeps one order menu open…") covers menus, Escape and a Column change at `renderer=3d-low`. Run it when the machine is quiet: under load, WebGL can starve Playwright's stability checks.
 - **Pending:**
-  - The kit's `CommandButton` has no `aria-keyshortcuts` prop. The keyboard shortcuts are still shown in each button's title.
+  - ~~The kit's `CommandButton` has no `aria-keyshortcuts` prop.~~ Done: the `keys` prop now provides `aria-keyshortcuts` and the key cap (see Keys and menus).
   - The roster moves to `HudRegimentCard` once imperial-ui's `className`/`tone` passthrough (b8b9796) reaches `integration/next`.
   - imperial-ui takes over the HUD styling in `battle.css` after this commit.
 

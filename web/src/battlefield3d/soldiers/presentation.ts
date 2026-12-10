@@ -67,14 +67,17 @@ export const gunWheelRadius = 0.58;
 export const gunWheelStride = (kind: UnitKind) => 2 * Math.PI * gunWheelRadius * gunScale(kind);
 
 /**
- * Legibility boost for distant figures (visual only). Beyond ~50 units from the camera a figure is
- * only a few pixels tall, so it is drawn up to 1.6x larger, growing smoothly with distance. Slot
- * positions are unchanged, so a formation keeps its true frontage and footprint; like the side
- * tint, it is an RTS readability aid, not a change in unit size or in what can be hit or seen.
+ * Legibility boost for distant figures (visual only). From `farBoostStart` units from the camera
+ * a figure is drawn progressively larger, easing out to 1.6x by 60 units: at the opening command
+ * view (about 30 units, M-A4) a soldier is about 1.3x, so ranks, coats and colours read as men
+ * rather than specks; close-up and ground-level views are untouched. Slot positions are unchanged,
+ * so a formation keeps its true frontage and footprint; like the side tint, it is an RTS
+ * readability aid, not a change in unit size or in what can be hit or seen.
  */
+export const farBoostStart = 16;
 export function farFigureBoost(distance: number) {
-  const t = Math.min(1, Math.max(0, (distance - 50) / 90));
-  return 1 + .6 * t * t * (3 - 2 * t);
+  const t = Math.min(1, Math.max(0, (distance - farBoostStart) / 44));
+  return 1 + .6 * t * (2 - t);
 }
 
 export function noise(seed: number) {

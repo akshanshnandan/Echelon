@@ -23,6 +23,7 @@ import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
 import { graphicsModes } from "../battlefield3d/graphics";
 import { useBattlefield3D } from "../battlefield3d/useBattlefield3D";
+import { closeCommandMenus, exclusiveCommandMenus, hotkeyOrder } from "./hudControls";
 import { CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudTimeControls, LeaveBattleDialog, MinimapFrame,
   UnitDetailsPanel } from "../imperial/hud";
 
@@ -447,6 +448,9 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
 
+  // One order menu at a time: opening Tactics closes Formation or More orders.
+  useEffect(() => exclusiveCommandMenus(document), []);
+
   const leaveGuard = useRef<LeaveGuard | null>(null);
   useEffect(() => {
     if (replay || !session) return;
@@ -461,6 +465,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (manual.current?.open || briefing.current?.open) return;
       if (event.key === "Escape") {
         if (event.repeat) return;
+        // An open order menu takes the first Escape; the next one cancels targeting or clears the selection.
+        if (closeCommandMenus(document)) return;
         if (presentationRef.current.clean) present({ clean: false });
         drag.current = null;
         panStart.current = undefined;
@@ -475,18 +481,14 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if ("wasdqezx".includes(key) && key.length === 1) keys.current.add(key);
       if (event.repeat) return;
       if (event.code === "Space" && !target?.matches("button,a")) { event.preventDefault(); toggle(); }
-      if (!replay && key === "o" && !event.ctrlKey && !event.metaKey && selected.current.length) {
-        event.preventDefault(); selectOrder("move");
-      }
+      const hotkey = hotkeyOrder(event, { replay: !!replay, tactical, experimental, selected: selected.current.length });
+      if (hotkey) { event.preventDefault(); selectOrder(hotkey); }
       // F follows the selected regiment, or in replays the inspected one.
       const followed = selected.current[0] ?? pin.current;
       if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && followed !== undefined) view3d.current.followUnit(followed);
       if (view3d.current && key === "g" && !event.ctrlKey && !event.metaKey && !event.altKey && followed !== undefined) {
         if (presentationRef.current.cinematic) present({ cinematic: false });
         view3d.current.generalEye(followed);
-      }
-      if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r" || (experimental && key === "b"))) {
-        event.preventDefault(); selectOrder(key === "c" ? "charge" : key === "b" ? "bayonet" : "withdraw");
       }
       const group = /^(Digit|Numpad)([1-9])$/.exec(event.code)?.[2];
       if (!replay && group) {

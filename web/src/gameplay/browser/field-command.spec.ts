@@ -62,6 +62,32 @@ test("distant column bayonet targeting prepares an approach without rejection", 
   await expect(page.getByRole("status").filter({ hasText: "Approaching target" })).toBeVisible();
   await expect(page.getByText("Approaching for bayonet charge", { exact: false }).first()).toBeVisible();
 });
+
+// WebGL under a loaded machine can starve requestAnimationFrame and Playwright's stability checks;
+// run this one when the machine is quiet (verifier-2 #541.5).
+test("3D battlefield keeps one order menu open, closes it on Escape and changes formation", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/field-command.html?quick=1&v2preview=1&renderer=3d-low");
+  await page.getByRole("button", { name: "Begin Battle" }).click();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: /1\. Line infantry/ }).first().click();
+  const tactics = page.locator(".battle-command-deck details", { has: page.locator("summary", { hasText: "Tactics" }) });
+  const formation = page.locator(".field-formation-controls details");
+  await tactics.locator("summary").click();
+  await expect(tactics).toHaveAttribute("open", "");
+  await formation.locator("summary").click();
+  await expect(formation).toHaveAttribute("open", "");
+  await expect(tactics).not.toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(formation).not.toHaveAttribute("open", "");
+  // The first Escape only closed the menu; the regiment is still selected.
+  await expect(page.locator(".field-formation-controls")).toBeVisible();
+  await formation.locator("summary").click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByText("Column formation", { exact: false }).first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => "__echelon3d" in window)).toBe(true);
+});
 });
 
 test("cinematic controls restore the HUD and the audio bus falls quiet on pause", async ({ page }) => {

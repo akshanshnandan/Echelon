@@ -85,7 +85,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const { graphics, chooseGraphics, view: view3d, want3d } = useBattlefield3D(canvas, {
     setup: () => {
       const kinds = (owner: Side) => moving.current.latest.units.filter(unit => unit.side === owner).map(unit => unit.kind);
-      return { size, map, blue: kinds("blue"), red: kinds("red") };
+      return { size, map, blue: kinds("blue"), red: kinds("red"), player: side };
     },
     onFallback: setMessage,
   });

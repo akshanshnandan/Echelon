@@ -41,7 +41,7 @@ try {
   const cav = info.blue.find(u => /cav/.test(u.kind)) ?? unit;
   const gun = info.blue.find(u => u.kind === "field" || u.kind === "siege") ?? unit;
   const poses = [
-    ["01-wide", "Default fit view", null],
+    ["01-wide", "Default opening army view", null],
     ["02-edge", "Field boundary blending into surround", { target: { x: w * .08, y: h * .5 }, distance: Math.max(w, h) * .45, pitch: .32, yaw: Math.PI * .85 }],
     ["03-angled", "Angled regiment view", { target: { x: unit.x + 4, y: unit.y }, distance: 26, pitch: .42, yaw: Math.PI * .75 }],
     ["04-close", "Close regiment view", { target: { x: unit.x, y: unit.y }, distance: 11, pitch: .3, yaw: Math.PI * .8 }],

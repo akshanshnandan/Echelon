@@ -13,7 +13,7 @@ import { ContactShadows } from "./contact";
 import { createSoldierMaterials } from "./materials";
 import { buildModel } from "./models";
 import {
-  CorpsePool, corpseCapFor, EventIndex, Regiment, STATE, corpseFade, farFigureBoost, type Figure, type ModelId, type RegimentContext, type UnitView,
+  CorpsePool, corpseCapFor, EventIndex, Regiment, STATE, corpseFade, farBoostStart, farFigureBoost, type Figure, type ModelId, type RegimentContext, type UnitView,
 } from "./presentation";
 
 type Bucket = {
@@ -169,7 +169,7 @@ class SoldierArmy implements ArmyLayer {
   private fill(camera: THREE.PerspectiveCamera, time: number) {
     for (const b of this.buckets) b.count = 0;
     const cx = camera.position.x, cz = camera.position.z, cy = camera.position.y;
-    const lod = lodDistance[this.ctx.settings.quality] ?? 24, lod2 = lod * lod;
+    const lod = lodDistance[this.ctx.settings.quality] ?? 24, lod2 = lod * lod, boostFrom2 = farBoostStart * farBoostStart;
     let figures = 0, horses = 0, guns = 0;
     const contact = this.contact;
     contact?.begin();
@@ -181,7 +181,7 @@ class SoldierArmy implements ArmyLayer {
         const dx = fig.x - cx, dz = fig.z - cz, dy = fig.y - cy, d2 = dx * dx + dz * dz + dy * dy;
         const b = this.buckets[2 * fb[n] + (d2 < lod2 ? 0 : 1)];
         if (!b || b.count >= b.cap) continue;
-        const s = d2 > 2500 ? fig.scale * farFigureBoost(Math.sqrt(d2)) : fig.scale;
+        const s = d2 > boostFrom2 ? fig.scale * farFigureBoost(Math.sqrt(d2)) : fig.scale;
         write(b, fig.x, fig.y, fig.z, fig.facing, s, fig.state, fig.start, fig.cycle, fig.flags + fig.seed);
         contact?.add(fig.model, fig.x, fig.y, fig.z, fig.facing, s);
         if (fig.model === "gun") guns++; else { figures++; if (reg.info.horse) horses++; }
@@ -194,7 +194,7 @@ class SoldierArmy implements ArmyLayer {
       const b = this.buckets[2 * c.tag + (d2 < lod2 ? 0 : 1)];
       if (!b || b.count >= b.cap) continue;
       const fade = Number.isFinite(c.fadeStart) ? Math.min(1, (time - c.fadeStart) / corpseFade) : 0;
-      const s = d2 > 2500 ? c.scale * farFigureBoost(Math.sqrt(d2)) : c.scale;
+      const s = d2 > boostFrom2 ? c.scale * farFigureBoost(Math.sqrt(d2)) : c.scale;
       write(b, c.x, c.y - fade * 0.14, c.z, c.facing, s, STATE.fall, c.start, 0, c.seed);
     }
     let drawCalls = contact?.end() ?? 0;

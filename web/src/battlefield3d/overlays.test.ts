@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RibbonBatch, eyeScale, groundPatch, plateBattleLimit, tintFade, tintFar, unitMarker } from "./overlays";
-import { farFigureBoost } from "./soldiers/presentation";
+import { farBoostStart, farFigureBoost } from "./soldiers/presentation";
 
 const flat = () => 0;
 const positions = (batch: RibbonBatch, count: number) =>
@@ -93,12 +93,15 @@ describe("3D overlay ribbons", () => {
     expect(tintFar(400)).toBe(1);
   });
 
-  it("enlarges only distant figures, smoothly and by at most 1.6x", () => {
+  it("enlarges only figures beyond close range, smoothly and by at most 1.6x", () => {
     expect(farFigureBoost(0)).toBe(1);
-    expect(farFigureBoost(50)).toBe(1);
+    expect(farFigureBoost(farBoostStart)).toBe(1);
+    // About 1.3x at the opening command view's distance (M-A4), so soldiers read at default zoom.
+    expect(farFigureBoost(30)).toBeGreaterThan(1.25);
+    expect(farFigureBoost(30)).toBeLessThan(1.4);
     expect(farFigureBoost(1000)).toBeCloseTo(1.6, 6);
     let previous = 1;
-    for (let d = 40; d <= 160; d += 5) {
+    for (let d = 0; d <= 160; d += 2) {
       const boost = farFigureBoost(d);
       expect(boost).toBeGreaterThanOrEqual(previous);
       expect(boost - previous).toBeLessThan(.06);

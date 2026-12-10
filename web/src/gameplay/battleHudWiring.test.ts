@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { orderKeys } from "./hudControls";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(here, "battle.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -44,8 +45,13 @@ describe("battle HUD wiring", () => {
     for (const menu of menus) expect(menu).toMatch(/ icon="[a-z]+"/);
     const keys = [...battle.matchAll(/<CommandButton [^>]*?keys="([^"]+)"/g)].map(match => match[1]);
     expect(new Set(keys)).toEqual(new Set(["O", "C", "R", "B"]));
-    // aria-keyshortcuts must be honest: each advertised key activates its order in the handler.
-    for (const key of keys) expect(battle).toMatch(new RegExp(`key === "${key.toLowerCase()}"`));
+    // aria-keyshortcuts must be honest: each advertised key arms the same order as clicking its plate.
+    const plates = [...battle.matchAll(/<CommandButton [^;]*?keys="([A-Z])"[^;]*?selectOrder\("([a-z]+)"\)/g)];
+    expect(plates.map(match => match[1]).sort()).toEqual([...keys].sort());
+    for (const [, key, order] of plates) expect(orderKeys[key.toLowerCase()], `plate ${key}`).toBe(order);
+    // The keydown handler routes through hotkeyOrder (tested in hudControls.test.ts), not ad-hoc key checks.
+    expect(battle).toMatch(/hotkeyOrder\(event, \{/);
+    expect(battle).toMatch(/selectOrder\(hotkey\)/);
   });
 
   it("keeps legacy paint off the kit shell", () => {

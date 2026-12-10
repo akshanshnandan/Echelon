@@ -4,9 +4,10 @@
 // mutates or decides anything in the simulation. Battle.tsx (live play), replays and
 // multiplayer can all drive it through render().
 import * as THREE from "three";
-import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Unit } from "../gameplay/field";
+import { centerOf, clamp, dimensions, type Event, type Frame, type Point, type Side, type Unit } from "../gameplay/field";
 import type { Camera } from "../gameplay/map";
-import { RtsCamera } from "./camera";
+import { armyView, RtsCamera } from "./camera";
+import { regimentFootprint, type Layout } from "./scale";
 import { OverlayLayer, type Overlay3D, type ScreenPoint } from "./overlays";
 import { pickUnitOnScreen, projectToScreen, rayGround, screenRay, unitsInScreenRect } from "./picking";
 import { qualityPresets, type ArmyLayer, type BattlefieldSetup, type CameraPose, type CameraPreset, type EffectsLayer,
@@ -50,6 +51,35 @@ export type LayerFactories = {
   army?: (ctx: LayerContext) => ArmyLayer;
   effects?: (ctx: LayerContext) => EffectsLayer;
 };
+
+/**
+ * What the opening view frames (pure): the footprint corners of the player's living regiments,
+ * padded, plus a lead point ahead of the army towards the enemy, and the direction to look
+ * (army centroid towards enemy centroid; without enemies, towards the far side of the field).
+ */
+export function openingPlan(units: readonly Unit[], player: Side): { points: Point[]; toward: number } | undefined {
+  const own = units.filter(u => u.alive && u.side === player);
+  if (own.length === 0) return undefined;
+  const enemy = units.filter(u => u.alive && u.side !== player);
+  const centre = (list: readonly Unit[]) => ({ x: list.reduce((s, u) => s + u.x, 0) / list.length, y: list.reduce((s, u) => s + u.y, 0) / list.length });
+  const c = centre(own);
+  const e = enemy.length ? centre(enemy) : { x: player === "blue" ? c.x + 1 : c.x - 1, y: c.y };
+  const toward = Math.atan2(e.y - c.y, e.x - c.x);
+  const gap = Math.hypot(e.x - c.x, e.y - c.y);
+  const points: Point[] = [];
+  const fx = Math.cos(toward), fy = Math.sin(toward);
+  for (const u of own) {
+    // A box around the footprint (any facing) in the view's axes: padded across and in front (for
+    // the standards and markers), only a little behind, so the rear rank can sit low on screen.
+    const { front, depth } = regimentFootprint(u.kind, ((u as { formation?: Layout }).formation ?? "line"));
+    const half = Math.max(front, depth) / 2, side = half + armyView.pad, back = half + 0.6, ahead = half + armyView.pad;
+    for (const along of [-back, ahead]) for (const across of [-side, side])
+      points.push({ x: u.x + fx * along - fy * across, y: u.y + fy * along + fx * across });
+  }
+  const lead = Math.min(armyView.lead, gap * 0.4);
+  points.push({ x: c.x + Math.cos(toward) * lead, y: c.y + Math.sin(toward) * lead });
+  return { points, toward };
+}
 
 export type View3DOptions = { setup: BattlefieldSetup; quality: Quality; multiple?: boolean; layers?: LayerFactories };
 
@@ -175,9 +205,10 @@ export class Battlefield3DView {
       this.labels.style.width = `${width}px`;
       this.labels.style.height = `${height}px`;
       this.labelContext?.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const wasFitted = this.rig.goal.distance === this.rig.fit();
+      // Until the player moves the camera, a resize (window, rotation, HUD layout) re-frames the opening view.
+      const untouched = !this.fitted || this.atOpening();
       this.rig.refit();
-      if (!this.fitted || wasFitted) { this.rig.preset("reset"); Object.assign(this.rig.pose, this.rig.goal, { target: { ...this.rig.goal.target } }); this.fitted = true; }
+      if (untouched) { this.openingView(true); this.fitted = true; }
     }
     return true;
   }
@@ -207,11 +238,11 @@ export class Battlefield3DView {
   }
 
   render(frame: Frame, tick: number, recent: readonly Event[], overlay: Overlay3D, cam?: Camera) {
+    this.frame = frame;
     if (!this.resize()) return;
     const now = performance.now();
     const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
-    this.frame = frame;
     this.syncCamera(cam);
     this.rig.update(dt);
     this.writeCamera(cam);
@@ -302,10 +333,36 @@ export class Battlefield3DView {
   }
   rotate(delta: number) { this.rig.rotate(delta); }
   tilt(delta: number) { this.rig.tilt(delta); }
-  /** Named view; angled and ground views centre on the given regiment when it is still on the field. */
+  /**
+   * Named view; angled and ground views centre on the given regiment when it is still on the field.
+   * "reset" is the opening command view of the player's own army (see `openingView`).
+   */
   preset(name: CameraPreset, focusId?: number) {
+    if (name === "reset") { this.openingView(false); return; }
     const unit = focusId === undefined ? undefined : this.frame?.units.find(u => u.id === focusId && u.alive);
     this.rig.preset(name, unit ? { x: unit.x, y: unit.y } : undefined);
+  }
+
+  private opening?: CameraPose;
+  /** True while the camera goal is still the last opening view (the player has not moved it). */
+  private atOpening() {
+    const o = this.opening, g = this.rig.goal;
+    return !!o && Math.abs(o.distance - g.distance) < 1e-6 && Math.abs(o.yaw - g.yaw) < 1e-6 && Math.abs(o.pitch - g.pitch) < 1e-6
+      && Math.abs(o.target.x - g.target.x) < 1e-6 && Math.abs(o.target.y - g.target.y) < 1e-6;
+  }
+  /**
+   * Opening command view: the player's living regiments (setup.player, default blue) seen from
+   * behind, looking towards the enemy, framed clear of the HUD bands (camera `armyView`). Without a
+   * frame or an army it falls back to the whole-field default.
+   */
+  openingView(immediate: boolean) {
+    const plan = openingPlan(this.frame?.units ?? [], this.options.setup.player ?? "blue");
+    if (plan) this.rig.frameArmy(plan.points, plan.toward, immediate);
+    else {
+      this.rig.preset("reset");
+      if (immediate) Object.assign(this.rig.pose, this.rig.goal, { target: { ...this.rig.goal.target } });
+    }
+    this.opening = { ...this.rig.goal, target: { ...this.rig.goal.target } };
   }
   setPose(pose: Partial<CameraPose>, immediate = false) { this.rig.setPose(pose, immediate); }
   /**
