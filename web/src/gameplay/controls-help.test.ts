@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { controlsHelp, type ControlsContext } from "./controls-help";
+import { hotkeyOrder } from "./hudControls";
 
 const keys = (context: ControlsContext) => controlsHelp(context).flatMap(section => section.entries.map(entry => entry.keys));
 
@@ -50,14 +51,17 @@ describe("help entries are backed by real handlers (M-B3)", () => {
   it("single-player bindings exist in Battle.tsx, with the replay guards the replay help relies on", () => {
     expect(battle).toContain('"wasdqezx"');
     expect(battle).toContain('event.code === "Space"');
-    expect(battle).toContain('key === "o"');
+    // O/C/R/B arm orders through hudControls.hotkeyOrder (M-A4 #541), which Battle.tsx feeds the replay flag.
+    expect(battle).toContain("hotkeyOrder(event, { replay: !!replay, tactical, experimental, selected: selected.current.length })");
+    const live = { replay: false, tactical: true, experimental: true, selected: 1 };
+    expect(["o", "c", "r", "b"].map(key => hotkeyOrder({ key }, live))).toEqual(["move", "charge", "withdraw", "bayonet"]);
+    expect(hotkeyOrder({ key: "b" }, { ...live, experimental: false })).toBeUndefined();
     expect(battle).toContain('key === "f"');
-    expect(battle).toMatch(/key === "c" \|\| key === "r" \|\| \(experimental && key === "b"\)/);
     expect(battle).toContain("/^(Digit|Numpad)([1-9])$/");
     expect(battle).toContain("event.ctrlKey || event.shiftKey");
     expect(battle).toContain("onWheel");
     // Replays: no O, no divisions, no right-click; left-click inspects.
-    expect(battle).toContain('!replay && key === "o"');
+    expect(hotkeyOrder({ key: "o" }, { ...live, replay: true })).toBeUndefined();
     expect(battle).toContain("!replay && group");
     expect(battle).toContain("replay && event.button !== 0");
     expect(battle).toMatch(/unit\?\.side === "red" \|\| replay\) \{ choose\(\[\]\); inspect/);
