@@ -237,7 +237,9 @@ export class Battlefield3DView {
     }
 
     this.sky?.update?.(this.camera);
-    this.terrain.update?.(time, this.camera, target);
+    // Trees are cut away around the sight line to the look target, or, while General's eye rides
+    // with a regiment (looking ahead of it), around the line to the regiment itself.
+    this.terrain.update?.(time, this.camera, this.rig.subject() ?? target);
     const input: FrameInput = { frame, tick, recent, overlay, time, dt, camera: this.camera };
     this.army?.update(input);
     this.effects?.update(input);

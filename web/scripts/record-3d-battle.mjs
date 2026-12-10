@@ -158,6 +158,37 @@ try {
   for (let i = 0; i < 60; i++) { const pair = await closestPair(); if (!pair || pair.d < 9) break; await page.waitForTimeout(500); }
   await mark(`combat started (speed ${await speed("1")})`);
 
+  // General's eye tour (ECHELON_GENERAL=1): click-select a regiment, press G, ride along. Among
+  // matching regiments it takes the one nearest the enemy, where the fighting is.
+  const general = async (pick, name, note) => {
+    const all = await units();
+    const reds = all.filter(r => r.side === "red" && r.alive);
+    const gap = u => Math.min(...reds.map(r => Math.hypot(r.x - u.x, r.y - u.y)), 1e9);
+    const u = all.filter(u => u.side === "blue" && u.alive && pick(u)).sort((a, b) => gap(a) - gap(b))[0];
+    if (!u) { console.log(`[record] no regiment for ${name}`); return; }
+    const c = await centre();
+    let p = await client(u.x, u.y);
+    for (let i = 0; i < 6 && !(p.visible && p.y < c.y * 1.5); i++) { await wheel(c.x, c.y, -3, 110); await page.waitForTimeout(300); p = await client(u.x, u.y); }
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(300);
+    // A click on a small, moving regiment can miss (nothing, the old regiment or the old group stays
+    // selected); then pick it from its roster card instead, which is the same player selection path.
+    const card = page.getByText(new RegExp(`^${u.id + 1}\\. `)).first();
+    const label = ((await card.textContent().catch(() => "")) ?? "").replace(/^\d+\.\s*/, "").trim();
+    const inspected = ((await page.locator(".regiment-inspection strong").first().textContent().catch(() => "")) ?? "").trim();
+    if (!label || inspected !== label || await page.getByText(/formations selected/).isVisible().catch(() => false)) {
+      if (await card.isVisible().catch(() => false)) { await card.click(); console.log(`[record] ${name}: selected from the roster card`); }
+      await page.waitForTimeout(300);
+      await canvas.focus().catch(() => {});
+    }
+    await page.keyboard.press("g");
+    await mark(`clip: General's eye on ${u.kind} ${u.id}`);
+    await page.waitForTimeout(3500);
+    await shot(name, note);
+    await page.waitForTimeout(3500);
+  };
+  // (The guns are visited after the close-up; when they have already been silenced, the tour skips them.)
+
   // Close in on the regiments in contact: centre, wheel-zoom at the centre, lower a little, orbit.
   await centreOnContact();
   await mark("clip: centred on the contact");
@@ -177,20 +208,6 @@ try {
   await middleDrag({ x: c.x - 80, y: c.y }, { x: c.x + 80, y: c.y }, 50, "Alt");
   await mark("clip: orbited with Alt+middle-drag");
   if (process.env.ECHELON_GENERAL === "1") {
-    // General's eye tour (ECHELON_GENERAL=1): click-select a regiment, press G, ride along.
-    const general = async (pick, name, note) => {
-      const u = (await units()).find(u => u.side === "blue" && u.alive && pick(u));
-      if (!u) { console.log(`[record] no regiment for ${name}`); return; }
-      let p = await client(u.x, u.y);
-      for (let i = 0; i < 6 && !(p.visible && p.y < c.y * 1.5); i++) { await wheel(c.x, c.y, -3, 110); await page.waitForTimeout(300); p = await client(u.x, u.y); }
-      await page.mouse.click(p.x, p.y);
-      await page.waitForTimeout(300);
-      await page.keyboard.press("g");
-      await mark(`clip: General's eye on ${u.kind} ${u.id}`);
-      await page.waitForTimeout(3500);
-      await shot(name, note);
-      await page.waitForTimeout(3500);
-    };
     await page.waitForTimeout(5000);
     await shot("05-volley", "Firing line close-up mid-fight");
     await general(u => u.kind === "field", "06-general-guns", "General's eye: gun crew, recoil, wheels");

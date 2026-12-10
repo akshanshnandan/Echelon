@@ -66,6 +66,16 @@ export class RtsCamera {
   readonly pose: CameraPose;
   readonly goal: CameraPose;
   follow?: () => Point | undefined;
+  /** General's eye ride: the follow it installed and the regiment it rides with. */
+  private riding?: { follow: () => Point | undefined; subject: () => Point | undefined };
+  /**
+   * The regiment General's eye is riding with, while that ride lasts (a pan, another preset or a
+   * follow of something else ends it). The view looks ahead of the regiment, so the tree cut-away
+   * uses this instead of the look target to keep the regiment itself clear.
+   */
+  subject(): Point | undefined {
+    return this.riding && this.follow === this.riding.follow ? this.riding.subject() : undefined;
+  }
   private fitted = 0;
   /** Remaining preset-glide time (s); user input cancels it. */
   glide = 0;
@@ -122,6 +132,7 @@ export class RtsCamera {
     this.goal.distance = generalEye.distance;
     this.goal.target = ahead(focus);
     this.follow = follow ? () => { const p = follow(); return p ? ahead(p) : undefined; } : undefined;
+    this.riding = follow && this.follow ? { follow: this.follow, subject: follow } : undefined;
     this.glide = presetGlide;
     this.fitted = 0;
   }

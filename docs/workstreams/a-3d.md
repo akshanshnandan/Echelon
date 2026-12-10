@@ -245,6 +245,20 @@ the same authoritative activity/events as before (fire → volley, melee contact
   patches on open ground, all kept 3 units inside the boundary. *Visual-only swells* tilt only the
   shading normal, from a ~36-unit noise height, so open ground reads as gently rolling without
   moving a vertex: picking, movement and figure placement still use the authoritative heightfield.
+  Large meadow hue zones (dry / cool / russet, radius 22–40, alpha ≤ .2, one or more per quarter of
+  the field) break the remaining uniform green. They are painted into the ground texture only.
+* **Woods cutaway for the General's eye** (`terrain/cutaway.ts`). Tree fragments inside a capsule
+  between the camera and the regiment are dithered away. The capsule widens towards the regiment
+  (radius 3.5 at the camera, 7 at the regiment) and is centred on the regiment itself
+  (`RtsCamera.subject()`), not on the look target 5 units ahead of it, so a regiment standing in a
+  wood stays visible. Purely visual; woods still affect movement and cover exactly as before.
+
+**M-A3 recording.** `web/scripts/record-3d-battle.mjs` with `ECHELON_GENERAL=1` plays an 8v8
+battle with real mouse and keyboard input: box select, attack order, advance, combat close-up,
+orbit, then the General's eye on the guns, the cavalry and a line regiment. The script checks the
+inspection panel before each General's eye visit, so it never shows the wrong regiment. The media
+is kept outside the repository. Known gaps: melee sparks were not caught on camera in this take,
+and the AI's guns often rout early, so the gun crew shots are of a routing battery.
 
 ### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
 
@@ -422,7 +436,28 @@ before the scatter trim described below.
 * On a quiet machine we expect M-A1's 60 FPS vsync cap. Re-run `benchmark-3d.mjs` on one before
   release.
 
-### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
+### M-A3 (combat readability, General's eye, knees, field) — CONTENDED A/B
+
+Run on 2026-12-10 with `benchmark-3d.mjs <label> high`, headed. **Contended:** the integrator's
+full RC-A gate was running on the same machine at the same time. The numbers are therefore only a
+rough indication. A quiet M-A1 vs HEAD rerun is pending, as the only heavy job, in an exclusive
+window. Raw data: `a-3d-benchmark-ma3-ab-base.json` (M-A1 `e9f7988`, port 5199) and
+`a-3d-benchmark-ma3-ab-head.json` (this branch, port 5182, run second and more contended).
+
+| Size (figures / horses / guns) | M-A1 FPS | M-A3 FPS | M-A1 frame p95 | M-A3 frame p95 | M-A1 render CPU p50 | M-A3 render CPU p50 | Draws M-A1 / M-A3 |
+|---|---|---|---|---|---|---|---|
+| 4v4 (246 / 16 / 1) | 40.1 | 44.3 | 33.8 ms | 34.2 ms | 4.3 ms | 4.5 ms | 31 / 37 |
+| 8v8 (469 / 52 / 2) | 44.5 | 42.8 | 33.5 ms | 49.9 ms | 4.5 ms | 5.2 ms | 39 / 45 |
+| 15v15 (914 figures) | 40.5 | 39.2 | 33.5 ms | 50.1 ms | 5.6 ms | 5.9 ms | 40 / 46 |
+| 25v25 (1489 / 156 / 6) | 40.4 | 23.5 | 33.8 ms | 83.2 ms | 6.1 ms | 8.5 ms | 40 / 46 |
+
+* At 25v25 the main thread was 79% busy (M-A1) and 82% busy (M-A3). Heap was 73 MB and 53 MB.
+  Input latency p50 was 70 ms and 77 ms. Load time for M-A1 was 2.6 s.
+* Up to 15v15 the two builds are level within the noise. At 25v25 under contention, M-A3 costs
+  6 more draw calls (the new M-A3 meshes and effect batches) and about
+  2.4 ms more render CPU. The FPS gap is larger than that alone explains, because the head run
+  was the more contended one. Do not quote the 25v25 figure until the quiet rerun.
+
 
 `web/src/gameplay/map.ts` (`paint()`) is byte-identical to `eb2b527`; with the 2D setting
 Battle.tsx calls it exactly as before.
@@ -435,6 +470,14 @@ Battle.tsx calls it exactly as before.
 | M-A2 part 1, headed, run 1 (2026-12-10, contended) | 3.8 | 3.1 | 4.2 | 6.6 | 7.1 | 1–60 |
 | **M-A1 `e9f7988`**, headed, interleaved, same session | 3.2 | 4.5 | 4.7 | 8.4 | 6.3 | 38–59 |
 | M-A2 part 1, headed, run 2, interleaved | 2.2 | 2.9 | 5.2 | 8.4 | 6.9 | 49–60 |
+| **M-A1 `e9f7988`**, M-A3 session, run 1 | 1.4 | 1.8 | 2.1 | **2.7** | 2.6 | 60 |
+| M-A3, run 1 (contended, 8v8 dipped to 45 FPS) | 1.2 | 1.9 | 3.1 | 3.9 | 4.9 | 45–60 |
+| M-A3, run 2 | 1.2 | 1.6 | 2.1 | **2.8** | 2.5 | 59–60 |
+| **M-A1 `e9f7988`**, run 2 | 1.0 | 1.9 | 2.2 | **2.9** | 2.9 | 60 |
+
+**M-A3 runs (2026-12-10).** `map.ts` is still byte-identical to `eb2b527`. Run 2 passes the gate at
+2.8 ms, against 2.7 and 2.9 ms for M-A1 in the same session. Run 1 was hit by contention (its 8v8
+pass fell to 45 FPS). Files: `docs/phase40b/graphics/benchmark-ma3-2d-*.json`.
 
 **M-A2 part 1 runs (2026-12-10).** The 2D paint code is still byte-identical to `eb2b527`. Yet on
 the busy machine the accepted M-A1 build gave the same 25v25 p95, 8.4 ms, in the same session. So
@@ -474,4 +517,6 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   * `soldiers/presentation.test.ts`: the fire pose starts with the same ripple delay as the flash; gun crews carry the crew flag and flinch at the shot.
   * `soldiers/models.test.ts`: guns have spoked wheels on the wheel part; horse legs are jointed (`horseHipY`/`horseKneeY` shins on parts 31–34, the knee ball only on high LOD); melee variants (`meleeVariant`) cover thrust, parry and butt-stroke, and crews always thrust.
   * `picking.test.ts`: General's eye places the camera behind the regiment at the preset pitch and distance, glides there, keeps picking exact, rides along with a moving regiment, clears the follow when the regiment is gone, and turns the short way round.
-  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative.
+  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
+  * `terrain/cutaway.test.ts`: the cutaway capsule widens towards the focus (in TypeScript and in the GLSL string), keeps fragments well below the sight line, and fades out with distance.
+  * `picking.test.ts`: while riding in General's eye, `subject()` is the regiment (the look target is ahead of it); a pan clears it.

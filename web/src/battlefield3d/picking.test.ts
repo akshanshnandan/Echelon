@@ -285,8 +285,12 @@ describe("3D RTS camera", () => {
       pos = { x: unit.x + 10, y: unit.y };
       for (let i = 0; i < 120; i++) r.update(1 / 60);
       expect(r.pose.target.x).toBeGreaterThan(unit.x + 9);
+      // The cut-away subject is the regiment itself, not the look target ahead of it.
+      expect(r.subject()).toEqual(pos);
+      expect(Math.hypot(r.pose.target.x - pos.x, r.pose.target.y - pos.y)).toBeGreaterThan(generalEye.ahead * 0.9);
       r.panView(1, 0);
       expect(r.follow).toBeUndefined();
+      expect(r.subject()).toBeUndefined();
     }
   });
 
