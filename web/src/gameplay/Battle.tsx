@@ -565,17 +565,20 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const simple = interfaceMode === "simple";
   const divisions = [...groups.current.entries()].filter(([, ids]) => ids.length);
   const paper = "parchment-button parchment-button-small";
-  // Orders are Imperial HUD kit plates (imperial/hud). Keyboard shortcuts stay in each title.
+  // Orders are Imperial HUD kit plates (imperial/hud). Keyboard shortcuts stay in each title, and the
+  // plates whose key really activates them (O, C, R, B in the keydown handler above) also carry
+  // `keys`, which the kit exposes as aria-keyshortcuts and a key cap. Queue is a held modifier
+  // (Shift while ordering), not an activator, so it gets no `keys`.
   const attackButton = <CommandButton icon="attack" label="Attack" pressed={orderMode === "attack"} disabled={phase !== "battle" || !canOrder}
     title={phase === "deploy" ? "Begin the battle before attacking." : canOrder ? "Choose an enemy to attack" : "Select a friendly formation that can still fight."}
     onClick={() => selectOrder("attack")} />;
   const holdButton = approachEnabled && <CommandButton icon="hold" label="Hold" title="Stop at this position and recover when safe" disabled={phase !== "battle" || !canOrder}
     onClick={() => { issue({ type: "hold", ids: selected.current }); clearTargeting(); }} />;
-  const chargeButton = tactical && selectedUnits.some(unit => mounted(unit.kind)) && <CommandButton icon="charge" label="Charge"
+  const chargeButton = tactical && selectedUnits.some(unit => mounted(unit.kind)) && <CommandButton icon="charge" label="Charge" keys="C"
     title={chargeReason || "Choose an enemy to charge (C)"} pressed={orderMode === "charge"} disabled={!!chargeReason} onClick={() => selectOrder("charge")} />;
-  const bayonetButton = tactical && experimental && selectedUnits.some(unit => infantryFormation(unit)) && <CommandButton icon="bayonet" label="Bayonet"
+  const bayonetButton = tactical && experimental && selectedUnits.some(unit => infantryFormation(unit)) && <CommandButton icon="bayonet" label="Bayonet" keys="B"
     title={bayonetReason || "Choose an enemy for a bayonet charge (B)"} pressed={orderMode === "bayonet"} disabled={!!bayonetReason} onClick={() => selectOrder("bayonet")} />;
-  const retreatButton = tactical && <CommandButton icon="retreat" label="Retreat" title={retreatReason || "Choose a withdrawal destination (R)"}
+  const retreatButton = tactical && <CommandButton icon="retreat" label="Retreat" keys="R" title={retreatReason || "Choose a withdrawal destination (R)"}
     pressed={orderMode === "withdraw"} disabled={!!retreatReason} onClick={() => selectOrder("withdraw")} />;
   const tacticButtons = approachEnabled && <>
     <CommandButton icon="advance" label="Advance" title="Advance together at the pace of the slowest selected formation" pressed={orderMode === "advance"}
@@ -817,22 +820,22 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           : <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} simple={simple} />}
       </UnitDetailsPanel></div>
       <div className="field-orderbar"><CommandBar>
-        <CommandButton icon="move" ariaLabel="Order" label={<><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></>}
+        <CommandButton icon="move" ariaLabel="Order" keys="O" label={<><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></>}
           title={canOrder ? "Move or assign an attack (O)" : "Select a friendly formation that can still fight."} pressed={orderMode === "move"}
           disabled={!canOrder} onClick={() => selectOrder("move")} />
         {simple ? <>
           {attackButton}{holdButton}{retreatButton}
-          <div className="battle-more-orders"><CommandMenu label="More orders" title="Charges, tactics, formations, queued orders, and rally">
+          <div className="battle-more-orders"><CommandMenu label="More orders" icon="queue" title="Charges, tactics, formations, queued orders, and rally">
             {chargeButton}{bayonetButton}{tacticButtons}{formationButtons}{utilityButtons}</CommandMenu></div>
         </> : <>
           {approachEnabled && <>
             {holdButton}
-            <CommandMenu label="Tactics" title="Advance, defend, earthworks, and ranged skirmish orders">{tacticButtons}</CommandMenu>
+            <CommandMenu label="Tactics" icon="advance" title="Advance, defend, earthworks, and ranged skirmish orders">{tacticButtons}</CommandMenu>
           </>}
           {attackButton}{chargeButton}{bayonetButton}{retreatButton}
           {formationButtons && <div className="field-formation-controls" role="group" aria-label="Infantry formation">
-            <CommandMenu label="Formation" title="Line, column or square for the selected infantry">{formationButtons}</CommandMenu></div>}
-          <div className="battle-more-orders"><CommandMenu label="More orders" title="Queued orders, stop and rally">{utilityButtons}</CommandMenu></div>
+            <CommandMenu label="Formation" icon="formation" title="Line, column or square for the selected infantry">{formationButtons}</CommandMenu></div>}
+          <div className="battle-more-orders"><CommandMenu label="More orders" icon="queue" title="Queued orders, stop and rally">{utilityButtons}</CommandMenu></div>
         </>}
       </CommandBar></div>
       <section className="battle-roster-section" aria-label="Regiments">

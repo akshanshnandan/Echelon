@@ -38,6 +38,16 @@ describe("battle HUD wiring", () => {
     expect(battle.match(/aria-label="Battle speed"/g) ?? []).toHaveLength(0);
   });
 
+  it("gives every order menu an icon and only advertises key caps the keydown handler honours", () => {
+    const menus = battle.match(/<CommandMenu [^>]*>/g) ?? [];
+    expect(menus.length).toBeGreaterThanOrEqual(3);
+    for (const menu of menus) expect(menu).toMatch(/ icon="[a-z]+"/);
+    const keys = [...battle.matchAll(/<CommandButton [^>]*?keys="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(keys)).toEqual(new Set(["O", "C", "R", "B"]));
+    // aria-keyshortcuts must be honest: each advertised key activates its order in the handler.
+    for (const key of keys) expect(battle).toMatch(new RegExp(`key === "${key.toLowerCase()}"`));
+  });
+
   it("keeps legacy paint off the kit shell", () => {
     for (const [selector, body] of rules(css)) {
       if (!paint.test(body)) continue;
