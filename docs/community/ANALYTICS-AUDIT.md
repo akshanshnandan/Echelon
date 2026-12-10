@@ -13,7 +13,7 @@ Scope: what playechelon.org collects today (production `main` @ `eb2b527`, check
 
 ### Browser → PostHog (only after opt-in)
 
-Source: `web/src/analytics.ts`, used by `App.tsx`, `CommandView.tsx`, `LaunchHome.tsx` and the multiplayer entry `multiplayer/main.tsx`.
+Source: `web/src/analytics.ts`, used by `App.tsx`, `CommandView.tsx`, `LaunchHome.tsx`, the multiplayer entry `multiplayer/main.tsx`, and Field Command's `gameplay/telemetry.ts` (its page view and battle events). Every call goes through the same consent check and property allowlist.
 
 | Setting | Value | Effect |
 |---|---|---|

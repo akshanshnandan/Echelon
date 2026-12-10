@@ -51,7 +51,9 @@ One row per address, and nothing else:
 | `consent_version` | e.g. `ea-v1-2026-12` |
 | `removal_hash` | SHA-256 of the removal token (the token itself is never stored) |
 
-No IP address, user agent, name, referrer or analytics identifier. The SQLite file is created with mode `0600` and `PRAGMA secure_delete=ON`. Rows older than **365 days** are purged every time the list is used, and by `purge`.
+No IP address, user agent, name, referrer or analytics identifier. The SQLite file is created with mode `0600` and `PRAGMA secure_delete=ON`. Rows older than **365 days** are purged on every signup and by the `purge` CLI. Nothing purges on a timer: if the list is closed (no signups), run `purge` on a schedule (see the checklist).
+
+A repeat signup for the same address refreshes `created` (restarting its 365 days) and replaces `removal_hash`, so only the newest removal link works; deleting by address (`python -m echelon.early_access delete <email>`) always works. There is **no double opt-in**: the form cannot prove the person typing owns the address, so nobody may be emailed until they confirm (see the checklist).
 
 ### Consent text (version `ea-v1-2026-12`)
 
@@ -91,6 +93,8 @@ python -m echelon.early_access export --yes    # CSV for sending invitations; ha
 - [ ] Run `python -m echelon.early_access status` on the server: it must say `reason=open durable=yes`.
 - [ ] Sign up with a test address, restart and redeploy, check `count` is still 1, then remove it with the button.
 - [ ] Link the page from the site (see "For imperial-ui" below).
+- [ ] Before the first email: send each address a confirmation message and mail only those who confirm (double opt-in). The simplest route is importing the export into a newsletter tool that does this (see Storage options); name that tool in the privacy note.
+- [ ] Schedule `python -m echelon.early_access purge` (for example daily) so rows never outlive 365 days, even while signups are closed.
 
 ## Why the current deployment does not qualify as durable
 
