@@ -10,6 +10,7 @@ import { BattlefieldPreview, ClassIcon, UnitCard } from "../gameplay/Recruitment
 import { completeArmy, recruitBlock, regimentGuide, terrainFeatures, unitClass, type Block, type RecruitClass } from "../gameplay/recruitment";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
+import { ImperialHeader } from "../imperial/ImperialHeader";
 import type { RoomView } from "./protocol";
 import { rulesetLabel } from "./orders";
 
@@ -70,12 +71,13 @@ export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave }: 
   }
   const ready = () => void run(...(dirty ? [{ type: "army", army }] : []), { type: "ready", ready: !own.ready });
 
-  return <main className="recruitment muster online-lobby" data-side={side}>
-    <nav className="recruit-navigation" aria-label="Echelon navigation">
-      <a className="field-brand" href="./" aria-label="Echelon home">Echelon</a>
-      <InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />
-      <button type="button" className={`${small} parchment-button-secondary`} onClick={onLeave}>Leave room</button>
-    </nav>
+  return <>
+    <ImperialHeader active="multiplayer" leaveMessage={`You are in battle room ${room.code}. Leave this page?`}
+      controls={<>
+        <InterfaceModeToggle className="recruit-mode-toggle parchment-button parchment-button-small parchment-button-secondary" />
+        <button type="button" className={`${small} parchment-button-secondary`} onClick={onLeave}>Leave room</button>
+      </>} />
+    <main className="recruitment muster online-lobby" data-side={side}>
     <header className="muster-header online-lobby-header">
       <div>
         <p className="command-eyebrow">Private multiplayer · Room {room.code}{rulesetLabel(room.ruleset) ? ` · ${rulesetLabel(room.ruleset)}` : ""}</p>
@@ -182,5 +184,6 @@ export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave }: 
         </div>
       </aside>
     </div>
-  </main>;
+  </main>
+  </>;
 }

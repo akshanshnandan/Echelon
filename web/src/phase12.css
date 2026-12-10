@@ -28,42 +28,14 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .section-heading h1 {font-size:clamp(46px,5vw,72px);}
 .section-heading p {color:#bac2b0;}
 .panel {border-radius:0;border-color:#6a725d;background:#223033;box-shadow:none;}
-.setup-main,.roster-panel {background:#ded3b8;color:#263333;border-color:#b5a47e;box-shadow:0 14px 35px #08121370;}
-.setup-main .panel-title h2,.roster-panel .panel-title h2 {font-family:var(--font-display);font-size:28px;color:#23343a;}
-.setup-main .panel-index,.roster-panel .panel-index {color:#987444;}
-.segmented {background:#cfc4a9;border-color:#b5a583;}
-.segmented button {color:#efe6cf;border-radius:0;}
-.segmented button:not(.active) small {color:#b8c8c4;}
-.segmented button.active {background:#274351;color:#f7ebcf;border-color:#274351;}
-.segmented button.active small {color:#e2d7ba;}
-.segmented small {font-size:11px;}
-.field-grid label {color:#53605b;}
-.field-grid select,.field-grid input {background:#f2e8d0;border:1px solid #a69e86;color:#263432;border-radius:0;}
-.resource-row {border-color:#ad9f7d;}
-.resource-row strong {color:#264650;font-family:var(--font-display);font-size:30px;}
-.resource-row span,.roster-panel .mini-heading {color:#6e705f;}
-.market-card {background:#eee3c9;border:1px solid #b4a684;border-radius:0;min-height:110px;}
-.market-card:hover {border-color:#6d7a6b;box-shadow:inset 0 0 0 1px #6d7a6b;}
-.market-icon {width:72px;height:72px;background:#c6b995;border:1px solid #8c896e;border-radius:0;display:grid;place-items:center;}
-.market-icon.cavalry,.market-icon.artillery {background:#c6b995;}
+/* Legacy simulator setup: layout only; the Imperial materials live in headquarters.css (.setup-layout). */
+.market-icon {width:72px;height:72px;display:grid;place-items:center;border-radius:0;}
 .market-icon.cavalry {clip-path:none;padding-top:0;}
-.market-icon.artillery {border-radius:0;}
 .unit-artwork {width:64px;height:64px;display:block;}
-.market-card strong,.roster-slot {color:#243336;}
-.market-card small,.ai-preview small,.classic-roster small {color:#5c675f;}
-.market-card button {background:var(--command-raised);color:#f2e3c5;border-radius:0;}
-.roster-list {border-color:#b6aa88;}
-.roster-slot {border-color:#b7aa87;}
 .roster-unit {display:flex;align-items:center;gap:7px;}
 .roster-unit .unit-artwork {width:38px;height:38px;}
-.roster-slot button {color:#744e43;}
-.ai-preview,.classic-roster {background:#eee3c8;border:1px solid #b7a987;border-radius:0;color:#263735;}
-.ai-preview {padding:15px;}
-.ai-preview p {color:#25444e;}
 .start-button {width:100%;}
-.challenge-share {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px;}
-.challenge-share a {color:#275965;text-decoration:underline;text-underline-offset:3px;}
-.challenge-share [role="status"] {color:#445d48;}
+.challenge-share {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
 .shared-result {margin:20px auto;padding:18px;max-width:1040px;border:1px solid #85724d;background:#233536;color:#e9e7da;}
 .shared-result h2 {margin:6px 0;font:600 30px var(--font-display);}
 .shared-result p {font-size:14px;line-height:1.5;}

@@ -5,6 +5,7 @@ import { analyticsConsent, configureAnalytics, track } from "../analytics";
 import { getConfig } from "../api";
 import { OnlineBattle } from "./OnlineBattle";
 import { OnlineLobby } from "./OnlineLobby";
+import { ImperialHeader } from "../imperial/ImperialHeader";
 import { RoomSocket, socketUrl } from "./socket-client";
 import "../headquarters.css";
 import "../gameplay/player.css";
@@ -174,10 +175,9 @@ function Online() {
     notice={offline ? "Connection lost. Reconnecting automatically…" : notice} onCopy={() => void copyInvite(invitation.href)}
     onLeave={() => connect(null)} />;
 
-  return <main className="online">
-    <header className="online-mast"><a className="site-wordmark" href="./" aria-label="Echelon home">Echelon</a>
-      <nav aria-label="Echelon navigation"><a href="./field-command.html?v2preview=1&quick=1">Play</a><a href="./multiplayer.html" aria-current="page">Multiplayer</a>
-        <a href="./experimental/battlefield/?arena=v2">AI Arena</a><a href="./?view=replays">Replays</a><a href="./?view=lab&tab=overview">Research</a></nav></header>
+  return <>
+    <ImperialHeader active="multiplayer" />
+    <main className="online">
     <section className="online-landing" aria-labelledby="online-title">
       <div className="online-landing-copy">
         <p className="command-eyebrow">Private multiplayer</p>
@@ -207,7 +207,8 @@ function Online() {
       </div>}
       {notice && <p className="online-message" role="alert">{notice}</p>}
     </section>
-  </main>;
+  </main>
+  </>;
 }
 
 createRoot(document.getElementById("root")!).render(<Online />);
