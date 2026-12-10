@@ -299,8 +299,9 @@ The page never imports `bridge-sim.ts`.
 
 **Input and small screens.** Only the player's own army banners take clicks. Foreign banners let
 clicks through to the province beneath, so an occupied enemy province can still be chosen as a march
-target. A province holding one of your own banners is chosen by clicking off the banner, or by
-focusing the province and pressing Enter. Below 640px the map keeps a fixed 720px scale and pans
+target. Since M-D3 the standards stand right of the province centre, so the centre and the name label
+stay clickable even when one of your own armies is there; Enter on a focused province also works.
+Below 640px the map keeps a fixed 720px scale and pans
 sideways inside its frame, with a one-line hint. Shrinking it to the viewport would make the province
 labels about 5px tall.
 
@@ -325,3 +326,79 @@ scripted AI now budgets:
 
 This changes only the scripted AI's choices. The rules and the core are unchanged, so M-D1 digests for
 any given order history are unchanged; soak digests differ because the AI now issues different orders.
+
+## 8. Organic map art (M-D3, dev-only)
+
+M-D3 replaces the lattice look with organic, hand-inked geography. It is presentation only: the core,
+its adjacency graph, the rules, saves and digests are unchanged.
+
+**Generated once, committed as data.** `web/src/campaign-ui/mapArt.ts` turns the scenario's lattice
+into art, and the result for The Five Crowns is committed as `five-crowns-art.json` (about 75 KB).
+The page imports the JSON; other scenarios are generated on first use. The generator uses only
+arithmetic, `Math.floor`, `Math.hypot` and string hashes (no trigonometry, no `Math.random`), so it
+gives the same numbers on every engine. A test fails if the committed file drifts from the generator.
+Regenerate it from `web/` with:
+
+```
+CAMPAIGN_ART_WRITE=1 npx vitest run src/campaign-ui/mapArt.test.ts --maxWorkers=1
+```
+
+**Why not Voronoi.** The coordinator suggested Voronoi cells. Voronoi neighbours follow a Delaunay
+triangulation, so a jittered square lattice gains a diagonal contact in nearly every square: about 16
+borders here that the core does not have. The map would then show neighbours that cannot march to each
+other, and changing the core's adjacency to match would be a rule change that breaks M-D1 digests and
+saves. Instead the lattice topology is kept exactly and its borders are bent:
+
+- **Corners:** interior lattice corners jitter (±2.5 x, ±2.2 y). Coast corners are pushed out into
+  headlands and bays and slid along the coast; the four corners of the landmass are pulled in.
+- **Edges:** each border is midpoint-displaced (4 levels inside, 5 on the coast with an outward
+  bias). Both neighbours read the same cached points, so shared borders meet exactly.
+- **Warp:** two octaves of value noise (1.6 units at 30, 0.8 at 14) bend every line and centre alike.
+- **Topology test:** every pair the core links shares a border of at least 5 points; the three
+  impassable pairs are the only other contacts and are drawn as ridges; diagonal neighbours meet at a
+  single point at most. Fewer than 10% of outline segments are axis-aligned.
+- **Layout centre:** each province's centre is nudged (up to 3 units) to where the settlement, the
+  standards and the name label sit deepest inside its outline. A test checks they all fit.
+
+**Dressing.** A coastline ring chained from the coast edges, with three fading waterlines in the sea.
+Rivers (Tallow, Seravel) follow lattice-corner chains along borders between linked provinces, widen
+downstream and end in an estuary at sea. Impassable borders carry a hatched ridge of small peaks.
+Terrain stipple: trees for forest, hatched peaks for mountains, hummocks for hills, reeds for marsh
+and furrows for plains, kept clear of the label, the settlement and a lone standard. Sea names, a
+cartouche with the scenario name and turn, and an eight-point compass rose sit at sea (tested).
+
+**Layers.** Four stacked SVGs share one viewBox. Each one is promoted to its own compositor layer
+(`will-change: transform`), so a change in one never repaints the others:
+
+1. `cmp-map--base` (static, `aria-hidden`): sea, waterlines, land and the paper-fibre and wash
+   filters. It is drawn once, so no interaction ever re-runs a filter.
+2. `cmp-map--ground` (`aria-hidden`, memoised on ownership and sieges): province washes in the
+   holder's colour, each with a clipped inner stroke that pools colour at the edge; terrain and border
+   ink; realm borders between different holders; rivers, coast and ridges; settlements.
+3. `cmp-map` (`role="group"`, "Campaign map"): the interactive layer. It holds:
+   - the provinces' invisible hit areas (the buttons, with a hover tint);
+   - the selected-province outline (crimson dashes) and the route provinces (ink dashes);
+   - routes as smooth dashed ink with arrowheads, crimson for the route being plotted;
+   - army standards.
+
+   The hit areas do not depend on the selection, so a click re-renders only the highlights, the
+   routes and the affected standards.
+4. `cmp-map--top` (`aria-hidden`, `pointer-events: none`): name labels with a paper halo, above the
+   routes so a route never strikes through a name. Also sea names, the cartouche, the compass, a
+   vignette and a double frame.
+
+**Standards.** A brass base, a pole and a swallowtail flag in the nation's colour with the regiment
+count. Three pips on the base rate strength against paper strength (`world.fullStrength`): 3 at 75%
+or more, 2 at 40% or more, else 1. Labels read "Army N, k regiments, strength S of F".
+
+**Tooltip.** `MapTooltip.tsx` keeps its own state and is driven through an imperative handle, so
+hovering repositions one element without re-rendering the map. It opens on mouse hover and on keyboard
+focus, flips at the viewport edges, and shows only core facts: name, holder, terrain and move cost,
+income, city, defences, siege and the armies present.
+
+**Verifier notes from M-D2, folded in.** A click on a non-adjacent province keeps the plotted route and
+the selection and says why ("X is not adjacent to Y"), in a hint floating over the map so the map does
+not jump. Standards no longer cover the province centre. Closing the diplomacy dialog returns focus to
+the Diplomacy button. Labels are 2.6 map units (shrunk only for long names) and sit above routes.
+
+**Performance.** Measured in Chromium on the dev server: see `docs/workstreams/d-campaign.md`.

@@ -1,7 +1,7 @@
 // Dev-only Grand Campaign map (M-D2). Reached only through `?campaign-dev=1` on a Vite dev server
 // (see devGate.ts); there is no navigation link. The page owns UI state and calls the headless core:
 // every rule, validation and resolution happens in web/src/campaign.
-import { useCallback, useMemo, useState } from "react";
+import { Profiler, useCallback, useEffect, useMemo, useRef, useState, type ProfilerOnRenderCallback } from "react";
 import {
   analyticBridge, loadCampaign, newSession, playTurn, saveCampaign, scenarioById, scriptedOrderSet, stateDigest, world,
   type CampaignEvent, type CampaignSession, type NationId, type Order, type ProvinceId,
@@ -11,10 +11,18 @@ import { DiplomacyDialog } from "./DiplomacyDialog";
 import { Ledger } from "./Ledger";
 import { OrdersPanel } from "./OrdersPanel";
 import { nationColours } from "./geometry";
-import { nationName, upsertOrder } from "./labels";
+import { nationName, provinceName, upsertOrder } from "./labels";
 import "./campaign-ui.css";
 
 export type CampaignDevPageProps = { seed?: number; initialSession?: CampaignSession; initialPlayer?: NationId };
+
+// Timing hook for the M-D3 performance check: with ?campaign-perf=1 each map commit's render time (ms) is
+// appended to window.__campaignMapRenders. It only records numbers; it changes nothing on the page.
+const recordMapRender: ProfilerOnRenderCallback = (_id, _phase, actualDuration) => {
+  if (typeof window === "undefined" || !new URLSearchParams(window.location.search).has("campaign-perf")) return;
+  const w = window as unknown as { __campaignMapRenders?: number[] };
+  (w.__campaignMapRenders ??= []).push(actualDuration);
+};
 
 export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "valdoria" }: CampaignDevPageProps) {
   const [session, setSession] = useState<CampaignSession>(() => initialSession ?? newSession(seed, analyticBridge));
@@ -26,13 +34,16 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   const [diplomacy, setDiplomacy] = useState(false);
   const [chronicle, setChronicle] = useState<CampaignEvent[]>([]);
   const [notice, setNotice] = useState("");
+  const [routeHint, setRouteHint] = useState("");
+  const diplomacyButton = useRef<HTMLButtonElement>(null);
+  const diplomacyWasOpen = useRef(false);
   const { state } = session;
   const scenario = scenarioById(state.scenarioId);
   const colours = useMemo(() => nationColours(scenario), [scenario]);
   const me = world.nationState(state, player);
   const digest = useMemo(() => stateDigest(state), [state]);
 
-  const resetSelection = () => { setSelectedArmy(null); setRoute([]); };
+  const resetSelection = () => { setSelectedArmy(null); setRoute([]); setRouteHint(""); };
   const addOrder = (order: Order) => {
     setDraft(d => upsertOrder(d, order));
     if (order.type === "move" || order.type === "disband") resetSelection();
@@ -42,8 +53,14 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
     const army = state.armies.find(a => a.id === selectedArmy);
     if (army) {
       const last = route.length ? route[route.length - 1] : army.location;
-      if (id === last && route.length) { setRoute(route.slice(0, -1)); return; }
-      if (world.provinceDef(state, last).adjacent.includes(id)) { setRoute([...route, id]); return; }
+      if (id === last && route.length) { setRoute(route.slice(0, -1)); setRouteHint(""); return; }
+      if (world.provinceDef(state, last).adjacent.includes(id)) { setRoute([...route, id]); setRouteHint(""); return; }
+      // A miss keeps the plotted route and the selection; only clicking the army's own province (with no
+      // route plotted) or its standard lets go of it.
+      if (id !== army.location || route.length) {
+        setRouteHint(`${provinceName(state, id)} is not adjacent to ${provinceName(state, last)}. Each step must cross into a neighbouring province; the route so far is kept.`);
+        return;
+      }
     }
     resetSelection();
     setSelectedProvince(id);
@@ -86,6 +103,11 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
   }
 
   const closeDiplomacy = useCallback(() => setDiplomacy(false), []);
+  // Return focus to the button that opened the dialog once it closes (Esc or Close).
+  useEffect(() => {
+    if (diplomacyWasOpen.current && !diplomacy) diplomacyButton.current?.focus();
+    diplomacyWasOpen.current = diplomacy;
+  }, [diplomacy]);
   const plannedRoutes = draft.flatMap(o => o.type === "move" && o.army !== selectedArmy ? [{ army: o.army, path: o.path }] : []);
 
   return (
@@ -104,7 +126,7 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
           </select>
         </label>
         <div className="cmp-actions">
-          <button type="button" className="cmp-btn" onClick={() => setDiplomacy(true)} disabled={!me || me.eliminated}>Diplomacy</button>
+          <button type="button" className="cmp-btn" ref={diplomacyButton} onClick={() => setDiplomacy(true)} disabled={!me || me.eliminated}>Diplomacy</button>
           <button type="button" className="cmp-btn" onClick={save}>Save</button>
           <label className="cmp-btn cmp-file">Load<input type="file" accept="application/json,.json" onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} /></label>
           <button type="button" className="cmp-btn cmp-btn--primary" onClick={endTurn}>End turn</button>
@@ -115,8 +137,11 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
 
       <div className="cmp-layout">
         <div className="cmp-mapframe">
-          <CampaignMap state={state} player={player} selectedArmy={selectedArmy} selectedProvince={selectedProvince}
-            route={route} plannedRoutes={plannedRoutes} onProvince={clickProvince} onArmy={clickArmy} />
+          <p className="cmp-routehint" role="status">{routeHint}</p>
+          <Profiler id="campaign-map" onRender={recordMapRender}>
+            <CampaignMap state={state} player={player} selectedArmy={selectedArmy} selectedProvince={selectedProvince}
+              route={route} plannedRoutes={plannedRoutes} onProvince={clickProvince} onArmy={clickArmy} />
+          </Profiler>
           <ul className="cmp-legend" aria-label="Nations">
             {scenario.nations.map(n => (
               <li key={n.id} data-eliminated={world.nationState(state, n.id)?.eliminated || undefined}>

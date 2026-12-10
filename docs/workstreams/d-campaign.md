@@ -14,6 +14,11 @@ It consists of TypeScript and unit tests only, and the battle engine is untouche
 - there is a hidden, dev-only parchment campaign map in `web/src/campaign-ui/`. It is reached only
   through `?campaign-dev=1` on a Vite dev server and has no navigation link.
 
+**M-D3 is implemented (still dev-only, flag off):** the map now reads like a campaign chart. It has
+organic province outlines, a coast and sea, rivers, ridges, terrain stipple, a watercolour wash, a
+compass and a cartouche. Armies are standards with strength pips. Provinces have hover and focus
+tooltips and a selected-province outline, and routes are dashed curves with arrowheads.
+
 Rules, contracts, save schema, design notes and visual direction are in
 [`docs/CAMPAIGN_DESIGN.md`](../CAMPAIGN_DESIGN.md).
 
@@ -58,6 +63,25 @@ Rules, contracts, save schema, design notes and visual direction are in
   mountains and no fortification input, so there was no clean pre-battle deployment choice to add.
   The limit is documented instead.
 
+### M-D3
+
+- **The lattice is bent, not replaced by Voronoi.** Voronoi cells add diagonal neighbours that the
+  core does not have. Matching them would change adjacency, which is a rule change and breaks every
+  prior digest. `mapArt.ts` instead warps the 5×5 lattice corners and replaces each shared edge with
+  one seeded fractal polyline that both provinces use, so the topology is exactly the core's.
+- **The art is generated once and committed.** `generateMapArt` is deterministic. The Five Crowns
+  output is committed as `five-crowns-art.json`, and a test asserts it equals the generator's output.
+  Regenerate with `CAMPAIGN_ART_WRITE=1 npx vitest run src/campaign-ui/mapArt.test.ts --maxWorkers=1`.
+- **Layers keep interaction cheap.** The map is four stacked SVGs on their own compositor layers: base
+  (sea, land, paper filters), ground (washes, terrain, borders, rivers, settlements), interactive (hit
+  areas, highlights, routes, standards) and top (names, cartouche, compass, frame). Base, ground and
+  top are memoised. The province hit areas do not depend on the selection, so a hover or click
+  re-renders and repaints only the sparse interactive layer and the tooltip.
+- **Verifier #342 notes are folded in.** (1) A non-adjacent click keeps the route and says which
+  province is not adjacent. (2) Standards sit right of the province centre, and the layout test checks
+  that tokens, labels and settlements stay inside their province. (3) Focus returns to the Diplomacy
+  button after Esc or Close. (4) Labels are larger, and routes are trimmed and bowed away from labels.
+
 ## Tests
 
 The tests are in `web/src/campaign/*.test.ts`. Run them with
@@ -74,7 +98,8 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `soak.test.ts` | 50-turn AI-vs-AI soak with five scripted AIs, per-turn invariants, zero rejections and zero unpaid upkeep, reproducible digest, save at turn 25 then continue, replay. Also 30-turn soaks on three more seeds, also with zero unpaid upkeep. |
 | `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
-| `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map geometry: closed outlines, shared border points, exactly the three barriers, distinct heraldry. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
+| `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact. Outlines are organic, not lattice squares. Rivers run only along linked borders and out to sea. The centre, settlement, standards and label stay inside each province. Forests and mountains have stipple, and the cartouche, compass and sea names sit at sea. |
+| `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths. Tooltips on hover and focus. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
 
 Set `CAMPAIGN_LOG=1` to print the first 10 soak turns.
 
@@ -121,6 +146,37 @@ and `tsc --noEmit` exits 0.
 outside the repository. Two fixes came out of it:
 - Foreign army banners no longer swallow clicks meant for the province beneath.
 - Phones now pan a 720px map instead of shrinking the labels to about 5px.
+
+**Results at M-D3.** Headed Chromium on the Vite dev server (React development build under
+StrictMode), at 1440×900, 1280×800 and 390×844 (DPR 2). No horizontal page overflow and no console
+errors at any size.
+
+- **Tests:** 71 tests in 11 files pass in `src/campaign` and `src/campaign-ui`. The `campaign-ui`
+  share is 20 (mapArt 6, campaignUi 14). The full web suite passes: 66 files, 423 passed, 1 skipped
+  (`--maxWorkers=1`). `tsc --noEmit` exits 0.
+
+- **Label size on screen:** 16.2px at 1440, 14.2px at 1280 and 15.1px on the phone (at 2.6 map units;
+  long names shrink a little).
+- **Interaction cost,** measured over 40 interactions:
+
+  | Measure | Median | p90 | Max |
+  | --- | --- | --- | --- |
+  | Map render per click (React Profiler `actualDuration`, `?campaign-perf=1`) | 1.6 ms | 2.3 ms | 3.0 ms |
+  | Whole page, click to committed DOM plus forced style and layout | 14.9 ms | 16.7 ms | 19.7 ms |
+
+  - **Browser rendering per interaction** (trace, main thread): about 1.3–1.5 ms paint, and 4–5 ms in
+    total for style, layout, pre-paint, paint, layerize and commit.
+  - **Where the rest goes:** the remaining whole-page time is React's development runtime re-rendering
+    the ledger and orders panels. A production build would be several times cheaper, but this page
+    is dev-only by design, so these are the honest dev numbers.
+  - **The 2 ms target:** the map's own render meets it at the median (1.6 ms) and is just over it at
+    p90 (2.3 ms). The whole page does not meet it in development mode.
+- **Fixes that came out of the captures:**
+  - On phones the static layers had not followed the 720px pan width, so they drew smaller than the
+    interactive layer. All layers now take the stack's box.
+  - The vignette no longer uses `mix-blend-mode`, which forced extra compositing.
+  - Province hit areas no longer re-render on selection. Before the split, the map render took 4.7 ms
+    median per click.
 
 **Sample log (seed 42, turns 4–6):**
 

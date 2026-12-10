@@ -70,37 +70,110 @@
   border: 3px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, inset 0 0 0 1px #d6b66e55, 0 14px 30px -12px #000; }
 .cmp-side { display: grid; gap: .9rem; }
 
-/* ---------- Map ---------- */
-.cmp-map { display: block; width: 100%; height: auto; max-height: calc(100dvh - 9rem); aspect-ratio: 1; margin: 0 auto; touch-action: manipulation; }
-.cmp-paper { fill: var(--command-paper-light); }
-.cmp-vignette { mix-blend-mode: multiply; }
-.cmp-frame { fill: none; stroke: var(--cmp-ink); stroke-width: .35; }
+/* ---------- Map (M-D3: organic parchment geography) ---------- */
+.cmp-mapframe {
+  --cmp-sea: #b9b49a;
+  --cmp-sea-ink: #4e5a52;
+  --cmp-land: #ecdcb4;
+  --cmp-river: #5b7486;
+}
+.cmp-mapstack { position: relative; }
+/* Route warnings float over the top of the map so the map never jumps while a route is plotted. */
+.cmp-routehint { position: absolute; z-index: 4; top: 1rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+  margin: 0; padding: .35rem .7rem; border-left: 4px solid var(--cmp-crimson); pointer-events: none;
+  background: var(--command-paper-light); color: var(--command-text); font: 600 .92rem/1.3 var(--font-body); box-shadow: 0 6px 14px -6px #000b; }
+.cmp-routehint:empty { display: none; }
+.cmp-layer { display: block; width: 100%; height: auto; max-height: calc(100dvh - 6.5rem); margin: 0 auto;
+  /* Each layer rasterises once onto its own compositor layer, so interaction repaints only the interactive SVG. */
+  will-change: transform; }
+.cmp-map { position: relative; touch-action: manipulation; }
+.cmp-map--base, .cmp-map--ground, .cmp-map--top { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.cmp-deco, .cmp-labels, .cmp-highlights, .cmp-routes, .cmp-settlements { pointer-events: none; }
+.cmp-sea { fill: var(--cmp-sea); }
+.cmp-waterline { fill: none; stroke: var(--cmp-sea-ink); stroke-linejoin: round; }
+.cmp-waterline--3 { stroke-width: 6.5; stroke-opacity: .07; }
+.cmp-waterline--2 { stroke-width: 4; stroke-opacity: .1; }
+.cmp-waterline--1 { stroke-width: 1.8; stroke-opacity: .16; }
+.cmp-land { fill: var(--cmp-land); }
+.cmp-frame { fill: none; stroke: var(--cmp-ink); stroke-width: .5; }
+.cmp-frame--inner { stroke-width: .2; }
+
+/* Provinces: a watercolour wash in the holder's colour, pooled darker at the edge (clipped inner stroke).
+   The wash lives in the ground layer; hover and route tints are an invisible hit area in the interactive layer. */
 .cmp-province { cursor: pointer; outline: none; }
-.cmp-province__wash { fill-opacity: .3; transition: fill-opacity .15s; }
-.cmp-province:hover .cmp-province__wash, .cmp-province:focus-visible .cmp-province__wash { fill-opacity: .46; }
-.cmp-province[data-route] .cmp-province__wash { fill-opacity: .5; }
-.cmp-province__edge { fill: none; stroke: var(--cmp-ink); stroke-width: .32; stroke-linejoin: round; stroke-opacity: .85; }
-.cmp-province[data-selected] .cmp-province__edge, .cmp-province:focus-visible .cmp-province__edge {
-  stroke: var(--cmp-crimson); stroke-width: .8; stroke-dasharray: 1.4 .8; }
-.cmp-barrier { fill: none; stroke: var(--cmp-ink); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: .3 .9; }
-.cmp-terrain { fill: none; stroke: var(--cmp-ink); stroke-width: .32; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
-.cmp-terrain--faint { opacity: .45; }
+.cmp-province__wash { fill-opacity: .24; }
+.cmp-province__pool { fill: none; stroke-width: 2.4; stroke-opacity: .32; stroke-linejoin: round; }
+.cmp-province__hit { fill-opacity: 0; }
+.cmp-province:hover .cmp-province__hit, .cmp-province:focus-visible .cmp-province__hit { fill-opacity: .2; }
+.cmp-province[data-route] .cmp-province__hit { fill-opacity: .17; }
+
+.cmp-glyph-fill { fill: var(--cmp-land); fill-opacity: .9; }
+.cmp-glyph-ink { fill: none; stroke: var(--cmp-ink); stroke-width: .22; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .72; }
+.cmp-edge { fill: none; stroke: var(--cmp-ink); stroke-width: .26; stroke-opacity: .55; stroke-linejoin: round; stroke-dasharray: 1.1 .5; }
+.cmp-realm__bleed { fill: none; stroke: var(--cmp-ink); stroke-width: 1.5; stroke-opacity: .12; stroke-linejoin: round; stroke-linecap: round; }
+.cmp-realm { fill: none; stroke: var(--cmp-ink); stroke-width: .5; stroke-opacity: .85; stroke-linejoin: round; stroke-linecap: round; }
+.cmp-river__bank { fill: none; stroke: var(--cmp-land); stroke-linecap: round; stroke-linejoin: round; }
+.cmp-river { fill: none; stroke: var(--cmp-river); stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .9; }
+.cmp-coast__bleed { fill: none; stroke: var(--cmp-ink); stroke-width: 1.4; stroke-opacity: .14; stroke-linejoin: round; }
+.cmp-coast__ink { fill: none; stroke: var(--cmp-ink); stroke-width: .45; stroke-linejoin: round; }
+.cmp-ridge__shade { fill: #b49a6c; fill-opacity: .55; }
+.cmp-ridge { fill: none; stroke: var(--cmp-ink); stroke-width: .24; stroke-linecap: round; stroke-linejoin: round; }
+
+.cmp-highlight { fill: #fff3d0; fill-opacity: .22; stroke: var(--cmp-crimson); stroke-width: .7; stroke-dasharray: 1.4 .7; stroke-linejoin: round; }
+.cmp-highlight--route { fill-opacity: .12; stroke: var(--cmp-ink); stroke-width: .4; stroke-dasharray: .6 .6; stroke-opacity: .7; }
+
 .cmp-fort { fill: #e2cd9f; stroke: var(--cmp-ink); stroke-width: .3; stroke-linejoin: round; }
 .cmp-house { fill: var(--cmp-ink); }
 .cmp-crown { fill: var(--cmp-gold); stroke: var(--cmp-ink); stroke-width: .2; }
 .cmp-siege { fill: none; stroke: var(--cmp-crimson); stroke-width: .5; stroke-dasharray: .9 .6; }
-.cmp-label { fill: var(--cmp-ink); font: italic 600 2.15px var(--font-display); text-anchor: middle; letter-spacing: .04px;
-  paint-order: stroke; stroke: #ead4abcc; stroke-width: .5px; pointer-events: none; }
-.cmp-route { fill: none; stroke: var(--cmp-crimson); stroke-width: .7; stroke-dasharray: 1.6 .9; stroke-linecap: round; stroke-linejoin: round; }
-.cmp-route--planned { stroke: var(--cmp-ink); stroke-opacity: .7; }
+.cmp-label { fill: var(--cmp-ink); font: italic 600 2.6px var(--font-display); text-anchor: middle; letter-spacing: .06px;
+  paint-order: stroke; stroke: #f0e2bfdd; stroke-width: .7px; stroke-linejoin: round; }
+.cmp-sea-label { fill: var(--cmp-sea-ink); font: italic 500 2.7px var(--font-display); text-anchor: middle; letter-spacing: .5px; }
+
+.cmp-route { fill: none; stroke: var(--cmp-crimson); stroke-width: .65; stroke-dasharray: 1.5 .8; stroke-linecap: round; }
+.cmp-route--planned { stroke: var(--cmp-ink); stroke-opacity: .75; }
 .cmp-arrowhead { fill: var(--cmp-crimson); }
-.cmp-token { outline: none; }
-.cmp-token[data-mine] { cursor: pointer; }
-/* Foreign stacks are not selectable, so clicks fall through to the province beneath (march or attack target). */
-.cmp-token:not([data-mine]) { pointer-events: none; }
-.cmp-token__shield { stroke: var(--cmp-gold); stroke-width: .42; filter: drop-shadow(0 .3px .3px #0008); }
-.cmp-token[data-selected] .cmp-token__shield, .cmp-token[data-mine]:focus-visible .cmp-token__shield { stroke: #fff2c8; stroke-width: .75; }
-.cmp-token__count { fill: #f6e7c1; font: 700 2.4px var(--font-display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.cmp-arrowhead--ink { fill: var(--cmp-ink); }
+
+/* Army standards. Foreign stacks are not selectable, so clicks fall through to the province beneath. */
+.cmp-standard { outline: none; }
+.cmp-standard[data-mine] { cursor: pointer; }
+.cmp-standard:not([data-mine]) { pointer-events: none; }
+.cmp-standard__hit { fill: transparent; }
+.cmp-standard__shadow { fill: #1c120a; fill-opacity: .3; }
+.cmp-standard__base { fill: var(--cmp-brass); stroke: #4a3216; stroke-width: .2; }
+.cmp-standard__pole { stroke: #3a2614; stroke-width: .38; stroke-linecap: round; }
+.cmp-standard__flag { stroke: var(--cmp-gold); stroke-width: .3; stroke-linejoin: round; }
+.cmp-standard[data-selected] .cmp-standard__flag, .cmp-standard[data-mine]:focus-visible .cmp-standard__flag { stroke: #fff2c8; stroke-width: .6; }
+.cmp-standard[data-selected] .cmp-standard__base { fill: var(--cmp-gold); }
+.cmp-standard__count { fill: #f6e7c1; font: 700 2.1px var(--font-body); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.cmp-pip { fill: #3a2614; fill-opacity: .35; }
+.cmp-pip[data-on] { fill: #f6e7c1; fill-opacity: 1; stroke: #3a2614; stroke-width: .1; }
+
+/* Cartouche and compass rose */
+.cmp-cartouche__scroll { fill: var(--cmp-land); stroke: var(--cmp-ink); stroke-width: .4; }
+.cmp-cartouche__rule { fill: none; stroke: var(--cmp-brass); stroke-width: .25; }
+.cmp-cartouche__title { fill: var(--cmp-crimson); font: 700 4.4px var(--font-display); text-anchor: middle; letter-spacing: .5px; }
+.cmp-cartouche__sub { fill: var(--cmp-ink); font: italic 500 1.9px var(--font-display); text-anchor: middle; letter-spacing: .2px; }
+.cmp-compass__ring { fill: none; stroke: var(--cmp-ink); stroke-width: .18; }
+.cmp-compass__light { fill: var(--cmp-land); stroke: var(--cmp-ink); stroke-width: .15; stroke-linejoin: round; }
+.cmp-compass__dark { fill: var(--cmp-ink); stroke: var(--cmp-ink); stroke-width: .15; stroke-linejoin: round; }
+.cmp-compass__minor { fill: var(--cmp-brass); stroke: var(--cmp-ink); stroke-width: .12; }
+.cmp-compass__n { fill: var(--cmp-crimson); font: 700 2.4px var(--font-display); text-anchor: middle; }
+
+/* Hover / focus tooltip (HTML, positioned inside the map viewport) */
+.cmp-mapscroll { position: relative; }
+.cmp-tooltip {
+  position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: 17rem; pointer-events: none; will-change: transform;
+  padding: .45rem .65rem .5rem; color: var(--command-text); font: 500 .88rem/1.3 var(--font-body);
+  background: linear-gradient(180deg, var(--command-paper-light), var(--command-paper));
+  border: 1px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, 0 8px 18px -6px #000c;
+}
+.cmp-tooltip__name { display: block; color: var(--cmp-crimson); font: 700 1.1rem/1.15 var(--font-display); letter-spacing: .04em; }
+.cmp-tooltip__owner { display: flex; align-items: center; gap: .35rem; margin: .1rem 0 .3rem; font-weight: 600; }
+.cmp-tooltip__facts { display: grid; grid-template-columns: auto 1fr; gap: .05rem .6rem; margin: 0; }
+.cmp-tooltip__facts dt { color: var(--command-muted); }
+.cmp-tooltip__facts dd { margin: 0; text-transform: none; }
 
 .cmp-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: center; margin: .6rem 0 0; padding: 0; list-style: none;
   color: var(--command-paper-light); font-size: .95rem; }
@@ -155,14 +228,16 @@
   .cmp-layout { grid-template-columns: minmax(0, 1fr); }
   .cmp-turnbar { position: static; }
   .cmp-turnbar__title { flex-basis: 100%; }
-  .cmp-map { max-height: none; }
+  .cmp-layer { max-height: none; }
 }
 .cmp-mapscroll { outline: none; }
 .cmp-mapscroll:focus-visible { box-shadow: 0 0 0 2px var(--cmp-gold); }
 .cmp-maphint { display: none; margin: .4rem 0 0; color: var(--command-paper-light); font-style: italic; font-size: .9rem; text-align: center; }
 @media (max-width: 640px) {
   .cmp-mapscroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-  .cmp-map { width: 720px; max-width: none; }
+  /* The whole stack pans at 720px, so every layer keeps the same box as the interactive one. */
+  .cmp-mapstack { width: 720px; }
+  .cmp-layer { max-width: none; }
   .cmp-maphint { display: block; }
 }
-@media (prefers-reduced-motion: reduce) { .cmp-province__wash { transition: none; } }
+
