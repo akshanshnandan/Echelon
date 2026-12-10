@@ -117,6 +117,14 @@ describe("design system", () => {
     expect(game).toMatch(/<PageHeading laurels eyebrow="Field Command" title="Select a battle"/);
   });
 
+  it("clips the Select a battle heading smoke so phones never scroll sideways", () => {
+    // The smoke pool behind the heading reaches 14% past the column; at 390px it widened the page
+    // to 430px (#575.2) until the page clipped horizontal overflow.
+    const css = read(join(src, "gameplay/battle-selection.css"));
+    expect(css).toMatch(/\.selection-heading::before\s*\{[^}]*inset:\s*-[\d.]+rem -14%/);
+    expect(css).toMatch(/\.recruitment\.battle-selection\s*\{[^}]*overflow-x:\s*clip/);
+  });
+
   it("gives every alert the shared paper notice and every wait the shared compass line", () => {
     // Replays showed a bare pink "Request failed" line and the legacy view a grey "loading" div.
     const imperial = join(src, "imperial/imperial.css");
