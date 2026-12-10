@@ -1,0 +1,113 @@
+{
+ "schemaVersion": 1,
+ "baseline": "2c50db9 (feat/ws-c-live-ai before onnxruntime-web), npx vite build",
+ "current": "9a166ed (feat/ws-c-live-ai), npx vite build",
+ "totals": {
+  "baseline": {
+   "raw": 29867966,
+   "gzip": 14643979
+  },
+  "current": {
+   "raw": 45007770,
+   "gzip": 18686240
+  }
+ },
+ "added": [
+  {
+   "asset": "assets/browser.js",
+   "path": "assets/browser-CnHb1T6m.js",
+   "raw": 956,
+   "gzip": 582
+  },
+  {
+   "asset": "assets/field-candidates-shaped-100k.js",
+   "path": "assets/field-candidates-shaped-100k-9LqukVJo.js",
+   "raw": 80,
+   "gzip": 97
+  },
+  {
+   "asset": "assets/field-candidates-shaped-100k.onnx",
+   "path": "assets/field-candidates-shaped-100k-Us9QRlvx.onnx",
+   "raw": 197583,
+   "gzip": 183022
+  },
+  {
+   "asset": "assets/ort-wasm-simd-threaded.js",
+   "path": "assets/ort-wasm-simd-threaded-Cb7Av1V2.js",
+   "raw": 74,
+   "gzip": 92
+  },
+  {
+   "asset": "assets/ort-wasm-simd-threaded.wasm",
+   "path": "assets/ort-wasm-simd-threaded-qh98TCA_.wasm",
+   "raw": 14848852,
+   "gzip": 3827372
+  },
+  {
+   "asset": "assets/ort.wasm.bundle.min.js",
+   "path": "assets/ort.wasm.bundle.min-Cev9zrX3.js",
+   "raw": 74309,
+   "gzip": 24179
+  },
+  {
+   "asset": "assets/terrain.js",
+   "path": "assets/terrain-JysQPoa9.js",
+   "raw": 11952,
+   "gzip": 4950
+  }
+ ],
+ "removed": [],
+ "changed": [
+  {
+   "asset": "assets/fieldCommand.js",
+   "rawDelta": 17271,
+   "gzipDelta": 6479,
+   "raw": 102114
+  },
+  {
+   "asset": "assets/api.js",
+   "rawDelta": -11605,
+   "gzipDelta": -4507,
+   "raw": 234091
+  }
+ ],
+ "initialJavaScript": {
+  "field-command.html": {
+   "baseline": {
+    "raw": 413703,
+    "gzip": 132377
+   },
+   "current": {
+    "raw": 431359,
+    "gzip": 139216
+   },
+   "rawDelta": 17656,
+   "gzipDelta": 6839
+  },
+  "index.html": {
+   "baseline": {
+    "raw": 374433,
+    "gzip": 113170
+   },
+   "current": {
+    "raw": 374773,
+    "gzip": 113619
+   },
+   "rawDelta": 340,
+   "gzipDelta": 449
+  },
+  "multiplayer.html": {
+   "baseline": {
+    "raw": 363924,
+    "gzip": 117558
+   },
+   "current": {
+    "raw": 364344,
+    "gzip": 117899
+   },
+   "rawDelta": 420,
+   "gzipDelta": 341
+  }
+ },
+ "command": "cd web; npx vite build --outDir <dir> at each commit; node scripts/compare-bundles.mjs <baseline dir> <current dir> --out ../docs/workstreams/c-ai-bundle.json"
+}

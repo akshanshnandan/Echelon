@@ -1,0 +1,240 @@
+// RTS camera rig for the 3D battlefield: an orbit camera around a ground target with smoothed
+// pan, zoom (dolly), rotate (yaw) and pitch, presets, regiment follow and terrain collision.
+// Pure presentation: it reads the visual heightfield only to stay above the ground.
+import * as THREE from "three";
+import { clamp, type Point } from "../gameplay/field";
+import type { CameraPose, CameraPreset, HeightSampler } from "./types";
+
+/** Default yaw looks from the south edge (field y max) north, so blue stays left like the 2D map. */
+export const defaultYaw = Math.PI / 2;
+export const pitchLimits = { min: 0.07, max: 1.48 };
+const presetPitch = { overhead: 1.45, angled: 0.78, ground: 0.13 } as const;
+/**
+ * General's eye: a mounted commander's viewpoint a few paces behind and above a regiment, looking
+ * past it along its facing towards the enemy. The eye sits ~3.4 field units over the ground and
+ * ~7.5 behind the regiment centre, so the ranks fill the lower third and the enemy line the middle.
+ */
+export const generalEye = { pitch: 0.26, distance: 13, ahead: 5 } as const;
+/** Seconds a preset transition glides: it starts gently and settles into the normal ease. */
+export const presetGlide = 1.4;
+
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+export type Bounds = { width: number; height: number };
+
+/** Camera position for an orbit pose (pure). */
+export function poseToPosition(pose: CameraPose, heightAt: HeightSampler, out = new THREE.Vector3()) {
+  const ground = heightAt(pose.target.x, pose.target.y);
+  const flat = Math.cos(pose.pitch) * pose.distance;
+  return out.set(pose.target.x + Math.cos(pose.yaw) * flat, ground + Math.sin(pose.pitch) * pose.distance,
+    pose.target.y + Math.sin(pose.yaw) * flat);
+}
+
+const corner = new THREE.Vector3();
+/**
+ * Distance at which the whole battlefield fits the viewport at the given yaw/pitch, found by
+ * bisection on projected corners (works for any aspect ratio and angle).
+ */
+export function fitDistance(camera: THREE.PerspectiveCamera, bounds: Bounds, yaw: number, pitch: number, heightAt: HeightSampler, margin = 0.92) {
+  const target = { x: bounds.width / 2, y: bounds.height / 2 };
+  const probe = camera.clone();
+  let lo = 5, hi = Math.max(bounds.width, bounds.height) * 6;
+  for (let i = 0; i < 28; i++) {
+    const mid = (lo + hi) / 2;
+    applyPose(probe, { target, distance: mid, yaw, pitch }, heightAt);
+    let fits = true;
+    for (const [x, y] of [[0, 0], [bounds.width, 0], [0, bounds.height], [bounds.width, bounds.height]]) {
+      corner.set(x, heightAt(x, y), y).project(probe);
+      if (corner.z > 1 || Math.abs(corner.x) > margin || Math.abs(corner.y) > margin) { fits = false; break; }
+    }
+    if (fits) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+export function applyPose(camera: THREE.PerspectiveCamera, pose: CameraPose, heightAt: HeightSampler) {
+  poseToPosition(pose, heightAt, camera.position);
+  const ground = heightAt(pose.target.x, pose.target.y);
+  // Near-vertical views keep "up" aligned with the yaw so the screen does not spin.
+  camera.up.set(0, 1, 0);
+  if (pose.pitch > 1.35) camera.up.set(-Math.cos(pose.yaw), 0, -Math.sin(pose.yaw)).lerp(new THREE.Vector3(0, 1, 0), (1.5707 - pose.pitch) / .22).normalize();
+  camera.lookAt(pose.target.x, ground + Math.min(0.35, pose.distance * 0.04), pose.target.y);
+  camera.updateMatrixWorld(true);
+}
+
+export class RtsCamera {
+  readonly pose: CameraPose;
+  readonly goal: CameraPose;
+  follow?: () => Point | undefined;
+  /** General's eye ride: the follow it installed and the regiment it rides with. */
+  private riding?: { follow: () => Point | undefined; subject: () => Point | undefined };
+  /**
+   * The regiment General's eye is riding with, while that ride lasts (a pan, another preset or a
+   * follow of something else ends it). The view looks ahead of the regiment, so the tree cut-away
+   * uses this instead of the look target to keep the regiment itself clear.
+   */
+  subject(): Point | undefined {
+    return this.riding && this.follow === this.riding.follow ? this.riding.subject() : undefined;
+  }
+  private fitted = 0;
+  /** Remaining preset-glide time (s); user input cancels it. */
+  glide = 0;
+
+  /**
+   * `reach` is how far beyond the field boundary the eye may travel horizontally (field units).
+   * Beyond the modelled landscape there is no ground, so wide or low views pull in instead of
+   * looking back at the edge of the world.
+   */
+  constructor(readonly camera: THREE.PerspectiveCamera, readonly bounds: Bounds, readonly heightAt: HeightSampler,
+    readonly reach = Infinity) {
+    const target = { x: bounds.width / 2, y: bounds.height / 2 };
+    this.goal = { target, distance: 120, yaw: defaultYaw, pitch: presetPitch.angled };
+    this.pose = { ...this.goal, target: { ...target } };
+  }
+
+  /** Battlefield-fit distance for the current goal angle (cached per aspect/angle). */
+  fit() { return this.fitted || this.refit(); }
+  refit() {
+    this.fitted = fitDistance(this.camera, this.bounds, this.goal.yaw, this.goal.pitch, this.heightAt);
+    return this.fitted;
+  }
+  get maxDistance() { return this.fit() * 1.35; }
+  get minDistance() { return 2.2; }
+
+  /** Applies a named view. Angled and ground views centre on `focus` (e.g. the selected regiment) when given. */
+  preset(name: CameraPreset, focus?: Point) {
+    const center = { x: this.bounds.width / 2, y: this.bounds.height / 2 };
+    this.follow = undefined;
+    this.glide = presetGlide;
+    if (name === "reset" || name === "fit") {
+      if (name === "reset") this.goal.yaw = this.pose.yaw + wrapAngle(defaultYaw - this.pose.yaw);
+      this.goal.pitch = name === "reset" ? presetPitch.angled : this.goal.pitch;
+      this.goal.target = center;
+      this.goal.distance = this.refit();
+      return;
+    }
+    this.goal.pitch = presetPitch[name];
+    if (name === "overhead") { this.goal.distance = this.refit(); this.goal.target = center; }
+    else if (name === "angled") this.goal.distance = Math.min(this.goal.distance, this.refit() * .6);
+    else this.goal.distance = 9;
+    if (focus && name !== "overhead") this.goal.target = this.clampTarget(focus);
+    this.fitted = 0;
+  }
+
+  /**
+   * General's eye on a regiment at `focus` facing `facing` (field radians): the camera turns the
+   * short way round to look along the facing from behind the ranks. Pass `follow` to ride along.
+   */
+  general(focus: Point, facing: number, follow?: () => Point | undefined) {
+    const ahead = (p: Point) => this.clampTarget({ x: p.x + Math.cos(facing) * generalEye.ahead, y: p.y + Math.sin(facing) * generalEye.ahead });
+    this.goal.yaw = this.pose.yaw + wrapAngle(facing + Math.PI - this.pose.yaw);
+    this.goal.pitch = generalEye.pitch;
+    this.goal.distance = generalEye.distance;
+    this.goal.target = ahead(focus);
+    this.follow = follow ? () => { const p = follow(); return p ? ahead(p) : undefined; } : undefined;
+    this.riding = follow && this.follow ? { follow: this.follow, subject: follow } : undefined;
+    this.glide = presetGlide;
+    this.fitted = 0;
+  }
+
+  setPose(pose: Partial<CameraPose>, immediate = false) {
+    Object.assign(this.goal, pose, pose.target ? { target: { ...pose.target } } : {});
+    this.fitted = 0;
+    if (immediate) Object.assign(this.pose, this.goal, { target: { ...this.goal.target } });
+  }
+
+  /** Pan by a ground-plane offset expressed in screen axes (right, up) in field units. */
+  panView(right: number, forward: number) {
+    this.follow = undefined;
+    this.glide = 0;
+    const sx = Math.sin(this.goal.yaw), sz = -Math.cos(this.goal.yaw); // screen right on the ground
+    const fx = -Math.cos(this.goal.yaw), fz = -Math.sin(this.goal.yaw); // screen up (away from camera)
+    this.goal.target = this.clampTarget({ x: this.goal.target.x + sx * right + fx * forward, y: this.goal.target.y + sz * right + fz * forward });
+  }
+
+  /** Drag-pan by pixels: the ground under the cursor stays under the cursor (approximately). */
+  panPixels(dx: number, dy: number, viewportHeight: number) {
+    const fov = THREE.MathUtils.degToRad(this.camera.fov);
+    const perPixel = 2 * this.pose.distance * Math.tan(fov / 2) / Math.max(1, viewportHeight);
+    this.panView(-dx * perPixel, dy * perPixel / Math.max(.35, Math.sin(this.pose.pitch)));
+  }
+
+  /** Zooms by a multiplier (>1 = closer), keeping the anchor point fixed on screen. */
+  zoom(multiplier: number, anchor?: Point) {
+    this.glide = 0;
+    const before = this.goal.distance;
+    const after = clamp(before / multiplier, this.minDistance, this.maxDistance);
+    if (anchor) {
+      const k = 1 - after / before;
+      this.goal.target = this.clampTarget({ x: this.goal.target.x + (anchor.x - this.goal.target.x) * k,
+        y: this.goal.target.y + (anchor.y - this.goal.target.y) * k });
+      this.follow = undefined;
+    }
+    this.goal.distance = after;
+  }
+
+  rotate(delta: number) { this.goal.yaw += delta; this.fitted = 0; this.glide = 0; }
+  tilt(delta: number) { this.goal.pitch = clamp(this.goal.pitch + delta, pitchLimits.min, pitchLimits.max); this.fitted = 0; this.glide = 0; }
+
+  /** Largest distance at which the eye of (target, yaw, pitch) stays within `reach` of the field. */
+  reachDistance(pose: CameraPose) {
+    if (!Number.isFinite(this.reach)) return Infinity;
+    const flatPerUnit = Math.cos(pose.pitch);
+    if (flatPerUnit < 1e-6) return Infinity;
+    let flat = Infinity;
+    const along = (from: number, dir: number, lo: number, hi: number) => {
+      if (dir > 1e-6) flat = Math.min(flat, (hi - from) / dir);
+      else if (dir < -1e-6) flat = Math.min(flat, (lo - from) / dir);
+    };
+    along(pose.target.x, Math.cos(pose.yaw), -this.reach, this.bounds.width + this.reach);
+    along(pose.target.y, Math.sin(pose.yaw), -this.reach, this.bounds.height + this.reach);
+    return Math.max(this.minDistance, flat / flatPerUnit);
+  }
+
+  clampTarget(point: Point): Point {
+    const pad = 12;
+    return { x: clamp(point.x, -pad, this.bounds.width + pad), y: clamp(point.y, -pad, this.bounds.height + pad) };
+  }
+
+  /** Smoothly approaches the goal and positions the three.js camera. Returns true while moving. */
+  update(dt: number) {
+    const followed = this.follow?.();
+    if (followed) this.goal.target = this.clampTarget(followed);
+    else if (this.follow) this.follow = undefined;
+    // Preset glides ramp the ease rate up from gentle to normal so a view change starts softly.
+    let rate = 9;
+    if (this.glide > 0) {
+      const u = 1 - this.glide / presetGlide;
+      rate = 2 + 7 * u * u * (3 - 2 * u);
+      this.glide = Math.max(0, this.glide - Math.max(0, dt));
+    }
+    const ease = dt <= 0 ? 1 : 1 - Math.exp(-dt * rate);
+    const p = this.pose, g = this.goal;
+    const before = p.target.x + p.target.y + p.distance + p.yaw + p.pitch;
+    p.target.x += (g.target.x - p.target.x) * ease;
+    p.target.y += (g.target.y - p.target.y) * ease;
+    p.distance += (g.distance - p.distance) * ease;
+    p.yaw += (g.yaw - p.yaw) * ease;
+    p.pitch += (g.pitch - p.pitch) * ease;
+    // Landscape extent: the eye never leaves the modelled ground (pull in rather than look back at the edge).
+    const reachable = this.reachDistance(p);
+    if (p.distance > reachable) { p.distance = reachable; g.distance = Math.min(g.distance, reachable); }
+    // Terrain collision: keep the eye above the ground under it with a margin; lift pitch if needed.
+    // Steep ground the pitch cannot clear (rare) pulls the eye in towards the target instead.
+    for (let i = 0; i < 80; i++) {
+      const eye = poseToPosition(p, this.heightAt);
+      const floor = this.heightAt(eye.x, eye.z) + 0.6;
+      if (eye.y >= floor) break;
+      if (p.pitch < pitchLimits.max) {
+        p.pitch = Math.min(pitchLimits.max, p.pitch + 0.03);
+        g.pitch = Math.max(g.pitch, p.pitch);
+      } else {
+        p.distance = Math.max(this.minDistance, p.distance * 0.9);
+        g.distance = Math.min(g.distance, p.distance);
+        if (p.distance <= this.minDistance) break;
+      }
+    }
+    applyPose(this.camera, p, this.heightAt);
+    return Math.abs(before - (p.target.x + p.target.y + p.distance + p.yaw + p.pitch)) > 1e-4;
+  }
+}

@@ -136,13 +136,26 @@ export class FieldV4 extends FieldV3 {
     const shot = super.shot(source, enemies);
     if (!shot) return shot;
     const target = shot.target as UnitV4;
-    const sector = target.formation === "square" ? "front" : engagementSector(target, source);
+    const sector = this.attackSector(source, target);
     const legacyFlank = Math.cos(heading(target, source) - target.facing) < -0.25;
     const directional = sector === "rear" ? 1.35 : sector === "flank" ? 1.18 : 1;
     shot.demand = Math.max(1, Math.round(shot.demand / (legacyFlank ? 1.4 : 1) * directional *
-      (v4.pendingFormation ? 0.7 : v4.formation === "column" ? 0.78 : v4.formation === "square" ? 0.55 : 1)));
+      this.ownFireModifier(v4, target)));
     shot.shock += sector === "rear" ? 4 : sector === "flank" ? 2 : 0;
     return shot;
+  }
+
+  /**
+   * Sector that sets directional damage for a shot; squares have no flank. Extension point only:
+   * V4 and V5 behaviour is exactly the former inline expression.
+   */
+  protected attackSector(source: Unit, target: UnitV4): Engagement {
+    return target.formation === "square" ? "front" : engagementSector(target, source);
+  }
+
+  /** Multiplier the firing formation applies to its own shot (former inline expression). */
+  protected ownFireModifier(source: UnitV4, _target: Unit): number {
+    return source.pendingFormation ? 0.7 : source.formation === "column" ? 0.78 : source.formation === "square" ? 0.55 : 1;
   }
 
   protected override resolve(shots: readonly NonNullable<ReturnType<FieldV2["shot"]>>[]) {

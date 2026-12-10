@@ -4,11 +4,15 @@ import { rulesV2, version2 } from "./rules-v2";
 import { version } from "./field";
 import { version4 } from "./rules-v4";
 import { coordinatedCommander, stableMovement, version5 } from "./rules-v5";
+import { version6 } from "./rules-v6";
 import { validateBattlefield } from "./battlefield-generator";
-import { validFactions } from "./factions";
+import { specialRegiments, validFactions, type SpecialRegimentId } from "./factions";
 
 export const version3 = "field-command-v3";
-export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4 | typeof version5;
+/** v6 is v5 plus versioned rule changes: it shares v5's unit state (factions, specials, stances, formations). */
+export const v5Family = (ruleset: string) => ruleset === version5 || ruleset === version6;
+export type FieldVersion = typeof version | typeof version2 | typeof version3 | typeof version4 | typeof version5 |
+  typeof version6;
 export type Activity = "holding" | "marching" | "engaging" | "reloading" | "charging" |
   "withdrawing" | "exhausted" | "routing";
 export type TacticalAction =
@@ -42,7 +46,7 @@ export function validSetupV3(setup: Setup): boolean {
 }
 
 export function validSetupForVersion(setup: Setup, ruleset: FieldVersion): boolean {
-  return ruleset === version5 ? validSetupV5(setup) :
+  return ruleset === version5 || ruleset === version6 ? validSetupV5(setup) :
     ruleset === version4 ? validSetupV3(setup) &&
     [undefined, "aggressive", "balanced", "defensive"].includes(setup.doctrine)
     : ruleset === version3 ? validSetupV3(setup) : validSetup(setup);
@@ -77,8 +81,10 @@ export function inspectUnit(unit: Unit | UnitV3, ruleset: FieldVersion, tick: nu
   const spec = rules[unit.kind];
   const ranged = unit.ammo > 0;
   const minimumRange = ranged && artillery(unit.kind) ? unit.kind === "siege" ? 9 : 6 : 0;
-  const maximumRange = ranged || spec.ammo === 0 ? spec.range : 2.8;
-  const isV3 = ruleset === version3 || ruleset === version4 || ruleset === version5;
+  const special = ruleset === version6 ? (unit as { special?: SpecialRegimentId | null }).special : null;
+  // v6 honours a special regiment's advertised range (rifles 21); earlier rulesets use the base kind's.
+  const maximumRange = special && ranged ? specialRegiments[special].range : ranged || spec.ammo === 0 ? spec.range : 2.8;
+  const isV3 = ruleset === version3 || ruleset === version4 || ruleset === version5 || ruleset === version6;
   const v3 = isV3 ? unit as UnitV3 : null;
   return Object.freeze({
     id: unit.id, side: unit.side, kind: unit.kind, personnel: unit.alive,

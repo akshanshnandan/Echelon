@@ -6,6 +6,8 @@ The unified build hosts V2 single-player, army drafting, private multiplayer, an
 
 The Phase 39A integration worktree was clean at `8fcaf933`. The arena-learning and online-multiplayer worktrees were clean at their pushed commits. No Phase 39B stash, local commit, or staged edit survived the restart. The separate Phase 38C recovery commit `c62e1b8` and its selected 100k checkpoint, results, hashes, and local raw runs were intact. The selected checkpoint's published result is 70/72 held-out wins; opened held-out seeds 81001–81003 are not used for tuning here. The main `Echelon` worktree's unrelated untracked `.github` directories remain untouched.
 
+> **Correction (2026-12-09).** 70/72 counts evaluation battles; seeds 81001 and 81003 produce identical games on fixed Crossroads, so it is 62/64 distinct games. See the [claims audit](../workstreams/c-ai-claims.md). The original text above is unchanged.
+
 The Render staging service was still on `feat/online-multiplayer`, with live deploy `dep-dc9eq73rjlhs73810i10` of `27e0b5d`. No Phase 39B deployment had occurred.
 
 ## Local and online behavior

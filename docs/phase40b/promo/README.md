@@ -40,6 +40,8 @@ None of these videos have been posted. All gameplay is recorded replay playback 
 
 The 0/64 pilot and the 70/72 result are from different experiments. The candidate action menu, observations, material reward and training budget all changed. The video does not claim that extra training alone caused the improvement. No training, tuning or checkpoint selection was done for this video.
 
+> **Correction (2026-12-09).** These counts are evaluation battles. Counted as distinct games (seeds 81001 and 81003 produce identical games on fixed Crossroads), they are pilot 0/56, 100k 62/64 and 500k 53/64. Any reuse of this video or caption should quote the distinct counts alongside; see the [claims audit](../../workstreams/c-ai-claims.md). The video itself is unchanged.
+
 **Validation.** The video decodes in full with FFmpeg: 750 frames, 25.00 s. The contact sheet and the closing frame were inspected visually.
 
 **X caption (271 characters)**

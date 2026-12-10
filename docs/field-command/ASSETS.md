@@ -16,3 +16,5 @@
 | Command icons, field diagrams, and map previews | Original line art and the game's own terrain coordinates | `web/src/gameplay/BattleHud.tsx`, `web/src/gameplay/PlayerManual.tsx` |
 
 All audio is original procedural synthesis. The website self-hosts Cormorant Garamond under the SIL Open Font License.
+
+For a complete per-file inventory of `web/public/`, with evidence and open questions, see [ART_PROVENANCE.md](../ART_PROVENANCE.md).
