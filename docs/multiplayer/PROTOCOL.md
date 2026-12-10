@@ -380,8 +380,12 @@ and `verifyOnline` are unaffected by either policy.
 - `catchup`: each pump runs up to 4 due ticks per room, so a late pump is repaid over the next ones
   while the debt stays under 2000 ms; debt beyond that (a host stall or suspend) is dropped, so the
   battle degrades to slower than real time instead of fast-forwarding. `Rooms.pump` also caps the
-  CPU per pump at 25 ms (`pumpBudgetMs`); rooms not reached are deferred to the next pump
-  (`stats().deferred`) and the starting room rotates each pump so no room is starved.
+  *catch-up* CPU per pump at 25 ms (`pumpBudgetMs`): every room always runs as many due ticks as
+  `legacy` would (up to 3), and only the 4th tick, which repays debt, waits for the budget. Rooms that
+  miss it are counted in `stats().deferred` and repaid on later pumps. The starting room rotates on each
+  pump so the same rooms are not always last. (Before the soak in §12.7 the budget gated the whole
+  room. It is measured in wall time, so on a CPU-starved host the first room's ticks used it up and the
+  other battles stalled, slower than `legacy`.)
 - Per-tick lateness goes into a histogram: `stats()` reports `lagP50/lagP95/lagP99/lagMax` (ms,
   cumulative since server start), `ticks` (live ticks run), `clock`.
 

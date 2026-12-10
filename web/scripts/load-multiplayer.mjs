@@ -47,7 +47,7 @@ server.stdout.on("data", chunk => {
 const agents = new Map();
 function call(method, path, { token, body, source = "127.0.0.1" } = {}) {
   if (!agents.has(source)) agents.set(source, new Agent({ keepAlive: true, localAddress: source }));
-  return new Promise((done, fail) => {
+  return new Promise(done => {
     const started = performance.now();
     const payload = body === undefined ? undefined : JSON.stringify(body);
     const req = request({ host: "127.0.0.1", port, method, path, agent: agents.get(source), headers: {
@@ -62,7 +62,10 @@ function call(method, path, { token, body, source = "127.0.0.1" } = {}) {
           rawBytes: Buffer.byteLength(text) });
       });
     });
-    req.on("error", fail);
+    // A reset connection (e.g. an overloaded server closing a kept-alive socket) is counted like an HTTP error
+    // (`errors["net-ECONNRESET"]`) and the client polls again, as the browser does, instead of ending the run.
+    req.on("error", error => done({ status: "net-" + (error.code ?? "error"), body: {}, ms: performance.now() - started,
+      wireBytes: 0, rawBytes: 0 }));
     req.end(payload);
   });
 }

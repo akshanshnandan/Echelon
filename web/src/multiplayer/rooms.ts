@@ -422,8 +422,13 @@ export class Rooms {
       return;
     }
     if (this.settings.seamless && this.held(room, away, now)) return;
-    if (over()) { this.totals.deferred++; return; }
-    for (let ticks = room.clock.due(now); ticks > 0 && room.match.field.frame.phase === "battle"; ticks--) {
+    // Under `catchup`, the first ticks a room is due (up to the 3 that `legacy` runs per pump) are never
+    // deferred; only the extra tick that repays debt waits for the pump budget. The budget is wall time,
+    // so on a CPU-starved host the first room's ticks would otherwise use it up and every other battle
+    // would stall (soak in PROTOCOL.md §12.7).
+    const due = room.clock.due(now), floor = this.settings.clock === "catchup" ? room.clock.guaranteed(now) : due;
+    for (let ran = 0; ran < due && room.match.field.frame.phase === "battle"; ran++) {
+      if (ran >= floor && over()) { this.totals.deferred++; break; }
       this.lag.add(room.clock.advance(now));
       room.match.step();
       this.totals.ticks++;

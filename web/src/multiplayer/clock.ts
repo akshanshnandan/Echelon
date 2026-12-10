@@ -11,8 +11,10 @@ import { stepSeconds } from "../gameplay/field";
  *   next pumps, up to `maxTicksPerPump` per room per pump, as long as the debt stays under
  *   `maxDebtMs`. Debt beyond that (a host stall or suspend) is dropped so the battle degrades to
  *   slower-than-real-time instead of fast-forwarding through seconds of play at once.
- *   `Rooms.pump` also caps the work per pump (`pumpBudgetMs`) and rotates which room goes first,
- *   so one slow pump cannot starve the same rooms every time.
+ *   `Rooms.pump` also caps the *catch-up* work per pump (`pumpBudgetMs`) and rotates which room
+ *   goes first, so one slow pump cannot starve the same rooms every time. The first `guaranteed`
+ *   due ticks of a room (as many as `legacy` runs per pump) never wait for the budget, so a
+ *   CPU-starved host cannot hold `catchup` battles back below the default clock's pace.
  */
 export const tickMs = stepSeconds * 1000;
 export type ClockPolicy = "legacy" | "catchup";
@@ -34,6 +36,15 @@ export class TickClock {
   due(now: number) {
     if (this.next > now) return 0;
     return Math.min(this.options.maxTicksPerPump, Math.floor((now - this.next) / tickMs) + 1);
+  }
+
+  /**
+   * How many due ticks run this pump whatever the budget: as many as `legacy` would run (at most 3).
+   * So the budget, which is wall time and runs out early on a CPU-starved host, can never hold a room
+   * back to less progress than the default clock gives. Only the 4th tick, which repays debt, waits for it.
+   */
+  guaranteed(now: number) {
+    return Math.min(this.due(now), clockDefaults.legacy.maxTicksPerPump);
   }
 
   /** Lateness of the tick about to run, then moves the schedule one tick on. */

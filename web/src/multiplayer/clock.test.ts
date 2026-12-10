@@ -35,6 +35,10 @@ describe("tick clock", () => {
     clock.settle(11_000);
     expect(clock.next).toBe(9000);
     expect(clock.droppedMs).toBe(9000 - 2000);
+    // Whatever the pump budget, a room always runs as many due ticks as legacy would (at most 3).
+    expect(clock.due(11_000)).toBe(4);
+    expect(clock.guaranteed(11_000)).toBe(3);
+    expect(clock.guaranteed(8_000)).toBe(0);
   });
 
   it("reports lag quantiles from a fixed histogram", () => {
@@ -87,28 +91,40 @@ describe("pacing never changes the battle", () => {
     expect(catchup.rooms.stats().lagP95).toBeGreaterThan(0);
   });
 
-  it("defers rooms past the pump budget, rotating which room goes first", () => {
-    let now = 0, cpu = 0;
-    const rooms = new Rooms(() => now, "v5", { clock: "catchup", pumpBudgetMs: 1, cpuNow: () => cpu });
+  it("never lets the budget hold a room below legacy's pace; only the extra catch-up tick waits, rotating", () => {
+    let now = 0, cpu = 0, stall = 0;
+    const rooms = new Rooms(() => now, "v5", { clock: "catchup", pumpBudgetMs: 5, cpuNow: () => cpu });
     const seats = [0, 1, 2].map(() => {
       const blue = rooms.create(), red = rooms.join(blue.code);
       for (const seat of [blue, red]) rooms.act(seat.code, seat.token, { type: "ready", ready: true });
       rooms.act(blue.code, blue.token, { type: "start" });
       return { blue, red };
     });
-    // Each tick costs the whole 1 ms budget, so a pump steps one room and defers the others.
+    // Each tick costs 1 ms of the 5 ms budget; `stall` adds a host hiccup to the next tick.
     for (const room of (rooms as unknown as { rooms: Map<string, { match: { step(): void } }> }).rooms.values()) {
       const step = room.match.step.bind(room.match);
-      room.match.step = () => { cpu += 1; step(); };
+      room.match.step = () => { cpu += 1 + stall; stall = 0; step(); };
     }
     const ticks = () => seats.map(({ blue }) => rooms.view(blue.code, blue.token).match!.frame.tick);
-    const pump = () => { now += 200; for (const { red } of seats) rooms.view(red.code, red.token); rooms.pump(); };
-    pump();
-    expect(ticks().filter(tick => tick > 0)).toHaveLength(1);
+    const pump = (gap: number, hiccup = 0) => {
+      now += gap; stall = hiccup;
+      for (const { red } of seats) rooms.view(red.code, red.token);
+      rooms.pump();
+    };
+    // The host stalls the server for 30 ms during the first tick, which uses up the whole budget. Every
+    // room still runs the tick it is due. Before the fix, the budget stepped one room and deferred the others.
+    pump(200, 30);
+    expect(ticks()).toEqual([1, 1, 1]);
+    expect(rooms.stats().deferred).toBe(0);
+    // After a 1 s stall each room owes 5 ticks. Each runs legacy's 3. The 4th, which repays debt, goes to the
+    // first room in the rotation while the budget lasts and waits for the others.
+    pump(1000);
+    expect([...ticks()].sort((a, b) => a - b)).toEqual([4, 4, 5]);
     expect(rooms.stats().deferred).toBe(2);
-    pump(); pump();
-    // Rotation: after three pumps every room has run, each repaying the ticks it was owed.
-    expect(ticks().every(tick => tick > 0)).toBe(true);
-    expect(ticks().reduce((sum, tick) => sum + tick, 0)).toBe(6);
+    // The next pump repays the rest, so every battle is back on real time (6 ticks at 1.24 s). The legacy
+    // clock would have dropped that second.
+    pump(40);
+    expect(ticks()).toEqual([6, 6, 6]);
+    expect(rooms.stats().droppedMs).toBe(0);
   });
 });
