@@ -2,6 +2,7 @@
 import io
 import logging
 import os
+import re
 import sqlite3
 import tempfile
 import time
@@ -294,11 +295,20 @@ class CommunityDocsTests(unittest.TestCase):
         self.assertNotIn("purged every time the list is used", text)
 
     def test_analytics_audit_names_every_track_call_site(self):
+        # A call site imports from the analytics module and calls one of its track* helpers.
+        # Unrelated methods that happen to be named track (e.g. `this.track(` in 3D effects) are not callers.
+        imports_analytics = re.compile(r"""from\s+["'](?:\.{1,2}/)+analytics["']""")
+        calls_track = re.compile(r"(?<![\w.])track\w*\(")
         audit = (self.ROOT / "docs" / "community" / "ANALYTICS-AUDIT.md").read_text(encoding="utf-8")
         src = self.ROOT / "web" / "src"
-        callers = sorted(path.relative_to(src).as_posix() for path in src.rglob("*.ts*")
-                         if ".test." not in path.name and path.name != "analytics.ts"
-                         and "track(" in path.read_text(encoding="utf-8"))
+        callers = []
+        for path in src.rglob("*.ts*"):
+            if ".test." in path.name or path.name == "analytics.ts":
+                continue
+            text = path.read_text(encoding="utf-8")
+            if imports_analytics.search(text) and calls_track.search(text):
+                callers.append(path.relative_to(src).as_posix())
+        callers.sort()
         self.assertTrue(callers)
         missing = [name for name in callers if f"`{name}`" not in audit]
         self.assertEqual(missing, [], "list these track() call sites in ANALYTICS-AUDIT.md")
