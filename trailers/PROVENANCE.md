@@ -19,7 +19,7 @@ Source: branch `recovery/phase38c-interrupted`, commit `c62e1b8`, at `docs/phase
 | Recording sha256 | `53b465a8ff41b5207ab82ad5e8d35968df8dba7bd6f510540a5d8a5823f192e5` | `4010acf2890ea6d916c1e202e25b7b2c2bb9ef80e87db87fc46e2f8efc5059f9` |
 | Replay digest (`field-v5-online-v1`) | `0f3bf5a6f22a579cc4f7fba7bc0a87c90fffed1a54a29915de052923524bf838` | `ef30e7b28aa47a48cd11aa04e1c3413151eefd21343d9a686450226fed472dc5` |
 | Extracted snapshot file | `Echelon-media\trailers\data\pilot-53001.json` (sha256 `2fbf653d…7299e3`) | `Echelon-media\trailers\data\material-100k-81001.json` (sha256 `0fb4dcfc…dd3eb`) |
-| Policy (Blue) | Phase 38B PPO pilot, final checkpoint, original action representation | Phase 38C candidate-action MaskablePPO, `shaped-100k` checkpoint (`runs/candidate-100k-shaped/step-100000.zip`) |
+| Policy (Blue) | Phase 38B PPO pilot, final checkpoint (2,048 training decisions, legacy uniform-mask candidate menu without facing/destination/terrain) | Phase 38C candidate-action MaskablePPO, `shaped-100k` checkpoint (`runs/candidate-100k-shaped/step-100000.zip`) |
 | Opponent (Red) | Handcrafted general, `balanced` | A handcrafted general; see the note below |
 | Scenario | Held-out seed 53001, 4v4 Crossroads, Vanguard rosters, Officer, classic | Held-out seed 81001, 4v4 Crossroads, Vanguard rosters, Officer, classic |
 | Outcome | **Red wins, Blue army broken** at tick 573. Blue held the objective 0 ticks, Red 187. | **Blue wins, Red army broken** at tick 393 |
@@ -32,7 +32,7 @@ Source: branch `recovery/phase38c-interrupted`, commit `c62e1b8`, at `docs/phase
 - **"0 WINS / 64 MATCHES"**: the Phase 38B pilot's held-out result (`docs/phase38c/README.md`: "lost all 64 held-out games").
 - **"70 WINS / 72 HELD-OUT MATCHES"**: the 100k candidate checkpoint against the four handcrafted generals on held-out seeds 81001–81003 (`docs/phase38c/README.md`). The qualifier gets its own beat right after the number (0:21.5–0:23.9): "VS. FOUR HANDCRAFTED AI GENERALS" and "The action setup and evaluation also changed." The provenance footer also says "vs HANDCRAFTED AI" throughout the improved section.
 - **Distinct-game audit** (`docs/workstreams/c-ai-claims.md` D1/D2, commit `0f6c544` on `feat/ws-c-live-ai`). On the fixed Crossroads map, seeds 81001 and 81003 produce byte-identical games, so the /72 total counts some games twice. Counted once each, 70/72 is **62/64 distinct games**, and the pilot's 0/64 is **0/56**. The owner approved v3 with the published figures on screen, and the distinct-game numbers go in the post copy (`Echelon-media\marketing\t1\POSTS.md`, Reply 1).
-- **Not used:** the 500k continuation (61/72). The trailer makes **no claim that longer training caused the gain**: the action representation and the evaluation grid both changed between the pilot and the candidate policy.
+- **Not used:** the 500k continuation (61/72). The trailer makes **no claim that longer training caused the gain**: the candidate menu was redesigned (facing, destination, terrain), the training budget grew (pilot 2,048 decisions vs 100k), and the evaluation grid changed (seeds 53001–53004 × 2 maps vs 81001–81003 × 3 maps; both used held-out seeds, both seats and the same four handcrafted opponents). No single change can be credited; the 500k result only shows that training beyond 100k did not help.
 - Every Trailer One battle frame carries a provenance tag (REAL REPLAY · policy · seed · outcome) and a "BLUE = THE LEARNED AI GENERAL" key. The 2.5 s end card carries neither.
 
 ### What is presentation, not simulation

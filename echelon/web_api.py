@@ -26,6 +26,7 @@ from .command_game import CommandGame
 from .command_engine import MAPS
 from .command_drafting import SIZES, PRESETS
 from . import playtest_signup
+from . import early_access
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +59,17 @@ class PlaytestSignupRequest(StrictModel):
 
 
 class PlaytestRemovalRequest(StrictModel):
+    token: str = Field(min_length=43, max_length=43)
+
+
+class EarlyAccessRequest(StrictModel):
+    email: str = Field(min_length=3, max_length=254)
+    consent: bool
+    consent_version: str = Field(min_length=1, max_length=40)
+    website: str = Field(default="", max_length=120)
+
+
+class EarlyAccessRemovalRequest(StrictModel):
     token: str = Field(min_length=43, max_length=43)
 
 
@@ -193,6 +205,10 @@ class PublicGuard:
             group, limit, window = "feedback", 5, 3600
         elif path == "/api/playtest-signup":
             group, limit, window = "playtest_signup", 20, 3600
+        elif path == "/api/early-access":
+            group, limit, window = "early_access", 5, 3600
+        elif path == "/api/early-access/remove":
+            group, limit, window = "early_access_remove", 10, 3600
         elif method == "GET" and (path.endswith("/replay") or path == "/api/replays/sample/expanded"):
             group, limit, window = "replay", 30, 60
         elif method == "GET" and (path.startswith("/api/command/") or path.startswith("/api/arena/")):
@@ -342,6 +358,7 @@ def health():
 def config():
     return {"board_size": 8, "max_rounds": 30,
             "playtest_signup": playtest_signup.database_path() is not None,
+            "early_access": early_access.public_config(),
             "analytics": {"token": POSTHOG_TOKEN, "host": POSTHOG_HOST},
             "command_maps": list(MAPS),
             "command_opponents": ["balanced", "aggressive", "defensive"] +
@@ -382,6 +399,19 @@ def playtest_contact(request: PlaytestSignupRequest):
 @app.post("/api/playtest-signup/remove")
 def remove_playtest_contact(request: PlaytestRemovalRequest):
     playtest_signup.remove(request.token)
+    return {"status": "removed"}
+
+
+@app.post("/api/early-access", status_code=202)
+def early_access_signup(request: EarlyAccessRequest):
+    # Never log the address. The same response is returned for new and repeated addresses.
+    token = early_access.add(request.email, request.consent, request.consent_version, request.website)
+    return {"status": "received", "removal_token": token}
+
+
+@app.post("/api/early-access/remove")
+def early_access_removal(request: EarlyAccessRemovalRequest):
+    early_access.remove(request.token)
     return {"status": "removed"}
 
 

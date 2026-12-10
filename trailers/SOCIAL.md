@@ -47,7 +47,7 @@ Do not add release dates, "Coming Soon", or feature promises. Keep the concept l
 ## Three follow-up content ideas
 
 1. **"Watch the AI think" (real replay breakdown, 20–30 s).** Freeze the 81001 replay at three of the learned general's real orders, using the gold arcs from `commands`. Add a one-line caption for each: why that order, and what happened next. Every frame is a real replay with a provenance tag.
-2. **"Same map, two generals" (split screen, 15 s).** On the left, the 0/64 pilot losing its line (seed 53001). On the right, the 100k candidate winning (seed 81001). Pin the qualification ("different action setup and evaluation") under the split. This works as a before/after hook.
+2. **"Same map, two generals" (split screen, 15 s).** On the left, the 0/64 pilot losing its line (seed 53001). On the right, the 100k candidate winning (seed 81001). Pin the qualification ("different action menu, training budget and test grid, so not like-for-like") under the split. This works as a before/after hook.
 3. **"How a replay becomes a film" (behind the scenes, 20 s).** Start on the top-down research view of a recording. Cut to the same tick re-rendered in 3D, then to the waveform of the CC0 orchestral score hitting the same charge event. Message: open source, deterministic, every effect driven by recorded events. Invite contributors.
 
 ## Required audio attributions (CC BY 3.0)

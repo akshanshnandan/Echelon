@@ -1,0 +1,29 @@
+/* Early Access panel: consumes the shared design-system tokens and parchment components from
+   command-ui.css (docs/DESIGN_SYSTEM.md). No new colours, fonts or button materials. */
+.early-access {
+  max-width: 34rem; margin: 0 auto; padding: var(--space-6) var(--space-5);
+  font: 400 1.05rem/1.5 var(--font-body);
+}
+.early-access h2 { margin: 0 0 var(--space-3); font: 700 2rem/1.1 var(--font-display); color: var(--command-text); }
+.early-access h3 { margin: var(--space-4) 0 var(--space-2); font: 700 1.2rem/1.2 var(--font-display); }
+.early-access-eyebrow { margin: 0; color: var(--command-burgundy); font: 700 .78rem/1.2 var(--font-body);
+  letter-spacing: .12em; text-transform: uppercase; }
+.early-access form { display: grid; gap: var(--space-4); margin: var(--space-5) 0; }
+.early-access-field { display: grid; gap: var(--space-2); font-weight: 600; }
+.early-access-field input {
+  min-height: var(--control-height); padding: 0 var(--space-3); border: 1px solid var(--command-rule);
+  border-radius: 2px; background: var(--command-paper-light); color: var(--command-text); font: inherit;
+}
+.early-access-consent { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; }
+.early-access-consent input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--command-burgundy); }
+.early-access-privacy { padding-top: var(--space-2); border-top: 1px solid var(--command-rule); color: var(--command-muted);
+  font-size: .95rem; }
+.early-access-privacy h3 { color: var(--command-text); }
+.early-access-link { color: var(--command-burgundy); font-weight: 600; text-underline-offset: .15em; }
+.early-access [role="status"]:not(:empty) { margin-top: var(--space-3); font-weight: 600; color: var(--command-text); }
+.early-access > .parchment-button + .parchment-button { margin-left: var(--space-3); }
+.early-access-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 520px) {
+  .early-access { padding: var(--space-5) var(--space-4); }
+  .early-access h2 { font-size: 1.7rem; }
+}

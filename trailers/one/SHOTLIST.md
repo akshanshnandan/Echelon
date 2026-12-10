@@ -45,7 +45,7 @@ Provenance footers:
   - 0/64 held-out for the first PPO pilot.
   - 70/72 held-out for the candidate-action 100k checkpoint against the four handcrafted generals.
   - The 500k continuation (61/72) is not used.
-- **The trailer does not claim that longer training caused the gain.** The action representation and the evaluation changed, and the qualifier beat says so on screen.
+- **The trailer does not claim that longer training caused the gain.** The action menu, the training budget (2,048 vs 100k decisions) and the evaluation grid all changed; the qualifier beat says the setup and evaluation changed on screen, and the captions carry the full qualification.
 
 ## v1 to v3
 
