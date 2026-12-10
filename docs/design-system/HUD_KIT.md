@@ -70,7 +70,13 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
 - `HudTimeControls`: `phase`, `running`, `onBegin`, `onToggle`, `speed`, `speeds`, `onSpeed`, `onHelp`;
   children slot for the View / Graphics menu.
 - `HudRegimentCard`: `id`, `name`, `kind`, `side`, `alive`, `total`, `morale` (0..1), `status`,
-  `selected`, `hovered`, `group`, `onPick(shift)`, `onInspect(id?)`.
+  `selected`, `hovered`, `group`, `onPick(shift)`, `onInspect(id?)`. Optional `portrait` (an `<img>` of
+  the regiment's painted portrait) replaces the engraved silhouette; `tone` (`moving`, `engaged`,
+  `warning`, `danger`, `muted`) inks the status line.
+- **Order plates.** `CommandBar` is one recessed wood tray with a single brass hairline; each
+  `CommandButton` is a carved wood block (bevel, no gilt border). Pressed orders and open menus are
+  crimson leather pressed into the tray with a brass inner line. The live roster cards use the same
+  wood-block / crimson-selected treatment, so the deck reads as one table. No glows.
 - `CommandButton`: `icon` (14 engraved glyphs), `label`, `keys` (shortcut in `aria-keyshortcuts`
   syntax, e.g. `"H"`; also shown as an engraved key cap), `hint` (overrides the visible key cap
   text), `pressed`, `disabled`, `onClick`. Labels must keep the shipped accessible names ("Order",

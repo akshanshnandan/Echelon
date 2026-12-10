@@ -122,6 +122,15 @@ describe("Battle HUD kit", () => {
     expect(container.querySelector(".imp-hud-command-menu summary svg.imp-hud-icon")).toBeTruthy();
   });
 
+  it("regiment cards show a painted portrait in place of the silhouette when given one", () => {
+    const { container } = render(<HudRegimentCard id={3} name="4. Heavy cavalry" kind="cavalry" alive={80} total={80} morale={1}
+      status="Holding" tone="danger" portrait={<img src="/portrait.webp" alt="" />} onPick={vi.fn()} onInspect={vi.fn()} />);
+    const art = container.querySelector(".imp-hud-card__art")!;
+    expect(art.querySelector("img")?.getAttribute("src")).toBe("/portrait.webp");
+    expect(art.querySelector("svg")).toBeNull();
+    expect(container.querySelector(".imp-hud-card")?.getAttribute("data-tone")).toBe("danger");
+  });
+
   it("minimap keeps its show/hide wording and details panel lists stats", () => {
     const onToggle = vi.fn();
     const { rerender } = render(<MinimapFrame open onToggle={onToggle}><svg data-testid="chart" /></MinimapFrame>);
