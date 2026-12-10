@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findPolicy, policies, policyRegistry, registryProblems, type PolicyRegistry } from "./registry";
+import { findPolicy, policies, policyRegistry, type PolicyRegistry } from "./registry";
+import { registryProblems } from "./registry-check";
 import { liveEvaluationSeeds, playEvaluationGrid, playEvaluationSeeds } from "./evaluate";
 
 // vitest runs from web/; registry paths are repository-relative.

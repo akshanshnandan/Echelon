@@ -3,6 +3,7 @@ import {clamp,labels,makeActors,resolveMap,sample,study} from "./scene.js";
 import {spriteRenderer,webglRenderer} from "./render.js";
 import {paint} from "../../src/gameplay/map";
 import {stepSeconds} from "../../src/gameplay/field";
+import {learnedArenaGenerals,learnedArenaRequest} from "../../src/live-ai/arena-menu";
 
 const el=id=>document.getElementById(id);
 const option=(value,label)=>new Option(label,value);
@@ -26,6 +27,7 @@ if(v2){
   }
   for(const id of ["blue","red"])el(id).replaceChildren(...Object.entries(tacticalNames).map(([key,name])=>option(key,name)));
   el("red").value="maneuver";
+  addLearnedGenerals();
   el("map").append(option("countryside","Generated countryside · three points"));
   if(!hosted){el("arena-version").href="?arena=v3";assign("arena-version","Open V3 Arena");}
   assign("arena-heading",hosted?"FIELD COMMAND V2 · ONLINE PREVIEW":"FIELD COMMAND V2 · LOCAL COMPETITION");
@@ -126,8 +128,37 @@ async function request(endpoint,input){
 }
 el("match-form").addEventListener("submit",event=>{
   event.preventDefault();
-  request(v2?"v2/match":"match",{blue:el("blue").value,red:el("red").value,map:el("map").value,size:Number(el("size").value),seed:Number(el("seed").value)});
+  const choice={blue:el("blue").value,red:el("red").value,map:el("map").value,size:Number(el("size").value),seed:Number(el("seed").value)};
+  const learned=v2?learnedArenaRequest(choice):null;
+  if(learned){void learnedMatch(learned);return;}
+  request(v2?"v2/match":"match",choice);
 });
+// Learned generals (Workstream C): registry policies are listed beside the handcrafted generals. Their match runs
+// in this browser (onnxruntime-web, loaded only now) and the server verifies the model-free recording.
+function addLearnedGenerals(){
+  const learned=learnedArenaGenerals();
+  for(const id of ["blue","red"])for(const general of learned){
+    const item=option(general.value,general.label+" · preview");item.dataset.learned="true";el(id).append(item);
+  }
+  const note=document.createElement("p");note.id="learned-note";note.hidden=true;
+  el("match-form").append(note);
+  const describe=()=>{
+    const pick=learned.find(general=>general.value===el("blue").value||general.value===el("red").value);
+    note.hidden=!pick;note.dataset.policy=pick?.policyId??"";
+    note.textContent=pick?pick.description+" Runs in your browser; the server verifies the recording.":"";
+  };
+  for(const id of ["blue","red"])el(id).addEventListener("change",describe);
+}
+async function learnedMatch(learned){
+  if(learned.problem){assign("status",learned.problem);return;}
+  el("run").disabled=true;
+  assign("status","Loading the learned general…");
+  try{
+    const {playLearnedArenaMatch}=await import("../../src/live-ai/arena");
+    const match=await playLearnedArenaMatch(learned.request,{onProgress:fraction=>assign("status","The learned general is fighting · "+Math.round(fraction*100)+"%")});
+    await request("verify",match.recording);
+  }catch(error){assign("status","The learned general could not play: "+error.message);el("run").disabled=false;}
+}
 el("import").onchange=async event=>{
   const file=event.target.files[0];if(!file)return;
   try{
