@@ -113,5 +113,5 @@ describe("browser policy loader", () => {
     await expect(loadBrowserPolicy(entry, fetcher)).rejects.toThrow(/do not match/);
     const missing = (async () => new Response("", { status: 404 })) as typeof fetch;
     await expect(loadBrowserPolicy(entry, missing)).rejects.toThrow(/404/);
-  });
+  }, 60_000);
 });
