@@ -1,5 +1,6 @@
 // The battle archive's ledger of recordings that can genuinely be opened on this page.
 // Structure only: materials live in imperial.css.
+import type { ReactNode } from "react";
 import { HistoricalPanel, ImperialButton, ParchmentLedger } from "./components";
 import { Icon, type IconName } from "./Icons";
 
@@ -13,8 +14,8 @@ export interface ArchiveRecording {
   open: () => void;
 }
 
-export function ArchiveLedger({ recordings }: { recordings: ArchiveRecording[] }) {
-  return <HistoricalPanel material="wood" className="archive" title="Recordings in the archive">
+export function ArchiveLedger({ recordings, toolbar }: { recordings: ArchiveRecording[]; toolbar?: ReactNode }) {
+  return <HistoricalPanel material="wood" className="archive" title="Recordings in the archive" actions={toolbar}>
     <p className="archive__note">
       These battles ship with Echelon. A battle you play appears here when you open the JSON recording you downloaded after it.
     </p>
@@ -34,7 +35,7 @@ export function ArchiveLedger({ recordings }: { recordings: ArchiveRecording[] }
             <span className="archive__army archive__army--red">Red</span>
           </span> },
           { key: "open", label: <span className="imp-visually-hidden">Action</span>, align: "end", render: row =>
-            <ImperialButton size="compact" icon="chevron" onClick={row.open} aria-label={`View replay: ${row.title}`}>View replay</ImperialButton> },
+            <ImperialButton icon="chevron" onClick={row.open} aria-label={`View replay: ${row.title}`}>View replay</ImperialButton> },
         ]}
       />
     </div>

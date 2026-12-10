@@ -35,16 +35,19 @@
 .app-shell:has(.replay-page) {
   background: radial-gradient(34rem 7.5rem at 50% 11rem, #120c08e0, #120c0899 55%, transparent),
     radial-gradient(ellipse 54% 30rem at 50% 8rem, #120c0899, transparent 72%),
-    linear-gradient(180deg, #17131026 0, #17131099 clamp(12rem, 26vw, 24rem), #171310 clamp(24rem, 46vw, 44rem)),
+    linear-gradient(180deg, #17131026 0, #17131066 30rem, #171310cc 58rem, #171310 67rem),
     url("/imperial/hero/owner-1920.webp") 64% 0 / max(100%, 1100px) auto no-repeat, #171310;
 }
-.app-shell .replay-page { width: min(1240px, calc(100% - 2rem)); padding-top: clamp(1rem, 2.6vw, 2rem); padding-bottom: 5rem; }
+.app-shell .replay-page { width: min(1480px, calc(100% - 3rem)); padding-top: clamp(1rem, 2.6vw, 2rem); padding-bottom: 5rem; }
 .app-shell .replay-page .archive-heading { margin-bottom: 1.4rem; }
 .app-shell .replay-toolbar {
   position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: 0 0 1.1rem; padding: .85rem 1rem;
   border: 0; background: var(--texture-wood), #21150f; box-shadow: var(--brass-rim), 0 12px 28px #000000a6;
 }
 .app-shell .replay-samples { position: relative; margin-left: auto; color: var(--command-text); }
+/* In the archive frame the actions are the frame's top strip, beside the ledger title. */
+.app-shell .archive .replay-toolbar { flex: 1 1 32rem; justify-content: flex-end; margin: 0; padding: 0; background: none; box-shadow: none; }
+.app-shell .archive .replay-samples { margin-left: 0; }
 .app-shell .replay-samples summary { list-style: none; }
 .app-shell .replay-samples summary::-webkit-details-marker { display: none; }
 .app-shell .replay-samples[open] summary { box-shadow: inset 0 0 0 2px var(--command-burgundy); }

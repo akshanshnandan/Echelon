@@ -287,6 +287,20 @@ export default function App() {
     { key: "classic", title: "Classic sample", detail: "Original research environment · against the heuristic opponent", ruleset: "Classic", icon: "book", open: () => void loadSample("classic") },
     { key: "expanded", title: "Expanded sample", detail: "Expanded research environment · two AI armies, seed 42", ruleset: "Expanded", icon: "regiments", open: () => void loadSample("expanded") },
   ];
+  // Archive actions: the top strip of the archive frame, or above an open replay.
+  const replayToolbar = <div className="replay-toolbar">
+    <button className="parchment-button parchment-button-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
+    <a className="parchment-button parchment-button-secondary" href={unifiedPreview ? "./field-command.html?v2preview=1#replay-upload" : "./field-command.html#replay-upload"}>Open Field Command replay</a>
+    <details className="replay-samples"><summary className="parchment-button parchment-button-secondary">Watch a sample battle</summary><div onClick={event => {
+      if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
+    }}>
+      <button onClick={openCommandSample}>Open Command sample</button>
+      <button onClick={openRecordedDuel}>Open recorded AI duel</button>
+      <button onClick={() => void loadSample("classic")}>Open Classic sample</button>
+      <button onClick={() => void loadSample("expanded")}>Open Expanded sample</button>
+    </div></details>
+    <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void upload(e)} />
+  </div>;
   async function upload(event: React.ChangeEvent<HTMLInputElement>) {
     const upload = event.target.files?.[0];
     if (!upload) return;
@@ -536,29 +550,7 @@ export default function App() {
           <PageHeading laurels eyebrow="Recorded battles" title="Battle archive" className="archive-heading">
             <p>Open a recording from your device or watch a recorded battle.</p>
           </PageHeading>
-          <div className="replay-toolbar">
-            <button className="parchment-button parchment-button-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
-            <a className="parchment-button parchment-button-secondary" href={unifiedPreview ? "./field-command.html?v2preview=1#replay-upload" : "./field-command.html#replay-upload"}>Open Field Command replay</a>
-            <details className="replay-samples"><summary className="parchment-button parchment-button-secondary">Watch a sample battle</summary><div onClick={event => {
-              if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
-            }}>
-            <button onClick={openCommandSample}>Open Command sample</button>
-            <button onClick={openRecordedDuel}>Open recorded AI duel</button>
-            <button onClick={() => void loadSample("classic")}>
-              Open Classic sample
-            </button>
-            <button onClick={() => void loadSample("expanded")}>
-              Open Expanded sample
-            </button>
-            </div></details>
-            <input
-              ref={file}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(e) => void upload(e)}
-            />
-          </div>
+          {(commandReplay || replay) && replayToolbar}
           {error && (
             <p className="form-error" role="alert">
               {error}
@@ -653,7 +645,7 @@ export default function App() {
               </aside>
             </div>
           ) : (
-            <ArchiveLedger recordings={archive} />
+            <ArchiveLedger recordings={archive} toolbar={replayToolbar} />
           )}
         </main>
       )}
