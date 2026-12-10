@@ -9,7 +9,8 @@ const viewports = [
   { name: "1280x720", width: 1280, height: 720 },
   { name: "phone-portrait", width: 390, height: 844, mobile: true },
 ];
-const browser = await chromium.launch();
+// HEADED=1 uses a visible browser window; VIEWPORT_ONLY=1 captures the viewport instead of the full page.
+const browser = await chromium.launch({ headless: !process.env.HEADED });
 for (const viewport of viewports) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: !!viewport.mobile, hasTouch: !!viewport.mobile });
   const page = await context.newPage();
@@ -19,7 +20,7 @@ for (const viewport of viewports) {
   const shoot = async (step) => {
     await settle();
     const file = join(outDir, `${label}-${step}-${viewport.name}.png`);
-    await page.screenshot({ path: file, fullPage: true });
+    await page.screenshot({ path: file, fullPage: !process.env.VIEWPORT_ONLY });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     console.log(file + (overflow > 0 ? `  HORIZONTAL OVERFLOW ${overflow}px` : ""));
   };

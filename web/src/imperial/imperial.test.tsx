@@ -115,6 +115,38 @@ describe("Interior pages", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Optional usage analytics" }));
     expect(choose).toHaveBeenCalledWith(true);
   });
+
+  it("Settings tabs carry decorative engraved icons without changing their names", () => {
+    render(<SettingsPage analytics={{ available: false, blocked: false, on: false, choose: vi.fn() }} onPrivacy={vi.fn()} />);
+    for (const name of ["Interface", "Sound", "Privacy"]) {
+      const tab = screen.getByRole("tab", { name });
+      expect(tab.textContent).toBe(name);
+      expect(tab.querySelector("svg.imp-tabs__icon")?.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("Restore defaults resets interface and sound but never analytics consent", () => {
+    const choose = vi.fn();
+    render(<SettingsPage analytics={{ available: true, blocked: false, on: true, choose }} onPrivacy={vi.fn()} />);
+    const note = () => document.getElementById("settings-restore-note")?.textContent ?? "";
+    fireEvent.click(screen.getByRole("radio", { name: /Commander Mode/ }));
+    fireEvent.click(screen.getByRole("tab", { name: "Sound" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Interface sounds" }));
+    expect(localStorage.getItem("echelon-interface-mode")).toContain("commander");
+    expect(note()).toMatch(/leaves analytics consent unchanged/);
+    const restore = screen.getByRole("button", { name: "Restore defaults" });
+    expect((restore as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(restore);
+    expect(note()).toBe("Interface and sound preferences restored. Analytics consent is unchanged.");
+    expect(screen.getByRole("switch", { name: "Interface sounds" }).getAttribute("aria-checked")).toBe("false");
+    expect(JSON.parse(localStorage.getItem("echelon-menu-audio") ?? "{}")).toEqual({ enabled: false, volume: 0.3 });
+    fireEvent.click(screen.getByRole("tab", { name: "Interface" }));
+    expect((screen.getByRole("radio", { name: /Simple Mode/ }) as HTMLInputElement).checked).toBe(true);
+    expect(note()).toMatch(/at their defaults/);
+    fireEvent.click(screen.getByRole("tab", { name: "Privacy" }));
+    expect(screen.getByRole("switch", { name: "Optional usage analytics" }).getAttribute("aria-checked")).toBe("true");
+    expect(choose).not.toHaveBeenCalled();
+  });
 });
 
 describe("Battle archive", () => {

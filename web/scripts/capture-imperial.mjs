@@ -8,15 +8,18 @@ import { join } from "node:path";
 
 const [outDir = "imperial-captures", base = "http://127.0.0.1:5181", label = "after", ...paths] = process.argv.slice(2);
 const routes = paths.length ? paths : ["/"];
-const viewports = [
+// HEADED=1 captures in a visible browser window; VIEWPORTS=1920x1080,phone-portrait limits the set.
+const allViewports = [
   { name: "1920x1080", width: 1920, height: 1080 },
   { name: "1440x900", width: 1440, height: 900 },
   { name: "1280x720", width: 1280, height: 720 },
   { name: "phone-portrait", width: 390, height: 844, mobile: true },
   { name: "phone-landscape", width: 844, height: 390, mobile: true },
 ];
+const wanted = process.env.VIEWPORTS ? process.env.VIEWPORTS.split(",") : null;
+const viewports = wanted ? allViewports.filter((viewport) => wanted.includes(viewport.name)) : allViewports;
 mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ headless: !process.env.HEADED });
 for (const route of routes) {
   for (const viewport of viewports) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height },

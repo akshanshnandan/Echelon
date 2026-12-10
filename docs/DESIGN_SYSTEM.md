@@ -87,7 +87,7 @@ One coherent system (Operation Imperial M-F1). Material rules: brass only frames
 | `MilitaryDispatch` + `WaxSeal` | `.imp-dispatch` | Loose torn-edge note "from the staff" with a wax seal. |
 | `RegimentCard` | `.imp-regiment` | Portrait in brass, kind, name, stat lines; `<button>` when selectable. |
 | `FactionStandard` | `.imp-standard` | Simplified period-style standards (france, britain, prussia, neutral) used as decorative markers only; they do not claim playable nations or countries. |
-| `HistoricalTabs` | `.imp-tabs` | ARIA tablist with arrow/Home/End keys. `orientation="vertical"` is the ledger index (crimson for the open section). |
+| `HistoricalTabs` | `.imp-tabs` | ARIA tablist with arrow/Home/End keys. `orientation="vertical"` is the ledger index (crimson for the open section). Each tab may carry an `icon` (engraved, `aria-hidden`, so the accessible name stays the label). |
 | `HistoricalInput`, `HistoricalSelect`, `HistoricalSlider`, `HistoricalToggle` | `.imp-input`, `.imp-select`, `.imp-slider`, `.imp-toggle` | Inset parchment fields, brass slider knob on a crimson-filled track, and a two-segment switch (`role="switch"`) with visible On/Off text. |
 | `Icon` | — | Engraved icon set on one 24-unit grid and stroke weight (`iconNames`). `shield` (heater shield with chevron) and `scales` (balance) mark the defensive and balanced doctrines. |
 | `Crest`, `OrnamentRule`, `LaurelSpray`, `LaurelBranch`, `CrimsonDrape`, `CommandTable` | — | Original heraldry and decorative scenery layers (`aria-hidden`). `LaurelSpray` is the low spray beside the homepage crest and the Arena launch button; `LaurelBranch` is the upright bracket laurel beside page titles. |
@@ -101,6 +101,10 @@ States for every control: hover lifts 1–2 px, press depresses 1 px and deepens
 **Hero variants** (`web/src/imperial/heroArt.ts`). `DEFAULT_HERO = "owner"`: the owner-supplied homepage concept painting with all baked-in UI removed (`hero/PROVENANCE-owner.md`); its own command table is kept, so `bakedTable` hides the SVG table. `/?hero=wagram` previews the public-domain Vernet alternate. Each variant sets `data-hero` on the page root, supplies 1920/1280/portrait WebP sources and the honest About credit. The page never uses a mockup with invisible hit areas: every logo, menu item and control is real HTML.
 
 **Interior header.** 76 px of dark wood with a brass rule (64 px under 460 px). Wordmark 30 px display face; navigation in the body face, weight 500, 20 px, mixed case; the active page is a crimson leather plate with an inset brass frame. The links fold into the Menu disclosure below 1180 px.
+
+### Settings ledger
+
+`imperial/SettingsPage.tsx` + `.imp-settings*` (after reference 06). The approved hero painting stays visible around a laurelled `PageHeading` and one large framed ledger: a ruled index column (`HistoricalTabs` vertical, icons telescope / horn / seal; crimson leather marks the open section), a crimson section band with a faint engraved horsemen crop of the hero, ruled label / control rows, a faint pencil study of the field in the lower right, and a footer strip. Only real preferences appear (interface mode, interface sounds and volume, optional analytics); each is stored as soon as it changes, so there is no Save or Cancel. **Restore defaults** (always live, body face, mixed case) resets the interface mode (`defaultInterfaceMode`) and the sound (`defaultMenuAudio`: off, 30 %) and never touches analytics consent; the status note says so. Under 760 px the index becomes a row of three tabs above a single column.
 
 ### Muster (Custom Battle recruitment)
 

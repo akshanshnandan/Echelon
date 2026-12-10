@@ -4,6 +4,9 @@ const key = "echelon-menu-audio";
 type Cue = "hover" | "click" | "open" | "back" | "confirm" | "deploy";
 type Preferences = { enabled: boolean; volume: number };
 
+/** Interface sounds start off at 30% volume; Settings "Restore defaults" returns here. */
+export const defaultMenuAudio: Readonly<Preferences> = { enabled: false, volume: .3 };
+
 function read(): Preferences {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? "null");
@@ -11,7 +14,7 @@ function read(): Preferences {
       return { enabled: value.enabled, volume: Math.min(1, Math.max(0, value.volume)) };
     }
   } catch { /* Browsers can restrict storage. */ }
-  return { enabled: false, volume: .3 };
+  return { ...defaultMenuAudio };
 }
 
 let preferences = read();

@@ -242,7 +242,7 @@ export function RegimentCard({ name, kind, portrait, portraitAlt = "", stats = [
     : <article className={classes} aria-disabled={disabled || undefined}>{body}</article>;
 }
 
-export interface HistoricalTab { id: string; label: ReactNode; disabled?: boolean }
+export interface HistoricalTab { id: string; label: ReactNode; disabled?: boolean; /** Engraved icon shown before the label. */ icon?: IconName }
 
 /** Tab row in the style of ledger index tabs. Arrow keys move between tabs (WAI-ARIA tabs pattern). */
 export function HistoricalTabs({ tabs, value, onChange, label, idBase, className, orientation = "horizontal" }: {
@@ -271,7 +271,7 @@ export function HistoricalTabs({ tabs, value, onChange, label, idBase, className
     {tabs.map(tab => <button key={tab.id} type="button" role="tab" id={`${idBase}-tab-${tab.id}`}
       aria-controls={`${idBase}-panel-${tab.id}`} aria-selected={tab.id === value} tabIndex={tab.id === value ? 0 : -1}
       disabled={tab.disabled} ref={node => { if (node) refs.current.set(tab.id, node); else refs.current.delete(tab.id); }}
-      onClick={() => onChange(tab.id)}>{tab.label}</button>)}
+      onClick={() => onChange(tab.id)}>{tab.icon && <Icon name={tab.icon} className="imp-tabs__icon" aria-hidden="true" />}{tab.label}</button>)}
   </div>;
 }
 
