@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { gzipSync } from "node:zlib";
 import { RoomError, type Rooms } from "./rooms";
+import type { QuickMatch } from "./quick";
 
 /** Shared JSON writer: gzip level 1 above 2 KiB when the client accepts it. */
 export function json(res: ServerResponse, status: number, body: unknown) {
@@ -50,18 +51,54 @@ export function checkOrigin(origin: string | undefined, host: string | undefined
 
 export const seatToken = (header: string | undefined) => /^Bearer ([\w-]{43})$/.exec(header ?? "")?.[1];
 
+/**
+ * [M-B4] The client's address for per-client limits. `hops` is how many trusted proxies sit in front of
+ * Node (`ECHELON_TRUSTED_PROXY_HOPS`). 0, the default, uses the socket peer exactly as before. With n hops,
+ * the n-th `X-Forwarded-For` entry from the right is the address the outermost trusted proxy saw. Entries
+ * further left are client-supplied and never used. A missing, short or malformed header falls back to the
+ * socket peer.
+ */
+export function clientIp(req: IncomingMessage, hops = 0) {
+  const direct = req.socket.remoteAddress ?? "";
+  if (!(hops > 0)) return direct;
+  const header = req.headers["x-forwarded-for"];
+  const list = (Array.isArray(header) ? header.join(",") : header ?? "").split(",").map(item => item.trim());
+  const entry = list.length >= hops ? list[list.length - hops] : undefined;
+  return entry && entry.length <= 45 && /^[0-9A-Fa-f:.]+$/.test(entry) ? entry : direct;
+}
+
+export type HttpOptions = {
+  /** Trusted proxies in front of Node (see `clientIp`). */
+  proxyHops?: number;
+  /** Whether `clientIp` really tells clients apart (trusted hops). Enables the per-client limits. */
+  identifiesClients?: boolean;
+  /** [M-B4] Quick-match queue (`ECHELON_MULTIPLAYER_MATCHMAKING=1`); 404 without it. */
+  quick?: QuickMatch;
+};
+
 /** The HTTP polling transport (`/api/multiplayer/*`). Documented in docs/multiplayer/PROTOCOL.md. */
-export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map()) {
+export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map(), options: HttpOptions = {}) {
   async function online(req: IncomingMessage, res: ServerResponse, path: string) {
-    const ip = req.socket.remoteAddress ?? "";
-    const creating = path === "/api/multiplayer/create";
+    const ip = clientIp(req, options.proxyHops);
+    const quick = path === "/api/multiplayer/quick" ? options.quick : undefined;
+    const creating = path === "/api/multiplayer/create" || (!!quick && req.method === "POST");
     const joining = path === "/api/multiplayer/join" || (path === "/api/multiplayer/spectate" && rooms.spectating);
     spend(windows, ip + (creating ? ":create" : req.method === "POST" ? ":write" : ":read"),
       creating ? 12 : req.method === "POST" ? 1200 : 9600);
-    if (req.method === "POST") checkOrigin(req.headers.origin, req.headers.host);
+    if (req.method === "POST" || req.method === "DELETE") checkOrigin(req.headers.origin, req.headers.host);
+    // [M-B4] Quick match: POST queues, GET polls, DELETE leaves; the ticket travels like a seat token.
+    if (quick) {
+      const client = options.identifiesClients ? ip : undefined;
+      if (req.method === "POST") return json(res, 201, quick.enqueue((await readBody(req)).size ?? 4, client));
+      const ticket = seatToken(req.headers.authorization);
+      if (!ticket) throw new RoomError(403, "A quick-match ticket is required");
+      if (req.method === "GET") return json(res, 200, quick.poll(ticket));
+      if (req.method === "DELETE") { quick.leave(ticket); res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); }
+      throw new RoomError(405, "Method unavailable");
+    }
     if (req.method === "POST" && (creating || joining)) {
       const body = await readBody(req);
-      if (path.endsWith("/create")) return json(res, 201, rooms.create());
+      if (path.endsWith("/create")) return json(res, 201, rooms.create(options.identifiesClients ? ip : undefined));
       if (typeof body.code !== "string" || !/^[0-9A-F]{12}$/.test(body.code)) throw new RoomError(400, "Invalid room code");
       // [M-B3] Spectator credentials exist only with ECHELON_MULTIPLAYER_SEAMLESS=1 (404 otherwise).
       if (path.endsWith("/spectate")) return json(res, 200, rooms.spectate(body.code));

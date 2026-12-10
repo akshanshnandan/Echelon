@@ -4,8 +4,9 @@ import { resolve } from "node:path";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { Worker } from "node:worker_threads";
 import { Rooms, RoomError } from "./rooms";
-import { createOnlineHttp, json, type Budgets } from "./http";
+import { clientIp, createOnlineHttp, json, type Budgets } from "./http";
 import { createOnlineSocket } from "./ws";
+import { QuickMatch } from "./quick";
 import { verifyOnline } from "./match";
 import type { ArenaReplay, Scenario } from "../arena-v2/runner";
 import { hostedScenario } from "../arena-v2/hosted";
@@ -20,14 +21,21 @@ if (replayPath) {
   // M-B3 options (PROTOCOL.md §12), each off unless explicitly enabled: catch-up pacing, seamless rooms
   // (spectators, disconnect pause, rematch votes). ECHELON_MULTIPLAYER_MAX_BATTLES is for local soak tests.
   const maxBattles = Number(process.env.ECHELON_MULTIPLAYER_MAX_BATTLES);
+  // M-B4 (docs/multiplayer/MATCHMAKING.md), off unless explicitly enabled: trusted proxy hops for client
+  // addresses, and abuse limits (abandoned-room reaping; rooms per client, only when hops identify clients).
+  const hops = Number(process.env.ECHELON_TRUSTED_PROXY_HOPS);
+  const proxyHops = Number.isInteger(hops) && hops > 0 && hops <= 4 ? hops : 0;
+  const perClient = Number(process.env.ECHELON_MULTIPLAYER_ROOMS_PER_CLIENT);
   const rooms = new Rooms(Date.now, process.env.ECHELON_MULTIPLAYER_RULESET === "v6" ? "v6" : "v5", {
     clock: process.env.ECHELON_MULTIPLAYER_CLOCK === "catchup" ? "catchup" : "legacy",
     seamless: process.env.ECHELON_MULTIPLAYER_SEAMLESS === "1",
     ...(Number.isInteger(maxBattles) && maxBattles > 0 && maxBattles <= 32 ? { maxMatches: maxBattles } : {}),
+    limits: process.env.ECHELON_MULTIPLAYER_LIMITS === "1",
+    ...(Number.isInteger(perClient) && perClient > 0 && perClient <= 32 ? { roomsPerClient: perClient } : {}),
   });
   const windows: Budgets = new Map();
   // Optional WebSocket push transport beside polling (PROTOCOL.md §9); off unless explicitly enabled.
-  const sockets = process.env.ECHELON_MULTIPLAYER_WS === "1" ? createOnlineSocket(rooms, windows) : undefined;
+  const sockets = process.env.ECHELON_MULTIPLAYER_WS === "1" ? createOnlineSocket(rooms, windows, { proxyHops }) : undefined;
   let pumpMs = 0, pumps = 0;
   const pump = setInterval(() => {
     const started = performance.now();
@@ -47,7 +55,8 @@ if (replayPath) {
     ["-m", "uvicorn", "echelon.web_api:app", "--host", "127.0.0.1", "--port", String(pythonPort), "--workers", "1"],
     { stdio: "inherit" }) : undefined;
   const upstream = python ? `http://127.0.0.1:${pythonPort}` : process.env.ECHELON_WEB_UPSTREAM;
-  const online = createOnlineHttp(rooms, windows);
+  const online = createOnlineHttp(rooms, windows, { proxyHops, identifiesClients: proxyHops > 0,
+    ...(process.env.ECHELON_MULTIPLAYER_MATCHMAKING === "1" ? { quick: new QuickMatch(rooms) } : {}) });
   const arenaEnabled = process.env.ECHELON_UNIFIED_PREVIEW === "1";
   const arenaHistory: { digest: string; seed: number; size: number; map: string; blue: string; red: string; winner: string | null }[] = [];
   let arenaBusy = false;
@@ -79,7 +88,7 @@ if (replayPath) {
 
   async function arena(req: IncomingMessage, res: ServerResponse, path: string) {
     if (!arenaEnabled) throw new RoomError(404, "Arena preview unavailable");
-    const ip = req.socket.remoteAddress ?? "unknown";
+    const ip = clientIp(req, proxyHops) || "unknown";
     const now = Date.now();
     const key = ip + (req.method === "POST" ? ":arena-heavy" : ":arena-read");
     let budget = windows.get(key);

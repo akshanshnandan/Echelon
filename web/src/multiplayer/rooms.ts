@@ -60,6 +60,13 @@ export type RoomOptions = {
   pumpBudgetMs?: number;
   /** Monotonic clock for the pump budget (performance.now). */
   cpuNow?: () => number;
+  /**
+   * [M-B4] Abuse limits (`ECHELON_MULTIPLAYER_LIMITS=1`): close rooms no seat has polled for `abandonMs`,
+   * and cap the open rooms one client may create (only for callers that pass a client key).
+   */
+  limits?: boolean;
+  abandonMs?: number;
+  roomsPerClient?: number;
 };
 
 type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTimes: number[] };
@@ -72,6 +79,8 @@ type Shadow = { serial: number; source: OnlineMatch; match: OnlineMatch; index: 
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
   serial: number; match?: OnlineMatch; replay?: MatchRecording; clock: TickClock; revision: number;
   spectators: Map<string, { seen: number }>; shadow?: Shadow;
+  /** [M-B4] Who created the room, for the rooms-per-client cap (only when limits are on and clients are known). */
+  client?: string;
   pause?: { side: Side; started: number }; pausedMs: Record<Side, number>; rematch: Record<Side, boolean> };
 export class RoomError extends Error {
   constructor(readonly status: number, message: string, readonly detail: Record<string, unknown> = {}) { super(message); }
@@ -83,12 +92,13 @@ export class Rooms {
   private readonly rooms = new Map<string, Room>();
   private readonly settings: Required<Omit<RoomOptions, "cpuNow">> & { cpuNow: () => number };
   private readonly lag = new LagHistogram();
-  private readonly totals = { ticks: 0, deferred: 0, shadowTicks: 0, pauses: 0, rematches: 0, shadowFailures: 0, roomFailures: 0 };
+  private readonly totals = { ticks: 0, deferred: 0, shadowTicks: 0, pauses: 0, rematches: 0, shadowFailures: 0, roomFailures: 0, reaped: 0 };
   private rotation = 0;
   /** `ruleset` applies to every battle this server starts (v5 unless the operator opts in to v6). */
   constructor(private readonly now = Date.now, readonly ruleset: OnlineRuleset = "v5", options: RoomOptions = {}) {
     this.settings = { clock: "legacy", seamless: false, spectatorDelayMs: 30_000, maxSpectators: 4, graceMs: 90_000,
-      maxMatches: 8, pumpBudgetMs: 25, cpuNow: () => performance.now(), ...options };
+      maxMatches: 8, pumpBudgetMs: 25, cpuNow: () => performance.now(), limits: false, abandonMs: 120_000, roomsPerClient: 2,
+      ...options };
     this.settings.spectatorDelayMs = Math.max(tickMs, this.settings.spectatorDelayMs);
   }
 
@@ -100,14 +110,22 @@ export class Rooms {
       army: draft(side === "blue" ? "Vanguard" : "Bulwark", size), commandTimes: [] };
   }
 
-  create() {
+  /** `client` identifies the creator for the [M-B4] rooms-per-client cap; omit it when clients can't be told apart. */
+  create(client?: string) {
+    if (this.settings.limits && client !== undefined) {
+      let open = 0;
+      for (const room of this.rooms.values()) if (room.client === client) open++;
+      if (open >= this.settings.roomsPerClient) throw new RoomError(429,
+        `You already have ${open} open room${open === 1 ? "" : "s"}. Close one or join a friend's.`, { reason: "rooms-per-client" });
+    }
     if (this.rooms.size >= maxRooms) throw new RoomError(503, "All rooms are in use");
     let code: string;
     do { code = randomBytes(6).toString("hex").toUpperCase(); } while (this.rooms.has(code));
     const host = this.player("blue", 4);
     this.rooms.set(code, { code, settings: { size: 4, map: "crossroads" },
       seats: { blue: host, red: undefined }, touched: this.now(), serial: 0, clock: this.clock(), revision: 0,
-      spectators: new Map(), pausedMs: { blue: 0, red: 0 }, rematch: { blue: false, red: false } });
+      spectators: new Map(), pausedMs: { blue: 0, red: 0 }, rematch: { blue: false, red: false },
+      ...(this.settings.limits && client !== undefined ? { client } : {}) });
     return { code, token: host.token };
   }
 
@@ -383,7 +401,8 @@ export class Rooms {
       droppedMs: Math.round(all.reduce((sum, room) => sum + room.clock.droppedMs, 0)),
       spectators: all.reduce((sum, room) => sum + room.spectators.size, 0), shadows: all.filter(room => room.shadow).length,
       shadowTicks: this.totals.shadowTicks, pauses: this.totals.pauses, rematches: this.totals.rematches,
-      shadowFailures: this.totals.shadowFailures, roomFailures: this.totals.roomFailures };
+      shadowFailures: this.totals.shadowFailures, roomFailures: this.totals.roomFailures,
+      ...(this.settings.limits ? { reaped: this.totals.reaped } : {}) };
   }
 
   pump() {
@@ -397,6 +416,10 @@ export class Rooms {
     if (catchup && list.length) { const first = this.rotation++ % list.length; list = [...list.slice(first), ...list.slice(0, first)]; }
     for (const [code, room] of list) {
       if (now - room.touched > roomTtl) { this.rooms.delete(code); continue; }
+      // [M-B4] Nobody is coming back: no seat has polled for abandonMs (spectators don't keep a room).
+      if (this.settings.limits && sides.every(side => !room.seats[side] || now - room.seats[side]!.seen >= this.settings.abandonMs)) {
+        this.rooms.delete(code); this.totals.reaped++; continue;
+      }
       try {
         if (room.spectators.size) for (const [token, watcher] of room.spectators)
           if (now - watcher.seen >= spectatorIdleMs) { room.spectators.delete(token); room.revision++; }

@@ -55,8 +55,10 @@ Two weaknesses, both found by reading the code. Neither has been tried against a
   - The operator must set `hops` only when Node accepts traffic exclusively from those proxies, and
     should verify on staging which hop count yields the real client address.
 - Limits whose key could be the proxy (any rule keyed per IP) are enforced only when the operator has
-  said who the client is. For that reason, the rooms-per-client cap (§4.2) applies only when `hops > 0`
-  or the server listens on loopback. Otherwise the cap is skipped and only reaping applies.
+  said who the client is. For that reason, the rooms-per-client cap (§4.2) applies only when `hops > 0`.
+  Otherwise the cap is skipped and only reaping applies. A loopback listener doesn't count, because
+  behind the Vite dev proxy every local request comes from 127.0.0.1, and the load harness creates many
+  rooms from one address.
 
 ## 4. Abuse limits (`ECHELON_MULTIPLAYER_LIMITS=1`)
 
@@ -74,7 +76,9 @@ Two weaknesses, both found by reading the code. Neither has been tried against a
 
 ### 4.2 Rooms per client
 
-- `create` (and a quick-match ticket, §5) records the creating client's key on the room.
+- `create` records the creating client's key on the room.
+- Quick-match rooms (§5) carry no client key: the queue already allows one waiting ticket per client,
+  and the room is reaped like any other.
 - Creating a room while the client already holds `ROOMS_PER_CLIENT` open rooms returns
   **429 `{reason: "rooms-per-client"}`**: "You already have 2 open rooms. Close one or join a friend's".
 - The count drops when a room is reaped or expires.
@@ -93,16 +97,21 @@ Two weaknesses, both found by reading the code. Neither has been tried against a
 Players who have no friend's code press **Quick match** and are paired first-come, first-served.
 
 ```
-POST /api/multiplayer/quick   {size?: 4|8|15}       -> 201 {ticket}
-GET  /api/multiplayer/quick/<ticket>                -> 200 {status:"waiting", waitingMs, size}
-                                                      | 200 {status:"matched", code, token, side}
-DELETE /api/multiplayer/quick/<ticket>              -> 204 (leave the queue)
+POST   /api/multiplayer/quick   {size?: 4|8|15}   -> 201 {ticket}
+GET    /api/multiplayer/quick   Authorization: Bearer <ticket>
+                                -> 200 {status:"waiting", waitingMs, size, full?: true}
+                                 | 200 {status:"matched", code, token, side}
+DELETE /api/multiplayer/quick   Authorization: Bearer <ticket>   -> 204 (leave the queue)
 ```
+
+- The ticket travels in the `Authorization` header, like seat tokens, so it never appears in a URL or
+  an access log. A missing header is 403, an unknown or expired ticket 404, a bad size 400.
+- POST and DELETE pass the same same-site origin check as other writes.
 
 - **Tickets:**
   - A ticket is a 32-byte base64url secret. Like seat tokens, it is the only credential.
-  - It counts against the `create` budget (12 per window), since a match creates a room.
-  - The poll counts against `read`.
+  - The POST counts against the `create` budget (12 per window), since a match creates a room.
+  - The poll and DELETE count against `read`.
 - **Pairing:**
   - Runs whenever a ticket is added or polled.
   - Takes the two oldest live tickets that asked for the same size; the default size is 4.
