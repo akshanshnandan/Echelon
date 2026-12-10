@@ -6,6 +6,12 @@ import { Rooms } from "./rooms";
 import { QuickMatch } from "./quick";
 import { createOnlineHttp, type HttpOptions } from "./http";
 
+const capped = { status: 429, detail: { reason: "rooms-per-client" } };
+function caught(action: () => unknown) {
+  try { action(); } catch (error) { return error; }
+  throw Error("expected a refusal");
+}
+
 function queue(options = {}) {
   let now = 0;
   const rooms = new Rooms(() => now, "v5", options);
@@ -84,6 +90,52 @@ describe("quick match", () => {
     const small = new QuickMatch(new Rooms(), Date.now, { maxWaiting: 2 });
     small.enqueue(4); small.enqueue(8);
     expect(() => small.enqueue(15)).toThrow(/queue is full/);
+  });
+
+  // verifier-2 #525: quick rooms carried no client key, so two clients alternating tickets opened 10 more
+  // rooms in 10 s past their caps. Quick rooms now count against both players.
+  it("counts quick rooms against both players' rooms-per-client caps", () => {
+    const { rooms, quick, advance } = queue({ limits: true, roomsPerClient: 2 });
+    rooms.create("X"); rooms.create("X");
+    expect(caught(() => rooms.create("X"))).toMatchObject(capped);
+    let opened = 0;
+    for (let t = 0; t < 10_000; t += 1000, advance(1000)) {
+      for (const client of ["X", "Y"]) {
+        try {
+          const status = quick.poll(quick.enqueue(4, client).ticket);
+          if (status.status === "matched" && status.side === "blue") opened++;
+        } catch (error) { expect(error).toMatchObject(capped); }
+      }
+    }
+    // X is refused at the door; Y has nobody to pair with, so it can never open a room through the queue.
+    expect(opened).toBe(0);
+    expect(rooms.stats().rooms).toBe(2);
+    // Y and Z can play twice (each pairing counts against both), then both are at the cap like `create`.
+    for (let round = 0; round < 2; round++) {
+      const y = quick.enqueue(4, "Y").ticket;
+      quick.enqueue(4, "Z");
+      expect(quick.poll(y)).toMatchObject({ status: "matched" });
+    }
+    expect(caught(() => quick.enqueue(4, "Y"))).toMatchObject(capped);
+    expect(caught(() => quick.enqueue(4, "Z"))).toMatchObject(capped);
+    expect(rooms.stats().rooms).toBe(4);
+    expect(() => rooms.create("Y")).toThrow(/open rooms/);
+    // Reaping frees the slots of every client a room counted against.
+    advance(130_000); rooms.pump();
+    expect(rooms.create("Y").code).toMatch(/^[0-9A-F]{12}$/);
+  });
+
+  it("refuses a waiting player who reached the cap through `create` instead of pairing it", () => {
+    const { rooms, quick } = queue({ limits: true, roomsPerClient: 1 });
+    const x = quick.enqueue(4, "X").ticket;
+    rooms.create("X");
+    const y = quick.enqueue(4, "Y").ticket;
+    expect(quick.poll(y)).toMatchObject({ status: "waiting" });
+    expect(caught(() => quick.poll(x))).toMatchObject(capped);
+    expect(() => quick.poll(x)).toThrow(/expired/);
+    const z = quick.enqueue(4, "Z").ticket;
+    expect(quick.poll(z)).toMatchObject({ status: "matched", side: "red" });
+    expect(quick.poll(y)).toMatchObject({ status: "matched", side: "blue" });
   });
 });
 

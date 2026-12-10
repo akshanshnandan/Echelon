@@ -77,8 +77,11 @@ Two weaknesses, both found by reading the code. Neither has been tried against a
 ### 4.2 Rooms per client
 
 - `create` records the creating client's key on the room.
-- Quick-match rooms (§5) carry no client key: the queue already allows one waiting ticket per client,
-  and the room is reaped like any other.
+- Quick-match rooms (§5) count against **both** players' keys. `enqueue` returns the same 429 when the
+  client is already at its cap. A ticket whose client reached the cap while waiting (through `create`) is
+  not paired, and its next poll returns the 429. (In the first M-B4 cut these rooms carried no key. That
+  let two clients that alternated tickets open 10 rooms in 10 s past their caps: verifier-2, board #525.)
+  The queue's one waiting ticket per client means a pairing never takes a client past its cap.
 - Creating a room while the client already holds `ROOMS_PER_CLIENT` open rooms returns
   **429 `{reason: "rooms-per-client"}`**: "You already have 2 open rooms. Close one or join a friend's".
 - The count drops when a room is reaped or expires.

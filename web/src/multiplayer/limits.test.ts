@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Rooms } from "./rooms";
-import { clientIp, createOnlineHttp, type HttpOptions } from "./http";
+import { QuickMatch } from "./quick";
+import { clientIp, createOnlineHttp, type HttpOptions, type ProxyProbe } from "./http";
 
 const request = (peer: string | undefined, forwarded?: string | string[]) =>
   ({ socket: { remoteAddress: peer }, headers: forwarded === undefined ? {} : { "x-forwarded-for": forwarded } }) as unknown as IncomingMessage;
@@ -99,9 +100,9 @@ async function serve(rooms: Rooms, options: HttpOptions) {
   const online = createOnlineHttp(rooms, new Map(), options);
   server = createServer((req, res) => void online(req, res, (req.url ?? "/").split("?")[0]));
   await new Promise<void>(done => server!.listen(0, "127.0.0.1", done));
-  const base = `http://127.0.0.1:${(server!.address() as AddressInfo).port}/api/multiplayer/create`;
-  return async (forwarded?: string) => {
-    const response = await fetch(base, { method: "POST",
+  const base = `http://127.0.0.1:${(server!.address() as AddressInfo).port}/api/multiplayer/`;
+  return async (forwarded?: string, path = "create") => {
+    const response = await fetch(base + path, { method: "POST",
       headers: { "Content-Type": "application/json", ...(forwarded ? { "X-Forwarded-For": forwarded } : {}) }, body: "{}" });
     return { status: response.status, body: await response.json() };
   };
@@ -109,15 +110,29 @@ async function serve(rooms: Rooms, options: HttpOptions) {
 
 describe("HTTP create with limits", () => {
   it("caps by the forwarded client behind a trusted proxy", async () => {
-    const create = await serve(new Rooms(Date.now, "v5", { limits: true }), { proxyHops: 1, identifiesClients: true });
+    const rooms = new Rooms(Date.now, "v5", { limits: true });
+    const create = await serve(rooms, { proxyHops: 1, identifiesClients: true, quick: new QuickMatch(rooms) });
     expect((await create("6.6.6.6, 1.2.3.4")).status).toBe(201);
     expect((await create("7.7.7.7, 1.2.3.4")).status).toBe(201);
     expect(await create("8.8.8.8, 1.2.3.4")).toMatchObject({ status: 429, body: { reason: "rooms-per-client" } });
+    // verifier-2 #525: the quick-match queue applies the same cap.
+    expect(await create("8.8.8.8, 1.2.3.4", "quick")).toMatchObject({ status: 429, body: { reason: "rooms-per-client" } });
     expect((await create("1.2.3.4, 5.6.7.8")).status).toBe(201);
   });
 
   it("does not cap when clients can't be told apart (every player may share the proxy's address)", async () => {
     const create = await serve(new Rooms(Date.now, "v5", { limits: true }), {});
     for (let i = 0; i < 4; i++) expect((await create()).status).toBe(201);
+  });
+
+  it("reports how the client key was derived for a limited number of creates (staging probe)", async () => {
+    const lines: ProxyProbe[] = [];
+    const create = await serve(new Rooms(), { proxyHops: 1, identifiesClients: true, probe: line => lines.push(line), probeLimit: 2 });
+    await create("198.51.100.23, 1.2.3.4");
+    await create();
+    await create("5.6.7.8");
+    expect(lines).toEqual([
+      { peer: expect.stringMatching(/127\.0\.0\.1/), forwarded: ["198.51.100.23", "1.2.3.4"], hops: 1, key: "1.2.3.4" },
+      { peer: expect.stringMatching(/127\.0\.0\.1/), forwarded: [], hops: 1, key: expect.stringMatching(/127\.0\.0\.1/) }]);
   });
 });

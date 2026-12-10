@@ -554,7 +554,8 @@ response and limit above is unchanged.
 | Variable | Default | Effect |
 |---|---|---|
 | `ECHELON_TRUSTED_PROXY_HOPS=n` (1–4) | 0 | Per-address limits (the HTTP budgets, the WS per-IP cap and the arena) key on the n-th `X-Forwarded-For` entry from the right; malformed or short headers fall back to the socket address |
-| `ECHELON_MULTIPLAYER_LIMITS=1` | off | A room closes when no seat has made a request for 2 min (`stats().reaped`). With hops > 0, `create` also returns 429 `{reason:"rooms-per-client"}` once the client holds `ECHELON_MULTIPLAYER_ROOMS_PER_CLIENT` (2) open rooms |
+| `ECHELON_MULTIPLAYER_LIMITS=1` | off | A room closes when no seat has made a request for 2 min (`stats().reaped`). With hops > 0, `create` also returns 429 `{reason:"rooms-per-client"}` once the client holds `ECHELON_MULTIPLAYER_ROOMS_PER_CLIENT` (2) open rooms. Quick-match rooms count against both players, and the queue POST returns the same 429 |
+| `ECHELON_PROXY_PROBE=1` | off | Staging probe: logs `PROXY {peer, forwarded, hops, key}` for the first 16 room-creating requests (STAGING_ROLLOUT.md step 2). The lines contain client addresses |
 | `ECHELON_MULTIPLAYER_MATCHMAKING=1` | off | The quick-match queue. With `ECHELON_MULTIPLAYER_SEAMLESS=1` as well, the public battle list and the `listing` action |
 
 ### 13.1 Quick match
@@ -572,6 +573,8 @@ QuickStatus = {status:"waiting", size, waitingMs, full?: true} | {status:"matche
 - Waiting tickets that stop polling for 10 s are dropped. A matched ticket answers for 60 s, then is forgotten.
 - `code` and `token` are an ordinary seat credential for every endpoint above, including `?transport=ws`.
 - With trusted hops, a client with a waiting ticket gets that same ticket back from a second POST.
+- With LIMITS and trusted hops, POST returns 429 `{reason:"rooms-per-client"}` when the client is at its cap.
+  A poll returns the same 429 (and the ticket ends) if the client reached the cap while waiting.
 
 ### 13.2 Battle list (MATCHMAKING + SEAMLESS)
 

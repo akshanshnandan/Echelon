@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { Worker } from "node:worker_threads";
 import { Rooms, RoomError } from "./rooms";
-import { clientIp, createOnlineHttp, json, type Budgets } from "./http";
+import { clientIp, createOnlineHttp, json, type Budgets, type ProxyProbe } from "./http";
 import { createOnlineSocket } from "./ws";
 import { QuickMatch } from "./quick";
 import { verifyOnline } from "./match";
@@ -58,7 +58,10 @@ if (replayPath) {
     { stdio: "inherit" }) : undefined;
   const upstream = python ? `http://127.0.0.1:${pythonPort}` : process.env.ECHELON_WEB_UPSTREAM;
   const online = createOnlineHttp(rooms, windows, { proxyHops, identifiesClients: proxyHops > 0,
-    ...(process.env.ECHELON_MULTIPLAYER_MATCHMAKING === "1" ? { quick: new QuickMatch(rooms) } : {}) });
+    ...(process.env.ECHELON_MULTIPLAYER_MATCHMAKING === "1" ? { quick: new QuickMatch(rooms) } : {}),
+    // Staging probe for ECHELON_TRUSTED_PROXY_HOPS (STAGING_ROLLOUT.md step 2): logs how the client key was
+    // derived for the first 16 room-creating requests. The lines hold client addresses; unset it afterwards.
+    ...(process.env.ECHELON_PROXY_PROBE === "1" ? { probe: (line: ProxyProbe) => console.log("PROXY " + JSON.stringify(line)) } : {}) });
   const arenaEnabled = process.env.ECHELON_UNIFIED_PREVIEW === "1";
   const arenaHistory: { digest: string; seed: number; size: number; map: string; blue: string; red: string; winner: string | null }[] = [];
   let arenaBusy = false;

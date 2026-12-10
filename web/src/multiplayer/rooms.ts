@@ -87,8 +87,11 @@ type Shadow = { serial: number; source: OnlineMatch; match: OnlineMatch; index: 
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
   serial: number; match?: OnlineMatch; replay?: MatchRecording; clock: TickClock; revision: number;
   spectators: Map<string, { seen: number }>; shadow?: Shadow;
-  /** [M-B4] Who created the room, for the rooms-per-client cap (only when limits are on and clients are known). */
-  client?: string;
+  /**
+   * [M-B4] The clients the room counts against for the rooms-per-client cap: its creator, or both players of a
+   * quick-match room (only when limits are on and clients are known).
+   */
+  clients?: string[];
   /** [M-B4] Shown in the public battle list while its battle is in progress (listing only). */
   listed?: boolean;
   /** When the current battle started and when its live copy reached the result (for the battle list). */
@@ -130,15 +133,12 @@ export class Rooms {
 
   /**
    * `client` identifies the creator for the [M-B4] rooms-per-client cap; omit it when clients can't be told apart.
+   * `guest` is the second client a quick-match room also counts against (both players are checked).
    * `listed` puts the room in the public battle list (quick match; ignored unless listing is enabled).
    */
-  create(client?: string, { listed = false }: { listed?: boolean } = {}) {
-    if (this.settings.limits && client !== undefined) {
-      let open = 0;
-      for (const room of this.rooms.values()) if (room.client === client) open++;
-      if (open >= this.settings.roomsPerClient) throw new RoomError(429,
-        `You already have ${open} open room${open === 1 ? "" : "s"}. Close one or join a friend's.`, { reason: "rooms-per-client" });
-    }
+  create(client?: string, { listed = false, guest }: { listed?: boolean; guest?: string } = {}) {
+    const clients = [client, guest].filter((key): key is string => key !== undefined);
+    for (const key of clients) this.checkClientCap(key);
     if (this.rooms.size >= maxRooms) throw new RoomError(503, "All rooms are in use");
     let code: string;
     do { code = randomBytes(6).toString("hex").toUpperCase(); } while (this.rooms.has(code));
@@ -146,9 +146,21 @@ export class Rooms {
     this.rooms.set(code, { code, settings: { size: 4, map: "crossroads" },
       seats: { blue: host, red: undefined }, touched: this.now(), serial: 0, clock: this.clock(), revision: 0,
       spectators: new Map(), pausedMs: { blue: 0, red: 0 }, rematch: { blue: false, red: false },
-      ...(this.settings.limits && client !== undefined ? { client } : {}),
+      ...(this.settings.limits && clients.length ? { clients } : {}),
       ...(this.settings.listing && listed ? { listed: true } : {}) });
     return { code, token: host.token };
+  }
+
+  /**
+   * [M-B4] 429 `rooms-per-client` when `client` already counts against `roomsPerClient` open rooms. No-op
+   * without limits or without a client key. Quick match checks it before queueing and before pairing.
+   */
+  checkClientCap(client?: string) {
+    if (!this.settings.limits || client === undefined) return;
+    let open = 0;
+    for (const room of this.rooms.values()) if (room.clients?.includes(client)) open++;
+    if (open >= this.settings.roomsPerClient) throw new RoomError(429,
+      `You already have ${open} open room${open === 1 ? "" : "s"}. Close one or join a friend's.`, { reason: "rooms-per-client" });
   }
 
   private clock() { return new TickClock(this.now(), clockDefaults[this.settings.clock]); }

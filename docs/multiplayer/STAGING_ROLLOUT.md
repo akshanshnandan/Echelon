@@ -25,12 +25,15 @@ that any failure can be traced to it. Leave a step enabled only after its probes
 | 4 | `ECHELON_MULTIPLAYER_MATCHMAKING` | `1` | Quick-match queue. With step 3, also the public battle list and the host's `listing` action | steps 2 and 3, recommended 1 |
 | 5 | `ECHELON_MULTIPLAYER_CLOCK` | `catchup` | Catch-up tick pacing instead of `legacy` | **blocked until the re-soak (§5)** |
 | opt | `ECHELON_MULTIPLAYER_METRICS` | `1` | Writes a `METRICS {...}` log line each second (`clock`, `reaped`, `deferred`, lag percentiles). Use it only during a probe window, then unset it. | none |
+| opt | `ECHELON_PROXY_PROBE` | `1` | Logs `PROXY {peer, forwarded, hops, key}` for the first 16 room-creating requests after a restart, then stops (§3, step 2). The lines contain client addresses, so set it only for the step 2 window. | none |
 
 Why this order:
 - **LIMITS first.** It only removes abandoned rooms, so it is the lowest-risk step. It also gives the step 2
   probe something it can observe.
-- **Hops before matchmaking.** Without trusted hops, a client that posts again gets a fresh ticket instead of
-  its existing one, so one client can fill the 64-ticket queue. The per-client room cap is also off.
+- **Hops before matchmaking.** Without trusted hops the queue cannot tell clients apart. One client can
+  post twice and is paired with itself at once, so it opens rooms through the queue with only the create
+  budget (12 a minute per socket address) as a limit, and the per-client room cap does not apply.
+  With hops, each client has one waiting ticket, and a quick-match room counts against both players' caps.
 - **SEAMLESS before matchmaking.** The battle list points at spectator seats, so it stays off without SEAMLESS.
 - **The clock last.** It is the only step with a measurement still outstanding.
 
@@ -92,11 +95,12 @@ right of `X-Forwarded-For`. If the header is missing, has too few entries or is 
 socket peer. A value that is too low merges every client into the proxy's address, so everyone shares one
 budget. A value that is too high trusts an entry the client wrote itself, so a client can spoof its address.
 
-Set `ECHELON_TRUSTED_PROXY_HOPS=1` and restart. Then run these probes in order, within 2 min, so that the
-rooms are not reaped mid-test:
+Set `ECHELON_TRUSTED_PROXY_HOPS=1` and `ECHELON_PROXY_PROBE=1` together (one restart), then run these
+probes in order, within 2 min, so that the rooms are not reaped mid-test:
 
 | # | From | Probe | Pass | Failure means |
 | --- | --- | --- | --- | --- |
+| H0 | Network A | Look up network A's public address (router status page or the phone's network details), then `post create` once and read the Render logs | One `PROXY` line whose `key` is network A's public address. `forwarded` shows the full chain: the entries to the right of A's address are the proxies, and their count is the right hop value. | `key` is some other address: hops is wrong. Count the entries right of A's address in `forwarded` and use that number plus one. |
 | H1 | Network A | `post create` three times | `201`, `201`, then `429` with `reason: "rooms-per-client"` | `201` the third time: the cap is off. Check that LIMITS is set and hops is between 1 and 4. |
 | H2 | Network B | `post create` once | `201` | `429 rooms-per-client`: clients are not told apart. Hops is too low (an extra proxy in front) or Render sends no `X-Forwarded-For`. Try `2`, then repeat H1–H4. |
 | H3 | Network A | `post create '{}' @('-H','X-Forwarded-For: 198.51.100.23')` | `429 rooms-per-client` | `201`: the forged entry was trusted, so hops is too high. Lower it, then repeat H1–H4. |
@@ -104,12 +108,20 @@ rooms are not reaped mid-test:
 | H4 | Network A | Wait 150 s, then `post create` | `201` (reaping freed the slots) | |
 | H5 | Both | Two-browser match from networks A and B, plus a spectator if SEAMLESS is on | It plays normally. No unexpected `429 Too many requests`. | Shared buckets again: re-check H2 |
 
-Record the value as **verified** only when both H2 and H3 (and H3b for hops `2`) pass. If no value passes
-both, unset the variable and report it. Keeping hops `0` is safe. It is the current behaviour, with shared
-budgets behind the proxy if Render's socket peer is a shared proxy address.
+Record the value as **verified** only when H0, H2 and H3 (and H3b for hops `2`) all pass, then remove
+`ECHELON_PROXY_PROBE` and restart. If no value passes, unset both variables and report it. Keeping hops `0`
+is safe. It is the current behaviour, with shared budgets behind the proxy if Render's socket peer is a
+shared proxy address.
 
-Rollback: remove `ECHELON_TRUSTED_PROXY_HOPS` and restart. The limits then key on the socket peer again,
-and the rooms-per-client cap switches off by itself.
+**Why H0 is needed (edge proxies).** H1–H3 alone cannot tell the real client address from a proxy's egress
+address. Suppose a second proxy (a regional Render edge, or Cloudflare) sits in front of the one that
+writes the header. Then hops `1` keys on that edge's address. Networks A and B may still reach different
+edges, and a forged entry lands further left and is ignored, so H2 and H3 both pass. Meanwhile, every
+player behind the same edge shares one budget and one room cap. Only a key equal to the tester's own public
+address (H0) rules this out. Repeat H0 from network B as well.
+
+Rollback: remove `ECHELON_TRUSTED_PROXY_HOPS` (and `ECHELON_PROXY_PROBE`) and restart. The limits then key
+on the socket peer again, and the rooms-per-client cap switches off by itself.
 
 ### Step 3: SEAMLESS
 
@@ -134,6 +146,7 @@ Rollback: remove `ECHELON_MULTIPLAYER_SEAMLESS` and restart. Spectator and remat
 | M3 | Two browsers on networks A and B both press Quick match with the same size | Both are paired into one room within a few seconds and can play. The room shows `listed`. |
 | M4 | During M3, a third browser opens the battle list | The M3 battle is listed, with its map name and a "started ago" time rounded down to 10 s, and **Watch** opens a spectator seat |
 | M5 | From network A, `post quick` twice | Both replies return the **same** ticket. If they differ, hops is not identifying clients, so go back to step 2. |
+| M5b | From network A, `post create` twice (2 open rooms), then `post quick` | `429` with `reason: "rooms-per-client"`: quick-match rooms count against the same cap |
 | M6 | One browser searches, then presses Cancel | The search stops (`DELETE` returns 204), and that player is not paired later |
 | M7 | The host of an ordinary room toggles listing (the API only; there is no lobby toggle yet) | The room appears in M2 and leaves it after the result |
 | M8 | When the M3 battle ends | It leaves the list once the spectator feed reaches the result |
@@ -201,5 +214,5 @@ Record these for each probe:
 
 File the results as `docs/multiplayer/STAGING_RESULTS_<date>.md` beside the `STAGING_TEST_PLAN.md`
 results. They must state whether `ECHELON_TRUSTED_PROXY_HOPS` is **verified** or **unverified**, and which
-value passed H2 and H3. Making any of these flags a default is a separate owner decision after the report.
+value passed H0, H2 and H3. Making any of these flags a default is a separate owner decision after the report.
 This checklist does not propose it.

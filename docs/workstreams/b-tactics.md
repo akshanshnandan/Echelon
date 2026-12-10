@@ -465,12 +465,15 @@ Every feature is behind a flag that is off by default, and servers without the f
   - `clientIp` with 0, 1 and 2 hops, and forged or malformed headers.
   - Reaping on and off; one polling seat keeps a room.
   - The per-client cap and its `reason`, the slot freed by reaping, and HTTP create with and without
-    trusted hops.
+    trusted hops. The quick-match POST gets the same 429 at the cap. The `ECHELON_PROXY_PROBE` report
+    stops after its limit.
 - `quick.test.ts`:
   - Pairing by size and first come; the older ticket hosts.
   - Stale tickets are never paired; uncollected matches are forgotten; leaving.
   - The full-server path pairs once reaping frees a room.
   - One waiting ticket per known client, bad sizes, and the queue cap.
+  - Quick rooms count against both players' caps (verifier-2's alternating-tickets case from #525 opens 0
+    rooms past the cap), and a client capped while waiting is refused with the 429, not paired.
   - Over HTTP: 404 when off, the Bearer ticket, the origin check, the matched seat working on `/state`,
     and DELETE.
 - `roomlist.test.ts`:
@@ -489,4 +492,13 @@ Every feature is behind a flag that is off by default, and servers without the f
 - **Client:** new `matchmaking.ts`, `MatchmakingPanels.tsx`. Shared, minimal: `main.tsx` (import plus 2
   mounted components).
 - **Tests:** new `limits.test.ts`, `quick.test.ts`, `roomlist.test.ts`, `matchmaking.test.ts`.
-- **Docs:** `MATCHMAKING.md`, `PROTOCOL.md` §13, this file.
+- **Docs:** `MATCHMAKING.md`, `PROTOCOL.md` §13, this file, and `STAGING_ROLLOUT.md` (the staging
+  checklist for the M-B3 and M-B4 flags).
+
+### 11.5 Review fix (verifier-2, #525)
+
+- **Quick match no longer gets around the rooms-per-client cap.** `Rooms.create(client, {guest})` records
+  both keys, and `Rooms.checkClientCap` is shared by `create`, `enqueue` and pairing.
+- **`ECHELON_PROXY_PROBE=1`** (staging only, off by default) logs `PROXY {peer, forwarded, hops, key}` for
+  the first 16 room-creating requests. This lets STAGING_ROLLOUT H0 compare the derived key with the
+  tester's own public address, which is the only check that catches an edge proxy in front of Render's.

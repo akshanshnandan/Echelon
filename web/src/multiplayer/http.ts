@@ -74,14 +74,30 @@ export type HttpOptions = {
   identifiesClients?: boolean;
   /** [M-B4] Quick-match queue (`ECHELON_MULTIPLAYER_MATCHMAKING=1`); 404 without it. */
   quick?: QuickMatch;
+  /**
+   * [M-B4] Staging probe (`ECHELON_PROXY_PROBE=1`, STAGING_ROLLOUT.md step 2): reports how the client key was
+   * derived for the first `probeLimit` room-creating requests (create, quick-match POST), then stops.
+   */
+  probe?: (line: ProxyProbe) => void;
+  probeLimit?: number;
 };
+
+/** One probe report: the socket peer, the raw `X-Forwarded-For` entries, the trusted hops and the key used. */
+export type ProxyProbe = { peer: string; forwarded: string[]; hops: number; key: string };
 
 /** The HTTP polling transport (`/api/multiplayer/*`). Documented in docs/multiplayer/PROTOCOL.md. */
 export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map(), options: HttpOptions = {}) {
+  let probes = options.probe ? options.probeLimit ?? 16 : 0;
   async function online(req: IncomingMessage, res: ServerResponse, path: string) {
     const ip = clientIp(req, options.proxyHops);
     const quick = path === "/api/multiplayer/quick" ? options.quick : undefined;
     const creating = path === "/api/multiplayer/create" || (!!quick && req.method === "POST");
+    if (creating && probes > 0) {
+      probes--;
+      const header = req.headers["x-forwarded-for"];
+      options.probe!({ peer: req.socket.remoteAddress ?? "", hops: options.proxyHops ?? 0, key: ip,
+        forwarded: (Array.isArray(header) ? header.join(",") : header ?? "").split(",").map(item => item.trim()).filter(Boolean).slice(-8) });
+    }
     const joining = path === "/api/multiplayer/join" || (path === "/api/multiplayer/spectate" && rooms.spectating);
     spend(windows, ip + (creating ? ":create" : req.method === "POST" ? ":write" : ":read"),
       creating ? 12 : req.method === "POST" ? 1200 : 9600);
