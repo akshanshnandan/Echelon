@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { RibbonBatch, eyeScale, groundPatch, tintFade } from "./overlays";
+import { RibbonBatch, eyeScale, groundPatch, plateBattleLimit, tintFade, tintFar, unitMarker } from "./overlays";
+import { farFigureBoost } from "./soldiers/presentation";
 
 const flat = () => 0;
 const positions = (batch: RibbonBatch, count: number) =>
@@ -78,5 +79,30 @@ describe("3D overlay ribbons", () => {
       expect(col.getW(i)).toBe(border ? 0 : 1);
     }
     expect(groundPatch(flat, (u, v) => ({ x: u, y: v }), 2, 2, "#fff", .1).geometry.getAttribute("color")).toBeUndefined();
+  });
+
+  it("keeps real formations as the wide-zoom read: plates in small battles, glyphs only in big ones", () => {
+    expect(unitMarker(16, 30, false)).toBe("none");
+    expect(unitMarker(16, 30, true)).toBe("glyph");
+    expect(unitMarker(16, 8, false)).toBe("plate");
+    expect(unitMarker(plateBattleLimit, 8, true)).toBe("plate");
+    expect(unitMarker(50, 8, false)).toBe("glyph");
+    // Far tint strengthens only well beyond the fade-in range, and is bounded.
+    expect(tintFar(45)).toBe(0);
+    expect(tintFar(90)).toBeCloseTo(.5, 5);
+    expect(tintFar(400)).toBe(1);
+  });
+
+  it("enlarges only distant figures, smoothly and by at most 1.6x", () => {
+    expect(farFigureBoost(0)).toBe(1);
+    expect(farFigureBoost(50)).toBe(1);
+    expect(farFigureBoost(1000)).toBeCloseTo(1.6, 6);
+    let previous = 1;
+    for (let d = 40; d <= 160; d += 5) {
+      const boost = farFigureBoost(d);
+      expect(boost).toBeGreaterThanOrEqual(previous);
+      expect(boost - previous).toBeLessThan(.06);
+      previous = boost;
+    }
   });
 });

@@ -37,6 +37,17 @@ const TAU = Math.PI * 2;
 export const figureScale = 0.24;
 export const gunScale = (kind: UnitKind) => kind === "siege" ? 0.34 : 0.28;
 
+/**
+ * Legibility boost for distant figures (visual only). Beyond ~50 units from the camera a figure is
+ * only a few pixels tall, so it is drawn up to 1.6x larger, growing smoothly with distance. Slot
+ * positions are unchanged, so a formation keeps its true frontage and footprint; like the side
+ * tint, it is an RTS readability aid, not a change in unit size or in what can be hit or seen.
+ */
+export function farFigureBoost(distance: number) {
+  const t = Math.min(1, Math.max(0, (distance - 50) / 90));
+  return 1 + .6 * t * t * (3 - 2 * t);
+}
+
 export function noise(seed: number) {
   const mixed = Math.imul(Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) ^ (seed << 7), 0x45d9f3b);
   return ((mixed ^ (mixed >>> 16)) >>> 0) / 4294967296;

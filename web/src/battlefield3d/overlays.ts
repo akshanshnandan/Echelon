@@ -40,6 +40,22 @@ export const tintFade = (distance: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Extra side-tint strength far out (0 within 60 units, 1 beyond 120), where figures are a few pixels. */
+export const tintFar = (distance: number) => Math.min(1, Math.max(0, (distance - 60) / 60));
+
+/** Battles up to this many regiments (15v15) get banner plates at wide zoom instead of type glyphs. */
+export const plateBattleLimit = 30;
+
+/**
+ * How a regiment is marked above its morale bar: nothing up close (the figures carry it), a small
+ * side-coloured banner plate on a pole at wide zoom in small battles (so the real formation stays
+ * the thing you look at), or the compact type glyph in big battles. Routing always shows a mark.
+ */
+export function unitMarker(regiments: number, pixelsPerUnit: number, routing: boolean): "none" | "plate" | "glyph" {
+  if (pixelsPerUnit >= 14) return routing ? "glyph" : "none";
+  return regiments <= plateBattleLimit ? "plate" : "glyph";
+}
+
 /** A dynamic batch of flat ribbons that follow the ground. */
 export class RibbonBatch {
   readonly mesh: THREE.Mesh;
@@ -240,7 +256,9 @@ export class OverlayLayer {
       if (!clean) {
         // The side tint helps at tactical distances; up close the uniforms and contact shadows carry
         // it, so the plate fades out instead of reading as a pale board under the ranks.
-        const near = this.ribbons.eye ? tintFade(Math.hypot(unit.x - this.ribbons.eye.x, unit.y - this.ribbons.eye.y, this.heightAt(unit.x, unit.y) - this.ribbons.eye.z)) : 1;
+        const eye = this.ribbons.eye;
+        const distance = eye ? Math.hypot(unit.x - eye.x, unit.y - eye.y, this.heightAt(unit.x, unit.y) - eye.z) : 45;
+        const near = eye ? tintFade(distance) * (1 + tintFar(distance)) : 1;
         if (near > .01) t.fillRect(unit, depth + .3, front + .3, unit.facing, [faded[0], faded[1], faded[2], faded[3] * .28 * near]);
         // Facing chevron ahead of the regiment.
         const f = { x: Math.cos(unit.facing), y: Math.sin(unit.facing) }, s = { x: -f.y, y: f.x };
@@ -311,13 +329,28 @@ export class OverlayLayer {
       const scale = pixelsPerUnit(unit.x, unit.y);
       const color = unit.side === "blue" ? "#a1d1ec" : "#f1a08a";
       const barWidth = Math.max(18, Math.min(46, scale * 2.2)), barHeight = 3.5;
+      const marker = unitMarker(frame.units.length, scale, !!unit.routing);
       ctx.globalAlpha = unit.routing ? .7 : 1;
+      if (marker === "plate") {
+        // A short staff from the formation up to a small banner plate above the morale bar.
+        const foot = projectToScreen(camera, unit.x, ground + .45, unit.y, width, height);
+        const plateW = 17, plateH = 12, plateY = p.y - 5 - plateH;
+        ctx.strokeStyle = "#1b1d18c8"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(foot.x, Math.max(foot.y, p.y)); ctx.lineTo(p.x, plateY); ctx.stroke();
+        ctx.fillStyle = "#171b17e0";
+        ctx.fillRect(p.x - plateW / 2 - 1, plateY - 1, plateW + 2, plateH + 2);
+        ctx.fillStyle = unit.side === "blue" ? "#7fb6d8" : "#d9806a";
+        ctx.fillRect(p.x - plateW / 2, plateY, plateW, plateH);
+        ctx.font = "600 10px 'Source Sans 3', sans-serif";
+        ctx.fillStyle = "#14181a";
+        ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, plateY + plateH - 2.5);
+      }
       ctx.fillStyle = "#171b17d0";
       ctx.fillRect(p.x - barWidth / 2 - 1, p.y - 1, barWidth + 2, barHeight + 2);
       const morale = unit.morale / (this.setup.map ? rulesV2 : catalog)[unit.kind].morale;
       ctx.fillStyle = unit.morale < 40 ? "#e9aa62" : color;
       ctx.fillRect(p.x - barWidth / 2, p.y, barWidth * Math.max(0, Math.min(1, morale)), barHeight);
-      if (unit.routing || scale < 14) {
+      if (marker === "glyph") {
         ctx.font = "13px 'Source Sans 3', sans-serif";
         ctx.fillStyle = color;
         ctx.fillText(unit.routing ? "↯" : catalog[unit.kind].art, p.x, p.y - 4);
@@ -326,7 +359,7 @@ export class OverlayLayer {
       if (tactical.lastEngagement && tactical.lastEngagement !== "front" && tick - (tactical.lastEngagementTick ?? -99) < 9) {
         ctx.font = "600 11px 'Source Sans 3', sans-serif";
         ctx.fillStyle = tactical.lastEngagement === "rear" ? "#ff9d80" : "#f5d28e";
-        ctx.fillText(tactical.lastEngagement.toUpperCase(), p.x, p.y - 16);
+        ctx.fillText(tactical.lastEngagement.toUpperCase(), p.x, p.y - (marker === "plate" ? 22 : 16));
       }
       ctx.globalAlpha = 1;
     }

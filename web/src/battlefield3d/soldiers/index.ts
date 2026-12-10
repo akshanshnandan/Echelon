@@ -13,7 +13,7 @@ import { ContactShadows } from "./contact";
 import { createSoldierMaterials } from "./materials";
 import { buildModel } from "./models";
 import {
-  CorpsePool, EventIndex, Regiment, STATE, corpseFade, type Figure, type ModelId, type RegimentContext, type UnitView,
+  CorpsePool, EventIndex, Regiment, STATE, corpseFade, farFigureBoost, type Figure, type ModelId, type RegimentContext, type UnitView,
 } from "./presentation";
 
 type Bucket = {
@@ -179,22 +179,24 @@ class SoldierArmy implements ArmyLayer {
       for (let n = 0; n < reg.figures.length; n++) {
         const fig = reg.figures[n];
         if (!fig.alive) continue;
-        const dx = fig.x - cx, dz = fig.z - cz, dy = fig.y - cy;
-        const b = this.buckets[2 * fb[n] + (dx * dx + dz * dz + dy * dy < lod2 ? 0 : 1)];
+        const dx = fig.x - cx, dz = fig.z - cz, dy = fig.y - cy, d2 = dx * dx + dz * dz + dy * dy;
+        const b = this.buckets[2 * fb[n] + (d2 < lod2 ? 0 : 1)];
         if (!b || b.count >= b.cap) continue;
-        write(b, fig.x, fig.y, fig.z, fig.facing, fig.scale, fig.state, fig.start, fig.cycle, fig.flags + fig.seed);
-        contact?.add(fig.model, fig.x, fig.y, fig.z, fig.facing, fig.scale);
+        const s = d2 > 2500 ? fig.scale * farFigureBoost(Math.sqrt(d2)) : fig.scale;
+        write(b, fig.x, fig.y, fig.z, fig.facing, s, fig.state, fig.start, fig.cycle, fig.flags + fig.seed);
+        contact?.add(fig.model, fig.x, fig.y, fig.z, fig.facing, s);
         if (fig.model === "gun") guns++; else { figures++; if (reg.info.horse) horses++; }
       }
     }
     const items = this.corpses.items;
     for (let i = 0; i < items.length; i++) {
       const c = items[i];
-      const dx = c.x - cx, dz = c.z - cz, dy = c.y - cy;
-      const b = this.buckets[2 * c.tag + (dx * dx + dz * dz + dy * dy < lod2 ? 0 : 1)];
+      const dx = c.x - cx, dz = c.z - cz, dy = c.y - cy, d2 = dx * dx + dz * dz + dy * dy;
+      const b = this.buckets[2 * c.tag + (d2 < lod2 ? 0 : 1)];
       if (!b || b.count >= b.cap) continue;
       const fade = Number.isFinite(c.fadeStart) ? Math.min(1, (time - c.fadeStart) / corpseFade) : 0;
-      write(b, c.x, c.y - fade * 0.14, c.z, c.facing, c.scale, STATE.fall, c.start, 0, c.seed);
+      const s = d2 > 2500 ? c.scale * farFigureBoost(Math.sqrt(d2)) : c.scale;
+      write(b, c.x, c.y - fade * 0.14, c.z, c.facing, s, STATE.fall, c.start, 0, c.seed);
     }
     let drawCalls = contact?.end() ?? 0;
     for (const b of this.buckets) {
