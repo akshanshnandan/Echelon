@@ -82,6 +82,7 @@
   --cmp-sea-ink: #4e5a52;
   --cmp-land: #ecdcb4;
   --cmp-river: #5b7486;
+  --cmp-ink-soft: #57452f;
 }
 .cmp-mapstack { position: relative; }
 /* Route warnings float over the top of the map so the map never jumps while a route is plotted. */
@@ -119,7 +120,8 @@
 .cmp-realm__bleed { fill: none; stroke: var(--cmp-ink); stroke-width: 1.5; stroke-opacity: .12; stroke-linejoin: round; stroke-linecap: round; }
 .cmp-realm { fill: none; stroke: var(--cmp-ink); stroke-width: .5; stroke-opacity: .85; stroke-linejoin: round; stroke-linecap: round; }
 .cmp-river__bank { fill: none; stroke: var(--cmp-land); stroke-linecap: round; stroke-linejoin: round; }
-.cmp-river { fill: none; stroke: var(--cmp-river); stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .9; }
+.cmp-rivers { opacity: .9; }
+.cmp-river { fill: none; stroke: var(--cmp-river); stroke-linecap: round; stroke-linejoin: round; }
 .cmp-coast__bleed { fill: none; stroke: var(--cmp-ink); stroke-width: 1.4; stroke-opacity: .14; stroke-linejoin: round; }
 .cmp-coast__ink { fill: none; stroke: var(--cmp-ink); stroke-width: .45; stroke-linejoin: round; }
 .cmp-ridge__shade { fill: #b49a6c; fill-opacity: .55; }
@@ -144,7 +146,7 @@
 .cmp-feature--marsh .cmp-feature__body { fill: #9fa77c; fill-opacity: .5; stroke-opacity: .5; stroke-dasharray: .7 .4; }
 .cmp-feature__fill { fill: #b49a6c; fill-opacity: .7; }
 .cmp-feature__ink { fill: none; stroke: var(--cmp-ink); stroke-width: .22; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85; }
-.cmp-estuary__water { fill: var(--cmp-river); fill-opacity: .85; }
+.cmp-estuary__water { fill: var(--cmp-river); }
 .cmp-estuary__banks { fill: none; stroke: var(--cmp-ink); stroke-width: .25; stroke-linecap: round; stroke-opacity: .8; }
 
 .cmp-route { fill: none; stroke: var(--cmp-crimson); stroke-width: .65; stroke-dasharray: 1.5 .8; stroke-linecap: round; }
@@ -182,14 +184,14 @@
 .cmp-mapscroll { position: relative; }
 .cmp-tooltip {
   position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: 17rem; pointer-events: none; will-change: transform;
-  padding: .45rem .65rem .5rem; color: var(--command-text); font: 500 .88rem/1.3 var(--font-body);
+  padding: .45rem .65rem .5rem; color: var(--command-text); font: 500 .9rem/1.3 var(--font-display);
   background: linear-gradient(180deg, var(--command-paper-light), var(--command-paper));
   border: 1px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, 0 8px 18px -6px #000c;
 }
 .cmp-tooltip__name { display: block; color: var(--cmp-crimson); font: 700 1.1rem/1.15 var(--font-display); letter-spacing: .04em; }
 .cmp-tooltip__owner { display: flex; align-items: center; gap: .35rem; margin: .1rem 0 .3rem; font-weight: 600; }
 .cmp-tooltip__facts { display: grid; grid-template-columns: auto 1fr; gap: .05rem .6rem; margin: 0; }
-.cmp-tooltip__facts dt { color: var(--command-muted); }
+.cmp-tooltip__facts dt { color: var(--cmp-ink-soft); }
 .cmp-tooltip__facts dd { margin: 0; text-transform: none; }
 
 .cmp-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: center; margin: .6rem 0 0; padding: 0; list-style: none;
@@ -207,7 +209,8 @@
   color: var(--cmp-crimson); font: 700 1.05rem/1.2 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
 .cmp-panel h3 { margin: .2rem 0 .3rem; font: 700 1rem var(--font-display); }
 .cmp-panel p { margin: .25rem 0; font-size: .98rem; line-height: 1.35; }
-.cmp-muted { color: var(--command-muted); font-style: italic; }
+/* Helper text in dark sepia: the shared grey reads faintly on parchment. */
+.cmp-muted { color: var(--cmp-ink-soft); font-style: italic; }
 .cmp-warning { color: var(--cmp-crimson); font-weight: 700; }
 .cmp-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .cmp-table th { padding: .22rem 0; font-weight: 600; text-align: left; }
@@ -215,7 +218,7 @@
 .cmp-table tbody tr + tr { border-top: 1px solid #7a674c55; }
 .cmp-table tfoot tr { border-top: 2px double var(--command-rule); }
 .cmp-table tfoot tr[data-warn] td { color: var(--cmp-crimson); }
-.cmp-ledger__last, .cmp-ledger__note { color: var(--command-muted); font-size: .88rem !important; }
+.cmp-ledger__last, .cmp-ledger__note { color: var(--cmp-ink-soft); font-size: .88rem !important; }
 .cmp-recruit { display: grid; gap: .4rem; margin: .8rem 0 0; padding: .5rem .7rem .7rem; border: 1px solid var(--command-rule); }
 .cmp-recruit legend { padding: 0 .3rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
 .cmp-recruit label { display: grid; gap: .15rem; font-size: .9rem; font-weight: 600; }

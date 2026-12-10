@@ -27,7 +27,7 @@ import type { ProvinceDef, Scenario, Terrain } from "../campaign";
 import fiveCrownsArt from "./five-crowns-art.json";
 import { cellSize as cell, gridOf, type Point } from "./geometry";
 
-export const mapArtVersion = 2;
+export const mapArtVersion = 3;
 
 export type ProvinceArt = { id: string; d: string; centre: Point; ink: string; fill: string };
 export type EdgeArt = { between: [string, string]; d: string };
@@ -649,20 +649,29 @@ export function generateMapArt(scenario: Scenario): MapArt {
   const mainland = landRings[0];
   const rivers: RiverArt[] = (plan?.rivers ?? []).map(river => {
     const segments = river.corners.slice(1).map((corner, i) => edgePoints(river.corners[i], corner));
-    // Estuary: the last stretch widens into a funnel that opens past the coast into the sea.
+    // Estuary: the river keeps its own width to its last corner, then flares in a curve (a trumpet, not a
+    // straight-sided funnel) and is widest where it meets the coast. The tip ends a short way past the
+    // shore; the map clips the estuary to the land, so the coast's ink line closes the mouth.
     const last = segments[segments.length - 1];
     const tail = last.slice(-6);
     // Head out along the river's last few bends, far enough to clear any cape beside the corner.
     const [px, py] = tail[0], [qx, qy] = tail[tail.length - 1];
     const len = Math.hypot(qx - px, qy - py) || 1;
     const ux = (qx - px) / len, uy = (qy - py) / len;
-    const reach = [2.6, 4, 5.5, 7].find(e => !insidePolygon([qx + ux * e, qy + uy * e], mainland)) ?? 7;
-    const path = [...tail, round([qx + ux * reach, qy + uy * reach])];
+    const at = (e: number): Point => [qx + ux * e, qy + uy * e];
+    const reach = [2.6, 4, 5.5, 7].find(e => !insidePolygon(at(e), mainland)) ?? 7;
+    // Find where the ray crosses the coast.
+    let lo = 0, hi = reach;
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (insidePolygon(at(mid), mainland)) lo = mid; else hi = mid; }
+    const shore = hi, flare = 6;
+    const path: Point[] = [...tail, ...Array.from({ length: flare }, (_, i) => round(at((shore * (i + 1)) / flare))), round(at(shore + 0.9))];
     const leftBank: Point[] = [], rightBank: Point[] = [];
     path.forEach((p, i) => {
       const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)];
       const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-      const w = 0.35 + (2.1 * i) / (path.length - 1);
+      // Half-width: the river's own (its last stroke is 1.05 wide) along the tail, then a quadratic flare.
+      const t = Math.max(0, i - (tail.length - 1)) / flare;
+      const w = 0.5 + 1.1 * Math.min(1, t) ** 2 + (t > 1 ? 0.25 : 0);
       leftBank.push(round([p[0] - (dy / l) * w, p[1] + (dx / l) * w]));
       rightBank.push(round([p[0] + (dy / l) * w, p[1] - (dx / l) * w]));
     });

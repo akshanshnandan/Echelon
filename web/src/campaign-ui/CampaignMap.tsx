@@ -213,8 +213,10 @@ const UpperInk = memo(function UpperInk({ art }: { art: MapArt }) {
             </g>
           );
         }))}
+        {/* Estuaries are clipped to the land, so each mouth ends on the coast's ink line. */}
+        <clipPath id="cmp-clip-land"><path d={art.land} /></clipPath>
         {art.rivers.map(river => river.mouth && (
-          <g key={`${river.name}-mouth`} className="cmp-estuary">
+          <g key={`${river.name}-mouth`} className="cmp-estuary" clipPath="url(#cmp-clip-land)">
             <path className="cmp-estuary__water" d={river.mouth.fill} />
             <path className="cmp-estuary__banks" d={river.mouth.banks} />
           </g>

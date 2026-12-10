@@ -134,6 +134,9 @@ describe("campaign map art", () => {
       expect(river.mouth, river.name).not.toBeNull();
       const mouth = parse(river.mouth!.fill);
       expect(mouth.some(p => !insidePolygon(p, mainland)), river.name).toBe(true);
+      // The mouth flares to the coast and only just passes it (the map clips it to the land there), rather
+      // than a broad funnel reaching out to sea.
+      for (const p of mouth) if (!insidePolygon(p, mainland)) expect(distanceToRing(p, mainland), `${river.name} ${p}`).toBeLessThan(2.5);
     }
   });
 

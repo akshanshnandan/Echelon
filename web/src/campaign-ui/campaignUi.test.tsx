@@ -218,6 +218,9 @@ describe("campaign dev page", { timeout: 30_000 }, () => {
     expect(layers[1].querySelectorAll(".cmp-province__wash")).toHaveLength(25);
     expect(layers[3].querySelectorAll(".cmp-label")).toHaveLength(25);
     expect(map.querySelectorAll(".cmp-label")).toHaveLength(0);
+    // Both estuaries are clipped to the land, so neither mouth spills into the sea.
+    expect(container.querySelectorAll("clipPath#cmp-clip-land")).toHaveLength(1);
+    expect(container.querySelectorAll(".cmp-estuary[clip-path='url(#cmp-clip-land)']")).toHaveLength(2);
     fireEvent.click(within(map).getByRole("button", { name: /^Army 10,/ }));
     fireEvent.click(screen.getByLabelText(/^Valdheim, held by/));
     expect(map.querySelector("[data-testid=cmp-selected-route]")).not.toBeNull();
