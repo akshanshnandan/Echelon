@@ -126,6 +126,12 @@ describe("Interior pages", () => {
     render(<CampaignPage />);
     expect(screen.getByText(/Future vision · not yet playable/)).toBeTruthy();
     expect(screen.getByText(/does not exist in the game today/)).toBeTruthy();
+    // The concept plate is tagged as concept and written in the conditional; it offers no fake progress.
+    expect(screen.getByText("Concept only · not implemented")).toBeTruthy();
+    const movements = within(screen.getByRole("list")).getAllByRole("heading", { level: 3 }).map(h => h.textContent);
+    expect(movements).toEqual(["I. Muster", "II. Engage", "III. Carry forward"]);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText(/coming soon|release date|save game/i)).toBeNull();
   });
 
   it("Settings switches sections and writes the sound preference", () => {
