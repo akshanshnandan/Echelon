@@ -75,8 +75,9 @@ test("Laboratory fetches each research dataset only when its view opens", async 
 test("research laboratory loads real artifacts and archived Arena battle", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link",{name:"AI Arena",exact:true}).click();
-  await expect(page.getByRole("heading", { name: "Can AI learn to command an army?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI Arena", exact: true, level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "AI Overview", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Can AI learn to command an army?" })).toBeVisible();
   await expect(page.getByRole("region", { name: "AI Overview" })).toContainText("verified replay, not live inference");
   await page.getByRole("button", { name: "Arena", exact: true }).click();
   await page.getByRole("button", { name: "Recorded battles" }).click();

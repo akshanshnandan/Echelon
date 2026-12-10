@@ -36,7 +36,7 @@ for (const route of routes) {
     const slug = route.replace(/^\/$/, "home").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
     const file = join(outDir, `${label}-${slug}-${viewport.name}.png`);
     try {
-      await page.screenshot({ path: file, timeout: 90000, animations: "disabled", caret: "hide" });
+      await page.screenshot({ path: file, timeout: 90000, animations: "disabled", caret: "hide", fullPage: !!process.env.FULL_PAGE });
     } catch (error) {
       console.log(`${file}  SCREENSHOT FAILED ${error.message.split("\n")[0]}`);
       await context.close();

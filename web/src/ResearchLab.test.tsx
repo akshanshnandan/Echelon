@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { OVERVIEW_GENERALS, ResearchLab, tabClass } from "./ResearchLab";
+import { ARENA_GENERAL_ART, LEARNED_GENERAL_ART } from "./LiveArena";
 
 afterEach(() => {
   cleanup();
@@ -59,5 +60,37 @@ describe("research view tabs", () => {
       expect(tab.classList.contains("parchment-button-secondary")).toBe(!selected);
     }
     expect(tabClass(true)).not.toContain("secondary");
+  });
+});
+
+describe("AI Arena", () => {
+  const config = { arena_agents: ["balanced", "aggressive", "defensive", "ppo_b_seed1"] };
+  const respond = () => vi.fn(() => Promise.resolve(new Response(JSON.stringify(config), { status: 200 })));
+
+  it("titles the arena view and keeps the research title for the other views", () => {
+    vi.stubGlobal("fetch", respond());
+    render(<ResearchLab initialView="arena" />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("AI Arena");
+    fireEvent.click(screen.getByRole("button", { name: "AI Overview" }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Can AI learn to command an army?");
+  });
+
+  it("shows each chosen general as a portrait card with its doctrine", async () => {
+    vi.stubGlobal("fetch", respond());
+    render(<ResearchLab initialView="arena" />);
+    const blue = await screen.findByRole("combobox", { name: "Blue Arena general" });
+    await within(blue).findByRole("option", { name: "Defensive · programmed" });
+    const card = (select: HTMLElement) => select.closest("article")!;
+    expect(within(card(blue)).getByRole("heading", { name: "Balanced" })).toBeTruthy();
+    expect(card(blue).textContent).toContain(ARENA_GENERAL_ART.balanced.doctrine);
+    const red = screen.getByRole("combobox", { name: "Red Arena general" });
+    expect(within(card(red)).getByRole("heading", { name: "Aggressive" })).toBeTruthy();
+    fireEvent.change(blue, { target: { value: "defensive" } });
+    expect(within(card(blue)).getByRole("heading", { name: "Defensive" })).toBeTruthy();
+    expect(card(blue).querySelector("img")?.getAttribute("src")).toBe("/imperial/portraits/portrait-grenadier.webp");
+    fireEvent.change(red, { target: { value: "ppo_b_seed1" } });
+    expect(card(red).textContent).toContain("learned general");
+    expect(card(red).textContent).toContain(LEARNED_GENERAL_ART.doctrine);
+    expect(screen.getByRole("button", { name: "Start live battle" })).toBeTruthy();
   });
 });

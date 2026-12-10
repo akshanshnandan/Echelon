@@ -6,7 +6,8 @@ import type { ReactElement, SVGProps } from "react";
 
 export type IconName =
   | "sabres" | "book" | "regiments" | "laurel" | "scroll" | "cog" | "telescope" | "manual"
-  | "horn" | "horn-off" | "close" | "chevron" | "map" | "flag" | "seal" | "home" | "clapper";
+  | "horn" | "horn-off" | "close" | "chevron" | "map" | "flag" | "seal" | "home" | "clapper"
+  | "shield" | "scales";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -122,6 +123,18 @@ const drawings: Record<IconName, ReactElement> = {
     <path d="M12 6.8l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="var(--icon-cutout, #d8bc88)" />
   </>,
   home: <path d="M3.4 11.2L12 4l8.6 7.2M5.8 9.6V20h4.4v-5.4h3.6V20h4.4V9.6" {...stroke} />,
+  shield: <>
+    {/* Heater shield with a chevron: the defensive doctrine. */}
+    <path d="M4.2 4.2C7 3.4 9.6 2.8 12 2.4c2.4.4 5 1 7.8 1.8v6.4c0 5.2-3.2 8.8-7.8 11-4.6-2.2-7.8-5.8-7.8-11z" fill="currentColor" />
+    <path d="M7.2 13.6L12 9.2l4.8 4.4" stroke="var(--icon-cutout, #d8bc88)" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+  scales: <>
+    {/* Balance scales: the balanced doctrine. */}
+    <path d="M12 3.4v16.2M8 20.6h8M4.4 6.6h15.2" {...stroke} />
+    <circle cx="12" cy="3.6" r="1.3" fill="currentColor" />
+    <path d="M4.4 6.8L1.8 13M4.4 6.8L7 13M19.6 6.8L17 13M19.6 6.8L22.2 13" {...stroke} strokeWidth="1" />
+    <path d="M1.4 13h6c0 1.9-1.3 3.1-3 3.1s-3-1.2-3-3.1zM16.6 13h6c0 1.9-1.3 3.1-3 3.1s-3-1.2-3-3.1z" fill="currentColor" />
+  </>,
 };
 
 export function Icon({ name, title, ...props }: { name: IconName; title?: string } & SVGProps<SVGSVGElement>) {

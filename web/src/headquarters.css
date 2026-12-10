@@ -84,22 +84,7 @@
   :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):not([class*="imp-"]) { transition: none; }
   :is(.app-shell,.field-paper) :is(button, .launch-actions a):not(:disabled):not([class*="imp-"]):is(:hover,:active) { transform: none; }
 }
-.app-shell .research-lab :is(.research-heading,.research-tabs,.research-table-scroll,.experiment-layout > div,.registry-detail) {
-  border-color: var(--hq-rule);
-}
-.app-shell .research-lab :is(.research-table-scroll,.experiment-layout > div,.registry-detail,.registry-list button) {
-  background-color: var(--hq-olive);
-  border-radius: 0;
-}
-.app-shell .research-lab .research-heading h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-.app-shell .research-lab .research-heading .eyebrow { display: none; }
-.app-shell .research-lab .research-heading { border-bottom-style: double; border-bottom-width: 3px; }
-.app-shell .research-lab :is(table,.research-chart) { font-variant-numeric: tabular-nums; }
-
-.app-shell .research-lab .arena-config { background: var(--hq-olive); border-color: var(--hq-rule); }
+/* The research laboratory is styled in research40b.css. */
 
 /* Historical dialog: one definition shared by the main site and Field Command. */
 .war-dialog {

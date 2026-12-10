@@ -73,9 +73,25 @@ export function OrnamentRule({ className }: { className?: string }) {
  * `side="left"` grows to the left of the crest; `"right"` is its mirror. Decorative only.
  */
 export function LaurelSpray({ side, className }: { side: "left" | "right"; className?: string }) {
-  const id = useId().replace(/:/g, "");
   // Stem: cubic Bezier from the crest (bottom right) out to the tip (top left).
-  const p0 = [146, 90], p1 = [112, 88], p2 = [58, 72], p3 = [10, 18];
+  return <Laurel side={side} className={className} viewBox="0 0 150 100" stem={[[146, 90], [112, 88], [58, 72], [10, 18]]} />;
+}
+
+/**
+ * An upright gilded laurel branch that brackets a page title, as on the AI Arena reference.
+ * `side="left"` curves round the left of the title; `"right"` is its mirror. Decorative only.
+ */
+export function LaurelBranch({ side, className }: { side: "left" | "right"; className?: string }) {
+  return <Laurel side={side} className={className} viewBox="0 0 64 128" count={8} stem={[[54, 122], [10, 108], [4, 46], [42, 8]]} />;
+}
+
+type Point = [number, number];
+
+function Laurel({ side, className, viewBox, stem, count = 9 }: {
+  side: "left" | "right"; className?: string; viewBox: string; stem: [Point, Point, Point, Point]; count?: number;
+}) {
+  const id = useId().replace(/:/g, "");
+  const [p0, p1, p2, p3] = stem;
   const at = (t: number) => {
     const u = 1 - t;
     const x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0];
@@ -85,7 +101,6 @@ export function LaurelSpray({ side, className }: { side: "left" | "right"; class
     return { x, y, heading: (Math.atan2(dy, dx) * 180) / Math.PI };
   };
   const leaves = [];
-  const count = 9;
   for (let index = 0; index < count; index++) {
     const t = .1 + index * (.84 / (count - 1));
     const { x, y, heading } = at(t);
@@ -100,7 +115,7 @@ export function LaurelSpray({ side, className }: { side: "left" | "right"; class
     }
   }
   const tip = at(1);
-  return <svg className={className} viewBox="0 0 150 100" aria-hidden="true" focusable="false"
+  return <svg className={className} viewBox={viewBox} aria-hidden="true" focusable="false"
     style={side === "right" ? { transform: "scaleX(-1)" } : undefined}>
     <defs>
       <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1">

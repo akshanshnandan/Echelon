@@ -14,6 +14,7 @@ import type { SizeTransferData } from "./SizeTransferStudy";
 import type { AdvancedCurvesData } from "./AdvancedResearch";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
+import { LaurelBranch } from "./imperial/Crest";
 import "./researchLab.css";
 import "./research40b.css";
 
@@ -125,8 +126,9 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
     view==="experiments" ? !experiments || !architecture || !curves || !shapedCurves || !selfPlay || !entityCurves || !entityComparison || !sizeTransfer : !registry;
   const selected=useMemo(()=>registry?.models.find((item)=>item.id===model) ?? registry?.models[0], [registry,model]);
   return <main className="content-wrap research-lab page-enter">
-    <header className="research-heading"><div><p className="eyebrow">Military intelligence · Echelon</p><h1>Can AI learn to command an army?</h1>
-      <p>Meet the programmed and trained generals, watch verified battles, and examine the evidence behind their decisions.</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
+    <header className={`research-heading${view==="arena"?" research-heading--arena":""}`}><div><p className="eyebrow">{view==="arena"?"Programmed and trained generals":"Military intelligence · Echelon"}</p>
+      <div className="research-title"><LaurelBranch side="left" className="research-title__laurel"/><h1>{view==="arena"?"AI Arena":"Can AI learn to command an army?"}</h1><LaurelBranch side="right" className="research-title__laurel"/></div>
+      <p>{view==="arena"?"Choose two generals, set the field, and watch them fight in the research simulator. Every finished battle is checked by replaying its orders.":"Meet the programmed and trained generals, watch verified battles, and examine the evidence behind their decisions."}</p></div><a href="https://github.com/akshanshnandan/Echelon/tree/main/docs" target="_blank" rel="noreferrer">Methods and data ↗</a></header>
     <nav className="research-tabs" aria-label="AI Laboratory views">{(["overview","arena","leaderboard","experiments","registry"] as View[]).map((tab)=><button key={tab} className={tabClass(view===tab)} aria-pressed={view===tab} onClick={()=>setView(tab)}>{tab==="registry"?"Model registry":tab==="overview"?"AI Overview":tab==="experiments"?"Research Lab":tab[0].toUpperCase()+tab.slice(1)}</button>)}</nav>
     {view==="overview" && <section className="intelligence-dossier" aria-label="AI Overview">
       <div className="dossier-lead"><span className="command-eyebrow">Dispatch 01 · Intelligence office</span><h2>Generals by design and by experience</h2><p>Programmed generals follow tactical rules written by people. Trained generals choose from learned policies built through simulated practice. Echelon records their orders so you can see what happened without guessing at private reasoning.</p></div>
