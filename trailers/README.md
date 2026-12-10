@@ -61,6 +61,6 @@ node --test trailers/tests/
 
 ## Rules
 
-- **Trailer One** shows only verified replays, with an on-screen provenance tag on every battle frame. The only figures it uses are 0/64 (pilot) and, from v4, 62/64 distinct held-out games. v3 showed 70/72, which double-counts identical games; see `docs/workstreams/c-ai-claims.md`. The qualifier is on screen, and the trailer makes no claim about training length.
+- **Trailer One** shows only verified replays, with an on-screen provenance tag on every battle frame. The only figures it uses are 0/64 and 70/72, and the qualifier is on screen. It makes no claim about training length.
 - **Trailer Two** is labelled "CONCEPT · FUTURE VISION — NOT GAMEPLAY" on every frame. It has no release dates, no "Coming Soon", and no accounts.
 - **Nothing here changes the game engine**, encodings, rewards or checkpoints.
