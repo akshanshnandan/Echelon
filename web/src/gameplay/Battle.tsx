@@ -19,6 +19,9 @@ import type { Session } from "./session";
 import { installLeaveGuard, type LeaveGuard } from "./leaveGuard";
 import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
+import { graphicsKey, graphicsModes, parseGraphicsMode, qualityOf, readGraphicsMode, webglAvailable } from "../battlefield3d/graphics";
+import type { GraphicsMode } from "../battlefield3d/types";
+import type { Battlefield3DView } from "../battlefield3d/view3d";
 
 const lessons = [
   "A draft can leave slots empty. Select a blue formation on the map or roster.",
@@ -51,7 +54,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     [String(index + 1), stream.setup.blue.slice(index * 5, index * 5 + 5).map((_, slot) => index * 5 + slot)] as [string, number[]])));
   const [groupView, setGroupView] = useState<string>();
   const keys = useRef(new Set<string>());
-  const drag = useRef<{ start: Point; end: Point; order: boolean; shift: boolean } | null>(null);
+  const drag = useRef<{ start: Point; end: Point; order: boolean; shift: boolean; client?: [Point, Point] } | null>(null);
   const hover = useRef<{ point: Point; queue: boolean } | undefined>(undefined);
   const replayAt = useRef(0);
   const running = useRef(false);
@@ -84,6 +87,14 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   }
   const [pan, setPan] = useState(false);
   const panStart = useRef<Point | undefined>(undefined);
+  // Graphics: the 2D tactical canvas (default) or the 3D battlefield, which is loaded lazily and
+  // renders the same authoritative frames, events and overlay. Selection and orders are unchanged.
+  const [graphics, setGraphics] = useState<GraphicsMode>(() => readGraphicsMode(location.search, localStorage, webglAvailable));
+  const view3d = useRef<Battlefield3DView | null>(null);
+  // While the 3D module loads, the canvas must not receive a 2D context (it could not become WebGL).
+  const want3d = useRef(false);
+  want3d.current = graphics !== "2d";
+  const orbit = useRef(false);
   const [queue, setQueue] = useState(false);
   const [eventLog, setEventLog] = useState(false);
   const [mapOpen, setMapOpen] = useState(true);
@@ -316,10 +327,17 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       const cam = camera.current;
+      const v3 = view3d.current;
       const motion = 32 * dt / cam.zoom;
       const x = Number(keys.current.has("a")) - Number(keys.current.has("d"));
       const y = Number(keys.current.has("w")) - Number(keys.current.has("s"));
-      if (x || y) {
+      if (v3) {
+        if (x || y) v3.keyPan(x, y, dt);
+        const turn = Number(keys.current.has("e")) - Number(keys.current.has("q"));
+        const tilt = Number(keys.current.has("x")) - Number(keys.current.has("z"));
+        if (turn) v3.rotate(turn * 1.6 * dt);
+        if (tilt) v3.tilt(tilt * 0.9 * dt);
+      } else if (x || y) {
         cam.x = clamp(cam.x + x * motion, -100, 100);
         cam.y = clamp(cam.y + y * motion, -85, 85);
         redraw.current = true;
@@ -339,7 +357,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           redraw.current = true;
         }
       } else if (!mode.cinematic) { shot = -1; destination = undefined; }
-      if (canvas.current && (redraw.current || tick !== paintedTick)) {
+      if (canvas.current && (v3 || redraw.current || tick !== paintedTick)) {
         const view = session?.view ?? sample(frames, tick);
         const focus = view.units.find(unit => unit.alive && unit.id === (observation.current ?? pin.current ?? selected.current[0]));
         const range = focus && { id: focus.id, ...observedRange(focus, size, map, inspectUnit(focus, stream.version, view.tick)) };
@@ -361,7 +379,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           if (!overlay.slots) overlay.blocked = point;
           if (facing !== undefined && gesture) overlay.aim = [gesture.start, gesture.end];
         }
-        if (!mode.clean && gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4) overlay.box = [gesture.start, gesture.end];
+        if (!mode.clean && gesture && !gesture.order && distance(gesture.start, gesture.end) > 1.4 && !v3) overlay.box = [gesture.start, gesture.end];
         let start = 0, high = events.length;
         while (start < high) {
           const mid = (start + high) >>> 1;
@@ -378,7 +396,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         // Benchmarks set window.__echelonPaintTimes to an array to collect paint durations.
         const paintTimes = (window as { __echelonPaintTimes?: number[] }).__echelonPaintTimes;
         const paintStart = paintTimes ? performance.now() : 0;
-        paint(canvas.current, size, cam, view, tick, recent, overlay, map, generated);
+        if (v3) {
+          const box = !mode.clean && gesture?.client && !gesture.order && distance(gesture.client[0], gesture.client[1]) > 6 ? gesture.client : undefined;
+          v3.render(view, tick, recent, { ...overlay, screenBox: box && [v3.toLocal(box[0].x, box[0].y), v3.toLocal(box[1].x, box[1].y)],
+            hovered: observation.current }, cam);
+        } else if (!want3d.current) paint(canvas.current, size, cam, view, tick, recent, overlay, map, generated);
         if (paintTimes) paintTimes.push(performance.now() - paintStart);
         const beat = Math.floor(tick / 14);
         if (running.current && beat !== marched) {
@@ -408,6 +430,44 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
 
+  useEffect(() => {
+    const quality = qualityOf(graphics);
+    const element = canvas.current;
+    redraw.current = true;
+    // The canvas is re-created when the graphics setting changes; keep repainting it on resize.
+    const observer = new ResizeObserver(() => { redraw.current = true; });
+    if (element) observer.observe(element);
+    if (!quality || !element) return () => observer.disconnect();
+    let disposed = false, created: Battlefield3DView | undefined;
+    const fail = (error: unknown) => {
+      console.warn("3D battlefield unavailable; using the 2D map.", error);
+      if (!disposed) { setGraphics("2d"); setMessage("3D graphics could not start on this device. Showing the 2D map."); }
+    };
+    import("../battlefield3d").then(({ createBattlefield3D }) => {
+      if (disposed) return;
+      try {
+        created = createBattlefield3D(element, { quality, multiple: battleMode === "multiple", setup: { size, map, generated,
+          blue: stream.setup.blue, red: stream.setup.red, blueFaction: stream.setup.blueFaction, redFaction: stream.setup.redFaction } });
+        view3d.current = created;
+        // Automation (benchmarks, captures) requests a renderer in the URL and may inspect the view.
+        if (new URLSearchParams(location.search).has("renderer")) (window as { __echelon3d?: Battlefield3DView }).__echelon3d = created;
+      } catch (error) { fail(error); }
+    }, fail);
+    return () => {
+      disposed = true; observer.disconnect(); view3d.current = null; redraw.current = true;
+      const automation = window as { __echelon3d?: Battlefield3DView };
+      if (created && automation.__echelon3d === created) delete automation.__echelon3d;
+      created?.dispose();
+    };
+    // The 3D view is rebuilt only when the graphics setting changes; the battle setup is fixed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graphics]);
+  function chooseGraphics(value: string) {
+    const mode = parseGraphicsMode(value) ?? "2d";
+    localStorage.setItem(graphicsKey, mode);
+    setGraphics(mode !== "2d" && !webglAvailable() ? "2d" : mode);
+  }
+
   const leaveGuard = useRef<LeaveGuard | null>(null);
   useEffect(() => {
     if (replay || !session) return;
@@ -433,12 +493,13 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       }
       if (target?.closest("input,select,textarea,[contenteditable=true]")) return;
       const key = event.key.toLowerCase();
-      if ("wasd".includes(key) && key.length === 1) keys.current.add(key);
+      if ("wasdqezx".includes(key) && key.length === 1) keys.current.add(key);
       if (event.repeat) return;
       if (event.code === "Space" && !target?.matches("button,a")) { event.preventDefault(); toggle(); }
       if (!replay && key === "o" && !event.ctrlKey && !event.metaKey && selected.current.length) {
         event.preventDefault(); selectOrder("move");
       }
+      if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && selected.current.length) view3d.current.followUnit(selected.current[0]);
       if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r" || (experimental && key === "b"))) {
         event.preventDefault(); selectOrder(key === "c" ? "charge" : key === "b" ? "bayonet" : "withdraw");
       }
@@ -456,21 +517,28 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); };
   });
 
-  const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">) =>
-    mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
+  // In 3D a screen point under a figure snaps to its regiment (the ground behind it is farther away).
+  const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">, snap: "any" | "enemy" | "none" = "any") =>
+    view3d.current ? view3d.current.point(event.clientX, event.clientY, snap === "none" ? undefined
+      : (session?.view ?? current).units.filter(unit => snap === "any" || unit.side === "red"))
+      : mapView(event.currentTarget, size, camera.current).point(event.clientX, event.clientY);
   const onDown = (event: ReactPointer<HTMLCanvasElement>) => {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
+    if (view3d.current?.gestureActive()) { drag.current = null; return; }
     if (pan || event.button === 1) {
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
       panStart.current = { x: event.clientX, y: event.clientY };
+      orbit.current = !!view3d.current && (event.shiftKey || event.ctrlKey || event.altKey);
       return;
     }
     if (replay && event.button !== 0) return;
     event.currentTarget.focus();
     event.currentTarget.setPointerCapture(event.pointerId);
-    const point = pointAt(event);
-    drag.current = { start: point, end: point, order: event.button === 2 || !!orderMode, shift: event.shiftKey || queue };
+    const order = event.button === 2 || !!orderMode;
+    const point = pointAt(event, order ? "enemy" : "any");
+    const client = { x: event.clientX, y: event.clientY };
+    drag.current = { start: point, end: point, order, shift: event.shiftKey || queue, client: [client, client] };
     redraw.current = true;
   };
   const onUp = (event: ReactPointer<HTMLCanvasElement>) => {
@@ -478,11 +546,14 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     const gesture = drag.current;
     drag.current = null;
     if (!gesture) return;
-    const point = pointAt(event);
+    const point = pointAt(event, gesture.order ? "enemy" : "none");
     const units = (session?.view ?? current).units;
     const { start } = gesture;
-    const click = distance(point, start) <= 1.4;
-    const unit = click ? closest(units.filter(unit => unit.alive), point, event.pointerType === "touch" ? 3.1 : 2.3) : undefined;
+    const v3 = view3d.current;
+    const release = { x: event.clientX, y: event.clientY };
+    // In 3D a click is judged in screen pixels: a field-unit threshold would depend on the zoom.
+    const click = v3 && gesture.client ? distance(gesture.client[0], release) <= 6 : distance(point, start) <= 1.4;
+    const unit = click ? closest(units.filter(unit => unit.alive), v3 ? pointAt(event) : point, event.pointerType === "touch" ? 3.1 : 2.3) : undefined;
     const selectFriendly = (orderMode === "charge" || orderMode === "bayonet") && event.button === 0 && unit?.side === "blue";
     if (gesture.order && session && !selectFriendly) {
       send(gesture.start, point, gesture.shift, event.button === 2 && orderMode === "attack" ? undefined : orderMode);
@@ -492,12 +563,15 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       if (unit?.side === "red" || replay) { choose([]); inspect(unit?.id); return; }
       if (unit && event.shiftKey && selected.current.includes(unit.id)) choose(selected.current.filter(id => id !== unit.id));
       else choose(unit ? [unit.id] : [], event.shiftKey);
-    } else choose(units.filter(unit => unit.side === "blue" && unit.alive && unit.x >= Math.min(point.x, start.x) && unit.x <= Math.max(point.x, start.x) &&
+    } else if (v3 && gesture.client) choose(v3.unitsInScreenBox(gesture.client[0], release, units.filter(unit => unit.side === "blue" && unit.alive))
+      .map(unit => unit.id), event.shiftKey);
+    else choose(units.filter(unit => unit.side === "blue" && unit.alive && unit.x >= Math.min(point.x, start.x) && unit.x <= Math.max(point.x, start.x) &&
       unit.y >= Math.min(point.y, start.y) && unit.y <= Math.max(point.y, start.y)).map(unit => unit.id), event.shiftKey);
   };
 
   function zoom(multiplier: number, anchor?: Point) {
     if (presentationRef.current.cinematic) present({ cinematic: false });
+    if (view3d.current) { view3d.current.zoomAt(multiplier); rerender(); return; }
     const center = centerOf(size), cam = camera.current;
     camera.current = zoomCamera(cam, multiplier, anchor ?? { x: center.x - cam.x, y: center.y - cam.y }, center);
     rerender();
@@ -583,10 +657,22 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <button className={paper} aria-pressed={pan} onClick={() => { setPan(!pan); setOrderMode(undefined); setMessage(""); }}>Pan</button>
         <button className="brass-icon-button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
         <button className="brass-icon-button" aria-label="Zoom out" onClick={() => zoom(1 / 1.25)}>−</button>
-        <button className={paper} onClick={() => { present({ cinematic: false }); camera.current = { x: 0, y: 0, zoom: 1 }; rerender(); }}>Fit</button>
+        <button className={paper} onClick={() => { present({ cinematic: false }); camera.current = { x: 0, y: 0, zoom: 1 }; view3d.current?.preset("fit"); rerender(); }}>Fit</button>
         <button className={paper} aria-pressed={presentation.cinematic} onClick={() => present({ cinematic: !presentation.cinematic })}>Cinematic</button>
         <button className={paper} aria-pressed={presentation.reduced} onClick={() => present({ reduced: !presentation.reduced })}>Reduced effects</button>
         <button className={paper} onClick={() => present({ clean: true })}>Hide HUD</button>
+        <label className="field-graphics">Graphics <select aria-label="Graphics" value={graphics} onChange={event => chooseGraphics(event.target.value)}>
+          {graphicsModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        {graphics !== "2d" && <>
+          <button className={paper} title="Look straight down at the battlefield" onClick={() => { present({ cinematic: false }); view3d.current?.preset("overhead"); }}>Overhead</button>
+          <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled"); }}>Angled</button>
+          <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground"); }}>Ground</button>
+          <button className={paper} title="Follow the selected regiment (F)" disabled={!selected.current.length}
+            onClick={() => { present({ cinematic: false }); view3d.current?.followUnit(selected.current[0]); }}>Follow</button>
+          <button className="brass-icon-button" aria-label="Rotate left (Q)" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>
+          <button className="brass-icon-button" aria-label="Rotate right (E)" onClick={() => view3d.current?.rotate(Math.PI / 8)}>⟳</button>
+          <button className={paper} title="Default angle and framing" onClick={() => { present({ cinematic: false }); view3d.current?.preset("reset"); }}>Reset view</button>
+        </>}
         </nav>
       </details>
       </div>
@@ -646,10 +732,18 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         {(Object.keys(audio.levels) as (keyof FieldAudio["levels"])[]).map(track =>
         <label key={track}>{track}<input type="range" aria-label={`${track} level`} min="0" max="1" step="0.05"
           value={audio.levels[track]} onChange={event => { audio.setLevel(track, +event.target.value); rerender(); }} /></label>)}</aside>}
-      <canvas ref={canvas} aria-label={`${maps[map ?? "crossroads"]} battlefield`} tabIndex={0} onPointerDown={onDown} onPointerUp={onUp}
+      <canvas key={graphics} ref={canvas} aria-label={`${maps[map ?? "crossroads"]} battlefield`} tabIndex={0} onPointerDown={onDown} onPointerUp={onUp}
         onPointerMove={event => {
           if (panStart.current) {
             const origin = panStart.current;
+            if (view3d.current) {
+              const dx = event.clientX - origin.x, dy = event.clientY - origin.y;
+              if (orbit.current) { view3d.current.rotate(dx * .005); view3d.current.tilt(dy * .004); }
+              else view3d.current.panPixels(dx, dy);
+              if (presentationRef.current.cinematic) present({ cinematic: false });
+              panStart.current = { x: event.clientX, y: event.clientY };
+              return;
+            }
             const view = mapView(event.currentTarget, size, camera.current);
             camera.current.x = clamp(camera.current.x + (event.clientX - origin.x) / view.scale, -100, 100);
             camera.current.y = clamp(camera.current.y + (event.clientY - origin.y) / view.scale, -85, 85);
@@ -657,7 +751,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
             redraw.current = true;
             return;
           }
-          if (drag.current) { drag.current.end = pointAt(event); redraw.current = true; }
+          if (view3d.current?.gestureActive()) { drag.current = null; redraw.current = true; return; }
+          if (drag.current) {
+            drag.current.end = pointAt(event, view3d.current ? "none" : "any");
+            if (drag.current.client) drag.current.client[1] = { x: event.clientX, y: event.clientY };
+            redraw.current = true;
+          }
           const position = pointAt(event);
           if (event.pointerType === "mouse") observe(closest((session?.view ?? current).units.filter(unit => unit.alive), position, 2.3)?.id);
           const previous = hover.current;
@@ -677,7 +776,11 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           delete event.currentTarget.dataset.command;
         }}
         onContextMenu={event => event.preventDefault()}
-        onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
+        onWheel={event => {
+          if (!view3d.current) { zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event)); return; }
+          if (presentationRef.current.cinematic) present({ cinematic: false });
+          view3d.current.zoomAt(event.deltaY < 0 ? 1.15 : 1 / 1.15, event.clientX, event.clientY);
+        }} />
       {tutorial && lessons[lesson.current] && <aside className="field-lesson"><b>Field training</b> {lessons[lesson.current]}
         {lesson.current >= 5 && <button className={paper} onClick={() => {
           lesson.current = lessons.length;

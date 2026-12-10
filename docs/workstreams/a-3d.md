@@ -1,0 +1,253 @@
+# Workstream A — 3D battlefield
+
+Branch `feat/ws-a-3d-battlefield`. Owner: battlefield-3d (with helpers terrain-3d, soldiers-3d,
+effects-3d). Milestone M-A1 = RC-C foundation: a genuine, playable 3D battlefield in live
+single-player battles, behind a graphics setting, with the 2D tactical map kept as the default
+and as the automatic fallback.
+
+## 1. Audit (baseline `eb2b527`)
+
+| Area | What exists | Reused? |
+|---|---|---|
+| `web/src/gameplay/map.ts` | 2D canvas `paint()` (terrain patches, regiments, overlays, effects), `mapView()` screen↔field transform, `zoomCamera()`, `closest()` | Its `Overlay` type and semantics are the contract the 3D overlays mirror. Untouched. |
+| `web/src/gameplay/Battle.tsx` | Live battle and replay screen: one rAF loop advances the `Session` (or samples a `Recording`), builds the `Overlay`, collects recent authoritative events and calls `paint()`. Pointer/keyboard input → `session.issue()` | The renderer seam. 3D plugs in at the paint call and at `pointAt`/box-select/pan/zoom. |
+| `web/src/gameplay/soldiers.ts`, `effects.ts` | 2D figure layout, `FallenField`, `effectWindow`/`effectLimit`, `cinematicTarget` | Event window constants and cinematic director are reused unchanged. |
+| `web/experimental/battlefield/` | Standalone Three.js experiment (`render.js` draws a 2D canvas onto a plane; `scene.js`, `motion.js`), reads a JSON sample, not wired into the game | Not reused: it is a textured overhead plane, not a 3D battlefield. Left in place. |
+| `web/src/field-arena`, `web/src/arena-v2` | AI arena viewers (2D) | Unchanged. Future candidates for the presentation API below. |
+| `three@0.180.0` | Already a pinned dependency; no types | Added `@types/three@0.180.0` (dev only, types). |
+
+Authoritative data the renderer can rely on: `Frame` (tick, phase, units with x/y/facing/alive/
+killed/wounded/morale/routing/lastMove/orders, V4 formation/pendingFormation/lastEngagement/energy,
+V5 faction/special/stance/entrenched/chargeApproach, objective/objectives/control), `Event`
+(id, tick, type, unit, target, point, killed, wounded), `stepSeconds = 0.2`, field dimensions per
+size (4→108×64 … 25→190×130) and terrain patches (`patches(size, map, generated)`; woods, road,
+marsh, river crossings etc. from the deterministic battlefield generator).
+
+## 2. Architecture and presentation contract
+
+```mermaid
+flowchart LR
+  S["Session (live) / Recording (replay) / online frames"] -->|"Frame, tick, recent Events"| B["Battle.tsx loop"]
+  B -->|"Overlay (selection, orders, slots, ranges)"| R{"Graphics setting"}
+  R -->|2d| P["map.ts paint()"]
+  R -->|"3d-low/medium/high"| V["Battlefield3DView.render()"]
+  V --> T["terrain layer"]
+  V --> A["army layer (soldiers)"]
+  V --> E["effects layer"]
+  V --> O["overlay layer + label canvas"]
+  B -->|"pointer"| K["view.point() / unitsInScreenBox()"]
+  K -->|"field Point / unit ids"| B
+  B -->|"Action"| S
+```
+
+* **One-way data flow.** `Battlefield3DView.render(frame, tick, recent, overlay, camera2d?)`
+  consumes exactly what `paint()` consumes. It never advances, mutates or decides anything in the
+  simulation; it imports gameplay modules only for types, constants and pure lookups (catalog,
+  terrain patches, field dimensions).
+* **Every visual action is event-driven.** Muzzle flashes, smoke, projectiles, impacts, melee
+  clashes, falling figures and routing all derive from authoritative `Event`s (`fire`, `hit`,
+  `charge_hit`, `bayonet_hit`, `route`, …) and unit state (`alive`, `routing`, `lastMove`,
+  `lastEngagementTick`). Figures fall only in proportion to the authoritative `killed`/`alive`
+  numbers — there are no fictitious casualties.
+* **Visual elevation is cosmetic.** The terrain heightfield is a visual surface derived
+  deterministically from the battlefield setup. The combat rules are flat; hills do not change
+  line of sight, range or movement. The UI does not claim otherwise.
+* **Input mapping.** `view.point(clientX, clientY, units?)` returns the field point under the
+  cursor by marching the camera ray against the visual heightfield (snapping to a regiment whose
+  figures are under the cursor), so orders land where the player sees them at any camera angle.
+  `view.unitsInScreenBox(a, b, units)` box-selects by projected position. Battle.tsx then issues the
+  same `Action`s as in 2D.
+* **Reuse.** Replays already work (Battle.tsx samples recordings through the same loop).
+  Multiplayer and other viewers only need to supply a `Frame` + recent `Event`s + `Overlay`.
+
+### Module map (`web/src/battlefield3d/`)
+
+| File | Purpose |
+|---|---|
+| `types.ts` | Contracts: `BattlefieldSetup`, `QualitySettings` + `qualityPresets`, `FrameInput`, `TerrainLayer`/`ArmyLayer`/`EffectsLayer`, `CameraPose`, `CameraPreset` |
+| `view3d.ts` | `Battlefield3DView`: renderer, lights, fog, shadows, layers, camera, picking API, touch gestures, stats, dispose |
+| `camera.ts` | `RtsCamera`: smoothed orbit rig (pan/zoom-to-cursor/rotate/pitch), presets, follow, battlefield fit, terrain collision |
+| `picking.ts` | Pure ray/heightfield picking, projection, unit picking and screen-box selection |
+| `overlays.ts` | Ground-conforming selection rings, order paths, slots, ranges, charge targets, deploy zone, objectives; label canvas (morale bars, icons, objective names, drag box) |
+| `graphics.ts` | Graphics setting (`2d`, `3d-low`, `3d-medium`, `3d-high`), URL override, WebGL detection (three.js-free) |
+| `scale.ts` | Shared visual scale: soldier height, regiment footprints per formation |
+| `terrain/` | Heightfield, ground material, roads, rivers/crossings, woods, surrounding country, sky |
+| `soldiers/` | Procedural soldier/horse/cannon models, faction uniforms, instancing, LOD, animation |
+| `effects/` | Event-driven muzzle flashes, smoke, projectiles, roundshot impacts, dust, bounded budgets |
+| `index.ts` | Lazy entry point: `createBattlefield3D(canvas, { setup, quality, multiple })` |
+| `lab/lab.ts` + `web/battlefield3d-lab.html` | Dev-only lab (not a build input): runs an authoritative `Session` and renders it in 3D |
+
+### Camera / capture API (for cinematic-studio and tools)
+
+```ts
+import { createBattlefield3D } from "./battlefield3d";
+const view = createBattlefield3D(canvas, { setup, quality: "high" });   // setup = recording.setup
+view.render(frame, tick, recentEvents, { selected: [], clean: true });  // each animation frame
+view.setPose({ target: { x, y }, distance, yaw, pitch }, /* immediate */ true);
+view.preset("overhead" | "angled" | "ground" | "fit" | "reset");
+view.followUnit(id);  view.rotate(rad);  view.tilt(rad);  view.zoomAt(multiplier);
+view.toClient(x, y);  view.stats();  view.dispose();
+```
+
+Frames come from `sample(recording.frames, tick)` and events from the recording, exactly as
+Battle.tsx does. In the live game, adding `&renderer=3d-high` to the URL selects 3D for that
+session and exposes the view as `window.__echelon3d` for automation. The lab exposes
+`window.__lab = { view, session, advance(sec), select(ids), pause(), setPace() }`.
+
+## 3. Live game integration
+
+* **Setting.** View menu → *Graphics*: 2D tactical (default), 3D · Low, 3D · Medium, 3D · High.
+  Stored in `localStorage["echelon-graphics"]`; `?renderer=` overrides it for a session. Without
+  WebGL (or if context creation fails) the game falls back to 2D and says so.
+* **Lazy loading.** Battle.tsx imports only `battlefield3d/graphics.ts` statically; three.js and
+  the 3D layers load with `import("../battlefield3d")` when 3D is chosen, so the 2D game does not
+  download them.
+* **Controls in 3D.** Left click / drag box select, right click / right-drag order (with facing),
+  wheel zooms to the cursor, middle-drag pans, Shift/Ctrl/Alt + middle-drag orbits, WASD pans,
+  Q/E rotate, Z/X tilt, F follows the selected regiment. View menu: Overhead, Angled, Ground,
+  Follow, rotate ⟲/⟳, Reset view, Fit. Touch: one finger selects/orders as in 2D; two fingers pinch
+  to zoom, twist to rotate and drag to pan.
+* **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
+  before (benchmark gate below).
+
+## 4. Quality presets and budgets
+
+| Preset | Pixel ratio cap | Shadows | Figures per man | Smoke / sparks / dust caps |
+|---|---|---|---|---|
+| Low | 1 | off | 0.5 | 90 / 40 / 40 |
+| Medium | 1.5 | 2048 | 0.75 | 260 / 90 / 120 |
+| High | 2 | 4096 | 1.0 | 600 / 180 / 260 |
+
+Effects are hard-capped by these budgets and kept low and translucent so they never hide
+selection rings, order paths or labels (overlays draw on top).
+
+### Layers
+
+* **Terrain (`terrain/`).** `plan.ts` turns the authoritative setup (size, map, generated
+  patches) into an extensible feature plan (fields, woods, roads, rivers/crossings, marsh,
+  hamlets). `heightfield.ts` builds a deterministic rolling heightfield that is flattened under
+  roads and water and kept gentle inside the playable rectangle (visual only). `ground.ts` paints
+  grass/dirt/crop variation, worn roads and field boundaries; `trees.ts` instances several tree
+  silhouettes (deciduous, conifer, poplar, fruit) with wind sway; `water.ts` draws rivers, marsh
+  water and bridges where the map has them; `surround.ts` adds the distant farm country, hedges
+  and farmsteads beyond the
+  boundary; `sky.ts` the sky dome and atmospheric fog. Shadows come from one sun.
+  `cutaway.ts`: when the camera is closer than ~41–46 units, tree fragments inside a capsule
+  around the camera→focus sight line (and any within 4 units of the camera) are screen-door
+  dithered away so regiments inside woods stay visible. Shadows are unchanged.
+* **Soldiers (`soldiers/`).** `models.ts` builds original procedural models: line infantry
+  (musket, bayonet, shako/bicorne/helmet by faction), pikemen, archers (bow, quiver), heavy and
+  light cavalry (rider + horse as one instance), artillery (cannon, carriage, crew), standard
+  bearers with faction flag devices and drummers. `palette.ts`: side decides the coat colour
+  (blue/red, as in 2D); faction decides headgear, facings, trousers and flag. `materials.ts`: a
+  vertex-shader pose system (no bones) animated by a per-instance state: idle, march, run, turn,
+  charge, fire (musket/bow/cannon recoil), reload, melee, rout (retreat), fall and fallen, with
+  a cavalry gait and per-figure phase/seed offsets; the depth material shares the pose so shadows
+  follow. `presentation.ts` (pure, tested) gives every figure a stable formation slot, eases it
+  toward its slot (no teleporting or slot swaps), picks the animation from unit state and the
+  authoritative event window, and makes figures fall only when `alive` crosses a figure threshold.
+  One InstancedMesh per (model, side, LOD); three LOD levels (14/24/34 units); corpse caps per
+  preset (150/260/400).
+* **Effects (`effects/`).** `schedule.ts` (pure, tested) maps authoritative events to effects:
+  musket volleys → muzzle flashes + powder smoke along the firing rank; artillery `fire` → muzzle
+  blast, heavy smoke, a visible roundshot arc and a period-appropriate impact (earth spray and a
+  graze decal where the ball strikes and skips — no modern explosions); cavalry movement/charges → dust; melee hits →
+  sparks and dust. Every pool has a hard per-preset cap; smoke is translucent, stays low and is
+  drawn under the overlays.
+
+## 5. Assets and provenance
+
+All 3D content is generated procedurally in code in this repository (geometry built from
+three.js primitives and custom buffers, colours from the existing faction/palette data, canvas
+textures generated at runtime). No third-party models, textures or fonts were added.
+`three@0.180.0` (MIT) was already a dependency; `@types/three@0.180.0` (MIT) is a dev dependency
+for type checking only.
+
+## 6. Honesty notes
+
+* One figure stands for several men (see presets); figure counts track the authoritative
+  `alive` count of each regiment, and fallen figures track `killed`.
+* Coat colour follows the side (blue/red, as in 2D, so allegiance stays readable); faction decides
+  headgear, facings and flags.
+* Elevation, trees and smoke are visual only; they have no effect on the simulation.
+
+### Known limitations (M-A1)
+
+* Fire/reload/melee poses are implemented and unit-tested at the state level but were only
+  spot-checked in captures: headless Chromium renders WebGL in software at a few FPS, so short
+  poses are hard to catch in screenshots.
+* The tree cut-away clears the sight line to the camera focus. Regiments in a wood elsewhere in
+  a close, low view can still be partly hidden; use a higher pitch or the overhead preset.
+* At the default fit view of large battles the figures are small. The tactical markers above
+  each regiment keep it readable; zoom in for detail.
+
+## 7. Benchmarks
+
+`web/scripts/benchmark-3d.mjs` drives the live single-player quick battle
+(`field-command.html?v2preview=1&quick=1&size=N&renderer=3d-<preset>`) at 1920×1080, DPR 1, at
+2× speed. For each run it samples 8 s of real battle (combat included) and reports actor counts,
+FPS, frame-interval percentiles, render CPU (time inside `view.render`), main-thread CPU (CDP
+`TaskDuration`), JS heap, load time (navigation → first 3D frame) and input latency (pointer-up on
+a regiment → the end of the render call whose overlay shows the new selection). Raw data:
+[a-3d-benchmark-ws-a-3d-headed.json](a-3d-benchmark-ws-a-3d-headed.json).
+
+Run on 2026-12-09, Vite dev server (unminified React dev build), headed Chromium 159 on the
+desktop GPU (ANGLE / Intel Arc integrated graphics, D3D11). The machine was heavily loaded by
+other jobs, so treat CPU percentages as upper bounds.
+
+| Preset | Size | Figures / horses / guns | Draw calls | FPS | Frame p50 / p95 ms | Render CPU p50 ms | Main thread CPU | JS heap MB | Load ms | Input latency p50 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Low | 4v4 | 133 / 9 / 1 | 29 | 60.0 | 16.7 / 16.8 | 1.7 | 31% | 34 | 4575 (cold) | 20.8 |
+| Low | 8v8 | 254 / 29 / 2 | 37 | 59.9 | 16.7 / 16.8 | 1.9 | 31% | 57 | 1187 | 22.0 |
+| Low | 15v15 | 495 / 48 / 3 | 38 | 59.9 | 16.7 / 16.9 | 2.1 | 34% | 52 | 1018 | 22.6 |
+| Low | 25v25 | 806 / 87 / 6 | 38 | 59.9 | 16.7 / 16.8 | 2.3 | 40% | 63 | 1107 | 32.1 |
+| Medium | 4v4 | 191 / 13 / 1 | 31 | 59.9 | 16.7 / 16.8 | 2.1 | 32% | 59 | 2499 | 20.2 |
+| Medium | 8v8 | 364 / 41 / 2 | 39 | 59.9 | 16.7 / 16.8 | 2.4 | 39% | 82 | 1061 | 21.6 |
+| Medium | 15v15 | 709 / 68 / 3 | 40 | 60.0 | 16.7 / 16.8 | 2.4 | 37% | 76 | 1070 | 21.5 |
+| Medium | 25v25 | 1155 / 123 / 6 | 40 | 60.0 | 16.7 / 16.9 | 3.0 | 46% | 78 | 1171 | 30.7 |
+| High | 4v4 | 246 / 16 / 1 | 31 | 60.0 | 16.7 / 16.8 | 2.1 | 33% | 55 | 1202 | 21.7 |
+| High | 8v8 | 469 / 52 / 2 | 39 | 59.9 | 16.7 / 16.8 | 2.1 | 34% | 59 | 1214 | 20.2 |
+| High | 15v15 | 914 / 86 / 3 | 40 | 59.2 | 16.7 / 16.9 | 2.5 | 39% | 58 | 1266 | 25.5 |
+| High | 25v25 | 1489 / 156 / 6 | 40 | 59.9 | 16.7 / 17.5 | 3.3 | 54% | 63 | 1548 | 34.1 |
+
+* **Target met on this hardware:** 60 FPS (vsync-limited) at every size and preset, frame p95 ≤
+  17.5 ms. Main-thread CPU includes the simulation and React HUD, not only rendering.
+* **Load time** is measured from navigation, on a warm Vite cache except the first run (cold
+  module transform, 4.6 s). The 3D scene itself builds in ~100 ms (`stats().buildMs`).
+* **Input latency** is software latency up to frame submission (not display scan-out); it
+  includes waiting for the next animation frame.
+* **Bundle (production build):** three.js and the 3D layers live in a lazy chunk
+  `battlefield3d-*.js` of 619 kB (169 kB gzip), downloaded only when a 3D preset is chosen.
+  `fieldCommand` 85 kB, `index` 126 kB, `module` 364 kB are unchanged in size from before.
+* **Headless:** in headless Chromium WebGL is software-rendered (SwiftShader) and runs at a few
+  FPS; those numbers say nothing about real hardware and were not used.
+* **Use the dev server for size runs.** `quick=1&size=N` is honoured only when `localPreview()`
+  is true (dev mode, or `VITE_LOCAL_EXPERIMENTAL=1` on localhost). A `vite preview` build silently
+  falls back to 4v4, so size-labelled numbers from a preview build are invalid.
+
+### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
+
+`web/src/gameplay/map.ts` (`paint()`) is byte-identical to `eb2b527`; with the 2D setting
+Battle.tsx calls it exactly as before.
+
+| Run | 4v4 p95 | 8v8 p95 | 15v15 p95 | 25v25 p95 (gate ≤ 3 ms) | 25v25 ×2.4 p95 | FPS |
+|---|---|---|---|---|---|---|
+| Headed, dev server | 1.4 | 1.7 | 2.0 | **2.7** | 2.8 | 60 |
+| Headless, dev server, run 1 | 1.8 | 2.6 | 3.1 | 4.6 | 4.5 | 37–42 |
+| Headless, dev server, run 2 | 1.5 | 2.5 | 3.5 | 4.5 | 4.4 | 34–45 |
+
+The headed run passes the gate (baseline 2.5 ms). The headless runs exceed it, but they ran
+while other agents loaded the machine: even 4v4 dropped to ~40 FPS with a 50 ms frame p95,
+against 60 FPS for the earlier baselines. Because the paint code is unchanged, we read the
+headless numbers as contention, not a regression. They should be re-run on a quiet machine
+before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
+
+## 8. Tests
+
+* `battlefield3d/picking.test.ts`: screen→ground→screen round trips at overhead, angled, low and
+  reversed yaw over flat and hilly ground; first-hill hits; above-horizon fallback; regiment
+  picking at any angle (and never behind the camera); rotated box select; camera fit tightness,
+  blue-left default orientation, pan directions, drag-pan, zoom-to-cursor anchor, zoom clamps,
+  terrain collision, presets and follow.
+* `battlefield3d/graphics.test.ts`: setting parsing, URL override, WebGL fallback, preset budgets.
+* Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`).
