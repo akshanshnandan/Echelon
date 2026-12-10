@@ -110,6 +110,56 @@ session and exposes the view as `window.__echelon3d` for automation. The lab exp
 * **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
   before (benchmark gate below).
 
+### Replays and other screens (M-A2)
+
+* **Single-player replays already render in 3D.** "Watch Replay" and the replay import both open
+  Battle.tsx with a `recording`, so the same Graphics setting applies. Seeking backwards resets the
+  soldier layer (it notices the tick going down or strength going up) and clears the effects
+  schedule, so no smoke or roundshot from the old position is left behind. In a replay a click
+  inspects (pins) a regiment. **F** follows the pinned unit, and Angled/Ground centre on it.
+  `web/scripts/capture-3d-replay.mjs` plays a quick battle, opens its replay and takes stills.
+* **`useBattlefield3D(canvas, { setup, multiple, invalidate, onFallback })`** is the reusable
+  React seam (`battlefield3d/useBattlefield3D.ts`, tested). It owns the Graphics setting, loads
+  three.js lazily, falls back to 2D when WebGL fails, sets the automation hook and disposes the
+  view. It returns `{ graphics, chooseGraphics, view, want3d }`. Any screen keeps its own input
+  and orders. Each frame it calls `view.current.render(frame, tick, events, overlay, camera)` when
+  a view exists, or `paint(...)` when `!want3d.current`.
+* **Online battle.** OnlineBattle.tsx uses the same hook. Server frames, events and overlays
+  (queued paths, destination slots, charge targets) go to `render` unchanged. Picking is done with
+  the 3D ground raycast and screen-space box selection, and orders still go through
+  `prepareCommand`/`send`. This lands once integration/next has both the B-line and M-A1. Viewing
+  online recordings (`field-v5-online-v1`, commands + digest) needs the recording re-simulated in
+  the browser first; that is a follow-up with the multiplayer workstream.
+
+### Presentation polish (M-A2)
+
+* **Lighting** (`terrain/sky.ts`). There are two lighting moods. *Golden* (default) has a low
+  sun, about 22°, from the south-west, giving long raking shadows. *Day* is the M-A1 light. Each
+  palette sets its own sun and ambient intensity.
+* **Grade** (`view3d.ts`). It runs inside three's tone mapping (ACES), so there is no extra pass.
+  It warms the highlights, cools the shadows slightly, adds 3% saturation and applies a mild
+  contrast curve that pivots on *linear* mid-grey (0.18). The first version applied
+  `(c−0.5)·k+0.5` to linear values. That crushed everything below linear 0.024 to black, which is
+  why shadows were pure black and grass had no blue channel. A CSS vignette darkens the edges
+  only.
+* **Contact shadows** (`soldiers/contact.ts`). One instanced draw puts a soft blob under every
+  standing figure, horse and gun. It also works on Low, which has no shadow map.
+* **LOD and colours.** The hi-detail LOD distances are now 18/30/44, so close views read as full
+  regiments. Standards are larger: infantry 1.25×0.95 on a 3.7 pole, cavalry 0.95×0.72 on 3.3.
+* **Overlays.** The deployment zone is a feathered wash with a thin dashed edge on the exact legal
+  boundary, instead of a hard pale rectangle. Regiment side tints are lighter (.28) and fade out at
+  close range.
+* **Terrain.**
+  * The ground material (`terrain/groundMaterial.ts`) is seamless, with higher-frequency grass
+    variation.
+  * A pasture margin and a weathered post-and-rail fence (`terrain/meadow.ts`) blend the playable
+    field into the surrounding country. They lie outside the authoritative boundary and are drawn
+    only when the preset has the surround.
+  * There is also a rutted cart track, a loam floor under woods, and lighter hedges.
+  * All of this is visual only: boundaries and movement are unchanged.
+* **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead, Fit
+  and Reset stay centred on the field.
+
 ## 4. Quality presets and budgets
 
 | Preset | Pixel ratio cap | Shadows | Figures per man | Smoke / sparks / dust caps |
@@ -250,4 +300,7 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   blue-left default orientation, pan directions, drag-pan, zoom-to-cursor anchor, zoom clamps,
   terrain collision, presets and follow.
 * `battlefield3d/graphics.test.ts`: setting parsing, URL override, WebGL fallback, preset budgets.
+* `battlefield3d/useBattlefield3D.test.tsx`: 2D never loads the 3D module; a 3D choice persists,
+  builds one view at that quality and disposes it on switching back; a failed start falls back to
+  2D with a message; without WebGL the choice is remembered but 2D is kept.
 * Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`).
