@@ -70,6 +70,9 @@ export type OrderFeedback = {
 
 type Context = { frame: Frame; side: Side; size: Size; ground: readonly Patch[] };
 
+const battleTypes: ReadonlySet<string> = new Set<BattleCommand["type"]>(["order", "advance", "defend", "withdraw", "hold",
+  "skirmish", "entrench", "rally", "cancel", "formation", "charge", "bayonet"]);
+
 const unitOf = (frame: Frame, id: number) => frame.units.find(unit => unit.id === id) as UnitV5 | undefined;
 
 function presence(unit: UnitV5 | undefined, side: Side): UnitReason | "" {
@@ -242,4 +245,19 @@ export function describeFeedback(type: BattleCommand["type"], feedback: OrderFee
   }
   if (!feedback.refused.length) return `${verbs[type]}: ${total === 1 ? name(feedback.accepted[0]) : `${total} regiments`}.`;
   return [`${verbs[type]}: ${feedback.accepted.length} of ${total} regiments.`, ...why].join(" ");
+}
+
+/**
+ * Single-player counterpart of the online `prepareCommand` (FieldV5 sessions): restricts a battle-phase
+ * action to the regiments that can obey and explains the rest, so a mixed selection still acts and a
+ * refusal says why. Other actions, and any action outside the battle phase, pass through unchanged.
+ * `message` is "" when every selected regiment obeys; `action` is null when none can.
+ */
+export function explainAction<A extends { type: string }>(action: A, context: Context, name?: (id: number) => string)
+    : { action: A | null; message: string } {
+  if (!battleTypes.has(action.type) || context.frame.phase !== "battle") return { action, message: "" };
+  const feedback = orderFeedback(action as unknown as BattleCommand, context);
+  const partial = feedback.refused.length > 0;
+  return { action: feedback.command as unknown as A | null,
+    message: feedback.command && !partial ? "" : describeFeedback(action.type as BattleCommand["type"], feedback, name) };
 }

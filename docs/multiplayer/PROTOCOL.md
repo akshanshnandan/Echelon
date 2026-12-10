@@ -351,4 +351,8 @@ setting applies per server process, not per room.
 (or the other way round) fails with "Online replay mismatch", and an unknown version fails with "Unsupported
 online recording". Whichever ruleset it runs, the server's `/arena-local/verify` endpoint accepts both
 versions. Clients that ignore `ruleset` still work, but they cannot tell the player which rules apply.
-Showing that label is a client follow-up.
+
+The bundled client (M-B2) reads `ruleset`: the lobby and the battle header show "Experimental rules v6", and
+regiment names, the inspection panel and the range ring use `FieldV6` values (`orders.ts` `fieldVersionFor`), for
+example a rifle regiment's 21-pace range. On a v5 server nothing is shown and online inspection is unchanged
+(online armies have no special regiments). Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).
