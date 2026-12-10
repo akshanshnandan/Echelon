@@ -114,6 +114,24 @@ describe("spectator seat", () => {
     expect(after.seats.red!.army).toHaveLength(8);
   });
 
+  it("does not show a player dropping after the live result until the delayed feed shows it", () => {
+    const { rooms, blue, start, advance } = room({ seamless: true, spectatorDelayMs: 15_000 });
+    const watcher = rooms.spectate(blue.code);
+    start();
+    rooms.act(blue.code, blue.token, order(1, [0, 1, 2, 3], 54, 32));
+    for (let i = 0; i < 2000 && !rooms.view(blue.code, blue.token).match!.frame.result; i++) { advance(200); rooms.watch(blue.code, watcher.token); }
+    // Red closes the tab at the live result; only blue keeps polling.
+    for (let t = 0; t < 11_000; t += 1000) { advance(1000, [blue]); rooms.watch(blue.code, watcher.token); }
+    expect(rooms.view(blue.code, blue.token).seats.red!.connected).toBe(false);
+    const during = rooms.watch(blue.code, watcher.token);
+    expect(during.match!.frame.result).toBeFalsy();
+    expect(during.seats.red).toMatchObject({ ready: true, connected: true });
+    for (let t = 0; t < 5000; t += 1000) { advance(1000, [blue]); rooms.watch(blue.code, watcher.token); }
+    const after = rooms.watch(blue.code, watcher.token);
+    expect(after.match!.frame.result).toBeTruthy();
+    expect(after.seats.red!.connected).toBe(false);
+  });
+
   it("catches up when joining mid-battle, and caps the number of spectators", () => {
     const { rooms, blue, start, advance } = room({ seamless: true, spectatorDelayMs: 1000, maxSpectators: 2 });
     start();
