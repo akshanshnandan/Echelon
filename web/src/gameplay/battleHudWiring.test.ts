@@ -72,4 +72,18 @@ describe("battle HUD wiring", () => {
     expect(css).toMatch(/max-height: 460px\)[\s\S]*--battle-bar: 40px; --battle-deck: 60px;/);
     expect(css).toMatch(/max-width: 620px\)[\s\S]*--battle-bar: 78px; --battle-deck: 140px;/);
   });
+
+  it("cues both edges of the sideways tray and roster and settles swipes on whole plates (#585.3)", () => {
+    // A swipe left "ET" of Tactics cut hard at the left edge with nothing to say more lay beyond it.
+    const strips = ".field-battle :is(.field-orderbar, .field-roster)";
+    const block = (pseudo: string) => css.match(new RegExp(`${strips.replace(/[.()|:]/g, "\\$&")}${pseudo} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(block("::before")).toMatch(/position: sticky; left: 0;/);
+    expect(block("::after")).toMatch(/position: sticky; right: 0;/);
+    expect(block("::before")).toMatch(/opacity: 0;/);
+    expect(css).toMatch(/@supports \(animation-timeline: scroll\(\)\)[\s\S]*?::before \{ animation: hud-edge-fade-in[^}]*animation-timeline: scroll\(x nearest\)/);
+    expect(css).toMatch(/\(pointer: coarse\)[^{]*\{[^@]*scroll-snap-type: x mandatory; scroll-padding-inline: var\(--edge-fade\)/);
+    expect(css).toMatch(/:is\(\.field-orderbar \.imp-hud-commands, \.field-roster\) > \* \{ scroll-snap-align: start; \}/);
+    // No mask on the strips: a mask would clip the fixed Tactics sheet that opens from the tray.
+    expect(css).not.toMatch(/\.field-(orderbar|roster)[^{]*\{[^}]*mask-image/);
+  });
 });
