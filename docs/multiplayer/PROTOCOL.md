@@ -357,3 +357,81 @@ regiment names, the inspection panel and the range ring use `FieldV6` values (`o
 what the player inspects matches the rules the server applies. Online armies contain only the core regiment types
 (no special regiments such as rifles), so no special-regiment range ever appears online. On a v5 server nothing is
 shown and online inspection is unchanged. Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).
+
+## 12. Seamless rooms [B-addition, M-B3, opt-in, not deployed]
+
+Everything in this section is off by default. With none of the flags below set, the wire format,
+pacing and room lifecycle are exactly §1–§11; the tests in `rooms-seamless.test.ts` pin that.
+
+| Env flag | Effect |
+| --- | --- |
+| `ECHELON_MULTIPLAYER_CLOCK=catchup` | Tick pacing policy `catchup` instead of `legacy` (below). |
+| `ECHELON_MULTIPLAYER_SEAMLESS=1` | Spectator seats, disconnect pause, rematch votes, `view.room` extras. |
+| `ECHELON_MULTIPLAYER_MAX_BATTLES=n` | Concurrent battle cap, 1–32 (default 8). For local soak tests only. |
+
+### 12.1 Pacing (`clock.ts`)
+
+The simulation is a pure function of (armies, seed, ruleset, commands with their arrival tick), so
+pacing only changes *when* ticks run in wall-clock time, never what they compute. Archived replays
+and `verifyOnline` are unaffected by either policy.
+
+- `legacy` (default, unchanged): each pump runs at most 3 due ticks per room; debt beyond that is
+  dropped (the battle runs slower than real time). Dropped time is counted in `stats().droppedMs`.
+- `catchup`: each pump runs up to 4 due ticks per room, so a late pump is repaid over the next ones
+  while the debt stays under 2000 ms; debt beyond that (a host stall or suspend) is dropped, so the
+  battle degrades to slower than real time instead of fast-forwarding. `Rooms.pump` also caps the
+  CPU per pump at 25 ms (`pumpBudgetMs`); rooms not reached are deferred to the next pump
+  (`stats().deferred`) and the starting room rotates each pump so no room is starved.
+- Per-tick lateness goes into a histogram: `stats()` reports `lagP50/lagP95/lagP99/lagMax` (ms,
+  cumulative since server start), `ticks` (live ticks run), `clock`.
+
+### 12.2 Disconnect pause (SEAMLESS)
+
+A seat counts as away after 10 s without a request (unchanged rule). With SEAMLESS, when exactly one
+seat is away during a battle, the battle **pauses** instead of running on: the clock is held, no
+ticks run, and `view.room.pause = {side, remainingMs}` is sent to both. Each seat has a 90 s grace
+budget per battle, consumed only while paused for that seat and not refilled. The pause ends when the
+seat returns or its grace runs out; the battle then resumes (with no fast-forward, because the clock
+was held). If both seats are away, the clock is held as before.
+
+### 12.3 Rematch (SEAMLESS)
+
+`POST {code}/action {"type":"rematch","want":true|false}` from either seat on the result screen.
+`view.room.rematch = {blue, red}` shows the votes. The second `true` vote starts a new battle with the
+same settings and armies. Errors: 400 `Unknown room action` (flag off), 409 `The battle must finish
+first`, 400 `Invalid rematch vote`, 409 `Both players must be connected` (on the deciding vote).
+`lobby` still works as before and clears the votes.
+
+### 12.4 Spectators (SEAMLESS)
+
+`POST /api/multiplayer/spectate {"code"}` → `{code, token, role:"spectator"}`. Errors: 404 `Unknown
+multiplayer endpoint` (flag off), 404 for an unknown room, 409 `This room has no spectator places
+left` (4 per room). Spectators that make no request for 60 s are pruned.
+
+The spectator token works on `GET {code}/state` and `GET {code}/replay`, and over WebSocket
+(`hello` with the spectator token). It returns a `SpectatorView`:
+
+- `side: null`; `seats` and `settings` as for a seat.
+- `match`: a **delayed** copy of the battle, never the live frame. The server replays the live
+  command log into a second match `spectatorDelayMs` (30 s default) behind live, with the same
+  loop as `verifyOnline`; it starts when the first spectator arrives and is dropped when the last
+  one leaves. While the battle runs, `hideIntent` is applied for **both** sides, so a spectator
+  cannot relay either player's orders.
+- `spectator: {delayMs, tick, behindTicks, catchingUp}`. A spectator joining mid-battle sees the
+  delayed copy catch up from tick 0 (at most 50 ticks per pump).
+- `room`: the same `RoomExtras` as seats.
+
+Every action is refused with 403 `Spectators cannot give orders`. The replay is available only once
+the *delayed* copy shows the result (409 before), so the delay cannot be skipped through it.
+
+### 12.5 `view.room` extras (SEAMLESS)
+
+`RoomExtras = {spectators, spectatorDelayMs, pause?: {side, remainingMs}, rematch?: {blue, red}}`.
+It is present only with SEAMLESS, so clients gate all M-B3 UI on `view.room`: the connection
+indicator, pause/reconnect banner, rematch panel and spectator link appear only on such servers.
+
+### 12.6 Round-trip measurement
+
+The WS client sends `{type:"ping", at}` every 2 s; the server's existing `pong {at, tick}` gives the
+round trip. On polling, the client times each `/state` request. Both feed an EWMA (weight 0.25):
+good < 150 ms, fair < 400 ms, poor above, offline while the link is down (`presence.ts`).

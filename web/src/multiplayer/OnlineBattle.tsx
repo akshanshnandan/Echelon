@@ -2,7 +2,7 @@
 // (full-screen battlefield, compact top bar, command deck with regiment cards)
 // so both modes feel like the same game. The server stays authoritative: this
 // component only paints the frames it receives and sends commands.
-import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointer, type ReactNode } from "react";
 import { mounted } from "../gameplay/catalog";
 import { active, battleLimitSeconds, centerOf, clamp, distance, heading, holdSeconds, stepSeconds, type Frame, type Point, type Side, type Unit } from "../gameplay/field";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "../gameplay/map";
@@ -43,9 +43,12 @@ export function resultReason(result: { winner: "blue" | "red" | null; reason: st
   return result.reason;
 }
 
-export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeave }: {
+/** [B, M-B3] Room status slots rendered by main.tsx (RoomStatus.tsx); all optional, absent on older servers. */
+export type BattleSlots = { indicator?: ReactNode; banner?: ReactNode; rematch?: ReactNode };
+
+export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeave, extras }: {
   room: RoomView; offline: boolean; issue: (command: Command) => Promise<string | null>;
-  onDownload: () => void; onLobby: () => void; onLeave: () => void;
+  onDownload: () => void; onLobby: () => void; onLeave: () => void; extras?: BattleSlots;
 }) {
   const { frame, events } = room.match!;
   const { side } = room;
@@ -309,7 +312,8 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const outcome = !result ? undefined : result.winner === null ? "draw" : result.winner === side ? "victory" : "defeat";
   const moments = result ? keyMoments(chronicle.current.moments, frame.units, name, result, 8, side) : undefined;
   const fit = (owner: "blue" | "red") => frame.units.filter(unit => unit.side === owner && active(unit)).reduce((sum, unit) => sum + unit.alive, 0);
-  const status = offline ? "Connection lost. Reconnecting automatically…"
+  // A banner slot (pause or reconnect countdown) replaces the plain connection sentences.
+  const status = extras?.banner ? message : offline ? "Connection lost. Reconnecting automatically…"
     : opponent && !opponent.connected ? "Opponent disconnected. Their seat is reserved." : message;
 
   return <main className="field-battle online-battle" data-side={side}>
@@ -327,6 +331,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         {control}
       </div>
       <div className="field-hud-right">
+        {extras?.indicator}
         <span className={`online-side-chip ${side}`}>You command {side === "blue" ? "Blue" : "Red"}</span>
         <button className="field-help brass-icon-button" aria-label="Help" title="Battle briefing and controls" onClick={() => helpDialog.current?.showModal()}>
           <span aria-hidden="true">?</span></button>
@@ -358,7 +363,8 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Ctrl+1–9 or Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
         <p><strong>Touch.</strong> Tap a regiment, tap Order, then tap its destination or target. Drag open ground to look around.</p>
         <ControlsHelp online />
-        <p>The battle clock never pauses in multiplayer. The server checks every order.</p>
+        <p>{room.room ? "If a player's connection drops, the battle pauses while they reconnect, for a limited time per player."
+          : "The battle clock never pauses in multiplayer."} The server checks every order.</p>
         <div className="briefing-actions"><button className="parchment-button parchment-button-primary" onClick={() => helpDialog.current?.close()}>Return to battlefield</button></div>
       </dialog>
       {menu && <aside className="field-menu-panel" aria-label="Battle menu">
@@ -370,6 +376,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { gesture.current = null; }} onPointerLeave={() => { setHovered(undefined); aimAt.current = undefined; }}
         onContextMenu={event => event.preventDefault()} onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
+      {extras?.banner}
       {status && <aside className="field-message" role="status">{status}</aside>}
       {(mode === "charge" || mode === "bayonet") && selectedUnits.length > 0 && <aside className="field-target-list" role="region" aria-label="Charge targets">
         <strong>Choose a target</strong>
@@ -404,9 +411,10 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         <p className="online-result-meta">{clock(frame.tick)} of battle · {size} regiments per side · You {fit(side)} fit · Opponent {fit(enemySide)} fit</p>
         {moments.moments.length > 0 && <ol className="online-result-moments">{moments.moments.map(moment =>
           <li key={moment.id} data-tone={moment.tone}><time>{moment.time}</time> {moment.text}</li>)}</ol>}
+        {extras?.rematch}
         <div className="online-result-actions">
           {side === "blue" ? <button className="parchment-button parchment-button-primary" onClick={onLobby}>Return both players to lobby</button>
-            : <p>The host can return both players to the lobby for a rematch.</p>}
+            : <p>{extras?.rematch ? "The host can return both players to the lobby to change armies." : "The host can return both players to the lobby for a rematch."}</p>}
           <button className="parchment-button" onClick={onDownload}>Download verified replay</button>
           <button className="parchment-button parchment-button-secondary" onClick={onLeave}>Leave room</button>
         </div>

@@ -14,6 +14,8 @@ type Handlers = {
   status(status: SocketStatus, detail?: string): void;
   /** Match completion and replay availability notices. */
   notice?(message: { type: "result" | "replay_ready"; match: number } & Record<string, unknown>): void;
+  /** [M-B3] Round trip of an answered `ping()`, in ms. */
+  rtt?(ms: number): void;
 };
 type Pending = { body: unknown; resolve(ack: CommandAck | undefined): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> };
 type Socketish = Pick<WebSocket, "send" | "close" | "readyState"> & {
@@ -66,6 +68,11 @@ export class RoomSocket {
       this.pending.set(seq, { body, resolve, reject, timer });
       if (this.open) this.socket!.send(JSON.stringify({ type: "act", seq, body }));
     });
+  }
+
+  /** [M-B3] Measures the round trip: the server echoes `at` in a `pong` (PROTOCOL.md §9). */
+  ping(at = Date.now()) {
+    if (this.open) this.socket!.send(JSON.stringify({ type: "ping", at }));
   }
 
   private connect() {
@@ -123,6 +130,9 @@ export class RoomSocket {
         else item.reject(Object.assign(new Error(String(message.error ?? "Request refused")), { status: message.status, reason: message.reason }));
         return;
       }
+      case "pong":
+        if (typeof message.at === "number") this.handlers.rtt?.(Math.max(0, Date.now() - message.at));
+        return;
       case "result": case "replay_ready":
         this.handlers.notice?.(message as { type: "result" | "replay_ready"; match: number });
         return;

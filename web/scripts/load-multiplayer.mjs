@@ -1,6 +1,9 @@
 // Real-network load measurement for the multiplayer server (docs/multiplayer/PROTOCOL.md).
 // Usage: npm run build:online && node scripts/load-multiplayer.mjs --rooms 8 --size 15 --seconds 30 --port 8795 [--transport http|ws] [--drop ms] [--probe]
+//   [--clock legacy|catchup] [--maxBattles n] [--stress workers]
 // --drop (ws only): every client kills its own TCP connection about this often, reconnects and resends unanswered orders.
+// --clock / --maxBattles (M-B3): server tick policy (ECHELON_MULTIPLAYER_CLOCK) and battle cap (ECHELON_MULTIPLAYER_MAX_BATTLES,
+// default 8). --stress n runs n busy-loop processes beside the server to imitate a contended host.
 // Spawns dist-online/server.js with opt-in telemetry, drives N rooms with two seats each over real sockets and
 // prints one JSON object. Each room uses its own loopback source address so per-IP budgets mirror real players.
 import { spawn } from "node:child_process";
@@ -20,8 +23,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const server = spawn(process.execPath, ["dist-online/server.js"], { cwd: root,
   env: { ...process.env, PORT: String(port), ECHELON_MULTIPLAYER_METRICS: "1", ECHELON_START_PYTHON: "", ECHELON_WEB_UPSTREAM: "",
-    ECHELON_MULTIPLAYER_WS: transport === "ws" ? "1" : process.env.ECHELON_MULTIPLAYER_WS ?? "" },
+    ECHELON_MULTIPLAYER_WS: transport === "ws" ? "1" : process.env.ECHELON_MULTIPLAYER_WS ?? "",
+    ECHELON_MULTIPLAYER_CLOCK: args.clock ?? process.env.ECHELON_MULTIPLAYER_CLOCK ?? "",
+    ECHELON_MULTIPLAYER_MAX_BATTLES: args.maxBattles ?? process.env.ECHELON_MULTIPLAYER_MAX_BATTLES ?? "" },
   stdio: ["ignore", "pipe", "inherit"] });
+const stressors = Array.from({ length: Number(args.stress ?? 0) }, () =>
+  spawn(process.execPath, ["-e", "for(;;){}"], { stdio: "ignore" }));
 const samples = [];
 let listening;
 const ready = new Promise(resolveReady => { listening = resolveReady; });
@@ -294,6 +301,12 @@ try {
       rssMbMax: Math.round(Math.max(...steady.map(sample => sample.rss)) / 1048576 * 10) / 10,
       heapMbMax: Math.round(Math.max(...steady.map(sample => sample.heapUsed)) / 1048576 * 10) / 10,
       pumpMsMean: Math.round((after.pumpMs - before.pumpMs) / Math.max(1, after.pumps - before.pumps) * 1000) / 1000 },
+    // M-B3 tick health. lag* are cumulative since server start (setup is a few seconds); realTime is live ticks
+    // stepped per room per second over the measured window divided by the nominal 5/s (1.0 = real time).
+    ticks: { clock: after.clock, realTime: Math.round((after.ticks - before.ticks) / Math.max(1, rooms.filter(room => !room.error).length) / wall / 5 * 1000) / 1000,
+      lagP50: after.lagP50, lagP95: after.lagP95, lagP99: after.lagP99, lagMax: after.lagMax,
+      droppedMs: after.droppedMs - before.droppedMs, deferred: after.deferred - before.deferred },
+    stress: Number(args.stress ?? 0),
     clients: active.length * 2 };
   if (transport === "http") Object.assign(output, {
     stateMs: { p50: quantile(stats.stateMs, .5), p95: quantile(stats.stateMs, .95), p99: quantile(stats.stateMs, .99) },
@@ -324,5 +337,6 @@ try {
   console.log(JSON.stringify(output, null, 1));
 } finally {
   for (const agent of agents.values()) agent.destroy();
+  for (const stressor of stressors) stressor.kill();
   server.kill();
 }

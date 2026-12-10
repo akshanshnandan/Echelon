@@ -1,7 +1,7 @@
 // The multiplayer battle room: a shared muster in the same visual language as
 // single-player recruitment. Each player recruits with regiment cards and a
 // ledger; the host chooses the battlefield. The server validates every army.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { artillery, budgetFor, draft, presets, sizes, type UnitKind } from "../gameplay/catalog";
 import { rulesV2 } from "../gameplay/rules-v2";
 import { maps, type MapId } from "../gameplay/terrain";
@@ -35,9 +35,11 @@ export function startBlock(room: RoomView): string {
   return "";
 }
 
-export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave }: {
+export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave, onCopySpectator, indicator }: {
   room: RoomView; act: (body: unknown) => Promise<string | null>; invitation: string; notice: string;
   onCopy: () => void; onLeave: () => void;
+  /** [B, M-B3] Seamless servers only: spectator invitation and connection indicator. */
+  onCopySpectator?: () => void; indicator?: ReactNode;
 }) {
   const { settings, seats, side } = room;
   const own = seats[side]!;
@@ -85,6 +87,10 @@ export function OnlineLobby({ room, act, invitation, notice, onCopy, onLeave }: 
         <span className={`online-side-chip ${side}`}>You command {host ? "Blue" : "Red"}</span>
         <button type="button" className={small} onClick={onCopy}>Copy invite</button>
         <a href={invitation}>Invitation link</a>
+        {onCopySpectator && <button type="button" className={`${small} spectator-link`} onClick={onCopySpectator}
+          title="Spectators watch with a delay and cannot see either side's orders">Copy spectator link</button>}
+        {room.room && room.room.spectators > 0 && <span className="spectator-count">{room.room.spectators} watching</span>}
+        {indicator}
       </div>
     </header>
     <section className="online-seats" aria-label="Player readiness">

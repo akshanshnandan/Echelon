@@ -322,3 +322,46 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
 - Multiplayer help prose matches the bindings: Ctrl+1–9 or Shift+1–9 stores a group.
 - The protocol doc no longer uses a rifle range as its v6 example, because online armies only contain core
   regiment types.
+- **Multiplayer, only on servers with `ECHELON_MULTIPLAYER_SEAMLESS=1` (off by default):**
+  - A connection indicator (good / fair / poor / offline, with the round trip in ms) in the lobby and the battle bar.
+  - If a player drops, the battle pauses for up to 90 s per player per battle. Both players see a
+    banner with the countdown, and a player who lost their own connection sees how long they have been
+    offline.
+  - Rematch from the result screen: both players press Offer / Accept rematch and the same armies fight
+    again. The host can still return both players to the lobby to change armies.
+  - Spectators: "Copy spectator link" in the lobby (`multiplayer.html?spectate=CODE`). Up to 4 spectators
+    per room watch a read-only map 30 s behind the live battle. Neither side's orders are shown. They can
+    download the verified replay once their delayed view reaches the result.
+- Servers without the flag look and behave exactly as before.
+
+### 10.2 Design
+
+- **Server, behind flags.** `clock.ts` adds the `catchup` pacing policy (`ECHELON_MULTIPLAYER_CLOCK`).
+  `rooms.ts` adds spectators, the delayed shadow match, the disconnect pause and rematch votes
+  (`ECHELON_MULTIPLAYER_SEAMLESS`), and `MAX_BATTLES` sets the soak cap. The engine is untouched: the
+  shadow replays the live command log with the `verifyOnline` loop, and pacing changes only wall-clock
+  timing. Protocol: [PROTOCOL.md §12](../multiplayer/PROTOCOL.md).
+- **Client.** `presence.ts` holds the pure logic: link quality, RTT EWMA, countdowns, rematch state and
+  spectator labels. `RoomStatus.tsx` renders the indicator, banner and rematch panel. `SpectatorBattle.tsx`
+  is a read-only 2D view. `main.tsx` wires them in, only when the server sends `view.room`.
+  `OnlineBattle.tsx` takes an optional `extras` slot prop, and `OnlineLobby.tsx` takes the spectator
+  link and indicator props.
+- **Style hooks for imperial-ui (unstyled here):**
+  - `.net-indicator[data-quality]`, `.net-indicator-bars`, `.net-indicator-text`
+  - `.room-banner[data-kind=pause|reconnect]`
+  - `.rematch-panel`
+  - `.spectator-battle`, `.spectator-chip`, `.spectator-link`, `.spectator-count`
+- **WS default:** not flipped. See [WS_DEFAULT_READINESS.md](../multiplayer/WS_DEFAULT_READINESS.md).
+
+### 10.3 Tests
+
+- `clock.test.ts`: both policies, debt bounds, and identical recordings under steady, jittery and stalling
+  pumps.
+- `rooms-seamless.test.ts`:
+  - Flags off leaves the wire format unchanged.
+  - The spectator gets the exact delayed battle, with intent hidden for both sides, and the replay only
+    after the delay.
+  - Spectators get 403 on act, and a full room returns 409.
+  - Pause, grace and rematch.
+- `socket-client.test.ts`: ping RTT, and a spectator over WS.
+- `presence.test.ts`.

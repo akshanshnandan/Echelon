@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Command, Credentials, RoomView } from "./protocol";
+import type { Command, Credentials, RoomView, SpectatorCredentials, SpectatorView } from "./protocol";
 import { analyticsConsent, configureAnalytics, track } from "../analytics";
 import { getConfig } from "../api";
 import { OnlineBattle } from "./OnlineBattle";
 import { OnlineLobby } from "./OnlineLobby";
 import { RoomSocket, socketUrl } from "./socket-client";
+import { pauseNotice, reconnectNotice, RoundTrip, spectatorLink } from "./presence";
+import { NetIndicator, RematchPanel, RoomBanner } from "./RoomStatus";
+import { SpectatorBattle } from "./SpectatorBattle";
 import "../headquarters.css";
 import "../gameplay/player.css";
 import "../gameplay/battle.css";
@@ -15,6 +18,9 @@ import "./online.css";
 const storage = "echelon-online-seat";
 const seatLostMessage = "This seat is no longer valid. The room has closed or expired. Create or join a new room.";
 const initialCode = new URLSearchParams(location.search).get("room")?.toUpperCase() ?? "";
+// [B, M-B3] `?spectate=CODE` opens the read-only spectator page (seamless servers only).
+const spectateCode = new URLSearchParams(location.search).get("spectate")?.toUpperCase() ?? "";
+const spectatorStorage = "echelon-online-spectator";
 // [B] Opt-in WebSocket push (`?transport=ws`); falls back to HTTP polling when the server lacks it.
 const socketWanted = new URLSearchParams(location.search).get("transport") === "ws";
 let analyticsReady: Promise<void> | undefined;
@@ -28,7 +34,7 @@ function onlineTrack(event: Parameters<typeof track>[0], properties: Parameters<
 function savedSeat(): Credentials | null {
   try {
     const seat = JSON.parse(sessionStorage.getItem(storage) ?? "null");
-    return seat && (!initialCode || seat.code === initialCode) ? seat : null;
+    return seat && !spectateCode && (!initialCode || seat.code === initialCode) ? seat : null;
   } catch { return null; }
 }
 
@@ -44,6 +50,102 @@ async function api<T>(path: string, credentials?: Credentials | null, body?: unk
   return data as T;
 }
 
+async function saveReplay(credentials: Credentials) {
+  const replay = await api(credentials.code + "/replay", credentials);
+  const url = URL.createObjectURL(new Blob([JSON.stringify(replay)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = "echelon-online-" + credentials.code + ".json"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** [M-B3] Re-renders every `ms` while `on`, for countdowns that run between server updates. */
+function useTicker(on: boolean, ms = 500) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(timer);
+  }, [on, ms]);
+  return now;
+}
+
+/** [M-B3] When the link dropped, for the reconnect banner's elapsed time. */
+function useLostAt(offline: boolean) {
+  const [lostAt, setLostAt] = useState<number>();
+  useEffect(() => { setLostAt(offline ? Date.now() : undefined); }, [offline]);
+  return lostAt;
+}
+
+/** [B, M-B3] Read-only spectator page: a spectator credential, then a delayed view polled over HTTP. */
+function Spectate({ code }: { code: string }) {
+  const [credentials, setCredentials] = useState<SpectatorCredentials | null>(() => {
+    try { const saved = JSON.parse(sessionStorage.getItem(spectatorStorage) ?? "null"); return saved?.code === code ? saved : null; }
+    catch { return null; }
+  });
+  const [view, setView] = useState<SpectatorView>();
+  const [error, setError] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [rtt, setRtt] = useState<number>();
+  const roundTrip = useRef(new RoundTrip());
+  const lostAt = useLostAt(offline);
+  const received = useRef(Date.now());
+  const now = useTicker(offline || !!view?.room?.pause);
+
+  useEffect(() => {
+    if (credentials || error) return;
+    api<SpectatorCredentials>("spectate", null, { code }).then(seat => {
+      sessionStorage.setItem(spectatorStorage, JSON.stringify(seat));
+      setCredentials(seat);
+    }).catch((problem: Error & { status?: number }) => setError(problem.status === 404 && /endpoint/.test(problem.message)
+      ? "This server does not offer spectating." : problem.message));
+  }, [credentials, error, code]);
+
+  useEffect(() => {
+    if (!credentials) return;
+    let stopped = false, timer = 0;
+    async function refresh() {
+      let interval = 250;
+      try {
+        const started = performance.now();
+        const state = await api<SpectatorView>(code + "/state", credentials);
+        if (stopped) return;
+        roundTrip.current.add(performance.now() - started);
+        setRtt(roundTrip.current.ms);
+        received.current = Date.now();
+        setView(state); setOffline(false);
+        if (state.match?.frame.phase !== "battle" || state.match.frame.result) interval = 1000;
+      } catch (problem) {
+        const status = (problem as { status?: number }).status;
+        if (stopped) return;
+        // An idle spectator place is released after a minute; ask for a new one.
+        if (status === 403) { sessionStorage.removeItem(spectatorStorage); setCredentials(null); return; }
+        if (status === 404) { setError("This room has closed or expired."); return; }
+        setOffline(true); interval = 1000;
+      }
+      if (!stopped) timer = window.setTimeout(refresh, interval);
+    }
+    void refresh();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [credentials, code]);
+
+  const leave = () => { sessionStorage.removeItem(spectatorStorage); location.href = new URL("multiplayer.html", location.href).href; };
+  if (error || !view) return <main className="online">
+    <section className="online-landing" aria-labelledby="spectate-title">
+      <div className="online-entry online-connecting">
+        <h1 id="spectate-title">Spectate room {code}</h1>
+        <p role="status">{error || (offline ? "The room is unavailable. Reconnecting…" : "Joining as a spectator…")}</p>
+        <button className="parchment-button parchment-button-secondary" onClick={leave}>Back to multiplayer</button>
+      </div>
+    </section>
+  </main>;
+  const pause = view.room?.pause && { ...view.room.pause, remainingMs: view.room.pause.remainingMs - Math.max(0, now - received.current) };
+  const text = offline ? reconnectNotice(lostAt, now) : pause ? pauseNotice({ side: null, room: { ...view.room!, pause } }) : "";
+  return <SpectatorBattle view={view} indicator={<NetIndicator rtt={rtt} offline={offline} />}
+    banner={<RoomBanner kind={offline ? "reconnect" : "pause"} text={text} />}
+    onDownload={() => { if (credentials) void saveReplay(credentials).catch(() => undefined); }} onLeave={leave} />;
+}
+
 function Online() {
   const [credentials, setCredentials] = useState(savedSeat);
   const [joinCode, setJoinCode] = useState(initialCode);
@@ -57,6 +159,15 @@ function Online() {
   const generation = useRef(0);
   const completed = useRef(new Set<number>());
   const socket = useRef<RoomSocket | undefined>(undefined);
+  // [B, M-B3] Connection quality and countdowns; shown only by seamless servers (`room.room`).
+  const roundTrip = useRef(new RoundTrip());
+  const [rtt, setRtt] = useState<number>();
+  const received = useRef(Date.now());
+  const lostAt = useLostAt(offline);
+  const seamless = !!room?.room;
+  const now = useTicker(seamless && (offline || !!room?.room?.pause));
+  const measure = (ms: number) => { roundTrip.current.add(ms); setRtt(roundTrip.current.ms); };
+  const show = (state: RoomView) => { received.current = Date.now(); setRoom(state); };
 
   useEffect(() => {
     onlineTrack("page_view", { page: "multiplayer" });
@@ -93,9 +204,11 @@ function Online() {
       const revision = generation.current;
       let interval = 200;
       try {
+        const started = performance.now();
         const state = await api<RoomView>(credentials!.code + "/state", credentials);
         if (!stopped && revision === generation.current) {
-          setRoom(state);
+          measure(performance.now() - started);
+          show(state);
           setOffline(false);
         }
         if (state.match?.frame.phase !== "battle") interval = 600;
@@ -109,7 +222,8 @@ function Online() {
     }
     if (!socketWanted) void refresh();
     else socket.current = new RoomSocket(credentials, socketUrl(credentials.code, location), {
-      view: state => { if (!stopped) { setRoom(state); setOffline(false); } },
+      view: state => { if (!stopped) { show(state); setOffline(false); } },
+      rtt: ms => { if (!stopped) measure(ms); },
       status: (status, detail) => {
         if (stopped) return;
         if (status === "closed" && detail === "seat") { setLost(seatLostMessage); return; }
@@ -117,7 +231,9 @@ function Online() {
         if (status === "fallback") { socket.current = undefined; void refresh(); }
       },
     }).start();
-    return () => { stopped = true; clearTimeout(timer); socket.current?.stop(); socket.current = undefined; };
+    // [M-B3] Round-trip probe for the connection indicator; the server echoes `at` in a pong.
+    const pinger = socketWanted ? window.setInterval(() => socket.current?.ping(), 2000) : 0;
+    return () => { stopped = true; clearTimeout(timer); clearInterval(pinger); socket.current?.stop(); socket.current = undefined; };
   }, [credentials]);
 
   async function enter(action: "create" | "join") {
@@ -143,7 +259,7 @@ function Online() {
         return null;
       }
       const state = await api<RoomView>(credentials.code + "/action", credentials, body);
-      if (revision === generation.current) setRoom(state);
+      if (revision === generation.current) show(state);
       if ((body as {type?: string}).type === "start") onlineTrack("multiplayer_match_started", {
         battle_size: state.settings.size, map: state.settings.map,
       });
@@ -152,27 +268,30 @@ function Online() {
   }
   async function download() {
     if (!credentials) return;
-    try {
-      const replay = await api(credentials.code + "/replay", credentials);
-      const url = URL.createObjectURL(new Blob([JSON.stringify(replay)], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url; link.download = "echelon-online-" + credentials.code + ".json"; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) { setNotice((error as Error).message); }
+    try { await saveReplay(credentials); } catch (error) { setNotice((error as Error).message); }
   }
-  async function copyInvite(href: string) {
-    try { await navigator.clipboard.writeText(href); setNotice("Invitation link copied. Send it to your opponent."); }
-    catch { setNotice("Copy the invitation link below and send it to your opponent."); }
+  async function copyInvite(href: string, spectator = false) {
+    const who = spectator ? "spectators. They watch with a delay" : "your opponent";
+    try { await navigator.clipboard.writeText(href); setNotice(`${spectator ? "Spectator" : "Invitation"} link copied. Send it to ${who}.`); }
+    catch { setNotice(spectator ? `Copy this spectator link: ${href}` : "Copy the invitation link below and send it to your opponent."); }
   }
   const invitation = new URL("multiplayer.html", location.href);
   if (room) invitation.searchParams.set("room", room.code);
 
+  // [B, M-B3] Seamless rooms: connection indicator, pause/reconnect countdowns and rematch votes.
+  const indicator = seamless ? <NetIndicator rtt={rtt} offline={offline} /> : undefined;
+  const pause = room?.room?.pause && { ...room.room.pause, remainingMs: room.room.pause.remainingMs - Math.max(0, now - received.current) };
+  const bannerText = !seamless ? "" : offline ? reconnectNotice(lostAt, now) : pause ? pauseNotice({ side: room!.side, room: { ...room!.room!, pause } }) : "";
+  const banner = bannerText ? <RoomBanner kind={offline ? "reconnect" : "pause"} text={bannerText} /> : undefined;
+
   if (room?.match && !lost) return <OnlineBattle key={room.match.id} room={room} offline={offline}
     issue={(action: Command) => act({ type: "command", match: room.match!.id, action })}
-    onDownload={() => void download()} onLobby={() => void act({ type: "lobby" })} onLeave={() => connect(null)} />;
+    onDownload={() => void download()} onLobby={() => void act({ type: "lobby" })} onLeave={() => connect(null)}
+    extras={seamless ? { indicator, banner, rematch: <RematchPanel room={room} vote={want => void act({ type: "rematch", want })} /> } : undefined} />;
   if (room && !lost) return <OnlineLobby key={room.code + room.settings.size} room={room} act={act} invitation={invitation.href}
-    notice={offline ? "Connection lost. Reconnecting automatically…" : notice} onCopy={() => void copyInvite(invitation.href)}
-    onLeave={() => connect(null)} />;
+    notice={offline ? bannerText || "Connection lost. Reconnecting automatically…" : notice} onCopy={() => void copyInvite(invitation.href)}
+    onLeave={() => connect(null)} indicator={indicator}
+    onCopySpectator={seamless ? () => void copyInvite(spectatorLink(room.code, location.href), true) : undefined} />;
 
   return <main className="online">
     <header className="online-mast"><a className="site-wordmark" href="./" aria-label="Echelon home">Echelon</a>
@@ -210,4 +329,4 @@ function Online() {
   </main>;
 }
 
-createRoot(document.getElementById("root")!).render(<Online />);
+createRoot(document.getElementById("root")!).render(spectateCode && /^[0-9A-F]{12}$/.test(spectateCode) ? <Spectate code={spectateCode} /> : <Online />);
