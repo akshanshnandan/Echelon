@@ -3,6 +3,8 @@
  * styling, copy placement) belongs to the imperial UI layer. Battles against a learned general use the
  * `field-v5` rules only, and fall back to the scripted coordinated general whenever the policy cannot run.
  */
+import { draft } from "../gameplay/catalog";
+import { automaticSpecial } from "../gameplay/factions";
 import type { Setup } from "../gameplay/field";
 import { readRecording, type Recording } from "../gameplay/recording";
 import { version5 } from "../gameplay/rules-v5";
@@ -35,13 +37,25 @@ export function unavailableReason(entry: PolicyEntry, config: Setup, ruleset: Re
   return null;
 }
 
+/**
+ * The setup a battle actually uses. A learned general that can command this battle fields the preset army it
+ * was trained with (`entry.army`) at the same budget, instead of Play's default Bulwark draft, which it was
+ * never trained on and loses with. Unchanged for scripted battles. Game.tsx shows this army on the review.
+ */
+export function opponentSetup(config: Setup, ruleset: Recording["version"], policyId: string | null, tutorial = false): Setup {
+  const entry = policyId ? findPolicy(policyId) : undefined;
+  if (!entry || unavailableReason(entry, config, ruleset, tutorial)) return config;
+  const red = draft(entry.army, config.size, config.budget);
+  return { ...config, red, redSpecial: automaticSpecial(red, config.redFaction ?? "neutral", config.budget) };
+}
+
 /** A Session for Battle.tsx: a PolicySession when the chosen policy can play this battle, else the scripted Session. */
 export function createBattleSession(config: Setup, ruleset: Recording["version"], policyId: string | null,
   options: { tutorial?: boolean; loader?: Loader } = {}): Session {
   const entry = policyId ? findPolicy(policyId) : undefined;
   if (!entry || unavailableReason(entry, config, ruleset, options.tutorial)) return new Session(config, ruleset);
   const loader = options.loader ?? browserLoader;
-  return new PolicySession(config, entry, () => loader(entry));
+  return new PolicySession(opponentSetup(config, ruleset, policyId, options.tutorial), entry, () => loader(entry));
 }
 
 export type OpponentInfo = { id: string; label: string; description: string; status: PolicyStatus;

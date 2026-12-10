@@ -2,6 +2,7 @@
 // Usage (from web/):
 //   node field-arena/eval-live-policy.mjs --grid development --out ../docs/workstreams/c-ai-eval-development.json
 //   node field-arena/eval-live-policy.mjs --grid live --out ../docs/workstreams/c-ai-eval-live.json [--limit N]
+//   node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json
 // The development grid is checked game-by-game against the published Phase 38C rows. The live grid uses
 // only the fresh seeds frozen in src/live-ai/evaluate.ts. Neither touches a reserved final-test pool.
 import { createHash } from "node:crypto";
@@ -35,8 +36,9 @@ try {
 
   const specs = grid === "development" ? evaluate.developmentGrid()
     : grid === "live" ? (({ arena, scripted }) => [...arena, ...scripted, ...scripted.map(spec => ({ ...spec, baseline: true }))])(evaluate.liveEvaluationGrid())
+    : grid === "play" ? (scripted => [...scripted, ...scripted.map(spec => ({ ...spec, baseline: true }))])(evaluate.playEvaluationGrid())
     : null;
-  if (!specs) throw Error("--grid must be development or live");
+  if (!specs) throw Error("--grid must be development, live or play");
   const gridDigest = createHash("sha256").update(JSON.stringify(specs)).digest("hex");
   const started = performance.now();
   const results = [];
@@ -70,6 +72,15 @@ try {
     }).map(result => result.spec);
     report.publishedComparison = { experiment: "shaped-100k", compared: results.length, mismatches,
       fields: ["tick", "winner", "reason", "control", "accepted policy commands", "decisions"] };
+  } else if (grid === "play") {
+    const live = results.filter(result => !result.spec.baseline), base = results.filter(result => result.spec.baseline);
+    report.breakdown = {
+      byOpponentRoster: evaluate.breakdown(live, r => r.spec.opponentRoster),
+      byDoctrine: evaluate.breakdown(live, r => r.spec.doctrine),
+      byMap: evaluate.breakdown(live, r => r.spec.map),
+      baselineByOpponentRoster: evaluate.breakdown(base, r => r.spec.opponentRoster),
+      baselineByDoctrine: evaluate.breakdown(base, r => r.spec.doctrine),
+    };
   } else {
     const live = results.filter(result => !result.spec.baseline);
     report.breakdown = {

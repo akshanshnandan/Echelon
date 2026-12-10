@@ -31,7 +31,7 @@ import { BattlefieldPreview, ClassIcon, UnitCard } from "./RecruitmentParts";
 import { completeArmy, pushHistory, recruitBlock, regimentGuide, terrainFeatures, unitClass, type ArmySnapshot, type RecruitClass } from "./recruitment";
 import { casualties, clock, keyMoments, survival } from "./battle-hud";
 import { regimentName } from "./BattleHud";
-import { createBattleSession, opponentInfo, opponentPolicies, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "../live-ai/play";
+import { createBattleSession, opponentInfo, opponentPolicies, opponentSetup, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "../live-ai/play";
 import { OpponentPicker } from "../live-ai/OpponentPicker";
 import { findPolicy } from "../live-ai/registry";
 
@@ -222,6 +222,8 @@ export function Game() {
   const ruleset = setup === entry.challenge?.setup ? entry.challenge.version : entry.preview ? version5 : version3;
   const learnedPolicy = entry.preview && opponentPolicy ? findPolicy(opponentPolicy) : undefined;
   const learnedReason = learnedPolicy ? unavailableReason(learnedPolicy, setup, ruleset) : null;
+  // The army the enemy will actually field (a learned general brings the army it was trained with).
+  const enemy = learnedPolicy && !learnedReason ? opponentSetup(setup, ruleset, opponentPolicy) : setup;
   const catalog = ruleset === version ? catalogV1 : rulesV2;
   const costAt = (army: readonly UnitKind[], specials: Setup["blueSpecial"], index: number) =>
     ruleset === version5 ? variantCost(army[index], specials?.[index]) : catalog[army[index]].cost;
@@ -231,7 +233,7 @@ export function Game() {
     specials?.[index] ? specialRegiments[specials[index]!].name : catalog[army[index]].name;
   const spend = setup.blue.reduce((sum, _, index) => sum + costAt(setup.blue, setup.blueSpecial, index), 0);
   const personnel = setup.blue.reduce((sum, _, index) => sum + peopleAt(setup.blue, setup.blueSpecial, index), 0);
-  const redPersonnel = setup.red.reduce((sum, _, index) => sum + peopleAt(setup.red, setup.redSpecial, index), 0);
+  const redPersonnel = enemy.red.reduce((sum, _, index) => sum + peopleAt(enemy.red, enemy.redSpecial, index), 0);
   const count = setup.blue.filter(artillery).length;
   const cap = Math.ceil(setup.size / 4);
   const replacing = draftSlot === undefined ? undefined : setup.blue[draftSlot];
@@ -549,8 +551,8 @@ export function Game() {
         </figure>
         <section className="muster-side" data-side="red" aria-labelledby="review-red-title">
           <h3 id="review-red-title">Enemy army</h3>
-          <p>{entry.preview ? `${redFaction.name} · ` : ""}{setup.red.length} regiments · {redPersonnel} men</p>
-          {armyList(setup.red, setup.redSpecial)}
+          <p>{entry.preview ? `${redFaction.name} · ` : ""}{enemy.red.length} regiments · {redPersonnel} men</p>
+          {armyList(enemy.red, enemy.redSpecial)}
         </section>
       </div>
       <footer className="muster-review-actions">

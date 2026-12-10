@@ -14,9 +14,15 @@ export type PolicyEntry = {
   onnx: { path: string; sha256: string; bytes: number; export: string };
   training: { algorithm: string; reward: string; steps: number; networkSeed: number; seedRanges: [number, number][];
     map: string; size: number; roster: string; opponentRoster: string; opponents: string[]; plan: string };
+  /** Regiments per side the policy may command in Play (beyond these, evaluations show it fails). */
   supportedSizes: number[];
+  /** The preset army the policy fields in Play: the roster it was trained with. */
+  army: PolicyArmy;
   evaluations: PolicyEvaluation[];
 };
+
+export const policyArmies = ["Vanguard", "Bulwark", "Outriders"] as const;
+export type PolicyArmy = typeof policyArmies[number];
 
 export type PolicyRegistry = { schemaVersion: 1; policies: PolicyEntry[] };
 
@@ -37,6 +43,7 @@ export function registryProblems(registry: PolicyRegistry): string[] {
     if (entry.cadence !== 10) at("cadence must be 10");
     if (!sha.test(entry.checkpoint.sha256) || !sha.test(entry.onnx.sha256)) at("bad sha256");
     if (!entry.supportedSizes.length || entry.supportedSizes.some(size => size < 1 || size > 15)) at("supported sizes must be 1-15");
+    if (!policyArmies.includes(entry.army)) at(`unknown army ${entry.army}`);
     for (const evaluation of entry.evaluations)
       if (evaluation.wins > evaluation.games || (evaluation.distinctWins ?? 0) > (evaluation.distinctGames ?? Infinity))
         at(`evaluation ${evaluation.id} has impossible counts`);

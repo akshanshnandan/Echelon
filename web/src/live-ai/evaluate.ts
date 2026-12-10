@@ -139,3 +139,24 @@ export function liveEvaluationGrid(): { arena: ArenaGame[]; scripted: ScriptedGa
             scripted.push({ kind: "scripted", seed, size, map, side, doctrine, roster, opponentRoster: roster });
   return { arena, scripted };
 }
+
+/**
+ * Frozen Play-configuration grid (Workstream C, M-C1). The live grid above showed that the policy loses every
+ * Bulwark-commanded and nearly every 8- and 15-regiment game, so Play restricts it to 4 regiments and lets it
+ * field the Vanguard army it was trained with. To avoid confirming that choice on the seeds that suggested
+ * it, this grid uses another fresh pool, 90101-90108 (outside training, development, opened held-out and
+ * every reserved range). The policy holds Play's AI seat (red) with Vanguard; the scripted commander holds
+ * the human's seat with each of the three preset rosters and each doctrine.
+ */
+export const playEvaluationSeeds = [90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108];
+
+export function playEvaluationGrid(): ScriptedGame[] {
+  const seeds = playEvaluationSeeds;
+  const generated: Archetype[] = ["plains", "countryside", "forest", "river", "marshland", "settlement", "pass"];
+  const terrains = [{ seed: seeds[0], map: "crossroads" as MapChoice }, { seed: seeds[0], map: "orchard" as MapChoice },
+    ...seeds.map((seed, index) => ({ seed, map: generated[index % generated.length] as MapChoice }))];
+  const doctrines: TacticalDoctrine[] = ["balanced", "aggressive", "defensive"];
+  const rosters: Roster[] = ["Vanguard", "Bulwark", "Outriders"];
+  return terrains.flatMap(({ seed, map }) => doctrines.flatMap(doctrine => rosters.map(opponentRoster =>
+    ({ kind: "scripted" as const, seed, size: 4 as Size, map, side: "red" as Side, doctrine, roster: "Vanguard" as Roster, opponentRoster }))));
+}

@@ -10,7 +10,7 @@ import { draft, budgetFor } from "../gameplay/catalog";
 import { loadBrowserPolicy, modelAsset, sha256Hex } from "./browser";
 import type { PolicyNetwork } from "./network";
 import { actionLength } from "./observation";
-import { createBattleSession, opponentInfo, opponentPolicies, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "./play";
+import { createBattleSession, opponentInfo, opponentPolicies, opponentSetup, policyFromQuery, readAnyRecording, replayFor, unavailableReason } from "./play";
 import { findPolicy } from "./registry";
 import { PolicySession } from "./session";
 
@@ -50,10 +50,22 @@ describe("learned opponent play flow", () => {
     expect(createBattleSession(setup(), version5, null)).not.toBeInstanceOf(PolicySession);
     expect(createBattleSession(setup(), version3, id)).not.toBeInstanceOf(PolicySession);
     expect(createBattleSession(setup(25), version5, id)).not.toBeInstanceOf(PolicySession);
+    expect(createBattleSession(setup(8), version5, id)).not.toBeInstanceOf(PolicySession);
     expect(createBattleSession(setup(), version5, id, { tutorial: true })).not.toBeInstanceOf(PolicySession);
-    expect(unavailableReason(entry, setup(25), version5)).toMatch(/4, 8, 15/);
+    expect(unavailableReason(entry, setup(8), version5)).toMatch(/supports 4 regiments/);
     expect(unavailableReason(entry, setup(), version5)).toBeNull();
     expect(opponentInfo(new Session(setup(), version5))).toBeNull();
+  });
+
+  it("gives the learned general the army it was trained with, and leaves scripted battles alone", () => {
+    const base = setup();
+    const learned = opponentSetup(base, version5, id);
+    expect(learned.red).toEqual(draft(entry.army, 4, base.budget));
+    expect(learned.blue).toEqual(base.blue);
+    expect(opponentSetup(base, version5, null)).toBe(base);
+    expect(opponentSetup(setup(8), version5, id)).toEqual(setup(8));
+    expect(createBattleSession(base, version5, id, { loader: async () => network }).field.setup.red).toEqual(learned.red);
+    expect(createBattleSession(base, version5, null).field.setup.red).toEqual(base.red);
   });
 
   it("plays a full battle against the learned general and downloads a verifiable replay", async () => {

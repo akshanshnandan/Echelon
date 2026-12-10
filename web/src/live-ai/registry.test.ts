@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findPolicy, policies, policyRegistry, registryProblems, type PolicyRegistry } from "./registry";
+import { liveEvaluationSeeds, playEvaluationGrid, playEvaluationSeeds } from "./evaluate";
 
 // vitest runs from web/; registry paths are repository-relative.
 const file = (path: string) => resolve(process.cwd(), "..", path);
@@ -34,9 +35,33 @@ describe("policy registry", () => {
       }
   });
 
+  it("never reports evaluations on reserved final-test pools (Command v4 >= 200000, field arena 1M-2M)", () => {
+    for (const entry of policies)
+      for (const evaluation of entry.evaluations)
+        for (const seed of evaluation.seeds) expect(seed).toBeLessThan(200_000);
+  });
+
   it("rejects entries the runtime cannot serve", () => {
     const entry = { ...policies[0], encoding: "field-v4-candidates" };
     const broken = { schemaVersion: 1, policies: [entry, entry] } as PolicyRegistry;
     expect(registryProblems(broken).join("\n")).toMatch(/unsupported encoding[\s\S]*duplicate id/);
+    const army = { ...policies[0], army: "Phalanx" } as unknown as PolicyRegistry["policies"][number];
+    expect(registryProblems({ schemaVersion: 1, policies: [army] })).toEqual([`${army.id}: unknown army Phalanx`]);
+  });
+
+  it("fields the army each policy was trained with", () => {
+    for (const entry of policies) expect(entry.army).toBe(entry.training.roster);
+  });
+
+  it("keeps the frozen evaluation pools fresh and disjoint", () => {
+    const live = new Set(liveEvaluationSeeds), play = playEvaluationGrid().map(spec => spec.seed);
+    for (const seed of [...live, ...playEvaluationSeeds]) {
+      for (const entry of policies)
+        for (const [low, high] of entry.training.seedRanges) expect(seed >= low && seed < high).toBe(false);
+      expect(seed).toBeGreaterThan(81_003);
+      expect(seed).toBeLessThan(200_000);
+    }
+    for (const seed of play) expect(live.has(seed)).toBe(false);
+    expect(playEvaluationGrid()).toHaveLength(90);
   });
 });
