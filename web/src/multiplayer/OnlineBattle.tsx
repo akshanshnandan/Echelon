@@ -4,7 +4,7 @@
 // component only paints the frames it receives and sends commands.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
 import { mounted } from "../gameplay/catalog";
-import { active, battleLimitSeconds, centerOf, clamp, distance, holdSeconds, stepSeconds, type Frame, type Point, type Side, type Unit } from "../gameplay/field";
+import { active, battleLimitSeconds, centerOf, clamp, distance, heading, holdSeconds, stepSeconds, type Frame, type Point, type Side, type Unit } from "../gameplay/field";
 import { closest, mapView, paint, zoomCamera, type Camera, type Overlay } from "../gameplay/map";
 import { sample } from "../gameplay/recording";
 import { maps } from "../gameplay/terrain";
@@ -12,11 +12,11 @@ import { BattleRegiment, CommandIcon, RegimentInspection, observedRange, regimen
 import { battleNotices, clock, keyMoments } from "../gameplay/battle-hud";
 import { FieldChart } from "../gameplay/PlayerManual";
 import { inspectUnit } from "../gameplay/rules-v3";
-import { infantryFormation, type Formation, type UnitV4 } from "../gameplay/rules-v4";
+import { infantryFormation, type Formation } from "../gameplay/rules-v4";
 import { version5 } from "../gameplay/rules-v5";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
-import { BattleChronicle, orderReasons, resolveClick, type OrderMode } from "./orders";
+import { BattleChronicle, armReason, controlGroupKey, destinationPreview, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, type OrderMode } from "./orders";
 import type { Command, RoomView } from "./protocol";
 
 const guidanceKey = "online-guidance-dismissed";
@@ -72,6 +72,9 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const chronicle = useRef(new BattleChronicle());
   const gesture = useRef<{ start: Point; end: Point; client: Point; button: number; pan: boolean; touch: boolean } | null>(null);
   const moving = useRef<{ previous: Frame; latest: Frame; received: number }>({ previous: frame, latest: frame, received: performance.now() });
+  // Control groups (Ctrl/Shift + 1-9) and the pointer position for destination markers.
+  const groups = useRef(new Map<string, number[]>());
+  const aimAt = useRef<{ point: Point; queue: boolean } | undefined>(undefined);
 
   const battle = frame.phase === "battle" && !frame.result;
   const own = frame.units.filter(unit => unit.side === side);
@@ -79,6 +82,10 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const selectedUnits = own.filter(unit => selected.includes(unit.id));
   const canOrder = battle && !offline && selected.length > 0;
   const reasons = orderReasons(frame, side, selected, size, map);
+  // Special orders open when at least one selected regiment can obey; send() trims the rest.
+  const ready = { charge: armReason("charge", frame, side, selected, size, map), bayonet: armReason("bayonet", frame, side, selected, size, map) };
+  const dig = prepareCommand({ type: "entrench", ids: selected }, frame, side, size, map);
+  const unitName = (id: number) => { const unit = frame.units.find(each => each.id === id); return unit ? name(unit) : "Regiment"; };
   const slots = frame.defenseBudget?.[side] ?? 0;
   const examined = frame.units.find(unit => unit.id === (inspected ?? selected[0]));
   const rollOver = frame.units.find(unit => unit.id === hovered);
@@ -114,6 +121,17 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
             .map(unit => ({ id: unit.id, ready: allies.every(ally => distance(ally, unit) <= reach) }));
         }
         const pointer = gesture.current;
+        // Destination markers: where the selection would stand for a move order, before it is sent.
+        const aiming = pointer && !pointer.pan && pointer.button === 2 ? pointer : undefined;
+        const target = aiming ? { point: aiming.start, queue: false } : aimAt.current;
+        const overEnemy = view.units.some(unit => unit.id === state.hovered && unit.side !== side);
+        if (state.selected.length && (!state.mode || state.mode === "move") && target && !(overEnemy && !aiming)) {
+          const facing = aiming && distance(aiming.start, aiming.end) > 1.7 ? heading(aiming.start, aiming.end) : undefined;
+          const preview = destinationPreview(latest, side, state.selected, target.point, size, facing, target.queue);
+          overlay.slots = preview.slots;
+          overlay.blocked = preview.blocked;
+          if (aiming && facing !== undefined) overlay.aim = [aiming.start, aiming.end];
+        }
         if (pointer && !pointer.pan && pointer.button === 0 && !state.mode && distance(pointer.start, pointer.end) > 1.4)
           overlay.box = [pointer.start, pointer.end];
         paint(element, size, camera.current, view, tick, state.events, overlay, map);
@@ -126,13 +144,27 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
 
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
+      const group = controlGroupKey(event);
+      if (group && !document.querySelector("dialog[open]") && !(event.target instanceof HTMLInputElement)) {
+        event.preventDefault();
+        if (group.assign) {
+          const ids = [...visual.current.selected];
+          groups.current.set(group.group, ids);
+          setMessage(ids.length ? `Group ${group.group} stores ${ids.length} ${ids.length === 1 ? "regiment" : "regiments"}. Press ${group.group} to select it.` : `Group ${group.group} cleared.`);
+        } else {
+          const ids = recallGroup(groups.current, group.group, moving.current.latest, side);
+          choose(ids);
+          if (!ids.length) setMessage(`Group ${group.group} has no regiments that can take orders. Shift+${group.group} stores the selection.`);
+        }
+        return;
+      }
       if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       if (mode) { setMode(undefined); setMessage(""); }
       else { setPicked([]); setInspected(undefined); }
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [mode]);
+  }, [mode, side]);
 
   function choose(ids: number[]) {
     setPicked(ids);
@@ -141,17 +173,25 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     setMessage("");
   }
   function arm(next: OrderMode) {
-    const reason = next === "charge" ? reasons.charge : next === "bayonet" ? reasons.bayonet : next === "withdraw" ? reasons.retreat : "";
+    const reason = next === "charge" ? ready.charge : next === "bayonet" ? ready.bayonet : next === "withdraw" ? reasons.retreat : "";
     const open = mode !== next && !reason;
     setMode(open ? next : undefined);
     setPan(false);
     setMessage(mode === next ? "" : reason || (prompts[next] ?? ""));
   }
   async function send(command: Command) {
-    const error = await issue(command);
-    if (error) { setMessage(error === "Order rejected by the battlefield" ? "That order is unavailable here." : error); return false; }
+    // Mixed selections act with the regiments that can obey, and the player is told why the others did not.
+    const prepared = prepareCommand(command, frame, side, size, map, unitName);
+    if (!prepared.command) { setMessage(prepared.message); return false; }
+    const error = await issue(prepared.command);
+    if (error) {
+      const prefix = "Order rejected by the battlefield";
+      setMessage(error === prefix ? "That order is unavailable here." : error.startsWith(`${prefix}: `) ? error.slice(prefix.length + 2) : error);
+      return false;
+    }
     setMode(undefined);
-    setMessage(command.type === "charge" || command.type === "bayonet" ? "Charge ordered. It begins automatically when in range and ready." : "");
+    const charged = command.type === "charge" || command.type === "bayonet" ? "Charge ordered. It begins automatically when in range and ready." : "";
+    setMessage([prepared.partial ? prepared.message : "", charged, marchNote(prepared.command, frame, side, unitName)].filter(Boolean).join(" "));
     return true;
   }
   const pointAt = (event: Pick<ReactPointer<HTMLCanvasElement>, "currentTarget" | "clientX" | "clientY">) =>
@@ -189,6 +229,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
     }
     const point = pointAt(event);
     if (pointer) pointer.end = point;
+    aimAt.current = event.pointerType === "mouse" ? { point, queue: event.shiftKey } : undefined;
     if (event.pointerType === "mouse") {
       const near = closest(frame.units.filter(unit => unit.alive), point, 2.3)?.id;
       if (near !== hovered) setHovered(near);
@@ -207,8 +248,10 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
       return;
     }
     const hit = closest(frame.units.filter(unit => unit.alive), pointer.start, pointer.touch ? 3.1 : 2.3);
+    // Right-drag from the destination sets the facing, as in single player.
+    const facing = pointer.button === 2 && distance(point, pointer.start) > 1.7 ? heading(pointer.start, point) : undefined;
     const result = resolveClick({ button: pointer.button, mode, hit, side, ids: selected, point: pointer.start,
-      shift: event.shiftKey, queue: false, size, battle: battle && !offline });
+      shift: event.shiftKey, queue: false, size, battle: battle && !offline, facing });
     if (result.kind === "select") choose(result.ids);
     else if (result.kind === "inspect") setInspected(result.id);
     else if (result.kind === "clear") choose([]);
@@ -233,17 +276,17 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const retreatButton = <button className={paper} aria-pressed={mode === "withdraw"} disabled={!canOrder || !!reasons.retreat}
     title={reasons.retreat || "Choose a withdrawal destination"} onClick={() => arm("withdraw")}><CommandIcon command="withdraw" />Retreat</button>;
   const chargeButton = selectedUnits.some(unit => mounted(unit.kind)) && <button className={paper} aria-pressed={mode === "charge"}
-    disabled={offline || !!reasons.charge} title={reasons.charge || "Choose an enemy to charge"} onClick={() => arm("charge")}>
+    disabled={offline || !!ready.charge} title={ready.charge || "Choose an enemy to charge"} onClick={() => arm("charge")}>
     <CommandIcon command="charge" />Charge</button>;
   const bayonetButton = selectedUnits.some(unit => infantryFormation(unit)) && <button className={paper} aria-pressed={mode === "bayonet"}
-    disabled={offline || !!reasons.bayonet} title={reasons.bayonet || "Choose an enemy for a bayonet charge"} onClick={() => arm("bayonet")}>Bayonet</button>;
+    disabled={offline || !!ready.bayonet} title={ready.bayonet || "Choose an enemy for a bayonet charge"} onClick={() => arm("bayonet")}>Bayonet</button>;
   const tacticButtons = <>
     <button className={paper} aria-pressed={mode === "advance"} disabled={!canOrder} title="Advance together at the pace of the slowest regiment"
       onClick={() => arm("advance")}>Advance</button>
     <button className={paper} aria-pressed={mode === "defend"} disabled={!canOrder} title="Move together and defend the chosen position"
       onClick={() => arm("defend")}>Defend</button>
-    {selectedUnits.some(unit => !mounted(unit.kind) && unit.kind !== "archer") && <button className={paper} disabled={offline || !!reasons.entrench}
-      title={reasons.entrench || `Prepare earthworks in 4 seconds. ${slots} placement slots remain. Moving abandons protection.`}
+    {selectedUnits.some(unit => !mounted(unit.kind) && unit.kind !== "archer") && <button className={paper} disabled={offline || !dig.command}
+      title={(!dig.command && dig.message) || `Prepare earthworks in 4 seconds. ${slots} placement slots remain. Moving abandons protection.`}
       onClick={() => void send({ type: "entrench", ids: selected })}>Earthworks {slots}</button>}
     {selectedUnits.length > 0 && selectedUnits.every(unit => unit.kind === "archer") && <button className={paper} disabled={!canOrder}
       title="Maintain distance from nearby enemies" onClick={() => void send({ type: "skirmish", ids: selected })}>Skirmish</button>}
@@ -251,7 +294,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const formationButtons = selectedUnits.some(unit => infantryFormation(unit)) &&
     (["line", "column", "square"] as Formation[]).map(formation => <button key={formation} className={paper}
       title={`Change selected infantry to ${formation} formation`}
-      disabled={!canOrder || selectedUnits.some(unit => !infantryFormation(unit) || !!(unit as UnitV4).pendingFormation || (unit as UnitV4).formation === formation)}
+      disabled={!canOrder || !prepareCommand({ type: "formation", ids: selected, formation }, frame, side, size, map).command}
       onClick={() => void send({ type: "formation", ids: selected, formation })}>{formation[0].toUpperCase() + formation.slice(1)}</button>);
   const utilityButtons = <>
     <button className={paper} disabled={offline || !reasons.cancel} title="Cancel queued orders" onClick={() => void send({ type: "cancel", ids: selected })}>
@@ -309,7 +352,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         <p><strong className={`briefing-${side}`}>You command {side === "blue" ? "Blue" : "Red"}.</strong> Your opponent commands the other army in real time.</p>
         <p>Win by breaking the opposing army or holding the central objective alone for {goal} seconds in total. At {battleLimitSeconds(size)} seconds,
           the side with more objective time wins; troops still fighting break a tie.</p>
-        <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Scroll to zoom. Escape clears the selection.</p>
+        <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
         <p><strong>Touch.</strong> Tap a regiment, tap Order, then tap its destination or target. Drag open ground to look around.</p>
         <p>The battle clock never pauses in multiplayer. The server checks every order.</p>
         <div className="briefing-actions"><button className="parchment-button parchment-button-primary" onClick={() => helpDialog.current?.close()}>Return to battlefield</button></div>
@@ -321,7 +364,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
       </aside>}
       <canvas ref={canvas} aria-label="Multiplayer battlefield" tabIndex={0} data-command={mode ? "target" : undefined}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-        onPointerCancel={() => { gesture.current = null; }} onPointerLeave={() => setHovered(undefined)}
+        onPointerCancel={() => { gesture.current = null; }} onPointerLeave={() => { setHovered(undefined); aimAt.current = undefined; }}
         onContextMenu={event => event.preventDefault()} onWheel={event => zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, pointAt(event))} />
       {status && <aside className="field-message" role="status">{status}</aside>}
       {(mode === "charge" || mode === "bayonet") && selectedUnits.length > 0 && <aside className="field-target-list" role="region" aria-label="Charge targets">

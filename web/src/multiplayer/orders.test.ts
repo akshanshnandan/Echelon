@@ -3,7 +3,7 @@ import { budgetFor, type UnitKind } from "../gameplay/catalog";
 import { dimensions } from "../gameplay/field";
 import { FieldV5 } from "../gameplay/field-v5";
 import { stableMovement } from "../gameplay/rules-v5";
-import { BattleChronicle, orderReasons, resolveClick, type Click } from "./orders";
+import { BattleChronicle, armReason, controlGroupKey, destinationPreview, marchNote, orderReasons, prepareCommand, recallGroup, resolveClick, type Click } from "./orders";
 
 function battle(blue: UnitKind[], red: UnitKind[]) {
   const field = new FieldV5({ size: 4, budget: budgetFor(4), blue, red, difficulty: "Officer", map: "crossroads", movement: stableMovement });
@@ -117,5 +117,94 @@ describe("battle chronicle", () => {
     expect(chronicle.fallen).toHaveLength(2);
     expect(chronicle.fallen.every(mark => mark.side === "red")).toBe(true);
     expect(Math.abs(chronicle.fallen[0].x - frame.units[1].x)).toBeLessThan(1.5);
+  });
+});
+
+
+describe("mixed-selection order preparation", () => {
+  const field = battle(["line", "heavy"], ["line", "pike"]);
+  const [line, heavy, enemy] = field.frame.units;
+  const frame = field.frame;
+
+  it("trims a charge to the cavalry and says why the rest stayed", () => {
+    const prepared = prepareCommand({ type: "charge", ids: [line.id, heavy.id], target: enemy.id }, frame, "blue", 4, "crossroads");
+    expect(prepared.command).toEqual({ type: "charge", ids: [heavy.id], target: enemy.id });
+    expect(prepared.partial).toBe(true);
+    // A single refusal is named (the caller passes regiment names; the fallback is "Regiment <id>").
+    expect(prepared.message).toBe(`Charge: 1 of 2 regiments. Regiment ${line.id} is not cavalry.`);
+  });
+
+  it("refuses with a reason when nobody can obey and stays silent when everyone can", () => {
+    const refused = prepareCommand({ type: "charge", ids: [line.id], target: enemy.id }, frame, "blue", 4, "crossroads");
+    expect(refused.command).toBeNull();
+    expect(refused.message).toMatch(/^Charge refused\..*not cavalry\.$/);
+    const move = { type: "order" as const, ids: [line.id], point: { x: 20, y: 20 }, queue: false };
+    expect(prepareCommand(move, frame, "blue", 4, "crossroads")).toEqual({ command: move, message: "", partial: false });
+    const square = prepareCommand({ type: "formation", ids: [line.id, heavy.id], formation: "square" }, frame, "blue", 4, "crossroads");
+    expect(square.command).toEqual({ type: "formation", ids: [line.id], formation: "square" });
+  });
+
+  it("opens charge and bayonet buttons when at least one regiment can obey", () => {
+    expect(armReason("charge", frame, "blue", [line.id, heavy.id], 4, "crossroads")).toBe("");
+    expect(armReason("charge", frame, "blue", [line.id], 4, "crossroads")).toMatch(/not cavalry/);
+    expect(armReason("bayonet", frame, "blue", [line.id, heavy.id], 4, "crossroads")).toBe("");
+    expect(armReason("bayonet", frame, "blue", [heavy.id], 4, "crossroads")).not.toBe("");
+    const setup = new FieldV5({ size: 4, budget: budgetFor(4), blue: ["heavy"], red: ["line"], difficulty: "Officer", map: "crossroads", movement: stableMovement });
+    expect(armReason("charge", setup.frame, "blue", [setup.frame.units[0].id], 4, "crossroads")).toBe("The battle has ended.");
+  });
+});
+
+describe("online control helpers", () => {
+  const field = battle(["line", "heavy"], ["line", "pike"]);
+  const [line, heavy, enemy] = field.frame.units;
+
+  it("reads control-group keys like single player", () => {
+    expect(controlGroupKey({ code: "Digit3", ctrlKey: false, shiftKey: true })).toEqual({ group: "3", assign: true });
+    expect(controlGroupKey({ code: "Numpad7", ctrlKey: true, shiftKey: false })).toEqual({ group: "7", assign: true });
+    expect(controlGroupKey({ code: "Digit2", ctrlKey: false, shiftKey: false })).toEqual({ group: "2", assign: false });
+    expect(controlGroupKey({ code: "Digit0", ctrlKey: false, shiftKey: false })).toBeUndefined();
+    expect(controlGroupKey({ code: "KeyA", ctrlKey: true, shiftKey: false })).toBeUndefined();
+    expect(controlGroupKey({ code: "Digit1", ctrlKey: false, shiftKey: false, altKey: true })).toBeUndefined();
+  });
+
+  it("recalls only regiments that can still take orders", () => {
+    const groups = new Map([["1", [line.id, heavy.id, enemy.id]]]);
+    expect(recallGroup(groups, "1", field.frame, "blue")).toEqual([line.id, heavy.id]);
+    const frame = { ...field.frame, units: field.frame.units.map(unit => unit.id === heavy.id ? { ...unit, routing: true } : unit) };
+    expect(recallGroup(groups, "1", frame, "blue")).toEqual([line.id]);
+    expect(recallGroup(groups, "9", field.frame, "blue")).toEqual([]);
+  });
+
+  it("previews the engine's destination slots, with facing, and marks blocked ground", () => {
+    const point = { x: 40, y: 30 };
+    const preview = destinationPreview(field.frame, "blue", [line.id, heavy.id], point, 4);
+    expect(preview.slots).toEqual(field.slots([line.id, heavy.id], point, undefined, false, "blue")!.map(slot => slot.point));
+    const turned = destinationPreview(field.frame, "blue", [line.id, heavy.id], point, 4, Math.PI / 2);
+    expect(turned.slots).toEqual(field.slots([line.id, heavy.id], point, Math.PI / 2, false, "blue")!.map(slot => slot.point));
+    expect(destinationPreview(field.frame, "blue", [enemy.id], point, 4)).toEqual({});
+    expect(destinationPreview(field.frame, "blue", [line.id], { x: Number.NaN, y: 3 }, 4)).toEqual({ blocked: { x: Number.NaN, y: 3 } });
+  });
+
+  it("adds a dragged facing to ground moves only", () => {
+    const base: Click = { button: 2, side: "blue", ids: [line.id], point: { x: 20, y: 20 }, shift: false, queue: false, size: 4, battle: true };
+    expect(resolveClick({ ...base, facing: 1.5 })).toEqual({ kind: "command",
+      command: { type: "order", ids: [line.id], point: { x: 20, y: 20 }, facing: 1.5, queue: false } });
+    const attack = resolveClick({ ...base, facing: 1.5, hit: enemy });
+    expect(attack).toMatchObject({ kind: "command", command: { target: enemy.id } });
+    expect(attack.kind === "command" && "facing" in attack.command).toBe(false);
+  });
+
+  it("says when the slowest regiment sets a group's marching pace, matching the engine", () => {
+    const move = { type: "order" as const, ids: [line.id, heavy.id], point: { x: 20, y: 20 } };
+    expect(marchNote(move, field.frame, "blue", id => `#${id}`)).toMatch(new RegExp(`^The group keeps the pace of #${line.id}, its slowest regiment \\(\\d\\.\\d× slower than its fastest\\)\\.$`));
+    expect(marchNote({ ...move, ids: [line.id] }, field.frame, "blue")).toBe("");
+    expect(marchNote({ ...move, target: enemy.id }, field.frame, "blue")).toBe("");
+    expect(marchNote({ type: "hold", ids: [line.id, heavy.id] }, field.frame, "blue")).toBe("");
+    const fresh = battle(["line", "heavy"], ["line", "pike"]);
+    expect(fresh.dispatch(move, "blue")).toBe(true);
+    const paces = fresh.frame.units.filter(unit => move.ids.includes(unit.id)).map(unit => unit.orders[0]?.pace);
+    expect(paces[0]).toBe(paces[1]);
+    expect(paces[0]).toBe(fresh.rules[line.kind].speed);
+    expect(fresh.rules[heavy.kind].speed).toBeGreaterThan(fresh.rules[line.kind].speed);
   });
 });
