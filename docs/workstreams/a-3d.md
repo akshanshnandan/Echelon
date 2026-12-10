@@ -277,6 +277,46 @@ the branch.
 | Sky palettes (overcast/dusk), fbm clouds, grass sway, handheld shake | Candidates; camera shake is not suitable for a playable RTS | not taken |
 | Trailer audio | Not used. Three files are CC BY-SA, and the CC BY files would need credits | not taken |
 
+### Battle HUD wiring (M-A2 item 5, imperial-ui kit)
+
+The live battle screen (`web/src/gameplay/Battle.tsx`) now uses the imperial-ui HUD kit
+(`web/src/imperial/hud/`, spec `docs/design-system/HUD_KIT.md`). The HUD is the same for the 2D
+and 3D renderers. Nothing changed in the simulation, orders or events: every button calls the
+same handler as before.
+
+- **Top band** `header.field-hud.imp-hud-top` contains three parts:
+  - `HudBrand` (home, behind the leave guard) and the Menu button;
+  - `HudObjective`: map name, status and clock, plus objective control in hold modes or army strength (fit troops) in elimination;
+  - `HudTimeControls`: Begin/Pause, Help, and the single "Battle speed" select. It also holds the existing View menu.
+- **Bottom table** `footer.field-dock.battle-command-deck.imp-hud-deck` is laid out as
+  `details | orders | roster`:
+  - `UnitDetailsPanel` wraps the existing regiment inspection, shown as ink on parchment;
+  - `CommandBar` shows square order plates (icon over the word, in two rows). `CommandMenu` holds Tactics, Formation and More orders;
+  - the roster is unchanged (`BattleRegiment` cards, Select all, divisions).
+- **Other kit parts:** `MinimapFrame` wraps the chart, and `LeaveBattleDialog` replaces the leave dialog.
+- **Legacy paint is scoped, not deleted.** `OnlineBattle.tsx` still uses the old markup, so the
+  old `.field-hud`, `.field-dock` and minimap rules now carry `:not(.imp-hud-*)`. `battle.css`
+  sets only layout and density for the kit parts. Materials and colours come from `hud.css`
+  and the tokens.
+- **Band heights** (top / bottom) and the share of the screen they take, measured with
+  `web/scripts/capture-battle-hud.mjs 2d 8`, with no page scroll at any size:
+
+  | Viewport | Before | After |
+  |---|---|---|
+  | 1920x1080 | 48 / 148 px, 18.1% | 48 / 148 px, 18.1% |
+  | 1440x900 | 48 / 148 px, 21.8% | 48 / 148 px, 21.8% |
+  | 1280x720 | 44 / 112 px, 21.7% | 44 / 112 px, 21.7% |
+  | 844x390 | 40 / 104 px, 36.9% (over the 30% budget) | 40 / 60 px, 25.6% |
+  | 390x844 | 78 / 130 px, 24.6% | 78 / 140 px, 25.8% |
+
+  On phones the dispatch panel is hidden, and orders become one scrolling row above the roster.
+  Landscape phones use a single-row table, and the clock stays visible.
+  When the order bar has to scroll, open order menus appear as a sheet above the table.
+- **Pending:**
+  - The kit's `CommandButton` has no `aria-keyshortcuts` prop. The keyboard shortcuts are still shown in each button's title.
+  - The roster moves to `HudRegimentCard` once imperial-ui's `className`/`tone` passthrough (b8b9796) reaches `integration/next`.
+  - imperial-ui takes over the HUD styling in `battle.css` after this commit.
+
 ## 4. Quality presets and budgets
 
 | Preset | Pixel ratio cap | Shadows | Figures per man | Smoke / sparks / dust caps |

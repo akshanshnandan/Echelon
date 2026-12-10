@@ -5,7 +5,7 @@ import { EventCursor, FieldAudio } from "./audio";
 import { active, battleLimitSeconds, centerOf, clamp, dimensions, distance, heading, holdSeconds, stepSeconds, type Action, type Event, type Point, version } from "./field";
 import { groundAt, maps, patches } from "./terrain";
 import { FieldBook, FieldChart } from "./PlayerManual";
-import { BattleRegiment, CommandIcon, mayRally, RegimentInspection, observedRange, chargeStatus, regimentName } from "./BattleHud";
+import { BattleRegiment, mayRally, RegimentInspection, observedRange, chargeStatus, regimentName } from "./BattleHud";
 import { battleNotices, clock } from "./battle-hud";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
@@ -23,6 +23,8 @@ import { fieldMetric } from "./telemetry";
 import { cinematicTarget, effectLimit, effectWindow, FallenField } from "./effects";
 import { graphicsModes } from "../battlefield3d/graphics";
 import { useBattlefield3D } from "../battlefield3d/useBattlefield3D";
+import { CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudTimeControls, LeaveBattleDialog, MinimapFrame,
+  UnitDetailsPanel } from "../imperial/hud";
 
 const lessons = [
   "A draft can leave slots empty. Select a blue formation on the map or roster.",
@@ -563,78 +565,71 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
   const simple = interfaceMode === "simple";
   const divisions = [...groups.current.entries()].filter(([, ids]) => ids.length);
   const paper = "parchment-button parchment-button-small";
-  const attackButton = <button className={paper} title={phase === "deploy" ? "Begin the battle before attacking." : canOrder ? "Choose an enemy to attack" : "Select a friendly formation that can still fight."} aria-pressed={orderMode === "attack"}
-    disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("attack")}><CommandIcon command="attack" />Attack</button>;
-  const holdButton = approachEnabled && <button className={paper} title="Stop at this position and recover when safe" disabled={phase !== "battle" || !canOrder}
-    onClick={() => { issue({ type: "hold", ids: selected.current }); clearTargeting(); }}>Hold</button>;
-  const chargeButton = tactical && selectedUnits.some(unit => mounted(unit.kind)) && <button className={paper} title={chargeReason || "Choose an enemy to charge (C)"} aria-pressed={orderMode === "charge"} aria-keyshortcuts="C" disabled={!!chargeReason}
-    onClick={() => selectOrder("charge")}><CommandIcon command="charge" />Charge</button>;
-  const bayonetButton = tactical && experimental && selectedUnits.some(unit => infantryFormation(unit)) && <button className={paper} title={bayonetReason || "Choose an enemy for a bayonet charge (B)"}
-    aria-pressed={orderMode === "bayonet"} aria-keyshortcuts="B" disabled={!!bayonetReason}
-    onClick={() => selectOrder("bayonet")}>Bayonet</button>;
-  const retreatButton = tactical && <button className={paper} title={retreatReason || "Choose a withdrawal destination (R)"} aria-pressed={orderMode === "withdraw"} aria-keyshortcuts="R" disabled={!!retreatReason}
-    onClick={() => selectOrder("withdraw")}><CommandIcon command="withdraw" />Retreat</button>;
+  // Orders are Imperial HUD kit plates (imperial/hud). Keyboard shortcuts stay in each title.
+  const attackButton = <CommandButton icon="attack" label="Attack" pressed={orderMode === "attack"} disabled={phase !== "battle" || !canOrder}
+    title={phase === "deploy" ? "Begin the battle before attacking." : canOrder ? "Choose an enemy to attack" : "Select a friendly formation that can still fight."}
+    onClick={() => selectOrder("attack")} />;
+  const holdButton = approachEnabled && <CommandButton icon="hold" label="Hold" title="Stop at this position and recover when safe" disabled={phase !== "battle" || !canOrder}
+    onClick={() => { issue({ type: "hold", ids: selected.current }); clearTargeting(); }} />;
+  const chargeButton = tactical && selectedUnits.some(unit => mounted(unit.kind)) && <CommandButton icon="charge" label="Charge"
+    title={chargeReason || "Choose an enemy to charge (C)"} pressed={orderMode === "charge"} disabled={!!chargeReason} onClick={() => selectOrder("charge")} />;
+  const bayonetButton = tactical && experimental && selectedUnits.some(unit => infantryFormation(unit)) && <CommandButton icon="bayonet" label="Bayonet"
+    title={bayonetReason || "Choose an enemy for a bayonet charge (B)"} pressed={orderMode === "bayonet"} disabled={!!bayonetReason} onClick={() => selectOrder("bayonet")} />;
+  const retreatButton = tactical && <CommandButton icon="retreat" label="Retreat" title={retreatReason || "Choose a withdrawal destination (R)"}
+    pressed={orderMode === "withdraw"} disabled={!!retreatReason} onClick={() => selectOrder("withdraw")} />;
   const tacticButtons = approachEnabled && <>
-    <button className={paper} title="Advance together at the pace of the slowest selected formation" aria-pressed={orderMode === "advance"}
-      disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("advance")}>Advance</button>
-    <button className={paper} title="Move together and defend the chosen position" aria-pressed={orderMode === "defend"}
-      disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("defend")}>Defend</button>
+    <CommandButton icon="advance" label="Advance" title="Advance together at the pace of the slowest selected formation" pressed={orderMode === "advance"}
+      disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("advance")} />
+    <CommandButton icon="defend" label="Defend" title="Move together and defend the chosen position" pressed={orderMode === "defend"}
+      disabled={phase !== "battle" || !canOrder} onClick={() => selectOrder("defend")} />
     {selectedUnits.some(unit => !mounted(unit.kind) && unit.kind !== "archer") &&
-      <button className={paper} title={`Prepare earthworks in 4 seconds. ${current.defenseBudget?.blue ?? 0} placement slots remain. Moving abandons protection.`}
-        disabled={phase !== "battle" || !canEntrench} onClick={() => issue({ type: "entrench", ids: selected.current })}>
-        Earthworks {current.defenseBudget?.blue ?? 0}</button>}
+      <CommandButton icon="entrench" label={`Earthworks ${current.defenseBudget?.blue ?? 0}`}
+        title={`Prepare earthworks in 4 seconds. ${current.defenseBudget?.blue ?? 0} placement slots remain. Moving abandons protection.`}
+        disabled={phase !== "battle" || !canEntrench} onClick={() => issue({ type: "entrench", ids: selected.current })} />}
     {selectedUnits.length > 0 && selectedUnits.every(unit => unit.kind === "archer" && active(unit)) &&
-      <button className={paper} title="Maintain distance from nearby enemies" disabled={phase !== "battle"}
-        onClick={() => { issue({ type: "skirmish", ids: selected.current }); clearTargeting(); }}>Skirmish</button>}
+      <CommandButton icon="skirmish" label="Skirmish" title="Maintain distance from nearby enemies" disabled={phase !== "battle"}
+        onClick={() => { issue({ type: "skirmish", ids: selected.current }); clearTargeting(); }} />}
   </>;
   const formationButtons = experimental && selectedUnits.some(unit => infantryFormation(unit)) &&
-    (["line", "column", "square"] as Formation[]).map(formation => <button key={formation} className={paper}
-      title={`Change selected infantry to ${formation} formation`}
+    (["line", "column", "square"] as Formation[]).map(formation => <CommandButton key={formation} icon="formation"
+      label={formation[0].toUpperCase() + formation.slice(1)} title={`Change selected infantry to ${formation} formation`}
       disabled={phase !== "battle" || !selectedUnits.length || selectedUnits.some(unit => !active(unit) || !infantryFormation(unit) ||
         !!(unit as UnitV4).pendingFormation || (unit as UnitV4).formation === formation)}
-      onClick={() => issue({ type: "formation", ids: selected.current, formation })}>{formation[0].toUpperCase() + formation.slice(1)}</button>);
+      onClick={() => issue({ type: "formation", ids: selected.current, formation })} />);
   const utilityButtons = <>
-    <button className={paper} title="Queue the next order (Shift)" aria-pressed={queue} onClick={() => setQueue(!queue)}>Queue</button>
-    <button className={paper} title={picked.some(unit => unit.orders.length) ? "Cancel queued orders" : "Select a formation with a pending order."} disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)}
-      onClick={() => issue({ type: "cancel", ids: selected.current })}><CommandIcon command="stop" />Stop</button>
-    <button className={paper} title="Select a routed formation clear of enemies. Each formation can rally once." disabled={!picked.some(unit => mayRally(unit, current))}
-      onClick={() => issue({ type: "rally", ids: selected.current })}><CommandIcon command="rally" />Rally</button>
+    <CommandButton icon="queue" label="Queue" title="Queue the next order (Shift)" pressed={queue} onClick={() => setQueue(!queue)} />
+    <CommandButton icon="stop" label="Stop" title={picked.some(unit => unit.orders.length) ? "Cancel queued orders" : "Select a formation with a pending order."}
+      disabled={phase !== "battle" || !picked.some(unit => unit.orders.length > 0)} onClick={() => issue({ type: "cancel", ids: selected.current })} />
+    <CommandButton icon="rally" label="Rally" title="Select a routed formation clear of enemies. Each formation can rally once."
+      disabled={!picked.some(unit => mayRally(unit, current))} onClick={() => issue({ type: "rally", ids: selected.current })} />
   </>;
+  const fit = (side: "blue" | "red") => current.units.filter(unit => unit.side === side && active(unit)).reduce((sum, unit) => sum + unit.alive, 0);
 
   return <main className="field-battle" data-clean={presentation.clean || undefined}>
-    <header className="field-hud">
+    <header className="field-hud imp-hud-top">
       <div className="field-hud-left">
-      <button className="field-home-brand" onClick={() => confirmLeave("home")} aria-label="Echelon home">Echelon</button>
+      <HudBrand onHome={() => confirmLeave("home")} />
       <button className={`field-menu-button ${paper} parchment-button-secondary`} onClick={() => { if (running.current) setRunning(false); setMenu(!menu); }} aria-expanded={menu}>Menu</button>
       </div>
-      <div className="field-hud-centre">
-      <div className="field-title">
-        <strong>{generated ? generatedLabel(generated) : maps[map ?? "crossroads"]}</strong>
-        <small><span>{replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Battle" : "Paused"}</span> · <span className="field-clock">{clock(current.tick)}</span></small>
-      </div>
-      <div className="field-control" aria-label={battleMode === "elimination" ? "Army strength" : "Objective control"}
-        title={battleMode === "elimination" ? "Break the opposing army or have more fit troops at the time limit." :
-          `Only uncontested time inside ${battleMode === "multiple" ? "the three strategic points" : "the central circle"} counts. Hold for ${goal} seconds in total to win.`}>
-        <small>{battleMode === "elimination" ? "Victory" : battleMode === "multiple" ? "Three points" : "Objective"}: <b>{objective}</b></small>
-        {battleMode === "elimination" ? <small>You {current.units.filter(unit => unit.side === "blue" && active(unit)).reduce((sum, unit) => sum + unit.alive, 0)} fit ·
-          Opponent {current.units.filter(unit => unit.side === "red" && active(unit)).reduce((sum, unit) => sum + unit.alive, 0)} fit</small> :
-        <div className="field-control-race">{(["blue", "red"] as const).map(side => <div key={side} className={`field-control-side ${side}`}>
-          <span>{side === "blue" ? "You" : "Opponent"} {Math.floor(current.control[side] * stepSeconds)}/{goal}s</span>
-          <progress aria-label={`${side} objective control`} max={goal / stepSeconds} value={current.control[side]} />
-        </div>)}</div>}
-      </div>
+      <div className="field-hud-centre field-control">
+        <HudObjective title={generated ? generatedLabel(generated) : maps[map ?? "crossroads"]}
+          status={replay ? "Replay" : phase === "deploy" ? "Deployment" : running.current ? "Battle" : "Paused"} clock={clock(current.tick)}
+          label={battleMode === "elimination" ? "Victory" : battleMode === "multiple" ? "Three points" : "Objective"} value={objective}
+          hint={battleMode === "elimination" ? "Break the opposing army or have more fit troops at the time limit." :
+            `Only uncontested time inside ${battleMode === "multiple" ? "the three strategic points" : "the central circle"} counts. Hold for ${goal} seconds in total to win.`}
+          {...battleMode === "elimination" ? { strength: { you: fit("blue"), opponent: fit("red") } } : {
+            sides: (["blue", "red"] as const).map(side => ({ side, label: side === "blue" ? "You" : "Opponent",
+              text: `${Math.floor(current.control[side] * stepSeconds)}/${goal}s`, value: current.control[side], max: goal / stepSeconds })),
+          }} />
       </div>
       <div className="field-hud-right">
-      <button className="field-help brass-icon-button" aria-label="Help" title="Battle briefing and controls" onClick={openBriefing}><span aria-hidden="true">?</span></button>
-      {!replay && phase === "deploy" ? <button className={`field-primary ${paper} parchment-button-primary`} title="Lock in your deployment and start the battle clock" onClick={() => { playMenu("deploy"); issue({ type: "begin" }); }}>Begin Battle</button>
-        : <button className={`field-primary ${paper} parchment-button-primary`} onClick={toggle}>{running.current ? "Pause" : "Play"}</button>}
-      <select aria-label="Battle speed" value={pace.current} onChange={event => {
-        pace.current = +event.target.value;
-        if (!replay) fieldMetric("field_speed_selected", stream.setup, { speed: pace.current });
-        rerender();
-      }}>
-        {speeds.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
-      </select>
+      <HudTimeControls phase={replay ? "replay" : phase === "deploy" ? "deploy" : "battle"} running={running.current}
+        onBegin={() => { playMenu("deploy"); issue({ type: "begin" }); }} onToggle={toggle} onHelp={openBriefing}
+        speed={pace.current} speeds={speeds} onSpeed={speed => {
+          pace.current = speed;
+          if (!replay) fieldMetric("field_speed_selected", stream.setup, { speed: pace.current });
+          rerender();
+        }}>
       <details className="field-camera" aria-label="View options">
         <summary className={`${paper} parchment-button-secondary`}>View</summary><nav aria-label="Camera">
         <button className={paper} aria-pressed={pan} onClick={() => { setPan(!pan); setOrderMode(undefined); setMessage(""); }}>Pan</button>
@@ -660,17 +655,13 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         </>}
         </nav>
       </details>
+      </HudTimeControls>
       </div>
     </header>
     <section className="field-stage">
-      <dialog ref={homeConfirm} className="war-dialog field-exit-dialog" aria-labelledby="field-exit-title">
-        <h2 id="field-exit-title">Leave the battlefield?</h2>
-        <p>Your current battle will end when you return to {exitTo === "army" ? "army selection" : "the main menu"}.</p>
-        <div className="field-exit-actions"><button className="parchment-button parchment-button-secondary" onClick={() => homeConfirm.current?.close()}>Stay in battle</button>
-          {exitTo === "army"
-            ? <button className="parchment-button parchment-button-primary" onClick={() => { homeConfirm.current?.close(); onExit(); }}>{exitLabel}</button>
-            : <a className="parchment-button parchment-button-primary" href="./" onClick={() => leaveGuard.current?.allow()}>Return to Echelon</a>}</div>
-      </dialog>
+      <LeaveBattleDialog dialogRef={homeConfirm} destination={exitTo} exitLabel={exitLabel} homeHref="./"
+        onStay={() => homeConfirm.current?.close()} onLeaveArmy={() => { homeConfirm.current?.close(); onExit(); }}
+        onLeaveHome={() => leaveGuard.current?.allow()} />
       {menu && <aside className="field-menu-panel" aria-label="Battle menu">
         <button className={paper} onClick={() => session && !replay && session.field.frame.phase !== "result" ? confirmLeave("army") : onExit()}>{exitLabel}</button>
         <button className={paper} onClick={() => confirmLeave("home")}>Main Menu</button>
@@ -808,22 +799,42 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         <aside className="field-log" aria-label="Battle events">
           <b>Field dispatches</b>{events.filter(event => event.tick <= current.tick && ["wavering", "route", "rally", "destroyed", "begin", "result", "charge", "charge_hit", "charge_prepare", "charge_cancel", "charge_failed", "withdraw", "formation", "formation_ready", "bayonet", "bayonet_hit", "entrench", "earthwork_ready", "earthwork_abandoned", "hold", "advance", "defend", "skirmish"].includes(event.type)).slice(-12).reverse().map(event =>
           <div key={event.id}>{clock(event.tick)} · {event.unit === undefined ? "Battle" : catalog[current.units[event.unit].kind].name} · {dispatchLabel[event.type] ?? event.type}</div>)}</aside>}
-      <div className="battle-minimap-frame" data-collapsed={!mapOpen || undefined}>
-        {mapOpen && <FieldChart size={size} map={map} generated={generated} mode={stream.setup.mode} units={current.units} camera={camera.current} viewport={frameViewport} onNavigate={navigate} />}
-        <button className="battle-minimap-toggle" title="Show or hide the battlefield map" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Hide map" : "Show map"}</button>
-      </div>
+      <MinimapFrame open={mapOpen} onToggle={() => setMapOpen(!mapOpen)}>
+        <FieldChart size={size} map={map} generated={generated} mode={stream.setup.mode} units={current.units} camera={camera.current} viewport={frameViewport} onNavigate={navigate} />
+      </MinimapFrame>
       {presentation.clean && <button className={`field-show-hud ${paper}`} onClick={() => present({ clean: false })}>Show HUD</button>}
     </section>
-    {replay ? <footer className="field-dock">
+    {replay ? <footer className="field-dock imp-hud-deck battle-replay-deck">
       <button className={paper} title="Back 5 seconds" onClick={() => seek(replayAt.current - 25)}>&minus;5s</button>
       <input aria-label="Replay position" type="range" min="0" max={end} step="1" value={Math.floor(replayAt.current)} onChange={event => seek(+event.target.value)} />
       <button className={paper} title="Forward 5 seconds" onClick={() => seek(replayAt.current + 25)}>+5s</button><span>{clock(end)}</span>
       {examined && <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} brief />}
-    </footer> : <footer className="field-dock battle-command-deck" data-interface-mode={interfaceMode}>
-      {picked.length > 1 ? <div className="regiment-inspection"><strong>{picked.length} formations selected</strong><span>{picked.reduce((total, unit) => total + unit.alive, 0)} fit personnel</span></div>
-        : <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} simple={simple} />}
-      <section className="battle-roster-section" aria-label="Formation orders">
-        <div className="field-orderbar">
+    </footer> : <footer className="field-dock battle-command-deck imp-hud-deck" data-interface-mode={interfaceMode}>
+      <div className="battle-unit-details"><UnitDetailsPanel>
+        {picked.length > 1 ? <div className="regiment-inspection"><strong>{picked.length} formations selected</strong><span>{picked.reduce((total, unit) => total + unit.alive, 0)} fit personnel</span></div>
+          : <RegimentInspection unit={examined} frame={current} size={size} map={map} ruleset={stream.version} simple={simple} />}
+      </UnitDetailsPanel></div>
+      <div className="field-orderbar"><CommandBar>
+        <CommandButton icon="move" ariaLabel="Order" label={<><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></>}
+          title={canOrder ? "Move or assign an attack (O)" : "Select a friendly formation that can still fight."} pressed={orderMode === "move"}
+          disabled={!canOrder} onClick={() => selectOrder("move")} />
+        {simple ? <>
+          {attackButton}{holdButton}{retreatButton}
+          <div className="battle-more-orders"><CommandMenu label="More orders" title="Charges, tactics, formations, queued orders, and rally">
+            {chargeButton}{bayonetButton}{tacticButtons}{formationButtons}{utilityButtons}</CommandMenu></div>
+        </> : <>
+          {approachEnabled && <>
+            {holdButton}
+            <CommandMenu label="Tactics" title="Advance, defend, earthworks, and ranged skirmish orders">{tacticButtons}</CommandMenu>
+          </>}
+          {attackButton}{chargeButton}{bayonetButton}{retreatButton}
+          {formationButtons && <div className="field-formation-controls" role="group" aria-label="Infantry formation">
+            <CommandMenu label="Formation" title="Line, column or square for the selected infantry">{formationButtons}</CommandMenu></div>}
+          <div className="battle-more-orders"><CommandMenu label="More orders" title="Queued orders, stop and rally">{utilityButtons}</CommandMenu></div>
+        </>}
+      </CommandBar></div>
+      <section className="battle-roster-section" aria-label="Regiments">
+        <div className="field-roster-tools">
           <button className={`battle-select-all ${paper}`} onClick={() => choose(current.units.filter(unit => unit.side === "blue" && unit.alive).map(unit => unit.id))}>Select all</button>
           {divisions.length > 1 && <div className="field-groups" role="group" aria-label="Regiment divisions">
             <button className="brass-icon-button" aria-pressed={!groupView} aria-label="All regiments" title="Show every regiment" onClick={() => setGroupView(undefined)}>All</button>
@@ -832,25 +843,6 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
                 title={`Select division ${key} (${ids.length} regiments). Ctrl+${key} saves the current selection.`}
                 onClick={() => { choose(ids); setGroupView(key); }}>{key}</button>)}
           </div>}
-          <button title={canOrder ? "Move or assign an attack (O)" : "Select a friendly formation that can still fight."} aria-label="Order" className={paper} aria-pressed={orderMode === "move"}
-            disabled={!canOrder} onClick={() => selectOrder("move")}><CommandIcon command="move" /><span className="field-mouse-hint">Move</span><span className="field-touch-hint">Order</span></button>
-          {simple ? <>
-            {attackButton}{holdButton}{retreatButton}
-            <details className="field-tactics battle-more-orders"><summary className={`${paper} parchment-button-secondary`} title="Charges, tactics, formations, queued orders, and rally">More orders</summary>
-              <div className="field-tactics-menu">{chargeButton}{bayonetButton}{tacticButtons}{formationButtons}{utilityButtons}</div></details>
-          </> : <>
-            {approachEnabled && <>
-              {holdButton}
-              <details className="field-tactics">
-                <summary className={`${paper} parchment-button-secondary`} title="Advance, defend, earthworks, and ranged skirmish orders">Tactics</summary>
-                <div className="field-tactics-menu">{tacticButtons}</div>
-              </details>
-            </>}
-            {attackButton}{chargeButton}{bayonetButton}{retreatButton}
-            {formationButtons && <details className="field-tactics field-formation-controls" aria-label="Infantry formation"><summary className={`${paper} parchment-button-secondary`}>Formation</summary>
-              <div className="field-tactics-menu">{formationButtons}</div></details>}
-            <details className="field-tactics battle-more-orders"><summary className={`${paper} parchment-button-secondary`}>More orders</summary><div className="field-tactics-menu">{utilityButtons}</div></details>
-          </>}
         </div>
         <div className="field-roster" data-size={size}>{current.units.filter(unit => unit.side === "blue" && (!groupView || groups.current.get(groupView)?.includes(unit.id)))
           .map(unit =>
