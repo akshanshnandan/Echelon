@@ -4,7 +4,7 @@
     {
       "id": "field-candidates-shaped-100k",
       "label": "Learned General (100k)",
-      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games). In Play it commands 4 regiments and always fields the Vanguard army it was trained with, because it loses almost every game with other armies or at larger sizes. It has never been tested against human players. If the model cannot load or answer in time, the scripted general takes over.",
+      "description": "A neural network trained with 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) to command 4 Vanguard formations against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order (move, attack, hold, ability or pass) from 121 candidates. It beat the handcrafted generals in 70 of 72 held-out research matches (62 of 64 distinct games). In Play it commands 4 regiments and always fields the Vanguard army it was trained with. When it commanded other armies or larger forces against the scripted general, it won 0 of 60 games with Bulwark, 5 of 24 with 8 regiments and 0 of 24 with 15 (Outriders went better: 47 of 60). It has never been tested against human players. If the model cannot load or answer in time, the scripted general takes over.",
       "kind": "onnx",
       "encoding": "field-v5-candidates-v1",
       "observationLength": 580,

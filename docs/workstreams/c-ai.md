@@ -185,6 +185,8 @@ Browser timer resolution is coarsened to about 0.1 ms. The first decision includ
 
 Artifact: `c-ai-bundle.json`. This compares `vite build` at 2c50db9 (before onnxruntime-web) with 9a166ed.
 
+> **Measured commits (added in M-C2, after verifier-2's review #287).** The figures below are 9a166ed vs 2c50db9. verifier-2 re-measured the delivered M-C1 commit, b94d43f, against integration b843db1. That gives a field-command initial JS of **+18,507 B raw / +7,071 B gzip**. M-C2 moved the runtime behind a dynamic import and recovered 4,668 B raw / 639 B gzip of it ([c-ai-mc2.md §5](c-ai-mc2.md#5-bundle-measurement)).
+
 | What | Raw | Gzip | When loaded |
 | --- | --- | --- | --- |
 | Field Command initial JS (`field-command.html` entry + modulepreloads) | +17.7 KB (413.7 → 431.4 KB) | +6.8 KB | Every Play visit (picker, registry, session seam) |

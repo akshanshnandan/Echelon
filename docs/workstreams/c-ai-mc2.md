@@ -184,7 +184,7 @@ encoding, so it is a new model on the old encoding, not a new encoding.
 | experimental/battlefield/index.html (Arena) | 1,112,929 / 179,410 | 1,125,546 / 184,650 | **+12,617 / +5,240** |
 
 **Reading it honestly:**
-- **Play.** The Play entry only shrinks by 4.7 KB raw. M-C1 added +17.7 KB, so Play still carries about 13 KB raw over the pre-live-AI build. What stays eager:
+- **Play.** The Play entry only shrinks by 4.7 KB raw. M-C1 added +17.7 KB (9a166ed vs 2c50db9), or +18.5 KB measured at b94d43f vs b843db1 (verifier-2, #287). So Play still carries about 13–14 KB raw over the pre-live-AI build. What stays eager:
   - `registry.js`: 5.7 KB raw / 2.1 KB gzip. This is the manifest the picker needs.
   - `play.js`: 6.9 KB raw / 2.7 KB gzip. This is `PolicySession` and the picker glue that Game.tsx imports.
   - `fieldCommand.js` itself shrank by 17.5 KB.

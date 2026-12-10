@@ -7,7 +7,7 @@ export type Side = "blue" | "red";
 export type Difficulty = "Cadet" | "Officer" | "Veteran";
 export type Setup = { size: Size; budget: number; blue: UnitKind[]; red: UnitKind[]; difficulty: Difficulty; map?: "crossroads" | "orchard";
   doctrine?: import("./rules-v4").TacticalDoctrine;
-  commander?: typeof import("./rules-v5").coordinatedCommander;
+  commander?: import("./rules-v5").CommanderRevision;
   movement?: typeof import("./rules-v5").stableMovement;
   generated?: import("./battlefield-generator").GeneratedBattlefield;
   mode?: import("./rules-v5").BattleMode;
@@ -160,7 +160,7 @@ export class Field {
     return true;
   }
 
-  private rally(unit: Unit) {
+  protected rally(unit: Unit) {
     unit.routing = false;
     unit.morale = 45;
     unit.rallied++;
