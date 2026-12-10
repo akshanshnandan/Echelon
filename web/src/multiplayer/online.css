@@ -215,6 +215,9 @@ button:disabled { cursor: default; }
   color: #2a1a0d; background: var(--command-paper); font: 700 .8rem/1.1 var(--font-body); letter-spacing: .03em; white-space: nowrap; cursor: help;
 }
 .spectator-count { color: #cdb98f; font: 600 .9rem var(--font-body); font-variant-numeric: tabular-nums; }
+/* The spectator's zoom controls sit in one row, never wrapping into a column. */
+.spectator-battle .field-camera { display: inline-flex; flex: none; align-items: center; gap: .3rem; }
+.spectator-battle .field-camera .brass-icon-button { width: 34px; height: 34px; }
 
 @media (max-width: 1100px) {
   .online-landing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -236,4 +239,25 @@ button:disabled { cursor: default; }
   .online-entry.online-connecting { grid-column: 1; }
   .online::before { background-position: center, center, 64% 30%; }
   .online-battle .field-hud-right .online-side-chip { display: none; }
+}
+/* Landscape phones: the online deck has no dispatch here, so the roster takes the room for two cards and
+   the order tray scrolls sideways instead. */
+@media (max-height: 460px) {
+  .online-battle .field-dock.battle-command-deck { grid-template-columns: minmax(0, 1fr) auto minmax(16rem, 1.15fr); }
+  .online-battle .battle-command-deck > .field-orderbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .online-battle .battle-command-deck > .field-orderbar > * { flex: none; }
+  /* Spectator: the title sits next to Stop watching, so the right group (link, delay chip, zoom) has the rest;
+     the delay chip shortens with an ellipsis on the narrowest phones (its title keeps the full text). */
+  .spectator-battle .field-hud { grid-template-columns: auto auto minmax(0, 1fr); }
+  .spectator-battle .spectator-chip { display: block; flex: 0 1 auto; min-width: 0; min-height: 0; overflow: hidden; text-overflow: ellipsis; line-height: 28px; padding-block: 0; }
+}
+/* Phone portrait spectator bar: leave + link quality + zoom, then the title, then the delay chip on its own line. */
+@media (max-width: 620px) and (min-height: 461px) {
+  .spectator-battle { --battle-bar: 116px; }
+  .spectator-battle .field-hud { grid-template: auto auto auto / auto minmax(0, 1fr) auto auto; }
+  .spectator-battle .field-hud-right { display: contents; }
+  .spectator-battle .field-hud-right > .net-indicator { grid-area: 1 / 3; }
+  .spectator-battle .field-hud-right > .field-camera { grid-area: 1 / 4; }
+  .spectator-battle .field-hud-centre { grid-area: 2 / 1 / 3 / 5; }
+  .spectator-battle .field-hud-right > .spectator-chip { grid-area: 3 / 1 / 4 / 5; justify-self: center; max-width: 100%; white-space: normal; text-align: center; }
 }
