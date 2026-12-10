@@ -700,7 +700,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
         </div>
         <p><strong>Desktop.</strong> Select friendly formations, then right-click the ground to move or an enemy to attack. Press Space to pause and scroll to zoom.</p>
         <p><strong>Touch.</strong> Tap a friendly regiment, tap Order, then tap its destination or target. Use Pause and the zoom buttons.</p>
-        <ControlsHelp tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
+        <ControlsHelp replay={replay} tactical={tactical} bayonet={experimental} threeD={graphics !== "2d"} />
         <p>Troops attack automatically when an enemy is in range and their weapons are ready. Place your troops inside the blue zone during deployment. <strong>Begin Battle</strong> locks in deployment and starts the clock.</p>
         <div className="briefing-actions">
           <button className="parchment-button parchment-button-primary" onClick={() => briefing.current?.close()}>{phase === "deploy" && !replay ? "Continue to deployment" : "Return to battlefield"}</button>

@@ -76,6 +76,9 @@ export class OnlineMatch {
 
   get commandCount() { return this.commands.length; }
 
+  /** [B, M-B3] The accepted commands so far, by tick, for the delayed spectator replay (read-only). */
+  get commandLog(): readonly MatchRecording["commands"][number][] { return this.commands; }
+
   recording(): MatchRecording {
     if (!this.field.frame.result) throw Error("Match is still running");
     const body = { version: onlineRulesets[this.ruleset], setup: this.field.setup, commands: this.commands,

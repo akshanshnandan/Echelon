@@ -8,7 +8,23 @@ export type RoomView = { code: string; side: Side; settings: RoomSettings; seats
   /** [B-addition] Rules the room's battles use; absent means v5 (older servers). */
   ruleset?: OnlineRuleset;
   /** [B-addition] Present on the response to an accepted `command` action. */
-  ack?: CommandAck };
+  ack?: CommandAck;
+  /** [B-addition, M-B3] Room features; present only on servers with `ECHELON_MULTIPLAYER_SEAMLESS=1`. */
+  room?: RoomExtras };
+/** [B-addition, M-B3] Opt-in room features (PROTOCOL.md §12). */
+export type RoomExtras = {
+  /** Spectators currently watching, and how far behind the live battle their feed runs. */
+  spectators: number; spectatorDelayMs: number;
+  /** The battle is held while `side` is away; it resumes when they return or after `remainingMs`. */
+  pause?: { side: Side; remainingMs: number };
+  /** Rematch votes, once the battle has a result. Both true starts a new battle with the same armies. */
+  rematch?: Partial<Record<Side, boolean>>;
+};
+/** [B-addition, M-B3] What a spectator sees: a delayed, read-only view with both sides' intent hidden. */
+export type SpectatorView = Omit<RoomView, "side" | "ack"> & { side: null;
+  spectator: { delayMs: number; tick: number | null; behindTicks: number; catchingUp: boolean } };
+export type AnyView = RoomView | SpectatorView;
+export type SpectatorCredentials = Credentials & { role: "spectator" };
 export type Credentials = { code: string; token: string };
 /** Why a regiment did not take a command (see gameplay/order-feedback.ts for the reason codes). */
 export type Refusal = { id: number; reason: string };
