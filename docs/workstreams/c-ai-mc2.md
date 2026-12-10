@@ -179,6 +179,88 @@ Otherwise both are reported and nothing ships. Size 15 and architecture changes 
 across army sizes by construction: one per-unit network scores every slot's 8 candidates. It reads the same
 encoding, so it is a new model on the old encoding, not a new encoding.
 
+### Results (run 2026-12-09/10)
+
+**What ran.** `echelon/field_learning/mixed_experiment.py`, with the seeds, PPO settings and grid above
+(tests: `tests/test_mixed_experiment.py`). Summary: [c-ai-mc2-experiment.json](c-ai-mc2-experiment.json).
+
+```
+python -m echelon.field_learning.mixed_experiment train --arm control --output runs/mc2-control
+python -m echelon.field_learning.mixed_experiment train --arm mixed --output runs/mc2-mixed
+python -m echelon.field_learning.mixed_experiment development --checkpoint runs/mc2-<arm>/final.zip --output runs/mc2-<arm>/dev
+python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test
+```
+
+**Deviations from the plan, all disclosed:**
+- Priority. After a host suspend, below-normal processes got no CPU at all, so both arms ran at
+  Normal priority with single-threaded torch (coordinator approved this in #350). This affects only wall time.
+- Restart. The first mixed run spanned the suspend and stalled. It was killed and deleted, then rerun
+  from scratch with the same seeds. Only the clean rerun is reported. The control run finished before the suspend.
+- Checkpoint choice. Each arm's final checkpoint was used. The development grid chose nothing.
+
+**Training.** Each arm added +100,000 decisions to `shaped-100k.zip`.
+- Control: 347 s, 1,974 episodes (1,697 wins).
+- Mixed: 990 s, 1,337 episodes (597 wins). Size-8 and Bulwark episodes are slower and harder.
+- Final checkpoints and training logs: [c-ai-mc2-checkpoints/](c-ai-mc2-checkpoints/).
+
+**Freeze.** [c-ai-mc2-freeze.json](c-ai-mc2-freeze.json) pins the three checkpoint hashes:
+- shaped-100k `6f3dfed4…`;
+- control `ab0297a5…`;
+- mixed `0295cbf1…`.
+
+It was committed and pushed (9e88dba) before the test command first ran. The test command refuses to run
+unless every checkpoint matches its pinned hash.
+
+**Development grid (monitoring only).** Seeds 150001–150004, wins out of 48 per cell:
+
+| Arm | 4 Vanguard | 4 Bulwark | 8 Vanguard |
+| --- | --- | --- | --- |
+| control | 23 | 0 | 2 |
+| mixed | 42 | 19 | 32 |
+
+**Frozen test.** Seeds 150101–150108, opened once:
+- Grid: 10 terrains × 4 Arena generals × 2 seats = 80 games per cell.
+- Every game is distinct and none was drawn.
+- [c-ai-mc2-results/test.json](c-ai-mc2-results/test.json) holds every game with its digest.
+
+| Model | 4 Vanguard | 4 Bulwark | 8 Vanguard | All |
+| --- | --- | --- | --- | --- |
+| shaped-100k (unchanged) | 68/80 | 14/80 | 35/80 | 117/240 |
+| A, control (+100k Vanguard only) | 31/80 | 0/80 | 1/80 | 32/240 |
+| **B, mixed (+100k mixed)** | **74/80** | **46/80** | **47/80** | **167/240** |
+
+**Decision rule: passes.**
+- 46 > 0 with 4 Bulwark.
+- 47 > 1 with 8 Vanguard.
+- 74 ≥ 0.9 × 31 with 4 Vanguard.
+
+B also beats the unchanged 100k general in every cell. B's wins by opponent, across all three cells:
+balanced 49/60, aggressive 35/60, defensive 29/60, maneuver 54/60.
+
+**Caveats:**
+- **n = 1 per arm.** One training seed per arm, so this result does not separate the effect of the mixed
+  distribution from run-to-run PPO variance.
+- **The control arm degraded, even on its own distribution.** It fell from 68 to 31 with 4 Vanguard, and
+  from 8/8 to 4/8 on Crossroads. Its training outcomes look strong (86 % wins), which points to overfitting
+  to the narrow distribution or late PPO instability. The cause is **not established**, and this run cannot
+  tell those apart.
+- So the rule's comparison against A is weaker than intended. B's comparison against the unchanged 100k
+  general is the more informative one.
+- Invalid actions. The Python harness applies the legal-action mask, so the policy cannot pick an illegal
+  candidate. Rejected commands are measured on the live ONNX path instead (below).
+- Size 15 and mixed sizes in Play remain untested. Until a live evaluation supports more, the registry still
+  offers the new policy for 4 regiments with the Vanguard army.
+
+**Shipped.** B is registered as `field-candidates-mixed-200k`, labelled "Learned General (mixed 200k) ·
+preview" ([policy-registry.json](../../web/src/live-ai/policy-registry.json)). It has a new id, and the 100k
+entry is unchanged.
+- ONNX export with parity: [c-ai-onnx-export-mixed-200k.json](c-ai-onnx-export-mixed-200k.json). It covers
+  32 development battles and 1,695 decisions, with 0 action mismatches against SB3 and a maximum logit
+  error of 2.4e-6. Command:
+  `python -m echelon.field_learning.export_candidate_onnx --checkpoint docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip --output web/src/live-ai/models/field-candidates-mixed-200k.onnx --report docs/workstreams/c-ai-onnx-export-mixed-200k.json`.
+- Lower on Phase 38C development (opened earlier, reporting only). It won 26/32 on that grid (seeds
+  71001–71002, Crossroads and Orchard), against 29/32 for the 100k general.
+
 ## 5. Bundle measurement
 
 **Method.** Both builds use `npx vite build --mode unified-preview`. That mode is a superset of the default build and adds the Arena entry. They come from the same tree.
@@ -206,6 +288,10 @@ encoding, so it is a new model on the old encoding, not a new encoding.
 - **Index and multiplayer** grow by about 0.1–0.3 KB raw, because of the new shared `rolldown-runtime.js` chunk (1.1 KB). The gzip increase is bigger because one more small file is counted.
 - **Arena.** The Arena grows by 12.6 KB raw / 5.2 KB gzip. It now statically imports `arena-menu.ts`, so it can list learned generals, along with the registry and the handcrafted-general module (now a shared chunk). Running a learned match imports `live-ai/arena.ts` lazily.
 - **All assets** grew by 11.3 KB raw in total (45,628,245 → 45,639,591).
+- **Second model (after this measurement).** `field-candidates-mixed-200k.onnx` adds one 197,583-byte asset.
+  The browser loader picks models up through `import.meta.glob(..., { query: "?url" })`, so the file is
+  fetched only when that general is chosen. The second registry entry adds about 4 KB of JSON to the eager
+  `registry.js`. This was not re-measured with a build.
 
 ## 6. Public Arena copy
 

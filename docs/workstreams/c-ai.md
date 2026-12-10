@@ -10,6 +10,14 @@ Owner: ai-generals. Branch `feat/ws-c-live-ai`. This report covers milestone M-C
 
 Every number here comes with the command that reproduces it and the artifact it was read from.
 
+> **M-C2 follow-ups are in [c-ai-mc2.md](c-ai-mc2.md).** They cover:
+> - the lazy runtime;
+> - the Arena spectator contract;
+> - why the 100k general fails with Bulwark and at larger sizes;
+> - a bounded mixed-roster training run whose frozen-test result passed its pre-registered rule, now in the
+>   registry as `field-candidates-mixed-200k`;
+> - the rally commander `coordinated-v2`.
+
 ## 1. Claims audit
 
 The full audit is in [c-ai-claims.md](c-ai-claims.md). It contains 278 automated checks and the per-claim table with source, artifact, rerun command, result and status. Rerun it with:
