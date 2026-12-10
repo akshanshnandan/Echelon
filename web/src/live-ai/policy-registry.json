@@ -230,7 +230,7 @@
         },
         {
           "id": "live-arena",
-          "split": "fresh evaluation (Workstream C, frozen in web/src/live-ai/evaluate.ts; same games as the 100k entry)",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; frozen in web/src/live-ai/evaluate.ts; same games)",
           "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
           "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads, Orchard and 7 generated terrains, both seats",
           "wins": 74,
@@ -243,7 +243,7 @@
         },
         {
           "id": "live-scripted-4-vanguard",
-          "split": "fresh evaluation (Workstream C; same games as the 100k entry)",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
           "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
           "opponent": "Play's scripted general (coordinated commander, 3 doctrines), 4 Vanguard v 4 Vanguard, both seats",
           "wins": 48,
@@ -256,7 +256,7 @@
         },
         {
           "id": "live-scripted-4-outriders",
-          "split": "fresh evaluation (Workstream C)",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
           "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
           "opponent": "Play's scripted general, 4 Outriders v 4 Outriders, both seats",
           "wins": 41,
@@ -264,11 +264,12 @@
           "distinctGames": 60,
           "distinctWins": 41,
           "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
           "note": "100k: 47/60. Scripted baseline: 26 wins, 8 draws."
         },
         {
           "id": "live-scripted-4-bulwark",
-          "split": "fresh evaluation (Workstream C)",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
           "seeds": [90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008],
           "opponent": "Play's scripted general, 4 Bulwark v 4 Bulwark, both seats",
           "wins": 19,
@@ -276,11 +277,12 @@
           "distinctGames": 60,
           "distinctWins": 19,
           "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
           "note": "100k: 0/60. Scripted baseline: 10 wins, 40 draws. Still well short of the Vanguard result, so Play keeps fielding Vanguard."
         },
         {
           "id": "live-scripted-larger",
-          "split": "fresh evaluation (Workstream C)",
+          "split": "M-C1 live pool, already opened for the 100k entry (reporting only; same games)",
           "seeds": [90001, 90002],
           "opponent": "Play's scripted general, 8 and 15 Vanguard per side, both seats",
           "wins": 8,
@@ -288,11 +290,12 @@
           "distinctGames": 48,
           "distinctWins": 8,
           "artifact": "docs/workstreams/c-ai-eval-live-mixed.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --policy field-candidates-mixed-200k --grid live --out ../docs/workstreams/c-ai-eval-live-mixed.json",
           "note": "Size 8: 8/24 (100k 5/24), size 15: 0/24 (100k 0/24); scripted baseline 12/24 at each size. Below the scripted general at both sizes, so Play still offers this policy for 4-regiment battles only."
         },
         {
           "id": "play-configuration",
-          "split": "fresh evaluation, second pool (Workstream C, playEvaluationGrid; same games as the 100k entry)",
+          "split": "M-C1 Play pool, already opened for the 100k entry (reporting only; playEvaluationGrid; same games)",
           "seeds": [90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108],
           "opponent": "Play's scripted general in the human's seat with Vanguard, Bulwark or Outriders (3 doctrines); the policy as red with its Vanguard army, 4 regiments, Crossroads, Orchard and 7 generated terrains",
           "wins": 81,
