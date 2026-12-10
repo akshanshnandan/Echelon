@@ -12,7 +12,7 @@ import { groundMaterial, trackColour } from "./groundMaterial";
 import { fieldDistance, meadowColour, meadowContour, rutOffset, trackOutline, trackSamples } from "./meadow";
 import { mulberry } from "./noise";
 import { puddleOutline, type FieldCell, type Puddle } from "./placement";
-import type { RoadTrack, TerrainPlan } from "./plan";
+import { ground, type RoadTrack, type TerrainPlan } from "./plan";
 
 /** Baked field texture density in pixels per field unit (fine detail comes from the shader). */
 const fieldDensity: Record<Quality, number> = { low: 6, medium: 9, high: 12 };
@@ -136,6 +136,19 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
   for (const fx of [.12, .88]) for (let i = 0; i < 9; i++)
     innerWash(width * fx + (random() - .5) * width * .1, height * (.15 + random() * .7), 2.5 + random() * 5, "rgba(150,128,82,.24)", .6);
   for (let i = 0; i < 16; i++) innerWash(random() * width, random() * height, 1.5 + random() * 3, "rgba(140,118,76,.14)", .7);
+  // Wildflower meadows: loose drifts of tiny white and yellow specks on open ground, which give
+  // the field a fine texture from the wide view (the 3D flower clusters only show up close).
+  const specks = ["rgba(236,230,205,.55)", "rgba(226,196,80,.5)", "rgba(236,230,205,.4)"];
+  for (let drift = 0; drift < Math.round(width * height / 900); drift++) {
+    const cx = random() * width, cy = random() * height, r = 3 + random() * 7;
+    for (let i = 0; i < r * r * 5; i++) {
+      const a = random() * Math.PI * 2, d = Math.sqrt(random()) * r;
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .7;
+      if (edgeDistance(x, y) < 1 || ground(plan, { x, y }) !== "open" || random() < d / r * .6) continue;
+      context.fillStyle = specks[i % specks.length];
+      context.fillRect(x, y, .11, .11);
+    }
+  }
 
   for (const patch of [...plan.patches].reverse()) {
     context.save();
@@ -206,7 +219,16 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
     context.beginPath(); trace(context, band.left); trace(context, [...band.right].reverse()); context.closePath();
     context.fillStyle = "rgba(150,140,92,.16)";
     context.fill();
+    // Worn, trampled grass along the verges: wider than the track, soft-edged, fading at the tips.
     const outline = trackOutline(track);
+    context.save();
+    context.filter = `blur(${(density * .9).toFixed(1)}px)`;
+    context.beginPath(); trace(context, outline); context.closePath();
+    context.lineJoin = "round";
+    context.strokeStyle = fadeGradient(context, track, "156,140,88", .34);
+    context.lineWidth = 3.2;
+    context.stroke();
+    context.restore();
     context.beginPath(); trace(context, outline); context.closePath();
     context.lineJoin = "round";
     context.strokeStyle = fadeGradient(context, track, "62,66,36", .3);

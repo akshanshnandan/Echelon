@@ -22,6 +22,8 @@ import { defaultSunDirection } from "./sky";
 import { buildingGeometry, fenceMesh, hedgeMesh, stakeMesh } from "./surround";
 import { createTreeMeshes } from "./trees";
 import { bridgeGeometry, reedMesh, waterGeometry, waterMaterial } from "./water";
+import { placeOpenScatter, placeUndergrowth } from "./scatter";
+import { scatterMeshes } from "./clutter";
 
 export { createSky } from "./sky";
 export { makeHeightField } from "./heightfield";
@@ -70,6 +72,12 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
     mesh.receiveShadow = shadows;
     root.add(mesh);
   }
+
+  // Small ground scenery (visual only): tussocks, wildflowers and stones on open ground, and
+  // undergrowth along the woods' edges. One instanced draw call per kind.
+  const scatter = [...placeOpenScatter(plan, settings.foliage), ...placeUndergrowth(plan, settings.foliage)];
+  for (const mesh of scatterMeshes(scatter, relief.ground, shadows)) root.add(mesh);
+  lap("scatter");
 
   const sunDirection = defaultSunDirection();
   const water = waterGeometry(plan, relief, puddles);
@@ -132,6 +140,7 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
       }
     },
     stats: () => ({ triangles: Math.round(triangleCount), trees: trees.count, fieldTrees: fieldTrees.length, reeds: reeds.length,
+      scatter: scatter.length,
       puddles: puddles.length, bridges: relief.bridges.length, buildings: surround?.buildings.length ?? 0, fences: fences.length, drawCalls,
       buildMs: Math.round(buildMs), cutaway: Math.round(cutaway.uCutParams.value.w * 100) / 100, ...phases }),
     dispose() { disposeTree(root); },

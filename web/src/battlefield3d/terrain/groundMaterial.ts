@@ -2,7 +2,8 @@
 //
 // Both ground meshes use the same shader additions in field coordinates, so grass tone, grain
 // and texture scale continue across the boundary without a seam:
-// - broad lush/dry and light/dark variation from a tiling noise texture (61 and 23 unit scales);
+// - broad lush/dry, bleached and light/dark variation from a tiling noise texture (173, 61 and
+//   23 unit scales);
 // - fine grain at two scales (2.3 and 9.7 units) so the ground stays crisp close to the camera;
 // - on the field, a road mask (R track, G ruts) that is sharpened per pixel, so the cart track
 //   has crisp, slightly ragged edges and ruts at any zoom although the baked map is coarser.
@@ -80,12 +81,18 @@ const fragmentBody = /* glsl */ `
   vec2 gR1 = mat2(.8, -.6, .6, .8) * vField, gR2 = mat2(.6, .8, -.8, .6) * vField;
   vec4 gV = texture2D(groundVariation, vField / 61.0);
   vec4 gM = texture2D(groundVariation, gR1 / 23.0 + vec2(.37, .71));
+  vec4 gB = texture2D(groundVariation, gR2 / 173.0 + vec2(.13, .57));
   vec4 gD = texture2D(groundDetail, vField / 2.3);
   vec4 gC = texture2D(groundDetail, gR2 / 9.7 + vec2(.5, .21));
-  // Grass: broad lush/dry tone, light/dark patches and grain at two scales.
+  // Grass: broad lush/dry tone, light/dark swathes at three scales and grain at two, so a large
+  // open field still shows meadow, rough and sun-bleached ground from the wide view.
   vec3 grass = diffuseColor.rgb;
-  grass *= mix(vec3(.88, .97, .84), vec3(1.1, 1.04, .84), gV.r);
-  grass *= 1.0 + (gM.g - .5) * .2;
+  grass *= mix(vec3(.84, .96, .8), vec3(1.14, 1.06, .8), gV.r);
+  grass *= 1.0 + (gM.g - .5) * .3 + (gB.g - .5) * .34;
+  float bleached = smoothstep(.56, .78, gB.r) * (.55 + .45 * gV.g);
+  grass = mix(grass, grass * vec3(1.2, 1.1, .78), bleached * .7);
+  float lush = smoothstep(.6, .8, gM.r) * (1.0 - bleached);
+  grass = mix(grass, grass * vec3(.82, .98, .8), lush * .6);
   grass *= (.8 + .4 * gD.r) * (.91 + .18 * gC.g);
 #ifdef GROUND_MASK
   vec4 mask = texture2D(groundMask, vMapUv);

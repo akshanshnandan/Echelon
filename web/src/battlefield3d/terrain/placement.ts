@@ -59,18 +59,19 @@ export function placeFieldTrees(plan: TerrainPlan, foliage: number): TreeInstanc
         }
       return;
     }
-    // Playable woods stay readable: trees are capped at ~2 units (a soldier is ~.42 tall) and
-    // the canopy is open, with clearings, so regiments inside and behind woods show through.
+    // Playable woods stay readable: trees are capped at ~2 units (a soldier is ~.42 tall). The
+    // canopy is close enough to read as a wood (with a few clearings); the camera cut-away and
+    // the regiment markers keep units inside and behind woods visible.
     const local = mulberry(plan.seed ^ (index + 1) * 0x9e3779b9);
     const dominant = local();
-    const spacing = 1.75 / Math.sqrt(Math.max(.05, foliage));
+    const spacing = 1.38 / Math.sqrt(Math.max(.05, foliage));
     const before = trees.length;
     for (let gy = patch.y - patch.ry; gy <= patch.y + patch.ry; gy += spacing)
       for (let gx = patch.x - patch.rx; gx <= patch.x + patch.rx; gx += spacing) {
         const x = gx + (random() - .5) * spacing * .9, y = gy + (random() - .5) * spacing * .9;
         const q = ((x - patch.x) / patch.rx) ** 2 + ((y - patch.y) / patch.ry) ** 2;
-        if (q > 1 || random() > 1 - .4 * q * q) continue;
-        if (valueNoise(x / 3.2, y / 3.2, plan.seed + index) < -.4) continue; // clearings
+        if (q > 1 || random() > 1 - .22 * q * q) continue;
+        if (valueNoise(x / 3.2, y / 3.2, plan.seed + index) < -.55) continue; // clearings
         const pick = random();
         const species: Species = dominant < .45
           ? (pick < .72 ? "deciduous" : pick < .88 ? "poplar" : "conifer")
