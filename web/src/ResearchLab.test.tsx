@@ -17,6 +17,11 @@ describe("AI Overview dossier", () => {
     for (const name of ["Balanced", "Aggressive", "Defensive", "Maneuver", "Candidate PPO"])
       expect(within(dossier).getByRole("heading", { name })).toBeTruthy();
     expect(OVERVIEW_GENERALS.filter((general) => "trained" in general && general.trained)).toHaveLength(1);
+    // Every general is introduced with an original portrait on the shared wood panel.
+    const portraits = [...dossier.querySelectorAll<HTMLImageElement>(".dossier-general__portrait img")].map((img) => img.getAttribute("src"));
+    expect(portraits).toHaveLength(5);
+    for (const src of portraits) expect(src).toMatch(/^\/imperial\/portraits\/portrait-[a-z]+\.webp$/);
+    expect(dossier.querySelector(".imp-panel--wood .dossier-commanders")).not.toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -24,9 +29,12 @@ describe("AI Overview dossier", () => {
   it("reports the verified figures with their honesty caveats", () => {
     render(<ResearchLab initialView="overview" />);
     const dossier = screen.getByRole("region", { name: "AI Overview" });
-    expect(within(dossier).getByText("0 / 64")).toBeTruthy();
-    expect(within(dossier).getByText("70 / 72")).toBeTruthy();
-    expect(within(dossier).getByText("61 / 72")).toBeTruthy();
+    // #180: battle counts always carry the distinct-game count (two seeds replay identically on Crossroads).
+    const record = [...dossier.querySelectorAll(".dossier-record dd")].map((dd) => dd.textContent);
+    expect(record).toEqual(["0 of 64 (56 distinct)", "70 of 72 (62 of 64 distinct)", "61 of 72 (53 of 64 distinct)"]);
+    expect(dossier.textContent).toContain("70 of 72 held-out 4v4 battles (62 of 64 distinct games)");
+    expect(dossier.textContent).toContain("61 of 72 (53 of 64 distinct)");
+    expect(dossier.textContent).not.toMatch(/\d+\s*\/\s*\d+/);
     expect(dossier.textContent).toContain("extra training time alone does not explain the improvement");
     expect(dossier.textContent).toContain("verified replay, not live inference");
     expect(dossier.textContent).toContain("separate Command v4 simulator study");

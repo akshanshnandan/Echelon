@@ -23,14 +23,14 @@ test("homepage shows gameplay and routes to Arena and research", async ({page}) 
   expect((await page.request.get(new URL(preview).pathname)).ok()).toBe(true);
   expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
   await menu.getByRole("link", {name:"AI Arena", exact:true}).click();
-  await expect(page.getByRole("heading", {name:"Live AI Arena"})).toBeVisible();
+  await expect(page.getByRole("heading", {level:1, name:"AI Arena", exact:true})).toBeVisible();
   const header = page.getByRole("navigation", {name:"Echelon", exact:true});
   await expect(header.getByRole("link", {name:"AI Arena"})).toHaveAttribute("aria-current", "page");
   await header.getByRole("link", {name:"Research", exact:true}).click();
   await expect(page.getByRole("heading", {name:"Can AI learn to command an army?"})).toBeVisible();
   const overview = page.getByRole("region", {name:"AI Overview"});
   await expect(overview.getByRole("heading", {name:"Generals by design and by experience"})).toBeVisible();
-  await expect(overview.getByText("70 / 72")).toBeVisible();
+  await expect(overview.locator(".dossier-record dd").filter({hasText:"70 of 72"})).toContainText("62 of 64 distinct");
   await page.getByRole("button", {name:"Open Research Lab"}).click();
   const study = page.locator("section.research-view").filter({
     has: page.getByRole("heading", {name:"Can AI learn from the result alone?"}),
