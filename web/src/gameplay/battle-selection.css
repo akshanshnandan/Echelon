@@ -11,42 +11,59 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  min-height: 100svh;
-  padding: clamp(1rem, 2.5vw, 2.8rem) max(1rem, calc((100vw - 86rem) / 2));
-  background: #1f1a15;
+  /* One screen beneath the 76px global header, so the page does not scroll by the header height. */
+  min-height: calc(100svh - 76px);
+  padding: clamp(.6rem, 2vh, 1.6rem) max(1rem, calc((100vw - 82rem) / 2)) clamp(1rem, 3vh, 2.4rem);
+  background: #120c08;
 }
 
+/* The same war-room scene as every interior page (Settings, Replays): drape, lamp and command
+   table at the left, the golden-hour field at the right, darkened behind the content column. */
 .battle-selection::before {
   position: absolute;
   inset: 0;
   z-index: -1;
   content: "";
   background:
-    linear-gradient(180deg, #1f1a15cc, #28221ca8 35%, #1f1a15f2 83%, #1f1a15),
-    url("/launch/field-command.jpg") center 42% / cover no-repeat;
+    radial-gradient(ellipse 62% 70% at 50% 42%, #0e0906c4 0%, #0e0906a0 55%, #0e090640 100%),
+    linear-gradient(180deg, transparent 70%, #0e0906d0),
+    url("/imperial/hero/owner-1920.webp") center 30% / cover no-repeat,
+    #120c08;
 }
 
-.battle-selection .selection-heading {
-  margin: clamp(.65rem, 1.7vh, 1.15rem) 0;
-  padding: 0;
-  border: 0;
-  text-align: center;
+/* The field-paper base gives headers a ruled border and h1s a parchment colour; this page uses the
+   shared gold-leaf PageHeading instead. */
+.battle-selection .selection-heading { gap: .1rem; margin: 0 auto clamp(.6rem, 1.8vh, 1.3rem); padding: 0; border: 0; }
+.battle-selection .selection-heading .imp-heading__title {
+  font-size: clamp(2.1rem, 3.5vw, 3.6rem);
+  background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
 }
+.battle-selection .selection-heading .imp-heading__laurel { width: clamp(1.7rem, 2.8vw, 3rem); }
+.battle-selection .selection-heading .imp-heading__lede { font-size: clamp(1rem, 1.2vw, 1.15rem); }
+.battle-selection .selection-heading .imp-heading__lede p { margin: 0; }
 
-.battle-selection .selection-heading h1 {
-  font: 700 clamp(2.7rem, 5vw, 5rem)/.92 var(--font-display);
-  color: var(--command-paper-light);
-  text-shadow: 0 3px 16px #0c0907;
-}
-
-/* The two cards sit in one dark wood tray, so the gutter between them is wood, not the page art. */
+/* The two cards sit in one dark wood tray with cast brass corners, so the gutter between them is
+   wood, not the page art. */
 .selection-modes {
+  --corner-size: 22px;
+  --tray: clamp(.45rem, .9vw, .75rem);
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.75rem, 2vw, 1.75rem);
-  background: var(--texture-wood) 0 0 / 512px, #18120d;
-  box-shadow: 0 0 0 clamp(.35rem, .8vw, .6rem) #18120d, 0 0 0 calc(clamp(.35rem, .8vw, .6rem) + 1px) #a6814366,
-    0 14px 34px #0b0806b0;
+  gap: clamp(.75rem, 1.6vw, 1.4rem);
+  padding: var(--tray);
+  border: 1px solid #2a1a0d;
+  background: var(--texture-wood) 0 0 / 512px, #1a110b;
+  box-shadow: inset 0 0 0 1px #c8a05c40, inset 0 1px 0 #c8a05c33, inset 0 0 40px #000a, 0 16px 36px #000000c0;
+}
+.selection-modes::before {
+  position: absolute;
+  inset: -5px;
+  z-index: 2;
+  content: "";
+  pointer-events: none;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat;
 }
 
 .selection-mode {
@@ -54,7 +71,7 @@
   isolation: isolate;
   display: flex;
   align-items: end;
-  min-height: clamp(21rem, 57vh, 41rem);
+  min-height: clamp(18rem, 44vh, 36rem);
   overflow: hidden;
   padding: clamp(1rem, 3vw, 2.8rem);
   border: 1px solid var(--command-brass);
@@ -104,47 +121,99 @@
 }
 
 .selection-copy p, .selection-training p { margin: .45rem 0 .9rem; color: #e2d2b0; line-height: 1.4; text-wrap: pretty; }
+/* A crimson leather ribbon with a brass hairline, not a flat tag. */
 .selection-copy .selection-recommendation {
   display: inline-block;
-  margin: 0 0 .55rem;
-  padding: .2rem .6rem;
-  background: var(--command-burgundy);
-  color: var(--command-paper-light);
-  font: 700 .74rem/1.3 var(--font-body);
-  letter-spacing: .08em;
+  margin: 0 0 .6rem;
+  padding: .3rem .8rem .28rem;
+  border: 1px solid #b8914c;
+  background: var(--texture-crimson) center / 320px, var(--command-burgundy);
+  box-shadow: inset 0 0 0 1px #2a0705, 0 3px 8px #000a;
+  color: var(--command-gold-light);
+  font: 700 .82rem/1.3 var(--font-display);
+  letter-spacing: .14em;
   text-transform: uppercase;
+  text-shadow: 0 1px 0 #2a0705;
 }
 
+/* Field Training: a wood plate with brass corners and a crimson seal, in the tray's material. */
 .selection-training {
+  --corner-size: 16px;
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .45rem 1rem;
-  margin-top: clamp(.7rem, 2vh, 1.15rem);
-  padding: .65rem 1rem;
-  border: 1px solid #6f5a38;
-  background: #221c17e8;
+  gap: .55rem 1.1rem;
+  margin-top: clamp(.8rem, 2.2vh, 1.4rem);
+  padding: .7rem clamp(.9rem, 2vw, 1.5rem);
+  border: 1px solid #2a1a0d;
+  background: var(--texture-wood) 0 0 / 512px, #1f140d;
+  box-shadow: inset 0 0 0 1px #c8a05c40, inset 0 1px 0 #c8a05c33, inset 0 0 30px #000a, 0 10px 24px #000000b0;
 }
+.selection-training::before {
+  position: absolute;
+  inset: -4px;
+  content: "";
+  pointer-events: none;
+  background: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
+    var(--corner-bl) bottom left / var(--corner-size) no-repeat, var(--corner-br) bottom right / var(--corner-size) no-repeat;
+}
+.selection-training > div { flex: 1; min-width: 0; }
+.selection-training-seal {
+  --icon-cutout: var(--command-burgundy);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 2px solid #b8914c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #a5302366, transparent 62%), var(--texture-crimson) center / 200px, var(--command-burgundy);
+  box-shadow: inset 0 0 0 2px #2a0705, inset 0 -6px 12px #1a0504a0, 0 4px 10px #000c;
+  color: var(--command-gold-light);
+}
+.selection-training-seal svg { width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 0 #2a0705); }
+.selection-training h2 {
+  margin: 0;
+  color: var(--command-gold-light);
+  font: 700 clamp(1.3rem, 1.6vw, 1.6rem)/1.1 var(--font-display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.selection-training p { margin: .15rem 0 0; }
 
-.selection-training h2 { margin: 0; font-size: 1.65rem; }
-.selection-training p { margin: .1rem 0 0; }
-
-.battle-selection .recruit-tools { margin: .65rem 0 0; padding: .3rem 0 0; }
+/* Saved armies, challenges and replay import: one centred row of secondary plates. */
+.battle-selection .recruit-tools { justify-content: center; margin: clamp(.7rem, 2vh, 1.2rem) 0 0; padding: 0; }
+.battle-selection .recruit-tools summary.parchment-button-small { min-height: 2.4rem; padding-inline: 1rem; font-size: .9rem; }
 
 @media (min-width: 1000px) {
   .battle-selection .selection-heading { margin-top: auto; padding-top: 1rem; }
   .battle-selection .recruit-tools { margin-bottom: auto; }
 }
 
+/* Short laptop screens (1280x720): the whole choice, Field Training and tools fit without scrolling. */
+@media (min-width: 651px) and (max-height: 820px) {
+  .recruitment.battle-selection { padding-top: .4rem; padding-bottom: .6rem; }
+  .battle-selection .selection-heading { padding-top: 0; margin-bottom: .5rem; }
+  .battle-selection .selection-heading .imp-heading__title { font-size: clamp(2rem, 3vw, 2.7rem); }
+  .battle-selection .selection-heading .imp-heading__rule { height: 10px; }
+  .selection-mode { min-height: clamp(15rem, 38vh, 30rem); padding-block: 1.2rem; }
+  .selection-copy h2 { font-size: clamp(2.1rem, 3.6vw, 3.6rem); }
+  .selection-training { margin-top: .7rem; padding-block: .45rem; }
+  .battle-selection .recruit-tools { margin-top: .55rem; }
+}
+
 @media (max-width: 650px) {
   .recruitment.battle-selection { padding: .7rem .8rem 1rem; }
   .selection-modes { grid-template-columns: 1fr; }
   .selection-mode { min-height: 16rem; }
+  .selection-copy .selection-recommendation { font-size: .7rem; letter-spacing: .08em; }
   .selection-mode::after {
     background: linear-gradient(90deg, #1d1813b0, transparent),
       linear-gradient(0deg, #1d1813 0%, #1d1813d9 38%, transparent 87%);
   }
   .selection-training { flex-wrap: wrap; }
+  .selection-training > .parchment-button { flex: 1 0 100%; }
+  .selection-training-seal { width: 2.6rem; height: 2.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

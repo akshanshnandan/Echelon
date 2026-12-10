@@ -19,6 +19,8 @@ import { maps, type MapId } from "./terrain";
 import { fieldPageView, fieldMetric } from "./telemetry";
 import "../headquarters.css";
 import { ImperialHeader } from "../imperial/ImperialHeader";
+import { PageHeading } from "../imperial/components";
+import { Icon } from "../imperial/Icons";
 import { useInterfaceMode } from "../interfaceMode";
 import { InterfaceModeToggle } from "../InterfaceModeSetting";
 import "./field.css";
@@ -325,7 +327,9 @@ export function Game() {
         <button type="button" className={smallButton} onClick={() => start(quickSetup(), "quick")}>Quick Battle</button>
       </div>
     </header> : <>
-      <header className="selection-heading"><h1>Select a battle</h1></header>
+      <PageHeading laurels eyebrow="Field Command" title="Select a battle" className="selection-heading">
+        <p>Take a prepared army straight to the field, or choose the ground and recruit your own.</p>
+      </PageHeading>
       <div className="selection-modes">
         <section className="selection-mode selection-quick" aria-labelledby="quick-battle-title">
           <div className="selection-copy">
@@ -348,6 +352,7 @@ export function Game() {
         </section>
       </div>
       <section className="selection-training" aria-labelledby="field-training-title">
+        <span className="selection-training-seal" aria-hidden="true"><Icon name="manual" /></span>
         <div><h2 id="field-training-title">Field Training</h2><p>Learn to select formations, issue orders, and take the objective.</p></div>
         <button className="parchment-button" onClick={() => start(quick(4), "tutorial")}>Field Training</button>
       </section>
