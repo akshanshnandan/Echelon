@@ -13,19 +13,20 @@ body {
   margin: 0;
   min-width: 320px;
 }
-button,
-input,
-select {
+/* Element rules below are scoped to the App shell with :where() (no added specificity), so pages
+   that load this sheet but render another root (the campaign-dev hosted Field battle) keep their own
+   styles. */
+:where(.app-shell) :is(button, input, select) {
   font: inherit;
 }
-button {
+:where(.app-shell) button {
   cursor: pointer;
 }
-button:disabled {
+:where(.app-shell) button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
-a {
+:where(.app-shell) a {
   color: inherit;
   text-decoration: none;
 }
@@ -49,7 +50,7 @@ a {
   border-color: #d8b36f;
   color: #f8ddb0;
 }
-main {
+:where(.app-shell) main {
   flex: 1;
 }
 .home,
@@ -106,7 +107,7 @@ main {
   border: 1px solid #4e6462;
   color: #dfe9e4;
 }
-footer {
+:where(.app-shell) footer {
   margin-top: auto;
   border-top: 1px solid #304246;
   padding: 22px clamp(24px, 5vw, 80px);
@@ -117,7 +118,7 @@ footer {
   font-size: 11px;
   letter-spacing: 0.1em;
 }
-footer .brand {
+:where(.app-shell) footer .brand {
   font-size: 14px;
   color: #c4d3cf;
 }
@@ -825,7 +826,7 @@ footer .brand {
   .replay-controls > span {
     margin-left: 0;
   }
-  footer {
+  :where(.app-shell) footer {
     flex-direction: column;
     gap: 8px;
     text-align: center;

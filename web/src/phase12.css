@@ -1,8 +1,10 @@
 :root { font-family: var(--font-body); color: #eadfc6; background: #182325; }
 body { background: #182325; }
-button, input, select { font-family: var(--font-body); }
-button, a, select { transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s; }
-:focus-visible { outline: 3px solid #edc985 !important; outline-offset: 3px; }
+/* Element rules are scoped to the App shell with :where() (no added specificity), so pages that
+   load this sheet but render another root (the campaign-dev hosted Field battle) are untouched. */
+:where(.app-shell) :is(button, input, select) { font-family: var(--font-body); }
+:where(.app-shell) :is(button, a, select) { transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s; }
+:where(.app-shell) :focus-visible { outline: 3px solid #edc985 !important; outline-offset: 3px; }
 .app-shell { background: #182325; position: relative; isolation: isolate; }
 .app-shell::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.2; z-index:-1; background-image:repeating-linear-gradient(0deg,transparent 0 59px,#8490731b 60px),repeating-linear-gradient(90deg,transparent 0 59px,#8490731b 60px); }
 .brand { font-family:var(--font-display); font-size:28px; font-weight:700; letter-spacing:.11em; }
@@ -23,7 +25,7 @@ button, a, select { transition: border-color .2s, background-color .2s, color .2
 .landing-map {aspect-ratio:3/2;overflow:hidden;background:#afa682;}
 .landing-map .war-map {width:100%;height:100%;display:block;pointer-events:none;}
 .landing-map-loading {height:100%;display:grid;place-items:center;color:#263534;}
-footer {border-color:#596451;color:#aeb6a6;background:#152022;}
+:where(.app-shell) footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .content-wrap {padding-bottom:55px;}
 .section-heading h1 {font-size:clamp(46px,5vw,72px);}
 .section-heading p {color:#bac2b0;}
@@ -156,6 +158,6 @@ footer {border-color:#596451;color:#aeb6a6;background:#152022;}
 .beta-notice p, .beta-panel p { flex-basis: 100%; margin: .2rem 0; }
 .beta-panel h2 { margin: 0; flex-basis: 100%; }
 .beta-panel label { display: flex; align-items: center; gap: .4rem; }
-.beta-notice button, .beta-panel button, footer button { cursor: pointer; }
-footer { flex-wrap: wrap; gap: .75rem; }
-footer button { background: transparent; border: 0; color: #d7cead; text-decoration: underline; font-size: inherit; letter-spacing: inherit; }
+.beta-notice button, .beta-panel button, :where(.app-shell) footer button { cursor: pointer; }
+:where(.app-shell) footer { flex-wrap: wrap; gap: .75rem; }
+:where(.app-shell) footer button { background: transparent; border: 0; color: #d7cead; text-decoration: underline; font-size: inherit; letter-spacing: inherit; }
