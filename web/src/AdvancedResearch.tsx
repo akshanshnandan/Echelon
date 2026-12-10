@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ResumeMarks, ResumeNote, resumeSteps, rolloutPath, type TrainingSegment } from "./researchChart";
+import { EPISODE_WINDOW_WARMUP, ResumeMarks, ResumeNote, resumeSteps, rolloutPath, type TrainingSegment } from "./researchChart";
 
 type Metric = "mean_terminal_reward_100" | "policy_loss" | "value_loss" | "entropy_loss";
 type Rollout = { steps:number;mean_terminal_reward_100:number|null;policy_loss:number|null;
@@ -30,7 +30,8 @@ export function AdvancedResearch({data}:{data:AdvancedCurvesData}) {
   const maxSteps=Math.max(...data.runs.map((run)=>run.completed_steps));
   const colors=["#d4b77e","#8ec3b0","#c9938b","#8da9ca","#c0a8cc","#9dba8d"];
   const x=(steps:number)=>48+steps/maxSteps*594;
-  const line=(run:AdvancedCurvesData["runs"][number])=>rolloutPath(run.rollouts,(point)=>point[metric],run.segments,x,(value)=>224-(value-low)/span*186);
+  const windowed=metric==="mean_terminal_reward_100";
+  const line=(run:AdvancedCurvesData["runs"][number])=>rolloutPath(run.rollouts,(point)=>point[metric],run.segments,x,(value)=>224-(value-low)/span*186,windowed?EPISODE_WINDOW_WARMUP:0);
   const resumes=resumeSteps(runs);
   const comparisons=data.comparisons.filter((row)=>distribution==="all" || row.training_distribution===distribution);
   return <section className="research-view architecture-study" aria-label="Advanced PPO training study">
@@ -44,7 +45,7 @@ export function AdvancedResearch({data}:{data:AdvancedCurvesData}) {
         {runs.map((run)=>{const color=colors[data.runs.indexOf(run)%colors.length];return <path key={run.experiment_id} d={line(run)} fill="none" stroke={color} strokeWidth="1.5" opacity=".85"><title>{run.experiment_id}</title></path>;})}
         <text x="48" y="254" fill="#bbc9c3" fontSize="11">0 decisions</text><text x="642" y="254" textAnchor="end" fill="#bbc9c3" fontSize="11">{maxSteps.toLocaleString()} decisions</text>
       </svg>
-      <ResumeNote steps={resumes}/>
+      <ResumeNote steps={resumes} windowed={windowed}/>
       <div className="research-chart-legend">{runs.map((run)=><span key={run.experiment_id} style={{color:colors[data.runs.indexOf(run)%colors.length]}}>{run.opponent_distribution} · seed {run.network_seed}</span>)}</div>
       <div className="research-table-scroll"><table className="experiment-table"><thead><tr><th>Training</th><th>Decisions</th><th>Opponent</th><th>Mean score</th><th>95% interval</th><th>Battles</th></tr></thead><tbody>{comparisons.map((row)=><tr key={`${row.training_distribution}-${row.steps}-${row.opponent}`}><th scope="row">{row.training_distribution}</th><td>{row.steps.toLocaleString()}</td><td>{row.opponent}</td><td>{percentage(row.mean_score)}</td><td>{percentage(row.score_ci95_hierarchical_bootstrap[0])}–{percentage(row.score_ci95_hierarchical_bootstrap[1])}</td><td>{row.network_seeds*row.deployment_seeds*8}</td></tr>)}</tbody></table></div>
       <p className="research-note">Intervals resample independent training runs and deployment seeds. The pools use development scenarios only. Group commands in action v2 use a different order budget and are reported separately.</p>

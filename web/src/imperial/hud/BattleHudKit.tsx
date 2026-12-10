@@ -233,7 +233,7 @@ export function BattleHudLayout({ top, stage, bottom, clean, classNames = {} }: 
     const observer = new ResizeObserver(publish);
     for (const band of root.querySelectorAll(":scope > .imp-hud-top, :scope > .imp-hud-deck")) observer.observe(band);
     return () => observer.disconnect();
-  }, [clean, bottom !== undefined]);
+  }, [clean, !!bottom]);
   return <div ref={shell} className={cx("imp-hud-layout", classNames.root)} data-clean={clean || undefined}>
     <header className={cx("imp-hud-top", classNames.top)}>{top}</header>
     <section className={cx("imp-hud-stage", classNames.stage)}>{stage}</section>
