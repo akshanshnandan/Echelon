@@ -307,3 +307,18 @@ Tests: `inspect-ruleset.test.ts` (v6 names, faction and formation in the panel; 
 in both reading and markup), `order-explain.test.ts` (mixed formation change restricted and accepted by a
 real v5 session; reasons for full refusals; pass-through of deploy, begin and valid orders),
 `controls-help.test.ts`, `online-ruleset.test.ts`.
+
+## 10. M-B3: seamless multiplayer
+
+### 10.1 Changelog (player-facing)
+
+- **Single player, behaviour change since M-B2:** when a v5 selection mixes regiment types, an order now
+  goes to the regiments that can carry it out. The others stay put, and a message says why (for example
+  "Charge: 2 are not cavalry"). Before M-B2 the whole order was refused with "That order is unavailable
+  here." and no regiment moved. Multiplayer already worked this way. Engine rules did not change; the client
+  now sends only the eligible regiments.
+- Replays: the keyboard and mouse help now lists only what works in a replay (click to inspect, box select,
+  camera, Space). It no longer shows right-click orders, O or the 1–9 divisions, which replays disable.
+- Multiplayer help prose matches the bindings: Ctrl+1–9 or Shift+1–9 stores a group.
+- The protocol doc no longer uses a rifle range as its v6 example, because online armies only contain core
+  regiment types.

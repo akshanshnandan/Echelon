@@ -353,6 +353,7 @@ online recording". Whichever ruleset it runs, the server's `/arena-local/verify`
 versions. Clients that ignore `ruleset` still work, but they cannot tell the player which rules apply.
 
 The bundled client (M-B2) reads `ruleset`: the lobby and the battle header show "Experimental rules v6", and
-regiment names, the inspection panel and the range ring use `FieldV6` values (`orders.ts` `fieldVersionFor`), for
-example a rifle regiment's 21-pace range. On a v5 server nothing is shown and online inspection is unchanged
-(online armies have no special regiments). Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).
+regiment names, the inspection panel and the range ring use `FieldV6` values (`orders.ts` `fieldVersionFor`), so
+what the player inspects matches the rules the server applies. Online armies contain only the core regiment types
+(no special regiments such as rifles), so no special-regiment range ever appears online. On a v5 server nothing is
+shown and online inspection is unchanged. Staging checks: [`STAGING_TEST_PLAN.md`](STAGING_TEST_PLAN.md).

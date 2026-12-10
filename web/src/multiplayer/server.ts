@@ -17,7 +17,14 @@ if (replayPath) {
   console.log("Verified " + replay.digest);
 } else {
   // Experimental field-command-v6 rules for every new battle (PROTOCOL.md §11); off unless explicitly enabled.
-  const rooms = new Rooms(Date.now, process.env.ECHELON_MULTIPLAYER_RULESET === "v6" ? "v6" : "v5");
+  // M-B3 options (PROTOCOL.md §12), each off unless explicitly enabled: catch-up pacing, seamless rooms
+  // (spectators, disconnect pause, rematch votes). ECHELON_MULTIPLAYER_MAX_BATTLES is for local soak tests.
+  const maxBattles = Number(process.env.ECHELON_MULTIPLAYER_MAX_BATTLES);
+  const rooms = new Rooms(Date.now, process.env.ECHELON_MULTIPLAYER_RULESET === "v6" ? "v6" : "v5", {
+    clock: process.env.ECHELON_MULTIPLAYER_CLOCK === "catchup" ? "catchup" : "legacy",
+    seamless: process.env.ECHELON_MULTIPLAYER_SEAMLESS === "1",
+    ...(Number.isInteger(maxBattles) && maxBattles > 0 && maxBattles <= 32 ? { maxMatches: maxBattles } : {}),
+  });
   const windows: Budgets = new Map();
   // Optional WebSocket push transport beside polling (PROTOCOL.md §9); off unless explicitly enabled.
   const sockets = process.env.ECHELON_MULTIPLAYER_WS === "1" ? createOnlineSocket(rooms, windows) : undefined;

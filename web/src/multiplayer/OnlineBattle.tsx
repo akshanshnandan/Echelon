@@ -51,7 +51,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
   const { side } = room;
   const enemySide: Side = side === "blue" ? "red" : "blue";
   const { size, map } = room.settings;
-  // [B] Inspection, names and ranges follow the room's rules (v6 specials use their advertised range).
+  // [B] Inspection, names and ranges follow the room's ruleset (FieldV6 tables on a v6 server; online armies have only core regiment types).
   const ruleset = fieldVersionFor(room.ruleset);
   const name = (unit: Unit) => regimentName(unit, ruleset);
   const [interfaceMode] = useInterfaceMode();
@@ -355,7 +355,7 @@ export function OnlineBattle({ room, offline, issue, onDownload, onLobby, onLeav
         <p><strong className={`briefing-${side}`}>You command {side === "blue" ? "Blue" : "Red"}.</strong> Your opponent commands the other army in real time.</p>
         <p>Win by breaking the opposing army or holding the central objective alone for {goal} seconds in total. At {battleLimitSeconds(size)} seconds,
           the side with more objective time wins; troops still fighting break a tie.</p>
-        <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
+        <p><strong>Desktop.</strong> Click a regiment to select it, Shift-click or drag a box to add more, then right-click the ground to move or an enemy to attack. Right-drag sets the facing; Shift queues the order. Ctrl+1–9 or Shift+1–9 stores a group and 1–9 selects it again. Scroll to zoom. Escape clears the selection.</p>
         <p><strong>Touch.</strong> Tap a regiment, tap Order, then tap its destination or target. Drag open ground to look around.</p>
         <ControlsHelp online />
         <p>The battle clock never pauses in multiplayer. The server checks every order.</p>
