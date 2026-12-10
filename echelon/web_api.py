@@ -9,10 +9,11 @@ from collections import OrderedDict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .doctrines import WEIGHTS, draft
 from .drafting import RULES, purchase, remaining, remove, validate
@@ -26,6 +27,7 @@ from .command_game import CommandGame
 from .command_engine import MAPS
 from .command_drafting import SIZES, PRESETS
 from . import playtest_signup
+from . import early_access
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +60,17 @@ class PlaytestSignupRequest(StrictModel):
 
 
 class PlaytestRemovalRequest(StrictModel):
+    token: str = Field(min_length=43, max_length=43)
+
+
+class EarlyAccessRequest(StrictModel):
+    email: str = Field(min_length=3, max_length=254)
+    consent: bool
+    consent_version: str = Field(min_length=1, max_length=40)
+    website: str = Field(default="", max_length=120)
+
+
+class EarlyAccessRemovalRequest(StrictModel):
     token: str = Field(min_length=43, max_length=43)
 
 
@@ -193,6 +206,10 @@ class PublicGuard:
             group, limit, window = "feedback", 5, 3600
         elif path == "/api/playtest-signup":
             group, limit, window = "playtest_signup", 20, 3600
+        elif path == "/api/early-access":
+            group, limit, window = "early_access", 5, 3600
+        elif path == "/api/early-access/remove":
+            group, limit, window = "early_access_remove", 10, 3600
         elif method == "GET" and (path.endswith("/replay") or path == "/api/replays/sample/expanded"):
             group, limit, window = "replay", 30, 60
         elif method == "GET" and (path.startswith("/api/command/") or path.startswith("/api/arena/")):
@@ -342,6 +359,7 @@ def health():
 def config():
     return {"board_size": 8, "max_rounds": 30,
             "playtest_signup": playtest_signup.database_path() is not None,
+            "early_access": early_access.public_config(),
             "analytics": {"token": POSTHOG_TOKEN, "host": POSTHOG_HOST},
             "command_maps": list(MAPS),
             "command_opponents": ["balanced", "aggressive", "defensive"] +
@@ -382,6 +400,39 @@ def playtest_contact(request: PlaytestSignupRequest):
 @app.post("/api/playtest-signup/remove")
 def remove_playtest_contact(request: PlaytestRemovalRequest):
     playtest_signup.remove(request.token)
+    return {"status": "removed"}
+
+
+async def _early_access_body(request: Request, model: type[BaseModel]):
+    """Parse the body only after the gate has passed, so a closed list answers 404/503 to any request,
+    well-formed or not, and never reads the address."""
+    try:
+        data = await request.json()
+    except ValueError:
+        raise RequestValidationError([{"type": "json_invalid", "loc": ("body",), "msg": "Invalid JSON",
+                                       "input": None}]) from None
+    try:
+        return model.model_validate(data)
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors(include_input=False, include_url=False)) from None
+
+
+@app.post("/api/early-access", status_code=202, openapi_extra={"requestBody": {"content": {
+    "application/json": {"schema": EarlyAccessRequest.model_json_schema()}}, "required": True}})
+async def early_access_signup(request: Request):
+    # Never log the address. The same response is returned for new and repeated addresses.
+    early_access.signup_gate()
+    body = await _early_access_body(request, EarlyAccessRequest)
+    token = early_access.add(body.email, body.consent, body.consent_version, body.website)
+    return {"status": "received", "removal_token": token}
+
+
+@app.post("/api/early-access/remove", openapi_extra={"requestBody": {"content": {
+    "application/json": {"schema": EarlyAccessRemovalRequest.model_json_schema()}}, "required": True}})
+async def early_access_removal(request: Request):
+    early_access.removal_gate()
+    body = await _early_access_body(request, EarlyAccessRemovalRequest)
+    early_access.remove(body.token)
     return {"status": "removed"}
 
 

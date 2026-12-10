@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => ({
     "import.meta.env.VITE_LOCAL_EXPERIMENTAL": JSON.stringify(mode === "local-preview" ? "1" : "0"),
     "import.meta.env.VITE_UNIFIED_PREVIEW": JSON.stringify(mode === "unified-preview" ? "1" : "0"),
   },
-  build: { rollupOptions: { input: { index: "index.html", fieldCommand: "field-command.html", multiplayer: "multiplayer.html",
+  build: { rollupOptions: { input: { index: "index.html", fieldCommand: "field-command.html", multiplayer: "multiplayer.html", earlyAccess: "early-access.html",
     ...(mode === "unified-preview" ? { arena: "experimental/battlefield/index.html" } : {}) } } },
   server: { proxy: { "/api/multiplayer": { target: "http://127.0.0.1:8790", changeOrigin: false, ws: true },
     "/api": "http://127.0.0.1:8000" } },

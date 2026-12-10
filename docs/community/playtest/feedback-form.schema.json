@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:echelon:playtest:feedback-form:v1",
+  "title": "Echelon playtest feedback form",
+  "description": "One completed playtest form. Kept in the Echelon repository, no third-party form service. It deliberately has no field for names, email addresses, phone numbers, IP addresses or postal addresses. Testers are referred to only by a tester ID such as T01. overall_rating and category use the same 1-5 scale and the same category words as the game's POST /api/feedback endpoint (FeedbackRequest in echelon/web_api.py).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "form_version",
+    "tester_id",
+    "build",
+    "browser",
+    "device",
+    "session_date",
+    "tasks",
+    "overall_rating",
+    "category",
+    "would_play_again",
+    "consent_to_quote"
+  ],
+  "properties": {
+    "form_version": {
+      "description": "Version of this form. Bump it if the questions change so old answers are not mixed up with new ones.",
+      "const": 1
+    },
+    "tester_id": {
+      "description": "Pseudonymous tester ID handed out by the facilitator, for example T01 or T104. Never a name or handle.",
+      "type": "string",
+      "pattern": "^T\\d{2,3}$"
+    },
+    "build": {
+      "description": "What was played: a commit SHA, a release tag, or 'playechelon.org YYYY-MM-DD' for the public site on that date.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "browser": {
+      "description": "Browser family used for the session.",
+      "type": "string",
+      "enum": ["chrome", "edge", "firefox", "safari", "samsung-internet", "other"]
+    },
+    "browser_version": {
+      "description": "Optional browser version, for example '131'.",
+      "type": "string",
+      "maxLength": 40
+    },
+    "device": {
+      "description": "Kind of device used.",
+      "type": "string",
+      "enum": ["desktop", "laptop", "tablet", "phone"]
+    },
+    "input_method": {
+      "description": "Main way the tester gave orders.",
+      "type": "string",
+      "enum": ["mouse-and-keyboard", "trackpad", "touch", "mixed"]
+    },
+    "session_type": {
+      "description": "Whether a facilitator was present.",
+      "type": "string",
+      "enum": ["moderated", "unmoderated"]
+    },
+    "session_date": {
+      "description": "Date of the session (YYYY-MM-DD). Date only, no time of day.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "tasks": {
+      "description": "One entry per task in PLAYTEST-SCRIPT.md. The multiplayer room task is optional because it needs a second person.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quick_battle", "issue_orders", "after_action_report", "watch_replay", "ai_arena"],
+      "properties": {
+        "quick_battle": { "$ref": "#/$defs/taskResult", "description": "Task 1: start a first Quick Battle." },
+        "issue_orders": { "$ref": "#/$defs/taskResult", "description": "Task 2: select formations and give orders." },
+        "after_action_report": { "$ref": "#/$defs/taskResult", "description": "Task 3: finish the battle and read the after-action report." },
+        "watch_replay": { "$ref": "#/$defs/taskResult", "description": "Task 4: watch a replay." },
+        "ai_arena": { "$ref": "#/$defs/taskResult", "description": "Task 5: watch a match in the AI Arena." },
+        "multiplayer_room": { "$ref": "#/$defs/taskResult", "description": "Task 6 (optional): play in a private multiplayer room with a friend." }
+      }
+    },
+    "overall_rating": {
+      "description": "Overall rating of the session, 1 (poor) to 5 (great). Same scale as the in-game rating sent to /api/feedback.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "category": {
+      "description": "Which area most of the feedback is about. Same words as the API's fixed category list.",
+      "type": "string",
+      "enum": ["gameplay", "controls", "performance", "bug", "other"]
+    },
+    "would_play_again": {
+      "description": "Would the tester play Echelon again on their own time?",
+      "type": "string",
+      "enum": ["yes", "maybe", "no"]
+    },
+    "answers": {
+      "description": "Free-text answers to the post-session questions. All optional. Do not type names, emails or other personal details here.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "first_impression": { "type": "string", "maxLength": 500, "description": "Q1: In a sentence or two, how would you describe Echelon to a friend?" },
+        "most_confusing": { "type": "string", "maxLength": 1000, "description": "Q2: What, if anything, was confusing or harder than you expected?" },
+        "most_enjoyable": { "type": "string", "maxLength": 1000, "description": "Q3: What, if anything, did you enjoy?" },
+        "expectation_gap": { "type": "string", "maxLength": 1000, "description": "Q4: Was there a moment where the game did something different from what you expected? What happened?" },
+        "one_change": { "type": "string", "maxLength": 500, "description": "Q5: If you could change one thing, what would it be?" },
+        "anything_else": { "type": "string", "maxLength": 1500, "description": "Q6: Anything else you want to tell us?" }
+      }
+    },
+    "consent_to_quote": {
+      "description": "True only if the tester agreed that short anonymous quotes from their answers may appear in public notes, credited only by tester ID or not at all.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "taskResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["completion"],
+      "properties": {
+        "completion": {
+          "description": "completed = done without help; completed_with_help = facilitator or docs had to step in; not_completed = tried and stopped; skipped = not attempted.",
+          "type": "string",
+          "enum": ["completed", "completed_with_help", "not_completed", "skipped"]
+        },
+        "difficulty": {
+          "description": "Tester's own rating: 1 = very easy, 5 = very hard. Leave out if the task was skipped.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "notes": {
+          "description": "Short observation for this task. No personal details.",
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "form_version": 1,
+      "tester_id": "T03",
+      "build": "playechelon.org 2026-12-12",
+      "browser": "firefox",
+      "browser_version": "133",
+      "device": "laptop",
+      "input_method": "trackpad",
+      "session_type": "moderated",
+      "session_date": "2026-12-12",
+      "tasks": {
+        "quick_battle": { "completion": "completed", "difficulty": 1 },
+        "issue_orders": { "completion": "completed_with_help", "difficulty": 4, "notes": "Right-click to move was hard on a trackpad; found two-finger tap after a while." },
+        "after_action_report": { "completion": "completed", "difficulty": 2 },
+        "watch_replay": { "completion": "completed", "difficulty": 2 },
+        "ai_arena": { "completion": "completed", "difficulty": 3, "notes": "Unsure which general was which at first." },
+        "multiplayer_room": { "completion": "skipped" }
+      },
+      "overall_rating": 4,
+      "category": "controls",
+      "would_play_again": "yes",
+      "answers": {
+        "first_impression": "A small Napoleonic battle game you can play in a browser tab.",
+        "most_confusing": "Giving orders on a trackpad.",
+        "most_enjoyable": "Watching the cavalry charge land in the replay.",
+        "one_change": "A hint about trackpad controls before the first battle."
+      },
+      "consent_to_quote": true
+    },
+    {
+      "form_version": 1,
+      "tester_id": "T117",
+      "build": "a1b2c3d",
+      "browser": "chrome",
+      "device": "phone",
+      "input_method": "touch",
+      "session_type": "unmoderated",
+      "session_date": "2026-12-14",
+      "tasks": {
+        "quick_battle": { "completion": "completed", "difficulty": 2 },
+        "issue_orders": { "completion": "completed", "difficulty": 3 },
+        "after_action_report": { "completion": "not_completed", "difficulty": 5, "notes": "Battle ran long and the tester stopped before it ended." },
+        "watch_replay": { "completion": "skipped" },
+        "ai_arena": { "completion": "completed", "difficulty": 2 },
+        "multiplayer_room": { "completion": "completed", "difficulty": 3 }
+      },
+      "overall_rating": 3,
+      "category": "performance",
+      "would_play_again": "maybe",
+      "consent_to_quote": false
+    }
+  ]
+}
