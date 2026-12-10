@@ -105,4 +105,13 @@ describe("design system", () => {
       ".spectator-chip", ".spectator-count"]) expect(online).toContain(hook);
     for (const hook of [".controls-help", ".controls-help kbd", ".field-ruleset"]) expect(battle).toContain(hook);
   });
+
+  it("opens battle order menus above the whole tray, sized to their longest order", () => {
+    // verifier-2 #541: a bottom-row menu lay over the roster, and "Earthworks 1" was clipped.
+    const battle = read(join(src, "gameplay/battle.css")), hud = read(join(src, "imperial/hud/hud.css"));
+    expect(battle).toMatch(/\.battle-command-deck \.imp-hud-commands \{ position: relative; \}/);
+    expect(battle).toMatch(/\.battle-command-deck \.imp-hud-command-menu \{ position: static;/);
+    expect(battle).toMatch(/\.battle-command-deck \.imp-hud-command-menu__list \{ left: auto; bottom: calc\(100% \+ [.\d]+rem\); \}/);
+    expect(hud).toMatch(/\.imp-hud-command-menu__list \{[^}]*width: max-content;/);
+  });
 });
