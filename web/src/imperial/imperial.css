@@ -209,6 +209,10 @@
 .imp-heading__rule { width: min(22rem, 70%); color: var(--command-brass); }
 .imp-heading__lede { max-width: 46rem; color: #e8d6b0; font: 400 1.2rem/1.5 var(--font-body); }
 .imp-heading__lede p { margin: .3rem 0; }
+.imp-heading__crown { display: flex; align-items: center; justify-content: center; gap: clamp(.4rem, 1.2vw, 1rem); max-width: 100%; }
+.imp-heading__laurel { flex: none; width: clamp(2rem, 3.6vw, 3.6rem); height: auto; filter: drop-shadow(0 3px 4px #000c); }
+.imp-heading--laurels .imp-heading__title { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+.imp-heading--laurels .imp-heading__lede { text-shadow: 0 1px 3px #000; }
 
 .imp-rule { display: block; height: 14px; }
 
@@ -253,6 +257,54 @@
 .imp-ledger tbody tr[aria-selected="true"] { background: #701d181a; box-shadow: inset 4px 0 0 var(--command-burgundy); }
 .imp-ledger tbody tr:focus-visible { outline: 3px solid var(--command-burgundy); outline-offset: -3px; }
 .imp-ledger__empty { color: var(--command-muted); font-style: italic; text-align: center; }
+
+/* ---------- Battle archive ledger: a parchment register laid in a wood frame ---------- */
+.archive .imp-panel__title { font-size: 1.15rem; }
+.archive__note { max-width: 60rem; margin: -.4rem 0 1rem; color: #e8d6b0; font: italic 400 1.05rem/1.45 var(--font-body); }
+.archive__sheet {
+  padding: clamp(.6rem, 1.6vw, 1.2rem) clamp(.6rem, 2vw, 1.6rem);
+  background: var(--paper-fibres) 0 0 / 240px 120px, var(--texture-parchment) center / 512px, var(--command-paper);
+  box-shadow: inset 0 0 0 1px #c8a05c66, inset 0 0 50px #6b4a2470, 0 6px 16px #0009;
+}
+.archive .imp-ledger caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.archive .imp-ledger th { padding-block: .7rem; color: #3f2a18; font-size: .9rem; }
+.archive .imp-ledger td { padding: .8rem .7rem; border-bottom-color: #6b4f2a55; }
+.archive .imp-ledger tbody tr:last-child td { border-bottom: 0; }
+.archive__entry { display: flex; align-items: center; gap: .9rem; text-align: left; }
+.archive__medal {
+  display: grid; flex: none; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%; color: var(--command-gold-light);
+  background: radial-gradient(circle at 38% 30%, #8a2a22, #45120f 72%); box-shadow: 0 0 0 2px #a68143, 0 0 0 3px #2a1a0d, 0 3px 6px #0008;
+}
+.archive__medal svg { width: 1.6rem; height: 1.6rem; }
+.archive__name { display: grid; gap: .1rem; }
+.archive__name strong { color: #3a120e; font: 700 1.2rem/1.2 var(--font-display); letter-spacing: .03em; }
+.archive__name em { color: #5a3d22; font: italic 400 1rem/1.3 var(--font-body); }
+.archive__ruleset { color: var(--command-text); font: 600 .9rem/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.archive__armies { display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap; }
+.archive__army { display: inline-flex; align-items: center; gap: .4rem; color: var(--command-text); font: 600 .88rem/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.archive__army::before { content: ""; width: .75rem; height: .75rem; rotate: 45deg; box-shadow: 0 0 0 1px #2a1a0d; }
+.archive__army--blue::before { background: #34507a; }
+.archive__army--red::before { background: var(--command-burgundy); }
+.archive__vs { color: #5a3d22; font: italic 400 1.05rem/1 var(--font-body); }
+.archive .imp-btn { white-space: nowrap; }
+@media (max-width: 760px) {
+  .archive.imp-panel { padding: 1rem .75rem; }
+  .archive__sheet { padding: .3rem .8rem; }
+  .archive .imp-ledger :is(table, tbody) { display: block; width: 100%; }
+  .archive .imp-ledger thead { display: none; }
+  .archive__entry, .archive__name { min-width: 0; }
+  .archive__medal { width: 2.6rem; height: 2.6rem; }
+  .archive__name strong { font-size: 1.05rem; }
+  .archive__armies { gap: .35rem; }
+  .archive__army { font-size: .78rem; }
+  .archive .imp-ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .6rem; padding: .8rem 0; border-bottom: 1px solid #6b4f2a55; }
+  .archive .imp-ledger tbody tr:last-child { border-bottom: 0; }
+  .archive .imp-ledger td { padding: 0; border: 0; }
+  .archive .imp-ledger td:first-child { grid-column: 1 / -1; }
+  .archive .imp-ledger td[data-align] { text-align: left; }
+  .archive .imp-ledger td:nth-child(2) { display: none; }
+  .archive .imp-ledger td:last-child { justify-self: end; }
+}
 
 /* ---------- Dialog ---------- */
 .imp-dialog {

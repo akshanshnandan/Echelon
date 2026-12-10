@@ -12,6 +12,8 @@ import { ImperialHeader } from "./imperial/ImperialHeader";
 import { Crest } from "./imperial/Crest";
 import { SettingsPage } from "./imperial/SettingsPage";
 import { CampaignPage } from "./imperial/CampaignPage";
+import { PageHeading } from "./imperial/components";
+import { ArchiveLedger, type ArchiveRecording } from "./imperial/ArchiveLedger";
 import { isUnifiedPreview, type ImperialDestination } from "./imperial/routes";
 import "./headquarters.css";
 import { locationFromSearch, sameLocation, searchFor, type AppView, type LabTab } from "./navigation";
@@ -272,6 +274,19 @@ export default function App() {
       trackError("replay","network");
     }
   }
+  function openCommandRecording(load: () => Promise<unknown>) {
+    setError("");
+    void load().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});
+  }
+  const openCommandSample = () => openCommandRecording(commandSampleReplay);
+  const openRecordedDuel = () => openCommandRecording(() => fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}));
+  // The recordings bundled with Echelon. The archive lists only what can genuinely be opened here.
+  const archive: ArchiveRecording[] = [
+    { key: "command", title: "Command sample battle", detail: "Ridge and Forest · Blue commanded against the Balanced general", ruleset: "Command", icon: "sabres", open: openCommandSample },
+    { key: "duel", title: "Recorded AI duel", detail: "Open Field · the Balanced general against a CEM-trained policy", ruleset: "Command", icon: "scales", open: openRecordedDuel },
+    { key: "classic", title: "Classic sample", detail: "Original research environment · against the heuristic opponent", ruleset: "Classic", icon: "book", open: () => void loadSample("classic") },
+    { key: "expanded", title: "Expanded sample", detail: "Expanded research environment · two AI armies, seed 42", ruleset: "Expanded", icon: "regiments", open: () => void loadSample("expanded") },
+  ];
   async function upload(event: React.ChangeEvent<HTMLInputElement>) {
     const upload = event.target.files?.[0];
     if (!upload) return;
@@ -518,22 +533,17 @@ export default function App() {
 
       {view === "replay" && (
         <main className="content-wrap replay-page page-enter">
-          <div className="section-heading">
-            <div>
-              <h1>Battle archive</h1>
-              <p>
-                Open a recording from your device or watch a recorded battle.
-              </p>
-            </div>
-          </div>
+          <PageHeading laurels eyebrow="Recorded battles" title="Battle archive" className="archive-heading">
+            <p>Open a recording from your device or watch a recorded battle.</p>
+          </PageHeading>
           <div className="replay-toolbar">
             <button className="parchment-button parchment-button-primary" onClick={() => file.current?.click()}>Upload JSON replay</button>
             <a className="parchment-button parchment-button-secondary" href={unifiedPreview ? "./field-command.html?v2preview=1#replay-upload" : "./field-command.html#replay-upload"}>Open Field Command replay</a>
             <details className="replay-samples"><summary className="parchment-button parchment-button-secondary">Watch a sample battle</summary><div onClick={event => {
               if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open");
             }}>
-            <button onClick={() => {setError("");void commandSampleReplay().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open Command sample</button>
-            <button onClick={() => {setError("");void fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}).then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});}}>Open recorded AI duel</button>
+            <button onClick={openCommandSample}>Open Command sample</button>
+            <button onClick={openRecordedDuel}>Open recorded AI duel</button>
             <button onClick={() => void loadSample("classic")}>
               Open Classic sample
             </button>
@@ -643,14 +653,7 @@ export default function App() {
               </aside>
             </div>
           ) : (
-            <div className="replay-empty panel">
-              <div className="archive-glyph">◇</div>
-              <h2>Every battle leaves a record.</h2>
-              <p>
-                Open a bundled battle above or load a JSON recording you
-                downloaded after play.
-              </p>
-            </div>
+            <ArchiveLedger recordings={archive} />
           )}
         </main>
       )}

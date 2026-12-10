@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LaunchHome } from "../LaunchHome";
 import { CampaignPage } from "./CampaignPage";
-import { HistoricalTabs, HistoricalToggle } from "./components";
+import { HistoricalTabs, HistoricalToggle, PageHeading } from "./components";
+import { ArchiveLedger, type ArchiveRecording } from "./ArchiveLedger";
 import { ImperialHeader } from "./ImperialHeader";
 import { customBattleHref, fieldTrainingHref, imperialHref, navigationLinks, quickBattleHref } from "./routes";
 import { SettingsPage } from "./SettingsPage";
@@ -113,6 +114,33 @@ describe("Interior pages", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Privacy" }));
     fireEvent.click(screen.getByRole("switch", { name: "Optional usage analytics" }));
     expect(choose).toHaveBeenCalledWith(true);
+  });
+});
+
+describe("Battle archive", () => {
+  it("lists each bundled recording with ruleset and an accessible View replay command", () => {
+    const opened: string[] = [];
+    const recordings: ArchiveRecording[] = [
+      { key: "command", title: "Command sample battle", detail: "Ridge and Forest", ruleset: "Command", icon: "sabres", open: () => opened.push("command") },
+      { key: "classic", title: "Classic sample", detail: "Original research environment", ruleset: "Classic", icon: "book", open: () => opened.push("classic") },
+    ];
+    render(<ArchiveLedger recordings={recordings} />);
+    expect(screen.getByRole("heading", { name: "Recordings in the archive" })).toBeTruthy();
+    const table = screen.getByRole("table", { name: "Bundled recordings" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText("Command")).toBeTruthy();
+    expect(within(rows[1]).getByText("Original research environment")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "View replay: Classic sample" }));
+    fireEvent.click(screen.getByRole("button", { name: "View replay: Command sample battle" }));
+    expect(opened).toEqual(["classic", "command"]);
+  });
+
+  it("frames a laurelled page title without adding laurels to the accessible name", () => {
+    const { container } = render(<PageHeading laurels eyebrow="Recorded battles" title="Battle archive" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Battle archive" })).toBeTruthy();
+    expect(container.querySelectorAll(".imp-heading__laurel")).toHaveLength(2);
+    expect(container.querySelector(".imp-heading--laurels")).toBeTruthy();
   });
 });
 

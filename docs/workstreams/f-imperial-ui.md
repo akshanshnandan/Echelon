@@ -34,4 +34,10 @@ Visual QA: `web/scripts/capture-imperial.mjs` captures 1920x1080, 1440x900, 1280
 
 ## M-F2 — remaining routes (authorized)
 
-Recruitment ledger, multiplayer War Council, AI Arena, replays archive, Settings ledger refinement, Research/AI Overview, all remaining routes and a route inventory. These routes currently show the shared header and Imperial buttons but keep earlier layouts.
+Recruitment ledger, multiplayer War Council, AI Arena, replays archive, Settings ledger refinement, Research/AI Overview, all remaining routes and a route inventory. One checkpoint commit per page group, each compared with reference 02/04/05/06.
+
+- **Recruitment ledger** (71cf879): wood campaign table, brass-cornered parchment, wax-seal costs. CSS only (`gameplay/recruitment.css`).
+- **War Council multiplayer landing** (6eb19be): gilt title, parchment dispatches, crimson "how it works" board. CSS only (`multiplayer/online.css`).
+- **AI Arena** (e07ea12): laurelled "AI Arena" heading; wood "Choose the generals" panel with two parchment portrait cards (doctrines from `command_general_v4.py`) around a crimson VS seal; parchment "Battle settings"; laurelled crimson launch. New `LaurelBranch`, icons `shield`/`scales`.
+- **Battle archive** (replays): laurelled `PageHeading`, wood command strip, and the new `ArchiveLedger`, a parchment register of the four recordings that ship with Echelon, with View replay buttons. It shows no invented match history.
+- Fix for verifier #205 (d94b7ca): the battlefield repaints once the webfonts load; the m8 leave-dialog check is now a contrast ratio.

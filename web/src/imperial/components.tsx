@@ -7,7 +7,7 @@ import {
   type ReactNode, type SelectHTMLAttributes,
 } from "react";
 import { Icon, type IconName } from "./Icons";
-import { OrnamentRule } from "./Crest";
+import { LaurelBranch, OrnamentRule } from "./Crest";
 
 function cx(...names: (string | false | null | undefined)[]) {
   return names.filter(Boolean).join(" ");
@@ -53,13 +53,20 @@ export function EngravedIconButton({ icon, label, pressed, className, ...rest }:
 }
 
 /** Engraved page title: optional small-caps eyebrow, display serif title, ornamental rule, lede. */
-export function PageHeading({ eyebrow, title, children, level = 1, className }: {
+export function PageHeading({ eyebrow, title, children, level = 1, className, laurels = false }: {
   eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; level?: 1 | 2; className?: string;
+  /** Frame the title between two upright laurel branches, as on the archive and settings pages. */
+  laurels?: boolean;
 }) {
   const Heading = level === 1 ? "h1" : "h2";
-  return <header className={cx("imp-heading", className)}>
+  const title_ = <Heading className="imp-heading__title">{title}</Heading>;
+  return <header className={cx("imp-heading", laurels && "imp-heading--laurels", className)}>
     {eyebrow && <p className="imp-heading__eyebrow">{eyebrow}</p>}
-    <Heading className="imp-heading__title">{title}</Heading>
+    {laurels
+      ? <div className="imp-heading__crown">
+        <LaurelBranch side="left" className="imp-heading__laurel" />{title_}<LaurelBranch side="right" className="imp-heading__laurel" />
+      </div>
+      : title_}
     <OrnamentRule className="imp-heading__rule" />
     {children && <div className="imp-heading__lede">{children}</div>}
   </header>;

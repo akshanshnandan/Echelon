@@ -79,17 +79,18 @@ One coherent system (Operation Imperial M-F1). Material rules: brass only frames
 | `ImperialButton` | `.imp-btn.imp-btn--crimson` | Primary command: crimson leather, cast-brass frame, tooled inner rule, gilt lettering. `hero` adds ornate brass corners (homepage PLAY only). Renders `<button>` or, with `href`, `<a>`. |
 | `ParchmentButton` | `.imp-btn.imp-btn--parchment` | Secondary command: warm aged parchment with fibres in a brass frame, dark ink lettering. `icon` puts one engraved icon left and keeps the label centred; `compact` is the 40 px size. |
 | `EngravedIconButton` | `.imp-icon-btn` | Round brass ring on dark wood for header/HUD utilities. Requires `label` (aria-label + tooltip); `pressed` turns it crimson. |
-| `PageHeading` | `.imp-heading` | Eyebrow, gilt Cinzel title, ornament rule, lede. |
+| `PageHeading` | `.imp-heading` | Eyebrow, gilt Cinzel title, ornament rule, lede. `laurels` sets the title between two upright laurel branches (`LaurelBranch`) and enlarges it; used on the Battle archive. |
 | `HistoricalPanel` | `.imp-panel--parchment` / `--wood` | Document or wood panel with cast-brass corners. |
 | `ParchmentLedger` | `.imp-ledger` | Ink-ruled table on parchment; optional selectable rows (`aria-selected`, crimson marker). |
+| `ArchiveLedger` | `.archive` | The Battle archive register: a wood `HistoricalPanel` holding a parchment `ParchmentLedger` of the recordings that ship with Echelon (Command sample, recorded AI duel, Classic and Expanded samples). Each row has an engraved crimson medallion, title, italic battlefield/opponent line, ruleset, Blue vs Red lozenges and a crimson "View replay" (`aria-label` "View replay: <title>"). Under 760 px rows become stacked entries. It lists only recordings that can really be opened; there is no server match history. |
 | `ImperialDialog` | `.imp-dialog` | Native `<dialog>` with a parchment sheet in a brass rim on a dark backdrop. Esc / Close return focus. |
 | `MilitaryDispatch` + `WaxSeal` | `.imp-dispatch` | Loose torn-edge note "from the staff" with a wax seal. |
 | `RegimentCard` | `.imp-regiment` | Portrait in brass, kind, name, stat lines; `<button>` when selectable. |
 | `FactionStandard` | `.imp-standard` | Simplified period-style standards (france, britain, prussia, neutral) used as decorative markers only; they do not claim playable nations or countries. |
 | `HistoricalTabs` | `.imp-tabs` | ARIA tablist with arrow/Home/End keys. `orientation="vertical"` is the ledger index (crimson for the open section). |
 | `HistoricalInput`, `HistoricalSelect`, `HistoricalSlider`, `HistoricalToggle` | `.imp-input`, `.imp-select`, `.imp-slider`, `.imp-toggle` | Inset parchment fields, brass slider knob on a crimson-filled track, and a two-segment switch (`role="switch"`) with visible On/Off text. |
-| `Icon` | — | Engraved icon set on one 24-unit grid and stroke weight (`iconNames`). |
-| `Crest`, `OrnamentRule`, `CrimsonDrape`, `CommandTable` | — | Original heraldry and decorative scenery layers (`aria-hidden`). |
+| `Icon` | — | Engraved icon set on one 24-unit grid and stroke weight (`iconNames`). `shield` (heater shield with chevron) and `scales` (balance) mark the defensive and balanced doctrines. |
+| `Crest`, `OrnamentRule`, `LaurelSpray`, `LaurelBranch`, `CrimsonDrape`, `CommandTable` | — | Original heraldry and decorative scenery layers (`aria-hidden`). `LaurelSpray` is the low spray beside the homepage crest and the Arena launch button; `LaurelBranch` is the upright bracket laurel beside page titles. |
 
 States for every control: hover lifts 1–2 px, press depresses 1 px and deepens the inner shadow, `:focus-visible` draws a 3 px gold ring, disabled desaturates (`grayscale` + darker) without dropping legibility, reduced motion removes transforms, forced colours swap to system colours. Art and licences: `web/public/imperial/PROVENANCE.md`.
 
@@ -166,7 +167,13 @@ The battle canvas is painted by `paint()` in `web/src/gameplay/map.ts` for singl
 
 ### Research headquarters
 
-`research40b.css` lays out the AI Overview, Arena, Head to head, Research Lab and Model registry views. The view tabs and the Live/Recorded switch are plain `.parchment-button-small` controls: secondary paper when unselected, `aria-pressed="true"` when selected (see `tabClass` in `ResearchLab.tsx`). M7 deleted the three conflicting tab and Arena-button rule sets from `researchLab.css`, `headquarters.css` and `research40b.css`. Those rules had made the unselected "Recorded battles" tab dark ink on charcoal.
+`research40b.css` is the one research stylesheet. It lays out the AI Overview, Arena, Head to head, Research Lab and Model registry views over the golden-hour painting (veiled), with a centred gilt heading between two `LaurelBranch` laurels ("AI Arena" on the Arena tab, "Can AI learn to command an army?" elsewhere). The view tabs and the Live/Recorded switch are plain `.parchment-button-small` controls: secondary paper when unselected, `aria-pressed="true"` when selected (see `tabClass` in `ResearchLab.tsx`). Do not restyle their buttons. M7 deleted the three conflicting tab and Arena-button rule sets from `researchLab.css`, `headquarters.css` and `research40b.css`. Those rules had made the unselected "Recorded battles" tab dark ink on charcoal.
+
+**Live AI Arena** (`LiveArena.tsx`). A wood "Choose the generals" panel holds two parchment general cards (`.arena-general--blue/--red`) around a crimson VS seal. Each card has a period-print portrait in a brass rim with an engraved doctrine emblem, "{side} army · programmed/learned general", the name, a one-sentence doctrine and the `select` ("Blue Arena general" / "Red Arena general"). The portraits and doctrines come from `ARENA_GENERAL_ART` (balanced: officer/scales, aggressive: hussar/sabres, defensive: grenadier/shield) and `LEARNED_GENERAL_ART`. The doctrines paraphrase `echelon/command_general_v4.py`; change them with the code, never ahead of it. A parchment "Battle settings" panel holds map, size, rosters and seed, and the crimson "Start live battle" sits between two laurel sprays.
+
+### Battle archive
+
+`App.tsx` replay view + `headquarters.css` (`.app-shell:has(.replay-page)`). The golden-hour painting, veiled behind a laurelled `PageHeading` ("Battle archive"); a wood command strip (`.replay-toolbar`) with Upload JSON replay (crimson), Open Field Command replay and the "Watch a sample battle" disclosure (a parchment menu); then `ArchiveLedger` while no recording is open, or the replay itself once one is.
 
 ## Navigation rules
 
