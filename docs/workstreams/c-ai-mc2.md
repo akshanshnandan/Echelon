@@ -49,6 +49,19 @@ picks for either side.
 
 The DOM contract for imperial-ui was posted on the board. See §6.
 
+**Browser smoke.** Artifact [c-ai-arena-smoke.json](c-ai-arena-smoke.json). Command, from `web/`, with the
+Arena server running (`$env:ECHELON_ARENA_PORT=5185; node experimental/battlefield/serve.mjs`):
+`node field-arena/smoke-arena-learned.mjs --out ../docs/workstreams/c-ai-arena-smoke.json`.
+- Headless Chromium picked "Learned General (100k) · preview" for blue against the balanced general: 4
+  regiments, Crossroads, Arena seed 1000.
+- The match ran in 2.1 s. The server verified the recording ("Verified battle replay · 73ecfd628081"), and
+  the history lists "Verified Field V5 replay". There were no page errors.
+- **Lazy loading holds.** No onnxruntime or `.onnx` request on page load. The model, the ORT module and the
+  wasm binary were requested only after the pick. The dev server shows the model and wasm requested twice (a
+  preload plus a fetch), so production caching is worth checking.
+- The smoke ran at f9ebc2e. Afterwards the registry description's fallback sentence was made accurate for
+  both surfaces: in Play the scripted general takes over, and in the Arena the match stops.
+
 ## 3. Why it loses with Bulwark and at 8 or 15 regiments
 
 ### Evidence
@@ -198,3 +211,60 @@ encoding, so it is a new model on the old encoding, not a new encoding.
 
 [c-ai-arena-copy.md](c-ai-arena-copy.md) contains the stats panel, the always-visible weaknesses, the
 "do not say" list and a source table.
+
+## 7. Rally commander: `coordinated-v2`
+
+**Why.** tactics-network found that the scripted commander never issues a rally. `coordinated-v2` is a new
+commander revision that rallies routed regiments. `coordinated-v1` is unchanged and remains the default.
+
+**Design (de96922, f9ebc2e).**
+- `rules-v5.ts` adds `rallyCommander = "coordinated-v2"` and `type CommanderRevision`. `Setup.commander` is a
+  `CommanderRevision`, and `validSetupV5` accepts v2 on rulesets v5 and v6. Unknown revisions are rejected.
+- `FieldV5.commandRally(side, ids)` applies the same rule as a player's rally, through the shared
+  `Field.rallyable(units)`. It is not logged as a player action.
+- `commandV5(field, side, doctrine?, revision = field.setup.commander)` calls `rallyRouted()` on decision ticks
+  only when the revision is v2. Rout clears orders, so the coordinated logic re-tasks a rallied regiment.
+- **v1 is pinned.** `commander-v5-rally.test.ts` checks a coordinated-v1 recording digest
+  (`5955f540…6497`) taken before the change. Old replays and every prior comparison are unaffected.
+
+**Disclosure for ruleset v6.** v6 already has an automatic regroup, which uses up a regiment's single rally:
+morale 35, after 75 clear ticks, and the regiment is set to holding. A rally by v2 (or a player) gives morale
+45, needs no wait and leaves the activity alone. So part of v2's gain on v6 comes from the stronger, earlier
+rally, not only from rallying more often.
+
+**Stats rule.** v1 and v2 results are never pooled. Any stats, leaderboard or replay summary must key on
+`setup.commander`.
+
+**Comparison games cannot be replayed.** `compare-commanders.mjs` passes a per-side revision to `commandV5`, but a
+`Setup` records only one `commander`. So the v2-vs-v1 games are not valid recordings and are not saved as
+recordings. They are reproducible from the seeds, the script and the code SHA only. (verifier-2, #326)
+
+**Comparison.** Artifact [c-ai-rally-commander.json](c-ai-rally-commander.json). Command, from `web/`:
+`node field-arena/compare-commanders.mjs --out ../docs/workstreams/c-ai-rally-commander.json` (12 s).
+- Seeds 160001–160008. This is a fresh WS-C pool used only here: below every reserved range, and outside
+  the training, development, held-out and opened pools. It selects no model.
+- Grid: rulesets v5 and v6 × sizes 4 and 8 × Vanguard, Bulwark and Outriders mirrors × 8 seeds × v2 in
+  each seat = 192 games. Officer difficulty, balanced doctrine, one generated archetype per seed.
+- All 192 games are distinct (digest of frames and events). There were no draws.
+
+| Ruleset | Size | v2 wins | v1 wins | Rallies v2 / v1 |
+| --- | --- | --- | --- | --- |
+| v5 | 4 | 48 / 48 | 0 | 115 / 0 |
+| v5 | 8 | 48 / 48 | 0 | 207 / 0 |
+| v6 | 4 | 45 / 48 | 3 | 123 / 162 |
+| v6 | 8 | 41 / 48 | 7 | 227 / 311 |
+
+| Ruleset | Vanguard | Bulwark | Outriders |
+| --- | --- | --- | --- |
+| v5, v2 wins | 32 / 32 | 32 / 32 | 32 / 32 |
+| v6, v2 wins | 29 / 32 | 29 / 32 | 28 / 32 |
+
+**Reading it.**
+- On v5 nothing rallies a regiment except an order, so v1 never rallies (0) and v2 wins every game. In an
+  otherwise mirrored battle, getting routed regiments back into line is decisive.
+- On v6, v1's rallies are the automatic regroup, and they are *more* numerous than v2's (473 vs 350 over 96
+  games). v2 still wins 86 of 96. Per the disclosure above, the v6 gain comes from rallying early at morale
+  45 rather than waiting 75 ticks for a morale-35 regroup, not from rallying more often.
+- These are scripted-vs-scripted results. They say nothing about human players, and they are not pooled
+  with any v1 statistic. Making v2 the default would be a separate, explicit rule decision; this change only
+  adds it as an option.
