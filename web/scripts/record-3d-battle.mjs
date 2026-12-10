@@ -7,6 +7,8 @@
 //   ECHELON_BASE_URL=http://127.0.0.1:5182 ECHELON_CAPTURE_DIR=<dir> node scripts/record-3d-battle.mjs [size] [quality]
 //
 // Set ECHELON_HEADED=1 to use the desktop GPU. `size` needs the dev server (quick=1&size=N).
+// ECHELON_GENERAL=1 replaces the Q/E orbit hold with a General's eye tour (click-select + G key)
+// of the guns, the cavalry and the line, then pulls back.
 import { chromium } from "@playwright/test";
 import { mkdir, rename } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -42,7 +44,7 @@ const shot = async (name, note) => {
   console.log(`Screenshot: ${path} | ${note}`);
 };
 // Read-only probes: where things are, so the scripted player knows where to click.
-const units = () => page.evaluate(() => window.__echelon3d.frame.units.map(u => ({ id: u.id, side: u.side, x: u.x, y: u.y, alive: u.alive })));
+const units = () => page.evaluate(() => window.__echelon3d.frame.units.map(u => ({ id: u.id, side: u.side, kind: u.kind, x: u.x, y: u.y, alive: u.alive })));
 const client = (x, y) => page.evaluate(([x, y]) => window.__echelon3d.toClient(x, y), [x, y]);
 const effects = () => page.evaluate(() => window.__echelon3d.stats().effects);
 const wheel = async (x, y, ticks, delay = 90) => {
@@ -174,7 +176,34 @@ try {
   await shot("04-close", "Wheel-zoomed onto the firing line");
   await middleDrag({ x: c.x - 80, y: c.y }, { x: c.x + 80, y: c.y }, 50, "Alt");
   await mark("clip: orbited with Alt+middle-drag");
-  const end = Date.now() + holdSeconds * 1000;
+  if (process.env.ECHELON_GENERAL === "1") {
+    // General's eye tour (ECHELON_GENERAL=1): click-select a regiment, press G, ride along.
+    const general = async (pick, name, note) => {
+      const u = (await units()).find(u => u.side === "blue" && u.alive && pick(u));
+      if (!u) { console.log(`[record] no regiment for ${name}`); return; }
+      let p = await client(u.x, u.y);
+      for (let i = 0; i < 6 && !(p.visible && p.y < c.y * 1.5); i++) { await wheel(c.x, c.y, -3, 110); await page.waitForTimeout(300); p = await client(u.x, u.y); }
+      await page.mouse.click(p.x, p.y);
+      await page.waitForTimeout(300);
+      await page.keyboard.press("g");
+      await mark(`clip: General's eye on ${u.kind} ${u.id}`);
+      await page.waitForTimeout(3500);
+      await shot(name, note);
+      await page.waitForTimeout(3500);
+    };
+    await page.waitForTimeout(5000);
+    await shot("05-volley", "Firing line close-up mid-fight");
+    await general(u => u.kind === "field", "06-general-guns", "General's eye: gun crew, recoil, wheels");
+    await general(u => u.kind === "heavy" || u.kind === "light", "07-general-cavalry", "General's eye riding with the cavalry");
+    await general(u => u.kind === "line" || u.kind === "elite", "08-general-line", "General's eye behind the line");
+    await wheel(c.x, c.y, -6, 150);
+    await hold("x", 300);
+    await page.waitForTimeout(1500);
+    await shot("09-pulled-back", "Pulled back: field interior and battle");
+    await mark("clip: pulled back");
+    await page.waitForTimeout(3000);
+  }
+  const end = Date.now() + (process.env.ECHELON_GENERAL === "1" ? 0 : holdSeconds * 1000);
   let n = 0;
   while (Date.now() < end) {
     // Q/E turn at 1.6 rad/s: short taps orbit about 30 degrees each way.

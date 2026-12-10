@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { buildModel, horseHipY, horseKneeY, PART, RIDER, TINT } from "./models";
 import { lookFor, reddish } from "./palette";
-import { modelIds } from "./presentation";
+import { gunWheelRadius, modelIds } from "./presentation";
 import { MELEE_VARIANTS, createSoldierMaterials, meleeVariant, soldierHeader } from "./materials";
 
 const validParts = new Set<number>([...Object.values(PART), ...[1, 2, 3, 4, 5, 6, 7, 8].map(p => p + RIDER)]);
@@ -70,6 +70,27 @@ describe("procedural models", () => {
       }
     }
     expect(soldierHeader).toContain(`vec3(piv.x, ${horseHipY.toFixed(4)}, piv.z)`);
+  });
+
+  it("gives guns spoked wheels that roll about their axle and meet the ground (gunWheelRadius)", () => {
+    for (const hi of [true, false]) {
+      const g = buildModel("gun", "blue", "france", hi);
+      const pos = g.getAttribute("position"), part = g.getAttribute("aPart");
+      let n = 0, rim = 0, low = Infinity;
+      for (let i = 0; i < part.count; i++) {
+        if (part.getW(i) % TINT !== PART.wheel) continue;
+        n++;
+        // Every wheel vertex pivots on the axle, so the shader turns the wheel about its own hub.
+        expect(part.getX(i)).toBeCloseTo(0); expect(part.getY(i)).toBeCloseTo(gunWheelRadius); expect(part.getZ(i)).toBeCloseTo(0);
+        rim = Math.max(rim, Math.hypot(pos.getX(i), pos.getY(i) - gunWheelRadius));
+        low = Math.min(low, pos.getY(i));
+      }
+      expect(n).toBeGreaterThan(100);
+      // The tyre's outer edge is the rolling radius the presentation uses for the stride.
+      expect(Math.abs(rim - gunWheelRadius)).toBeLessThan(0.03);
+      expect(Math.abs(low)).toBeLessThan(0.03);
+      g.dispose();
+    }
   });
 
   it("subdivides flag cloth and devices so they bend together with the wave", () => {

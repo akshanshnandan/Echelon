@@ -195,6 +195,30 @@ describe("volley ripple", () => {
     const starts = firing.map(f => f.start);
     expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(volleyRippleTicks * ctx.secPerTick * 0.5);
   });
+
+  it("recoils a gun exactly at its authoritative shot, its crew flinching just after", () => {
+    const enemy = unit({ id: 1, side: "red", x: 80, facing: Math.PI });
+    const u = unit({ kind: "field", alive: catalog.field.people });
+    const { ctx, events } = context([u, enemy]);
+    const reg = new Regiment(0, u, "france", 1);
+    step(reg, u, ctx, 3);
+    const crew = reg.figures.filter(f => f.role !== "gun");
+    expect(crew.length).toBeGreaterThan(0);
+    for (const fig of crew) expect(fig.flags & FLAG.crew).toBe(FLAG.crew);
+    expect(reg.figures.some(f => f.state === STATE.fire)).toBe(false);
+    const eventTime = ctx.time;
+    events.scan([{ id: 5, tick: ctx.tick, type: "cannon", unit: 0, target: 1 } as Event], ctx.tick, id => id ?? -1);
+    step(reg, u, ctx);
+    const gun = reg.figures.find(f => f.role === "gun")!;
+    expect(gun.state).toBe(STATE.fire);
+    expect(Math.abs(gun.start - eventTime)).toBeLessThanOrEqual(0.02);
+    const flinching = crew.filter(f => f.state === STATE.fire);
+    expect(flinching.length).toBeGreaterThan(0);
+    for (const fig of flinching) {
+      expect(fig.start).toBeGreaterThan(gun.start + 0.04);
+      expect(fig.start).toBeLessThan(gun.start + 0.15);
+    }
+  });
 });
 
 describe("event → state mapping", () => {

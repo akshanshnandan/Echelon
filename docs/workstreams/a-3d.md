@@ -469,3 +469,9 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   * `soldiers/presentation.test.ts` (`figureFlags`): about 60% of routing foot rankers drop their
     weapons (stable per man) and re-arm on rally, cavalry are never disarmed, and only pike
     ranks ≥ 2 hold at the port in melee and charge.
+* M-A3 added:
+  * `effects/schedule.test.ts`: a volley's muzzle flashes and smoke ripple across the line (`volleyDelay`, from the flank inward, inside `volleyRippleTicks`), with one flash per authoritative shooter and no extra shots.
+  * `soldiers/presentation.test.ts`: the fire pose starts with the same ripple delay as the flash; gun crews carry the crew flag and flinch at the shot.
+  * `soldiers/models.test.ts`: guns have spoked wheels on the wheel part; horse legs are jointed (`horseHipY`/`horseKneeY` shins on parts 31–34, the knee ball only on high LOD); melee variants (`meleeVariant`) cover thrust, parry and butt-stroke, and crews always thrust.
+  * `picking.test.ts`: General's eye places the camera behind the regiment at the preset pitch and distance, glides there, keeps picking exact, rides along with a moving regiment, clears the follow when the regiment is gone, and turns the short way round.
+  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative.
