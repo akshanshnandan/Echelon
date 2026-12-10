@@ -139,6 +139,96 @@
           "note": "By opposing roster: Vanguard 29/30, Bulwark 25/30, Outriders 26/30. The scripted general with the same Vanguard army in the same seat: 43/90 wins, 10 draws. A scripted opponent stands in for a human; no human games have been played."
         }
       ]
+    },
+    {
+      "id": "field-candidates-mixed-200k",
+      "label": "Learned General (mixed 200k) · preview",
+      "description": "The 100k learned general after a further 100,000 decisions of reinforcement learning (MaskablePPO, material-loss reward) on randomly mixed armies (Vanguard, Bulwark or Outriders on each side) with 4 or 8 regiments, against Echelon's four handcrafted generals on Crossroads. Every 10 ticks it picks one structured order from 121 candidates. On a frozen test against those generals it won 74 of 80 games with 4 Vanguard, 46 of 80 with 4 Bulwark and 47 of 80 with 8 Vanguard; the 100k general won 68, 14 and 35 of the same games. This is a single training run, and a matching run that kept training on Vanguard only got worse, for reasons not yet understood. In Play it commands 4 regiments with the Vanguard army. It has never been tested against human players. In Play, if the model cannot load or answer in time, the scripted general takes over; in the AI Arena the match stops instead.",
+      "kind": "onnx",
+      "encoding": "field-v5-candidates-v1",
+      "observationLength": 580,
+      "actionLength": 121,
+      "cadence": 10,
+      "side": "red",
+      "rules": "field-v5",
+      "checkpoint": {
+        "path": "docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip",
+        "sha256": "0295cbf13a812ebce34d626d14cf97c2e9dca2c3030f20f934be3c739cf1b35b",
+        "format": "SB3 MaskablePPO"
+      },
+      "onnx": {
+        "path": "web/src/live-ai/models/field-candidates-mixed-200k.onnx",
+        "sha256": "27c9969d6f9286c6c304581bf019dd67e7bc72ada83538c2b3c73fd9ba978f87",
+        "bytes": 197583,
+        "export": "docs/workstreams/c-ai-onnx-export-mixed-200k.json"
+      },
+      "training": {
+        "algorithm": "MaskablePPO (sb3-contrib), greedy at inference; resumed from field-candidates-shaped-100k",
+        "reward": "terminal outcome plus material (personnel-loss) shaping",
+        "steps": 200000,
+        "networkSeed": 4038,
+        "seedRanges": [[62000, 69000], [69000, 70000], [140000, 150000]],
+        "map": "crossroads",
+        "size": 4,
+        "roster": "Vanguard, Bulwark, Outriders (uniform per side and episode; 4 or 8 regiments)",
+        "opponentRoster": "Vanguard, Bulwark, Outriders",
+        "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
+        "plan": "echelon/field_learning/mixed_experiment.py (arm mixed); docs/workstreams/c-ai-mc2-freeze.json"
+      },
+      "supportedSizes": [4],
+      "army": "Vanguard",
+      "evaluations": [
+        {
+          "id": "mc2-test-4-vanguard",
+          "split": "frozen test (Workstream C M-C2, model frozen in commit 9e88dba before the test ran)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads, Orchard and 8 generated terrains, both seats",
+          "wins": 74,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 74,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 68/80, Vanguard-only control arm 31/80."
+        },
+        {
+          "id": "mc2-test-4-bulwark",
+          "split": "frozen test (Workstream C M-C2)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 4 Bulwark v 4 Bulwark, same terrains, both seats",
+          "wins": 46,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 46,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 14/80, control arm 0/80."
+        },
+        {
+          "id": "mc2-test-8-vanguard",
+          "split": "frozen test (Workstream C M-C2)",
+          "seeds": [150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108],
+          "opponent": "four handcrafted Arena generals, 8 Vanguard v 8 Vanguard, same terrains, both seats",
+          "wins": 47,
+          "games": 80,
+          "distinctGames": 80,
+          "distinctWins": 47,
+          "artifact": "docs/workstreams/c-ai-mc2-results/test.json",
+          "command": "python -m echelon.field_learning.mixed_experiment test --freeze docs/workstreams/c-ai-mc2-freeze.json --output runs/mc2-test",
+          "note": "Same games: field-candidates-shaped-100k 35/80, control arm 1/80."
+        },
+        {
+          "id": "phase38c-development-parity",
+          "split": "Phase 38C development grid (opened; reporting only, selected nothing)",
+          "seeds": [71001, 71002],
+          "opponent": "four handcrafted Arena generals, 4 Vanguard v 4 Vanguard, Crossroads and Orchard, both seats",
+          "wins": 26,
+          "games": 32,
+          "artifact": "docs/workstreams/c-ai-onnx-export-mixed-200k.json",
+          "command": "python -m echelon.field_learning.export_candidate_onnx --checkpoint docs/workstreams/c-ai-mc2-checkpoints/mc2-mixed-final.zip --output web/src/live-ai/models/field-candidates-mixed-200k.onnx --report docs/workstreams/c-ai-onnx-export-mixed-200k.json",
+          "note": "Played through the exported ONNX graph during the parity check: 0 action mismatches with SB3 in 1695 decisions. field-candidates-shaped-100k won 29/32 of this grid."
+        }
+      ]
     }
   ]
 }
