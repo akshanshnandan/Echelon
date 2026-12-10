@@ -84,6 +84,10 @@
   border: 0; background: none; color: #dcc69c; font: inherit; line-height: 1.3; text-decoration: none; cursor: pointer; }
 .app-shell > footer :is(button, a):hover { color: #fff0c8; text-decoration: underline; text-underline-offset: .2em; }
 .app-shell .legacy-access { display: flex; justify-content: end; padding: .65rem 0 0; }
+@media (max-width: 700px) {
+  /* On a phone the tool link would sit on the hero eyebrow; centre it with room beneath. */
+  .app-shell .legacy-access { justify-content: center; padding: .8rem 0 1.1rem; }
+}
 
 #root > .app-shell { background-color: var(--hq-charcoal); }
 /* Original simulator setup (/?view=legacy): two parchment orders (HistoricalPanel) on the dark field.

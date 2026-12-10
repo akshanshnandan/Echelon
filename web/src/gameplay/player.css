@@ -3,7 +3,8 @@ html,body { background: var(--command-ink); color: var(--hq-parchment); }
 .field-paper a:not(.parchment-button) { color: #f1cf91; }
 /* Low-specificity defaults so route and design-system rules can override them. */
 :where(.field-paper) :where(button:not(.parchment-button),select,input:not([type=range])):not(.field-primary) { background: var(--command-raised); color: var(--hq-parchment); }
-.field-paper .field-primary { background: #e0bc7a; color: #211812; }
+/* Legacy gold primary; the Imperial plate (crimson leather) wins wherever it is used. */
+.field-paper .field-primary:not(.parchment-button) { background: #e0bc7a; color: #211812; }
 .field-paper :is(select,input:not([type=range])) { min-height: 40px; }
 .field-paper :is(h1,h2,h3) { font-family: var(--font-display); color: var(--hq-parchment); }
 .regiment-portrait { display: block; width: 100%; height: auto; object-fit: cover; background: #2a241e; }

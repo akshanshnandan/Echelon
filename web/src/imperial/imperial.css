@@ -714,7 +714,10 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .imp-home { overflow: visible; }
-  .imp-home__links { position: relative; grid-row: 3; max-width: none; }
+  /* The colophon stays pinned bottom-right inside the first screen (the menu column ends well above
+     it), so a landscape phone shows the whole homepage without scrolling. */
+  .imp-home__links { position: absolute; max-width: none; gap: 0 .8rem; padding-bottom: .2rem; }
+  .imp-home__links :is(a, button) { min-height: 1.8rem; font-size: .88rem; }
   /* Brand and a single-column menu share the left 45%; the general and the field keep the right. */
   .imp-home__art > picture { position: absolute; top: 0; bottom: 0; left: 8%; width: 104%; }
   .imp-home__art { --hx: .58; --hy: .3; }

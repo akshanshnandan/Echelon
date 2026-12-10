@@ -49,7 +49,7 @@ function Demo() {
           <CommandButton icon="hold" label="Hold" onClick={() => undefined} />
           <CommandButton icon="charge" label="Charge" onClick={() => undefined} />
           <CommandButton icon="retreat" label="Withdraw" onClick={() => undefined} />
-          <CommandMenu label="More orders">
+          <CommandMenu icon="queue" label="More orders">
             <CommandButton icon="queue" label="Queue" onClick={() => undefined} />
             <CommandButton icon="stop" label="Stop" onClick={() => undefined} />
             <CommandButton icon="rally" label="Rally" disabled onClick={() => undefined} />

@@ -82,6 +82,19 @@ describe("ImperialHeader", () => {
     expect(screen.queryByRole("navigation", { name: "Echelon" })).toBeNull();
     expect(screen.getByRole("link", { name: "Echelon home" })).toBeTruthy();
   });
+
+  it("the sound horn keeps one name and reports its state with aria-pressed", () => {
+    localStorage.removeItem("echelon-menu-audio");
+    render(<ImperialHeader variant="home" audioCues={false} />);
+    const horn = screen.getByRole("button", { name: "Interface sounds" });
+    expect(horn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(horn);
+    expect(screen.getByRole("button", { name: "Interface sounds" }).getAttribute("aria-pressed")).toBe("true");
+    // The preference is shared module state: switch it back off for the tests that follow.
+    fireEvent.click(screen.getByRole("button", { name: "Interface sounds" }));
+    expect(screen.getByRole("button", { name: "Interface sounds" }).getAttribute("aria-pressed")).toBe("false");
+    localStorage.removeItem("echelon-menu-audio");
+  });
 });
 
 describe("Homepage", () => {

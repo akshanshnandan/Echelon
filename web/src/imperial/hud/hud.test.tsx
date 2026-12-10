@@ -1,12 +1,44 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudRegimentCard, HudRoster, HudTimeControls,
+import { BattleHudLayout, CommandBar, CommandButton, CommandMenu, HudBrand, HudObjective, HudRegimentCard, HudRoster, HudTimeControls,
   LeaveBattleDialog, MinimapFrame, UnitDetailsPanel } from ".";
 
 afterEach(cleanup);
 
 describe("Battle HUD kit", () => {
+  it("layout publishes its band heights as --hud-top / --hud-bottom camera insets, zero in clean view", () => {
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    const { container, rerender } = render(<BattleHudLayout top={<span>top</span>} stage={<canvas />} bottom={<span>deck</span>} />);
+    const shell = container.querySelector<HTMLElement>(".imp-hud-layout")!;
+    expect(shell.style.getPropertyValue("--hud-top")).toBe("48px");
+    expect(shell.style.getPropertyValue("--hud-bottom")).toBe("48px");
+    rerender(<BattleHudLayout clean top={<span>top</span>} stage={<canvas />} bottom={<span>deck</span>} />);
+    expect(shell.style.getPropertyValue("--hud-top")).toBe("0px");
+    expect(shell.style.getPropertyValue("--hud-bottom")).toBe("0px");
+    height.mockRestore();
+  });
+
+  it("appends caller hook classes and passes the regiment tone through", () => {
+    const { container } = render(<BattleHudLayout classNames={{ root: "field-hud", top: "field-control", stage: "field-stage", deck: "battle-command-deck" }}
+      top={<HudObjective className="hook-objective" title="Orchard Vale" status="Battle" clock="1:00" label="Objective" value="Held" />}
+      stage={<UnitDetailsPanel className="hook-details" title="Line infantry" />}
+      bottom={<>
+        <HudRegimentCard className="battle-regiment" tone="warn" id={1} name="1. Line infantry" kind="infantry" alive={50} total={60}
+          morale={.7} status="Holding" onPick={vi.fn()} onInspect={vi.fn()} />
+        <CommandButton className="hook-command" label="Hold" onClick={vi.fn()} />
+        <CommandMenu className="hook-menu" label="More orders"><span>Rally</span></CommandMenu>
+      </>} />);
+    for (const [kit, hook] of [["imp-hud-layout", "field-hud"], ["imp-hud-top", "field-control"], ["imp-hud-stage", "field-stage"],
+      ["imp-hud-deck", "battle-command-deck"], ["imp-hud-objective", "hook-objective"], ["imp-hud-details", "hook-details"],
+      ["imp-hud-card", "battle-regiment"], ["imp-hud-command-menu", "hook-menu"]]) {
+      expect(container.querySelector(`.${kit}.${hook}`), `${kit} + ${hook}`).not.toBeNull();
+    }
+    expect(screen.getByRole("button", { name: "Hold" }).className).toBe("imp-hud-command hook-command");
+    const card = screen.getByRole("button", { name: /^1\. Line infantry/ });
+    expect(card.getAttribute("data-tone")).toBe("warn");
+    expect(card.getAttribute("aria-pressed")).toBe("false");
+  });
   it("brand asks the caller to confirm leaving instead of navigating", () => {
     const onHome = vi.fn();
     render(<HudBrand onHome={onHome} />);
@@ -75,6 +107,28 @@ describe("Battle HUD kit", () => {
     expect(onClick).toHaveBeenCalled();
     expect((screen.getByRole("button", { name: "Rally" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("toolbar", { name: "Formation orders" })).toBeTruthy();
+  });
+
+  it("commands expose keyboard shortcuts and menus can carry an engraved icon", () => {
+    const { container } = render(<CommandBar>
+      <CommandButton icon="hold" label="Hold" keys="H" onClick={vi.fn()} />
+      <CommandButton label="Attack" hint="A / click" keys="A" onClick={vi.fn()} />
+      <CommandMenu icon="formation" label="Formation"><span>Line</span></CommandMenu>
+    </CommandBar>);
+    const hold = screen.getByRole("button", { name: "Hold" });
+    expect(hold.getAttribute("aria-keyshortcuts")).toBe("H");
+    expect(hold.querySelector("kbd")?.textContent).toBe("H");
+    expect(screen.getByRole("button", { name: "Attack" }).querySelector("kbd")?.textContent).toBe("A / click");
+    expect(container.querySelector(".imp-hud-command-menu summary svg.imp-hud-icon")).toBeTruthy();
+  });
+
+  it("regiment cards show a painted portrait in place of the silhouette when given one", () => {
+    const { container } = render(<HudRegimentCard id={3} name="4. Heavy cavalry" kind="cavalry" alive={80} total={80} morale={1}
+      status="Holding" tone="danger" portrait={<img src="/portrait.webp" alt="" />} onPick={vi.fn()} onInspect={vi.fn()} />);
+    const art = container.querySelector(".imp-hud-card__art")!;
+    expect(art.querySelector("img")?.getAttribute("src")).toBe("/portrait.webp");
+    expect(art.querySelector("svg")).toBeNull();
+    expect(container.querySelector(".imp-hud-card")?.getAttribute("data-tone")).toBe("danger");
   });
 
   it("minimap keeps its show/hide wording and details panel lists stats", () => {
