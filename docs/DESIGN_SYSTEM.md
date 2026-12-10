@@ -157,7 +157,7 @@ Imperial-styled presentational components for the live battle HUD, styled only w
 | `UnitDetailsPanel` | Parchment dispatch (`region` "Selected regiment") with a stats list and tones good/warn/bad. |
 | `BattleHudLayout` | Optional grid shell: top bar, stage, command deck; `clean` hides both bars. |
 
-Covered by `hud/hud.test.tsx`; reduced motion and forced colours are handled in `hud.css`.
+Covered by `hud/hud.test.tsx`; reduced motion and forced colours are handled in `hud.css`. Layout zones, states, data and acceptance for wiring the kit into the live battle screen: [design-system/HUD_KIT.md](design-system/HUD_KIT.md).
 
 ### Battlefield art (canvas)
 
