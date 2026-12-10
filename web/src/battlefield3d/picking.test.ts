@@ -183,6 +183,29 @@ describe("3D RTS camera", () => {
     expect(r.goal.distance).toBeCloseTo(r.maxDistance);
   });
 
+  it("keeps the eye inside the modelled landscape at wide, low and edge poses", () => {
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.3, 4000);
+    const reach = 60;
+    const r = new RtsCamera(camera, bounds, flat, reach);
+    let pulledIn = 0;
+    for (let yaw = 0; yaw < Math.PI * 2; yaw += 0.3) for (const pitch of [0.07, 0.3, 0.78]) for (const tx of [-12, 95, 202]) {
+      r.setPose({ yaw, pitch, distance: r.maxDistance, target: { x: tx, y: 65 } }, true);
+      r.update(0.016);
+      const eye = r.camera.position;
+      expect(eye.x).toBeGreaterThanOrEqual(-reach - 1e-6);
+      expect(eye.x).toBeLessThanOrEqual(bounds.width + reach + 1e-6);
+      expect(eye.z).toBeGreaterThanOrEqual(-reach - 1e-6);
+      expect(eye.z).toBeLessThanOrEqual(bounds.height + reach + 1e-6);
+      if (r.pose.distance < r.maxDistance - 1) pulledIn++;
+    }
+    expect(pulledIn).toBeGreaterThan(0);
+    // An unconstrained view (centre, steep, inside reach) keeps its distance and its goal.
+    r.setPose({ yaw: defaultYaw, pitch: 1.4, distance: 80, target: { x: 95, y: 65 } }, true);
+    r.update(0.016);
+    expect(r.pose.distance).toBeCloseTo(80);
+    expect(r.goal.distance).toBeCloseTo(80);
+  });
+
   it("never puts the eye under the terrain, even at ground level over hills", () => {
     const steep: HeightSampler = (x, y) => 6 * Math.sin(x * 0.2) * Math.sin(y * 0.2) + 6;
     const r = rig(steep);

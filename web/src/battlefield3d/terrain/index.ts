@@ -126,6 +126,7 @@ export function createTerrain(ctx: { setup: BattlefieldSetup; settings: QualityS
   return {
     object: root,
     heightAt: relief.standing,
+    extent: plan.ext,
     update(time, camera?: THREE.Camera, focus?: { x: number; y: number }) {
       trees.update(time);
       if (waterMat) waterMat.uniforms.uTime.value = time;

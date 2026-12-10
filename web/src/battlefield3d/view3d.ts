@@ -61,7 +61,7 @@ function flatTerrain(setup: BattlefieldSetup): TerrainLayer {
   const geometry = new THREE.PlaneGeometry(width * 3, height * 3).rotateX(-Math.PI / 2).translate(width / 2, 0, height / 2);
   const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: "#5d6b3f" }));
   mesh.receiveShadow = true;
-  return { object: mesh, heightAt: () => 0, stats: () => ({ triangles: 2 }),
+  return { object: mesh, heightAt: () => 0, extent: Math.min(width, height), stats: () => ({ triangles: 2 }),
     dispose: () => { geometry.dispose(); (mesh.material as THREE.Material).dispose(); } };
 }
 
@@ -136,7 +136,8 @@ export class Battlefield3DView {
     this.scene.add(this.overlays.object);
 
     const { width, height } = dimensions(setup.size);
-    this.rig = new RtsCamera(this.camera, { width, height }, this.heightAt);
+    // The eye stays well inside the modelled landscape (flat fallback: a generous default).
+    this.rig = new RtsCamera(this.camera, { width, height }, this.heightAt, (this.terrain.extent ?? Math.max(width, height)) * .82);
 
     this.labels = document.createElement("canvas");
     this.labels.className = "battlefield3d-labels";

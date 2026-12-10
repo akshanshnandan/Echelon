@@ -66,7 +66,7 @@ flowchart LR
 |---|---|
 | `types.ts` | Contracts: `BattlefieldSetup`, `QualitySettings` + `qualityPresets`, `FrameInput`, `TerrainLayer`/`ArmyLayer`/`EffectsLayer`, `CameraPose`, `CameraPreset` |
 | `view3d.ts` | `Battlefield3DView`: renderer, lights, fog, shadows, layers, camera, picking API, touch gestures, stats, dispose |
-| `camera.ts` | `RtsCamera`: smoothed orbit rig (pan/zoom-to-cursor/rotate/pitch), presets, follow, battlefield fit, terrain collision |
+| `camera.ts` | `RtsCamera`: smoothed orbit rig (pan/zoom-to-cursor/rotate/pitch), presets, follow, battlefield fit, terrain collision, landscape reach (the eye stays inside the modelled ring, `TerrainLayer.extent`) |
 | `picking.ts` | Pure ray/heightfield picking, projection, unit picking and screen-box selection |
 | `overlays.ts` | Ground-conforming selection rings, order paths, slots, ranges, charge targets, deploy zone, objectives; label canvas (morale bars, icons, objective names, drag box) |
 | `graphics.ts` | Graphics setting (`2d`, `3d-low`, `3d-medium`, `3d-high`), URL override, WebGL detection (three.js-free) |
@@ -93,6 +93,14 @@ Frames come from `sample(recording.frames, tick)` and events from the recording,
 Battle.tsx does. In the live game, adding `&renderer=3d-high` to the URL selects 3D for that
 session and exposes the view as `window.__echelon3d` for automation. The lab exposes
 `window.__lab = { view, session, advance(sec), select(ids), pause(), setPace() }`.
+
+`web/scripts/record-3d-battle.mjs <size> <preset>` records a live battle as a 1280×720 webm
+driven only by real input (wheel zoom, middle-drag pan, Alt+middle-drag orbit, Q/E/Z keys,
+click and box select, right-click attack). It reads `__echelon3d.rig.pose` only to log the camera
+pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`. Env:
+`ECHELON_HEADED=1` (needed for real GPU rendering), `ECHELON_CAPTURE_DIR`,
+`ECHELON_CAPTURE_PREFIX`, `ECHELON_HOLD` (seconds of combat to keep, default 30).
+`capture-3d-battle.mjs` takes fixed-pose stills (it may set poses directly).
 
 ## 3. Live game integration
 
@@ -127,7 +135,7 @@ session and exposes the view as `window.__echelon3d` for automation. The lab exp
 * **Online battle.** OnlineBattle.tsx uses the same hook. Server frames, events and overlays
   (queued paths, destination slots, charge targets) go to `render` unchanged. Picking is done with
   the 3D ground raycast and screen-space box selection, and orders still go through
-  `prepareCommand`/`send`. This lands once integration/next has both the B-line and M-A1. Viewing
+  `prepareCommand`/`send`. Landed in 190601a. Viewing
   online recordings (`field-v5-online-v1`, commands + digest) needs the recording re-simulated in
   the browser first; that is a follow-up with the multiplayer workstream.
 
@@ -159,6 +167,59 @@ session and exposes the view as `window.__echelon3d` for automation. The lab exp
   * All of this is visual only: boundaries and movement are unchanged.
 * **Camera.** Angled and Ground centre on the selected (or inspected) regiment. Overhead, Fit
   and Reset stay centred on the field.
+
+### Field, formations and smoke (M-A2 part 1)
+
+* **Field variation** (`terrain/ground.ts`, `groundMaterial.ts`, 76c9da9). Field interiors get
+  low-frequency meadow/grazed/trodden variation, so the open centre no longer reads as one flat
+  colour.
+* **Ground scatter** (`terrain/scatter.ts`, `clutter.ts`, tested). Grass tussocks, wildflower
+  clusters and field stones are instanced and gather in noise-driven patches. They are
+  deterministic per setup and scaled by the preset's foliage factor. The tested rules:
+  * Scatter only sits on open ground inside the boundary and stays clear of the drawn cart track.
+  * It is never taller than about a third of a figure (≤ .14), so it never hides a soldier.
+* **Denser woods with undergrowth** (`terrain/placement.ts`, `scatter.ts`). Shrubs and brambles
+  grow under the canopy, with their whole footprint inside the woods ellipse, so a wood never
+  looks bigger than the area that gives cover. Woods covered by marsh (earlier patches win in
+  `groundAt`) correctly get none.
+* **Wide-zoom readability** (`overlays.ts`, `soldiers/presentation.ts`, c395a49).
+  * Real formations stay visible at fit/overview zoom. Beyond 50 units, figures, contact shadows
+    and corpses scale smoothly up to 1.6× (`farFigureBoost`).
+  * Side tints strengthen with distance (`tintFar`).
+  * In battles of up to 30 regiments, a staff-and-plate marker (side colour, type glyph, ↯ when
+    routing) stands above each block when it is too small on screen. Close views show the
+    regiment itself without the plate.
+  * All of this is presentation only: picking and orders use the same authoritative positions.
+* **Wispy, sun-lit smoke** (`effects/textures.ts`, `effects/index.ts`, c12c735).
+  * Smoke puffs sample one of four procedural wisp variants from a 2×2 atlas: blob lobes plus
+    fbm erosion, with transparent cell borders so mipmaps don't bleed. The variant is stable for
+    each puff.
+  * The scene sun lights the puffs: a faint warm cast, plus forward-scattered glow on thin edges
+    when looking towards the sun.
+  * Flashes, budgets, the opacity cap (.3) and the event → effect mapping are unchanged.
+* **Firing-line life** (`soldiers/presentation.ts` `figureFlags`, `materials.ts`, e7d677b).
+  * Pike blocks level their pikes in the front two ranks only. The ranks behind hold theirs
+    raised at the port during melee and charge.
+  * About 60% of routing foot rankers (stable per man) are drawn without their weapon. They
+    re-arm when the regiment rallies.
+  * Per-figure volley stagger and musket recoil already existed and were kept.
+
+### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
+
+The trailer engine (`trailers/engine/*`, `films/*`) is original project code. We copied ideas
+and code into the live renderer and credited them in each commit message. We did **not** merge
+the branch.
+
+| Trailer source | Taken into the live renderer | Status |
+|---|---|---|
+| `engine/fx.js` `smokeAtlas` L8-46 | Wispy 4-variant smoke atlas. Re-done without a 2D canvas, so it is testable | c12c735 |
+| `engine/fx.js` smoke lighting L216-220 | Sun-tinted, forward-scattered smoke | c12c735 |
+| `engine/army.js` L336-358 | Pike rank levelling; weapons thrown away on rout | e7d677b |
+| `engine/army.js` volley stagger and recoil | Already present (`fig.seed*.22 + rank*.12`; `exp(-t*9)` kick) | kept |
+| `engine/army.js` L40-90 two-segment knees | Planned for M-A3 (hi-LOD only) | not yet |
+| `scenes.js` L305-321 spoked rolling wheels; `films/two.js` L161-177 double flash, smoke jet, ground blast | Planned for M-A3 | not yet |
+| Sky palettes (overcast/dusk), fbm clouds, grass sway, handheld shake | Candidates; camera shake is not suitable for a playable RTS | not taken |
+| Trailer audio | Not used. Three files are CC BY-SA, and the CC BY files would need credits | not taken |
 
 ## 4. Quality presets and budgets
 
@@ -298,9 +359,18 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   reversed yaw over flat and hilly ground; first-hill hits; above-horizon fallback; regiment
   picking at any angle (and never behind the camera); rotated box select; camera fit tightness,
   blue-left default orientation, pan directions, drag-pan, zoom-to-cursor anchor, zoom clamps,
-  terrain collision, presets and follow.
+  terrain collision, landscape reach (wide/low/edge poses never put the eye beyond the modelled
+  ground), presets and follow.
 * `battlefield3d/graphics.test.ts`: setting parsing, URL override, WebGL fallback, preset budgets.
 * `battlefield3d/useBattlefield3D.test.tsx`: 2D never loads the 3D module; a 3D choice persists,
   builds one view at that quality and disposes it on switching back; a failed start falls back to
   2D with a message; without WebGL the choice is remembered but 2D is kept.
-* Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`).
+* Layer tests live next to each layer (`terrain/`, `soldiers/`, `effects/`). M-A2 part 1 added:
+  * `terrain/scatter.test.ts`: scatter is deterministic, stays on open ground inside the boundary
+    and off the cart track, never exceeds .14 in height, and scales with the foliage factor.
+    Undergrowth stays wholly inside its woods ellipse, and marsh-covered woods get none.
+  * `effects/textures.test.ts`: the smoke atlas is deterministic, has 4 distinct cells with
+    transparent borders, and gives each puff a stable variant (all 4 are used).
+  * `soldiers/presentation.test.ts` (`figureFlags`): about 60% of routing foot rankers drop their
+    weapons (stable per man) and re-arm on rally, cavalry are never disarmed, and only pike
+    ranks ≥ 2 hold at the port in melee and charge.

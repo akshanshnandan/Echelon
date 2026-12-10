@@ -58,7 +58,13 @@ export class RtsCamera {
   follow?: () => Point | undefined;
   private fitted = 0;
 
-  constructor(readonly camera: THREE.PerspectiveCamera, readonly bounds: Bounds, readonly heightAt: HeightSampler) {
+  /**
+   * `reach` is how far beyond the field boundary the eye may travel horizontally (field units).
+   * Beyond the modelled landscape there is no ground, so wide or low views pull in instead of
+   * looking back at the edge of the world.
+   */
+  constructor(readonly camera: THREE.PerspectiveCamera, readonly bounds: Bounds, readonly heightAt: HeightSampler,
+    readonly reach = Infinity) {
     const target = { x: bounds.width / 2, y: bounds.height / 2 };
     this.goal = { target, distance: 120, yaw: defaultYaw, pitch: presetPitch.angled };
     this.pose = { ...this.goal, target: { ...target } };
@@ -129,6 +135,21 @@ export class RtsCamera {
   rotate(delta: number) { this.goal.yaw += delta; this.fitted = 0; }
   tilt(delta: number) { this.goal.pitch = clamp(this.goal.pitch + delta, pitchLimits.min, pitchLimits.max); this.fitted = 0; }
 
+  /** Largest distance at which the eye of (target, yaw, pitch) stays within `reach` of the field. */
+  reachDistance(pose: CameraPose) {
+    if (!Number.isFinite(this.reach)) return Infinity;
+    const flatPerUnit = Math.cos(pose.pitch);
+    if (flatPerUnit < 1e-6) return Infinity;
+    let flat = Infinity;
+    const along = (from: number, dir: number, lo: number, hi: number) => {
+      if (dir > 1e-6) flat = Math.min(flat, (hi - from) / dir);
+      else if (dir < -1e-6) flat = Math.min(flat, (lo - from) / dir);
+    };
+    along(pose.target.x, Math.cos(pose.yaw), -this.reach, this.bounds.width + this.reach);
+    along(pose.target.y, Math.sin(pose.yaw), -this.reach, this.bounds.height + this.reach);
+    return Math.max(this.minDistance, flat / flatPerUnit);
+  }
+
   clampTarget(point: Point): Point {
     const pad = 12;
     return { x: clamp(point.x, -pad, this.bounds.width + pad), y: clamp(point.y, -pad, this.bounds.height + pad) };
@@ -146,6 +167,9 @@ export class RtsCamera {
     p.distance += (g.distance - p.distance) * ease;
     p.yaw += (g.yaw - p.yaw) * ease;
     p.pitch += (g.pitch - p.pitch) * ease;
+    // Landscape extent: the eye never leaves the modelled ground (pull in rather than look back at the edge).
+    const reachable = this.reachDistance(p);
+    if (p.distance > reachable) { p.distance = reachable; g.distance = Math.min(g.distance, reachable); }
     // Terrain collision: keep the eye above the ground under it with a margin; lift pitch if needed.
     // Steep ground the pitch cannot clear (rare) pulls the eye in towards the target instead.
     for (let i = 0; i < 80; i++) {
