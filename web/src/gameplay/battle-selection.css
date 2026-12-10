@@ -33,7 +33,17 @@
 
 /* The field-paper base gives headers a ruled border and h1s a parchment colour; this page uses the
    shared gold-leaf PageHeading instead. */
-.battle-selection .selection-heading { gap: .1rem; margin: 0 auto clamp(.6rem, 1.8vh, 1.3rem); padding: 0; border: 0; }
+.battle-selection .selection-heading { position: relative; isolation: isolate; gap: .1rem; margin: 0 auto clamp(.6rem, 1.8vh, 1.3rem); padding: 0; border: 0; }
+/* A smoky shadow pooled behind the heading, so the flagpole and spear tips in the scene never cross
+   the title letters at any viewport. */
+.battle-selection .selection-heading::before {
+  position: absolute;
+  inset: -1.2rem -14% -1rem;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, #0e0906 0%, #0e0906f5 45%, #0e0906b0 72%, transparent 100%);
+}
 .battle-selection .selection-heading .imp-heading__title {
   font-size: clamp(2.1rem, 3.5vw, 3.6rem);
   background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
@@ -76,7 +86,7 @@
   padding: clamp(1rem, 3vw, 2.8rem);
   border: 1px solid var(--command-brass);
   background: var(--command-panel);
-  box-shadow: inset 0 0 0 4px #1d1813, inset 0 0 0 5px #9b815366, 0 10px 28px #0b0806a0;
+  box-shadow: 0 10px 28px #0b0806a0;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -109,7 +119,7 @@
 
 .selection-mode:is(:hover, :focus-within) {
   border-color: var(--command-brass-bright);
-  box-shadow: inset 0 0 0 4px #1d1813, inset 0 0 0 5px #d6b66e99, 0 12px 30px #0b0806b0;
+  box-shadow: 0 12px 30px #0b0806b0;
 }
 .selection-mode:is(:hover, :focus-within)::before { transform: scale(1.035); }
 
