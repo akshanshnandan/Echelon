@@ -332,9 +332,9 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
     again. The host can still return both players to the lobby to change armies.
   - Spectators: "Copy spectator link" in the lobby (`multiplayer.html?spectate=CODE`). Up to 4 spectators
     per room watch a read-only map 30 s behind the live battle. Neither side's orders are shown. They can
-    download the verified replay once their delayed view reaches the result. The armies and settings in
-    their lobby stay as they were when the battle began until the delayed view shows the result, so
-    spectators can't tell early that the battle has ended.
+    download the verified replay once their delayed view reaches the result. The armies, settings and
+    connection status in their lobby stay as they were when the battle began until the delayed view shows
+    the result, so spectators can't tell early that the battle has ended.
 - **All servers, robustness:** if one room's battle throws an error, only that room is closed. Before this
   change, the error could stop the server and end every room on it. Nothing else changes.
 - **Only on servers with `ECHELON_MULTIPLAYER_CLOCK=catchup` (off by default):** battles that fall behind
@@ -379,7 +379,8 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
   - Spectators get 403 on act, and a full room returns 409.
   - Pause, grace and rematch.
   - During a pause, orders from the connected seat return 409 `paused`.
-  - The spectator lobby keeps the battle-start armies and settings until the delayed result.
+  - The spectator lobby keeps the armies, settings and connection flags from the start of the battle until
+  the delayed result. A player who drops after the live result shows as dropped only then.
   - A room that throws is closed on its own (`roomFailures`), and a shadow that diverges is dropped
     (`shadowFailures`).
 - `socket-client.test.ts`: ping RTT, and a spectator over WS.

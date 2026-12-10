@@ -385,7 +385,8 @@ and `verifyOnline` are unaffected by either policy.
   miss it are counted in `stats().deferred` and repaid on later pumps. The starting room rotates on each
   pump so the same rooms are not always last. (Before the soak in §12.7 the budget gated the whole
   room. It is measured in wall time, so on a CPU-starved host the first room's ticks used it up and the
-  other battles stalled, slower than `legacy`.)
+  other battles stalled, slower than `legacy`.) Every room settles its clock after its step, deferred or
+  not, so debt above 2000 ms is dropped on every pump.
 - Per-tick lateness goes into a histogram: `stats()` reports `lagP50/lagP95/lagP99/lagMax` (ms,
   cumulative since server start), `ticks` (live ticks run), `clock`.
 
@@ -435,8 +436,9 @@ The spectator token works on `GET {code}/state` and `GET {code}/replay`, and ove
   the live tick, which stops at the result and would announce the end early.
 - `room`: the same `RoomExtras` as seats, except that live-only facts follow the battle the feed
   shows: `pause` only for that battle, and `rematch` votes only once the feed itself shows the result.
-  For the same reason, `settings` and the seats' `army`/`ready` stay as they were when that battle
-  started until the feed shows its result (a return to the lobby would otherwise announce the end).
+  For the same reason, `settings` and the seats' `army`/`ready`/`connected` stay as they were when that
+  battle started (both connected), until the feed shows its result. Otherwise a return to the lobby, or a
+  player closing the tab, would announce the end.
 - After a rematch or a new start, spectators keep the previous battle until their feed has shown its
   result for 5 s, then switch to the new battle, which catches up.
 - If the delayed copy ever diverged from the log (impossible while the engine is deterministic), only
