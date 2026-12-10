@@ -442,3 +442,112 @@ map down. (4) Names are 2.9 units and the cartouche subtitle 2.9 units in the ti
 Standards and settlements are placed by the layout search, not on the bounding-box centre.
 
 **Performance.** Measured in Chromium on the dev server: see `docs/workstreams/d-campaign.md`.
+
+## 9. Offline AI governors (M-D4, dev-only core)
+
+M-D4 implements the headless core of §6.2: a player can hand their nation to a scripted governor while
+they are offline. It lives in `web/src/campaign/governor.ts`. The rules (`campaign.ts`, `orders.ts`,
+`diplomacy.ts`, `world.ts`), `campaign-rules-v1` and every state digest are unchanged. There is no UI
+yet, and nothing outside dev tests calls it.
+
+### Mandate
+
+```ts
+type Posture = "hold" | "defend" | "opportunistic";
+type Mandate = {
+  nation: NationId; posture: Posture;
+  from: number; until: number;            // inclusive turn window, at most 20 turns
+  limits: {
+    proposePeace: boolean;                // may offer peace to enemies
+    proposeAlliance: boolean;             // may offer alliances
+    maxSpend: number;                     // gold spent on recruits per turn (0 = none)
+    disband: boolean;                     // may disband armies to balance the budget
+    keepCapitalGarrison: boolean;         // an army must stay in (or return to) the capital
+  };
+};
+```
+
+- **Hard rules, not limits.** A governor never declares war and never breaks an alliance, whatever the
+  mandate says. Peace and alliance offers are only proposals: acceptance stays with the target's
+  existing deterministic acceptance function.
+- **Lifecycle.**
+  - `delegate(session, mandate)` checks the mandate (live nation, `from >= state.turn`,
+    `until - from < 20`, known posture, integer `maxSpend >= 0`) and replaces any mandate of that nation.
+  - `revoke(session, nation)` removes it.
+  - Both take effect from the next turn resolved. Resolved turns stay resolved.
+  - After each turn, mandates that have expired (`until < turn`) or whose nation was eliminated are
+    dropped.
+- **The human always wins.** `playGovernedTurn(session, submitted, bridge)` lets a governor act only for
+  an active mandate whose nation has no key in `submitted`. A submitted empty list means "hold this
+  turn", and the governor stays out of it. The mandate itself is kept for later turns.
+
+### What a governor does
+
+`governorOrders(state, mandate)` is a pure function of the public state and the mandate. It uses no RNG,
+breaks every tie by id, and has three steps:
+
+1. **Candidates by posture.** The candidates reuse the scripted AI's budget helpers (`budgetDisbands`,
+   `affordsRecruit`) and its pathing.
+   - *Every posture*:
+     - Disband what the budget cannot carry.
+     - Recruit from surplus only, capital first.
+     - Rally the nearest army to the capital if it is ungarrisoned.
+     - Offer an alliance to a nation at peace with us that is at war with one of our enemies.
+   - *hold*: no other moves. Offer peace to every enemy.
+   - *defend*: offer peace to every enemy. Other armies march to the nearest threatened province:
+     - an owned province holding or bordering a hostile army, or
+     - a province of our starting realm now held by an enemy.
+     
+     They move only at odds of at least 1:1 at the destination.
+   - *opportunistic*: march on the nearest enemy province, as the scripted AI does, but only at odds of
+     at least 3:2. Peace offers follow the scripted AI's rule (a long war, or a stronger enemy). The
+     scripted AI's war-declaration idea is still produced as a candidate, so the audit shows that the
+     mandate withheld it.
+2. **Mandate filter.** `applyMandate(state, mandate, candidates)` is exported so each limit can be
+   tested. It drops:
+   - `declareWar` (`mandate:no-war`) and `breakAlliance` (`mandate:no-break-alliance`)
+   - peace or alliance offers that are not permitted (`mandate:no-peace`, `mandate:no-alliance`)
+   - disbands that are not permitted (`mandate:no-disband`)
+   - recruits that would take the turn's spending over `maxSpend` (`mandate:spend-limit`)
+   - any move or disband that would leave a garrisoned capital empty (`mandate:capital-garrison`)
+3. **The player's validator.** What survives goes through `validateOrders`, exactly like a player's
+   orders. Any rejection is logged as `validator:<reason>`. The governor only ever writes its own
+   nation's key, so it cannot order another nation's armies.
+
+### Audit trail and replay
+
+Each governed turn appends a `GovernorReport` to the turn record:
+
+```ts
+type GovernorReport = {
+  governor: "governor-v1"; nation: NationId; mandate: Mandate;
+  orders: Order[];                                   // what was issued
+  filtered: { order: Order; reason: string }[];      // what was withheld, and why
+  rationale: string[];                               // short plain-language notes
+};
+// TurnRecord gains: governed?: GovernorReport[]  (sorted by nation, present only when non-empty)
+```
+
+- The governor's orders are also merged into `record.orders`, so `replayCampaign` reproduces governed
+  turns without knowing about governors.
+- `verifyGovernors(session, bridge)` replays the campaign. Before each governed turn it recomputes every
+  report from the rebuilt state and recorded mandate, and fails on the first report, issued order or
+  digest that differs. This proves the logged authority is exactly what the governor did.
+
+### Saves
+
+- **Additive and optional.** The session gains an optional `mandates` field and turn records gain an
+  optional `governed` field. Both are written only when non-empty, and `campaignVersion` stays 1.
+- **Byte-identical for existing saves.** A campaign without governors saves exactly as before. A golden
+  test pins the SHA-256 of a seed-42, five-turn save made before M-D4.
+- **Load checks.** `loadCampaign` rejects present-but-empty fields, malformed or unsorted mandates, and
+  reports whose orders disagree with the recorded orders.
+- **Old readers.** A pre-M-D4 reader ignores the extra fields and replays such a save to the same
+  digests, because the orders are in `record.orders`.
+
+### Out of scope for M-D4
+
+- Turn windows, servers and notifications from §6.1.
+- Mandate signatures (who delegated, and when). A server would record these outside the save.
+- A dev UI. A later step may add a "Delegate" panel behind `?campaign-dev=1&governors=1`, flag off by
+  default.

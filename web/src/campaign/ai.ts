@@ -9,10 +9,10 @@ import {
 import type { Army, ArmyId, CampaignState, NationId, Order, OrderSet, ProvinceId } from "./types";
 import type { UnitKind } from "../gameplay/catalog";
 
-const recruitCycle: UnitKind[] = ["line", "pike", "archer", "light", "line", "field"];
+export const recruitCycle: UnitKind[] = ["line", "pike", "archer", "light", "line", "field"];
 
 /** Shortest passable path (fewest provinces, ties by province id) to any province matching `goal`. */
-function route(state: CampaignState, army: Army, goal: (id: ProvinceId) => boolean): ProvinceId[] | null {
+export function route(state: CampaignState, army: Army, goal: (id: ProvinceId) => boolean): ProvinceId[] | null {
   const parent = new Map<ProvinceId, ProvinceId | null>([[army.location, null]]);
   let frontier = [army.location];
   while (frontier.length) {
@@ -36,7 +36,7 @@ function route(state: CampaignState, army: Army, goal: (id: ProvinceId) => boole
 }
 
 /** Cuts a path to what the army can legally move this turn. */
-function legalPrefix(state: CampaignState, army: Army, path: ProvinceId[]) {
+export function legalPrefix(state: CampaignState, army: Army, path: ProvinceId[]) {
   let spent = 0;
   const out: ProvinceId[] = [];
   for (const step of path.slice(0, maxPathLength)) {

@@ -19,6 +19,12 @@ organic province outlines, a coast and sea, rivers, ridges, terrain stipple, a w
 compass and a cartouche. Armies are standards with strength pips. Provinces have hover and focus
 tooltips and a selected-province outline, and routes are dashed curves with arrowheads.
 
+**M-D4 is implemented (headless core, dev-only, no UI):** offline AI governors. A player can hand
+their nation to a scripted governor under a bounded mandate (hold, defend or opportunistic, with
+limits). The governor never declares war or breaks an alliance and logs an audit trail in each turn
+record, and replay re-derives that trail. Rules and digests are unchanged, and saves without
+governors are byte-identical to before.
+
 Rules, contracts, save schema, design notes and visual direction are in
 [`docs/CAMPAIGN_DESIGN.md`](../CAMPAIGN_DESIGN.md).
 
@@ -90,6 +96,22 @@ Rules, contracts, save schema, design notes and visual direction are in
   beside the hovered province, Load restores the chronicle, and notices float without shifting the
   layout. Details in CAMPAIGN_DESIGN §8.
 
+### M-D4
+
+- **Governors live outside the rules.** `governor.ts` builds orders from the public state like a player
+  and sends them through `validateOrders`. `campaign.ts`, `orders.ts`, `diplomacy.ts` and `world.ts`
+  are untouched. `ai.ts` now exports `route`, `legalPrefix` and `recruitCycle` for reuse; its
+  behaviour is unchanged.
+- **Mandates sit on the session, not the state.** Delegating never changes a state digest. The
+  governor's orders are merged into `record.orders`, so `replayCampaign` and older readers need no
+  governor code to reproduce a governed campaign.
+- **The save stays at campaignVersion 1.** `mandates` and `governed` are additive, optional, and
+  written only when non-empty. A golden SHA-256 test pins a pre-M-D4 save (seed 42, five turns), so
+  saves without governors are byte-identical to the old ones.
+- **A human submission always wins.** Even an empty order list means "I hold": the governor acts only
+  for nations with no key in the submitted orders.
+- **Not done:** a UI, server turn windows, and mandate signatures (design §9, out of scope).
+
 ## Tests
 
 The tests are in `web/src/campaign/*.test.ts`. Run them with
@@ -105,6 +127,7 @@ The tests are in `web/src/campaign/*.test.ts`. Run them with
 | `save.test.ts` | Byte-identical round trip, save → load → continue matching a continuous run, rejection of tampered saves and unknown versions, full replay, detection of a lying resolver. |
 | `soak.test.ts` | 50-turn AI-vs-AI soak with five scripted AIs, per-turn invariants, zero rejections and zero unpaid upkeep, reproducible digest, save at turn 25 then continue, replay. Also 30-turn soaks on three more seeds, also with zero unpaid upkeep. |
 | `ai.test.ts` | Upkeep budgeting: disbands the weakest armies first, never the last, until upkeep is covered. Recruits only from surplus with a reserve. Its orders pass the validator with no unpaid event. |
+| `governor.test.ts` | Mandate filter: war and breaking alliances always withheld, each limit (peace, alliance, spend, disband, capital garrison) on its own. Governor orders: deterministic, own armies only, no validator rejections; hold, defend (odds of at least 1:1), rallying to the capital, and the opportunistic war that is logged but withheld. Lifecycle: mandate validation, late start, human override with an empty list, expiry, revoke. Saves: golden pre-M-D4 bytes, round trip and replay with mandates and reports, re-signed malformed data rejected, `verifyGovernors` catches a doctored report or widened mandate. A 50-turn soak with three governors and two scripted AIs. |
 | `bridge-sim.test.ts` | Battle seeds stay in the dev pool, detachment sizing and trimming, a real engine battle reproduced twice, `verifySimBattle`. |
 | `campaign-ui/mapArt.test.ts` | The art is deterministic and the committed JSON matches the generator. A border is drawn exactly between the pairs the core links, with a ridge on every other contact and no contact between diagonals. No "+" junction: 16 corner features each touched by four provinces, and no point shared by three. Provinces and features tile the mainland. Outlines are organic. No border runs straight across three provinces. The silhouette is irregular, with the western cape and eastern peninsula. Rivers run only along linked borders and end in an estuary at sea. Every mark keeps at least about 1 unit inside its province and a lone standard leaves the middle free. Cartouche, compass and sea names sit at sea inside a frame of at most 160 × 125. |
 | `campaign-ui/campaignUi.test.tsx` | The dev gate is off by default and in production. Map drawing helpers: distinct heraldry, strength pips, route paths, and tooltip placement beside (never over) the province. Tooltips on hover and focus. Load restores the chronicle and the notice floats above the layout. The selected outline and pips. A route arrow, and a far click that keeps the route. Focus returns to the Diplomacy button. Draft bookkeeping and wording. The page renders 25 provinces, banners only for the player's 2 armies, and the ledger projection. Plotting a march and ending the turn matches the core digest. The validator's insufficient-funds verdict is shown. The diplomacy dialog disables illegal options with reasons and queues war. |
@@ -203,6 +226,29 @@ errors at any size.
 - **Load:** the chronicle is restored from the save (2 of 2 entries), and the "Loaded" notice moves the
   layout by 0 px.
 - No horizontal overflow and no console errors at any size.
+
+**Results at M-D4 (offline governors, headless).**
+
+- **Tests:** 92 tests in 12 files pass in `src/campaign` and `src/campaign-ui`, including 15 in
+  `governor.test.ts`. `tsc --noEmit` exits 0.
+- **Soak (seed 42, analytic bridge, 50 turns):**
+  - Corvane defends, Kesh is opportunistic and Thalor holds. Mandates run for 20 turns, are renewed,
+    and allow at most 80 gold per turn. Brenn and Valdoria are scripted.
+  - 150 governor reports.
+  - 0 validator rejections and 0 emptied capitals.
+  - Withheld orders: 47 spend-limit and 9 wars the opportunistic governor may not declare.
+  - No unpaid upkeep.
+  - `verifyGovernors` re-derives all 150 reports from the saved file.
+
+Sample audit trail (`CAMPAIGN_LOG=1`, governor soak):
+
+```
+T5 corvane: Defend mandate for Duchy of Corvane, turn 5 (turns 1 to 20). | Offer peace to Brenn Confederacy: the mandate is to defend, not to wage war.
+T5 kesh: Opportunistic mandate for Kesh Marches, turn 5 (turns 1 to 20). | Recruit pike at Kesharn from surplus (80 gold).
+T6 thalor: Hold mandate for Thalorin League, turn 6 (turns 1 to 20). | Withheld: recruit archer at Thal Ardent (mandate:spend-limit).
+T9 kesh: Opportunistic mandate for Kesh Marches, turn 9 (turns 1 to 20). | Army 6 marches on Seravel Ford: advance on enemy land.
+T10 kesh: Opportunistic mandate for Kesh Marches, turn 10 (turns 1 to 20). | Army 6 marches on Crossmere: advance on enemy land.
+```
 
 **Sample log (seed 42, turns 4–6):**
 

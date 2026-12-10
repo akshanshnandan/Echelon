@@ -76,4 +76,38 @@ export type Rejection = { nation: NationId; index: number; order: unknown; reaso
 
 export type CampaignEvent = { turn: number; type: string; text: string; nation?: NationId; province?: ProvinceId; digest?: string };
 
-export type TurnRecord = { turn: number; orders: OrderSet; events: CampaignEvent[]; digest: string };
+/**
+ * A turn as resolved. `governed` (M-D4) is present only on turns where an offline governor acted for at
+ * least one nation; its orders are also in `orders`, so replay does not need it.
+ */
+export type TurnRecord = { turn: number; orders: OrderSet; events: CampaignEvent[]; digest: string; governed?: GovernorReport[] };
+
+/** Offline AI governors (M-D4). See docs/CAMPAIGN_DESIGN.md §9. */
+export const governorVersion = "governor-v1" as const;
+export type Posture = "hold" | "defend" | "opportunistic";
+export type MandateLimits = {
+  /** May offer peace to nations at war with it. */
+  proposePeace: boolean;
+  /** May offer alliances. */
+  proposeAlliance: boolean;
+  /** Gold the governor may spend on recruits per turn (0 = none). */
+  maxSpend: number;
+  /** May disband armies to balance the budget. */
+  disband: boolean;
+  /** At least one army stays in a garrisoned capital, and an ungarrisoned capital is reinforced. */
+  keepCapitalGarrison: boolean;
+};
+/** Bounded authority over one nation for turns `from`..`until` inclusive. Never covers war or breaking alliances. */
+export type Mandate = { nation: NationId; posture: Posture; from: number; until: number; limits: MandateLimits };
+export type FilteredOrder = { order: Order; reason: string };
+/** The audit trail of one governed turn for one nation. */
+export type GovernorReport = {
+  governor: typeof governorVersion;
+  nation: NationId;
+  mandate: Mandate;
+  /** Orders issued (all accepted by the validator). */
+  orders: Order[];
+  /** Orders the governor considered but withheld: `mandate:*` (outside its authority) or `validator:*`. */
+  filtered: FilteredOrder[];
+  rationale: string[];
+};
