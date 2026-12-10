@@ -352,8 +352,9 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23701d18' stroke='%233d0f0c' stroke-width='1.4' d='M16 1.5c2.6 0 3.6 1.6 5.6 2.1s3.6 0 4.6 2 .5 3.6 1.5 5.1 2.6 3 2 5.6-2 3-2.5 5 0 4-2 5.6-3.6.5-5.6 2-3 2-5.6 2-3.6-1.5-5.6-2-3.6 0-4.6-2-.5-3.6-1.5-5.1-2.6-3-2-5.6 2-3 2.5-5 0-4 2-5.6 3.6-.5 5.6-2 3-2 5.6-2z'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%233d0f0c' stroke-opacity='.7'/%3E%3Cpath d='M16 10.2v7.4' stroke='%23e3bf76' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='21.6' r='1.6' fill='%23e3bf76'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .imp-notice--page { margin: clamp(2rem, 12vh, 7rem) auto; }
-/* A notice standing alone in a page column (Replays, Research) centres under the centred heading. */
-main > .form-error { margin-inline: auto; }
+.imp-notice__code { color: var(--command-muted); font: 500 .8rem/1.2 var(--font-body); letter-spacing: .05em; }
+/* A notice standing alone in a page column (Replays, Research, the Arena under its centred launch) centres too. */
+:is(main, .research-view) > .form-error { margin-inline: auto; }
 .form-error button { margin-left: auto; }
 .imp-wait {
   display: flex; align-items: center; justify-content: center; gap: .9rem; margin: clamp(1.5rem, 8vh, 5rem) auto;
@@ -369,7 +370,7 @@ main > .form-error { margin-inline: auto; }
 @media (max-width: 560px) {
   .imp-notice, .form-error { font-size: 1rem; padding-left: 3.3rem; }
   .imp-notice::before, .form-error::before { left: .7rem; width: 1.8rem; height: 1.8rem; }
-  .imp-wait { font-size: .88rem; letter-spacing: .1em; text-align: center; }
+  .imp-wait { flex-direction: column; gap: .6rem; font-size: .88rem; letter-spacing: .1em; text-align: center; }
 }
 
 /* ---------- Regiment card ---------- */
@@ -585,7 +586,8 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 .imp-home__notice { position: relative; z-index: 2; max-width: 34rem; margin: 1.5rem 0 0; }
 .imp-home__notice .shared-result { padding: 1.2rem 1.4rem; }
 .imp-home__notice h2 { margin: .2rem 0 .4rem; font: 700 1.4rem/1.15 var(--font-display); color: #4a1410; }
-.imp-home__notice p { margin: .3rem 0; font: 400 1.02rem/1.4 var(--font-body); }
+.imp-home__notice .shared-result p { margin: .3rem 0; font: 400 1.02rem/1.4 var(--font-body); }
+.imp-home__notice .form-error { margin: 0; }
 .imp-home__notice a { color: #6a1a14; font-weight: 600; text-decoration: underline; }
 .imp-home__notice .result-hash { overflow-wrap: anywhere; font-size: .9rem; }
 
@@ -829,6 +831,12 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
   .imp-home__menu .imp-btn--parchment { --btn-height: 2.25rem; font-size: .95rem; width: 100%; }
   .imp-home__menu .imp-btn--with-icon { grid-template-columns: 1.6rem 1fr 1.6rem; padding: 0 .5rem 0 .3rem; }
   .imp-home__menu .imp-btn__icon { width: 1.6rem; }
+  /* A link notice tucks under the brand in the left column, so it stays inside the first screen. */
+  .imp-home__main:has(.imp-home__notice) .imp-home__brand { grid-area: 1 / 1; align-self: end; }
+  .imp-home__main:has(.imp-home__notice) .imp-home__menu { grid-area: 1 / 2 / span 2; }
+  .imp-home__notice { grid-area: 2 / 1; align-self: start; margin: .5rem 0 0; }
+  .imp-home__notice .form-error { min-height: 0; padding: .4rem .6rem .4rem 2.6rem; font-size: .8rem; line-height: 1.3; }
+  .imp-home__notice .form-error::before { left: .5rem; width: 1.5rem; height: 1.5rem; }
 }
 
 /* ---------- Motion & contrast preferences ---------- */

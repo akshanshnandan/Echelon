@@ -8,6 +8,7 @@ import { CommandTable, CrimsonDrape } from "./imperial/Scenery";
 import { currentHero } from "./imperial/heroArt";
 import { ImperialHeader } from "./imperial/ImperialHeader";
 import { EngravedIconButton, ImperialButton, ImperialDialog, ParchmentButton } from "./imperial/components";
+import { reach, requestFailureMessage } from "./api";
 import { imperialHref, isUnifiedPreview } from "./imperial/routes";
 import { PlayChooser } from "./imperial/PlayChooser";
 
@@ -32,11 +33,11 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
     event.preventDefault();
     setSignupBusy(true); setSignupStatus("");
     try {
-      const response = await fetch("/api/playtest-signup", { method: "POST",
+      const response = await reach("/api/playtest-signup", { method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, consent, website }) });
-      const result = await response.json();
-      if (!response.ok) throw Error(result.detail ?? "Signup is unavailable");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw Error(typeof result.detail === "string" ? result.detail : requestFailureMessage(response.status));
       if (result.removal_token) localStorage.setItem("echelon-playtest-removal", result.removal_token);
       setEmail(""); setConsent(false);
       setSignupStatus("Request received. We may email you about V2 playtesting.");
@@ -48,7 +49,7 @@ export function LaunchHome({ onArena, onReplays, onSettings, onCampaign, onPriva
     const token = localStorage.getItem("echelon-playtest-removal");
     if (!token) return;
     try {
-      const response = await fetch("/api/playtest-signup/remove", { method: "POST",
+      const response = await reach("/api/playtest-signup/remove", { method: "POST",
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
       if (!response.ok) throw Error("Removal is unavailable; try again later.");
       localStorage.removeItem("echelon-playtest-removal");

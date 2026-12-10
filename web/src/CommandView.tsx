@@ -3,6 +3,8 @@ import { CommandBattlefield } from "./CommandBattlefield";
 import type { CommandEvent, CommandState, CommandUnit } from "./CommandBattlefield";
 import { track, trackCompletion, trackError } from "./analytics";
 import { resultLink, validateResult } from "./challenge";
+import { reach, requestFailureMessage } from "./api";
+import { NoticeMessage } from "./imperial/components";
 
 export type CommandGame = {
   id: string; ruleset: "Command"; human_army: "Blue" | "Red"; opponent: string;
@@ -10,13 +12,13 @@ export type CommandGame = {
 };
 
 async function call<T>(path: string, body?: object): Promise<T> {
-  const response = await fetch(`/api/command${path}`, body === undefined ? undefined : {
+  const response = await reach(`/api/command${path}`, body === undefined ? undefined : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
     if (path && response.status === 404) throw new Error("Command session expired. Start a new battle.");
-    throw new Error(typeof problem.detail === "string" ? problem.detail : "Command request failed");
+    throw new Error(typeof problem.detail === "string" ? problem.detail : requestFailureMessage(response.status));
   }
   return response.json();
 }
@@ -304,7 +306,7 @@ export function CommandView({ initial, onNew, onReplay }: {
       <section className="war-dispatch"><span className="eyebrow">FIELD DISPATCHES</span><div aria-live="polite">{last.length ? last.map((event,i) => <p key={`${event.tick}-${i}`} className={event.type==="routed"||event.type==="destroyed"?"war-alert":""}><time>{(event.tick/10).toFixed(1)}s</time> {event.unit ?? "Battle"} {event.type}{event.target ? ` ${event.target}` : ""}{event.reason ? ` · ${event.reason}` : ""}</p>) : <p>The armies are deploying.</p>}</div></section></aside></div>
     <div className="control-groups" role="group" aria-label="Control groups"><span>Groups</span>{[1,2,3,4,5].map((index)=><button key={index} onClick={()=>{if (groups[index]) setSelected(activeGroup(index));else saveGroup(index);}} onContextMenu={(event)=>{event.preventDefault();saveGroup(index);}} aria-label={`Group ${index}: ${groups[index]?`recall ${activeGroup(index).length} formations`:`save selected formations`}`}>{index}<small>{groups[index]?.length ?? "—"}</small></button>)}<span className="shortcut-hint">Shift+1–5 save · 1–5 recall · Space pause · M/A/D order · F center · Esc clear</span></div>
     <nav className="formation-bar" aria-label="Friendly formations"><button onClick={() => setSelected(Object.values(game.battle.units).filter((u) => u.army === commander && u.effective).map((u) => u.id))}>Select all</button>{Object.values(game.battle.units).filter((u) => u.army === commander).map((u) => <button key={u.id} className={selected.includes(u.id) ? "active" : ""} disabled={!u.effective} onClick={(e) => setSelected((old) => e.shiftKey ? old.includes(u.id) ? old.filter((id) => id !== u.id) : [...old,u.id] : [u.id])} aria-pressed={selected.includes(u.id)}><strong>{u.id} {u.kind.slice(0,3).toUpperCase()}</strong><small>HP {u.health.toFixed(0)} · {u.morale_state ?? (u.effective ? "steady" : "routing")} · {u.order}</small></button>)}</nav>
-    {error && <p className="form-error" role="alert">{error} {expired && <button onClick={onNew}>New battle</button>}</p>}
+    {error && <p className="form-error" role="alert"><NoticeMessage text={error} /> {expired && <button onClick={onNew}>New battle</button>}</p>}
     {game.battle.finished && <section className="war-victory" role="status"><span className="eyebrow">AFTER ACTION REPORT</span><h2>{game.battle.winner ? `${game.battle.winner} victory` : "Drawn battle"}</h2><p>{game.battle.reason?.replace("_"," ")} · {game.battle.time.toFixed(1)} seconds</p><div><button onClick={() => void replay()}>Study replay</button><button onClick={() => void download()}>Download replay</button><button onClick={() => void shareResult()}>Share result</button><button onClick={onNew}>New battle</button></div>{shareLink && <div className="result-share"><button onClick={() => {if (!navigator.clipboard) {setShareStatus("Copy unavailable; open the link instead");return;}void navigator.clipboard.writeText(shareLink).then(()=>setShareStatus("Result link copied")).catch(()=>setShareStatus("Copy unavailable; open the link instead"));}}>Copy result link</button><a href={shareLink}>Open result link</a></div>}{shareStatus && <p>{shareStatus}</p>}</section>}
   </div>;
 }

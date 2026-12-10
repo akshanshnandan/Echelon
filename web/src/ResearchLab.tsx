@@ -15,7 +15,8 @@ import type { AdvancedCurvesData } from "./AdvancedResearch";
 import { validateCommandReplay } from "./commandReplay";
 import type { CommandReplay } from "./commandReplay";
 import { LaurelBranch } from "./imperial/Crest";
-import { HistoricalPanel, ImperialButton, ParchmentButton } from "./imperial/components";
+import { HistoricalPanel, ImperialButton, NoticeMessage, ParchmentButton } from "./imperial/components";
+import { readStaticJson } from "./api";
 import { Icon } from "./imperial/Icons";
 import type { IconName } from "./imperial/Icons";
 import "./researchLab.css";
@@ -58,11 +59,7 @@ const archives = [
 /** Research tabs share the design-system parchment button; unselected tabs use the muted paper. */
 export const tabClass = (selected:boolean) => `parchment-button parchment-button-small${selected?"":" parchment-button-secondary"}`;
 const percent = (value:number) => `${(value*100).toFixed(1)}%`;
-async function readJson<T>(path:string):Promise<T> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`Research artifact unavailable: ${path}`);
-  return response.json() as Promise<T>;
-}
+const readJson = <T,>(path:string) => readStaticJson<T>(path, "research record");
 
 function ScorePlot({runs}:{runs:Run[]}) {
   const colors = {A:"#d4b77e",B:"#8ec3b0"};
@@ -142,7 +139,7 @@ export function ResearchLab({initialView="arena"}: {initialView?:View}) {
       <div className="dossier-actions"><ImperialButton icon="sabres" onClick={()=>setView("arena")}>Watch the generals</ImperialButton><ParchmentButton icon="telescope" onClick={()=>setView("experiments")}>Open Research Lab</ParchmentButton><ParchmentButton icon="scroll" onClick={()=>setView("registry")}>Model records</ParchmentButton></div>
       <p className="dossier-provenance">Recorded trained-general playback is a verified replay, not live inference. The live arena uses programmed generals unless a local setup explicitly enables learned models. The candidate general was trained in the Field Command arena environment. The Research Lab tab also reports a separate Command v4 simulator study with different rules and results.</p>
     </section>}
-    {error && <p className="form-error" role="alert">{error}</p>}
+    {error && <p className="form-error" role="alert"><NoticeMessage text={error} /></p>}
     {!error && loading && <p className="imp-wait" role="status">Loading verified research artifacts…</p>}
     {view==="arena" && arenaMode==="live" && <LiveArena onOpenRecorded={()=>setArenaMode("archive")}/>}
     {view==="experiments" && curves && <AdvancedResearch data={curves}/>}

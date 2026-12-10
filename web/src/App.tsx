@@ -12,7 +12,7 @@ import { ImperialHeader } from "./imperial/ImperialHeader";
 import { Crest } from "./imperial/Crest";
 import { SettingsPage } from "./imperial/SettingsPage";
 import { CampaignPage } from "./imperial/CampaignPage";
-import { PageHeading } from "./imperial/components";
+import { NoticeMessage, PageHeading } from "./imperial/components";
 import { ArchiveLedger, type ArchiveRecording } from "./imperial/ArchiveLedger";
 import { isUnifiedPreview, type ImperialDestination } from "./imperial/routes";
 import "./headquarters.css";
@@ -23,6 +23,7 @@ import {
   createGame,
   getConfig,
   getReplay,
+  readStaticJson,
   sendFeedback,
   sampleReplay,
   submitOrder,
@@ -279,7 +280,7 @@ export default function App() {
     void load().then((record) => {setCommandReplay(validateCommandReplay(record));setCommandReplayVerified(true);setReplay(null);}).catch((e) => {setError(e.message);trackError("replay","network");});
   }
   const openCommandSample = () => openCommandRecording(commandSampleReplay);
-  const openRecordedDuel = () => openCommandRecording(() => fetch("/research/balanced_vs_cem.json").then((response) => {if (!response.ok) throw new Error("AI duel recording is unavailable");return response.json();}));
+  const openRecordedDuel = () => openCommandRecording(() => readStaticJson("/research/balanced_vs_cem.json", "AI duel recording"));
   // The recordings bundled with Echelon. The archive lists only what can genuinely be opened here.
   const archive: ArchiveRecording[] = [
     { key: "command", title: "Command sample battle", detail: "Ridge and Forest · Blue commanded against the Balanced general", ruleset: "Command", icon: "sabres", open: openCommandSample },
@@ -354,7 +355,7 @@ export default function App() {
               <p className="result-hash">Recording SHA-256: {incomingResult.result.outcome.recording_sha256}</p>
               <a href={challengeLink(incomingResult.result.challenge,window.location.origin,window.location.pathname)}>Recreate this challenge</a>
             </section>}
-            {incomingResult.error && <p className="form-error" role="alert">{incomingResult.error}</p>}
+            {incomingResult.error && <p className="form-error" role="alert"><NoticeMessage text={incomingResult.error} /></p>}
           </>} />
       )}
 
@@ -374,7 +375,7 @@ export default function App() {
                 error={error}
               />
             ) : error ? (
-              <p className="form-error imp-notice--page" role="alert">{error}</p>
+              <p className="form-error imp-notice--page" role="alert"><NoticeMessage text={error} /></p>
             ) : (
               <p className="imp-wait" role="status">Preparing command center…</p>
             )
@@ -507,7 +508,7 @@ export default function App() {
                       </>
                     )}
                     {error && (
-                      <p className="form-error" role="alert">{error} {expiredGame && <button onClick={newBattle}>New battle</button>}</p>
+                      <p className="form-error" role="alert"><NoticeMessage text={error} /> {expiredGame && <button onClick={newBattle}>New battle</button>}</p>
                     )}
                   </section>
                   <section className="panel log-panel">
@@ -553,7 +554,7 @@ export default function App() {
           {(commandReplay || replay) && replayToolbar}
           {error && (
             <p className="form-error" role="alert">
-              {error}
+              <NoticeMessage text={error} />
             </p>
           )}
           {commandReplay ? <CommandReplayView record={commandReplay} verified={commandReplayVerified} /> : replay ? (

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LaunchHome } from "../LaunchHome";
 import { CampaignPage } from "./CampaignPage";
-import { HistoricalTabs, HistoricalToggle, PageHeading } from "./components";
+import { HistoricalTabs, HistoricalToggle, NoticeMessage, PageHeading } from "./components";
 import { ArchiveLedger, type ArchiveRecording } from "./ArchiveLedger";
 import { ImperialHeader } from "./ImperialHeader";
 import { customBattleHref, fieldTrainingHref, imperialHref, navigationLinks, quickBattleHref } from "./routes";
@@ -132,6 +132,17 @@ describe("Interior pages", () => {
     expect(movements).toEqual(["I. Muster", "II. Engage", "III. Carry forward"]);
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText(/coming soon|release date|save game/i)).toBeNull();
+  });
+
+  it("alerts lead with the sentence and set the HTTP status in small print", () => {
+    render(<p className="form-error" role="alert"><NoticeMessage text="The Echelon server could not be reached. Please try again shortly. (HTTP 502)" /></p>);
+    const alert = screen.getByRole("alert");
+    expect(alert.querySelector(".imp-notice__text")?.textContent).toBe("The Echelon server could not be reached. Please try again shortly.");
+    expect(alert.querySelector("small.imp-notice__code")?.textContent).toBe("HTTP 502");
+    cleanup();
+    render(<p role="alert"><NoticeMessage text="Game session expired. Start a new battle." /></p>);
+    expect(screen.getByRole("alert").textContent).toBe("Game session expired. Start a new battle.");
+    expect(screen.getByRole("alert").querySelector("small")).toBeNull();
   });
 
   it("Settings switches sections and writes the sound preference", () => {

@@ -129,6 +129,15 @@ describe("design system", () => {
     expect(read(join(src, "ResearchLab.tsx"))).toContain('<p className="imp-wait" role="status">');
   });
 
+  it("centres a lone alert under the Arena launch and stacks the wait compass on phones", () => {
+    // Verifier #570: the Arena slip sat at the far left under the centred CTA; the 390px compass hung off the left edge.
+    const css = read(join(src, "imperial/imperial.css"));
+    expect(css).toMatch(/:is\(main, \.research-view\) > \.form-error \{ margin-inline: auto; \}/);
+    expect(css).toMatch(/max-width: 560px\) \{[^@]*\.imp-wait \{ flex-direction: column;/);
+    // The homepage notice keeps the slip's own type instead of inheriting the shared-result paragraph style.
+    expect(css).not.toMatch(/\.imp-home__notice p \{/);
+  });
+
   it("never shrinks the Campaign concept ribbon below 12px", () => {
     const css = read(join(src, "imperial/imperial.css"));
     const sizes = [...css.matchAll(/\.imp-campaign__tag\s*\{[^}]*?font(?:-size)?:[^;]*?([\d.]+)rem/g)].map(match => Number(match[1]));
