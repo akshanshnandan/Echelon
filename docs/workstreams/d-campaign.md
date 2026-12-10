@@ -229,8 +229,10 @@ errors at any size.
 
 **Results at M-D4 (offline governors, headless).**
 
-- **Tests:** 92 tests in 12 files pass in `src/campaign` and `src/campaign-ui`, including 15 in
-  `governor.test.ts`. `tsc --noEmit` exits 0.
+- **Tests:** 93 tests in 12 files pass in `src/campaign` and `src/campaign-ui`, including 16 in
+  `governor.test.ts`. `tsc --noEmit` exits 0. Since verifier-2's #488 review, `playTurn` also drops
+  expired mandates and mandates of eliminated nations, and `saveCampaign` never writes a stale one.
+  A regression test covers this.
 - **Soak (seed 42, analytic bridge, 50 turns):**
   - Corvane defends, Kesh is opportunistic and Thalor holds. Mandates run for 20 turns, are renewed,
     and allow at most 80 gold per turn. Brenn and Valdoria are scripted.

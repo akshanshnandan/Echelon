@@ -4,7 +4,7 @@ import { createCampaign, resolveTurn, stateDigest } from "./campaign";
 import { canonicalize, digestOf } from "./digest";
 import { scenarioById } from "./map";
 import type { TacticalBridge } from "./bridge";
-import { governedProblem, mandateProblem } from "./mandate";
+import { currentMandates, governedProblem, mandateProblem } from "./mandate";
 import { campaignRules, campaignVersion, type CampaignState, type Mandate, type OrderSet, type TurnRecord } from "./types";
 
 export const saveFormat = "echelon-campaign-save" as const;
@@ -40,16 +40,21 @@ export function playTurn(session: CampaignSession, orders: OrderSet, bridge: Tac
   const plain = JSON.parse(JSON.stringify(orders ?? {})) as OrderSet;
   const result = resolveTurn(session.state, plain, bridge);
   const record: TurnRecord = { turn: session.state.turn, orders: plain, events: result.events, digest: result.digest };
-  return { session: { ...session, state: result.state, history: [...session.history, record] }, result };
+  // Mandates (M-D4) ride along, minus those that expired or whose nation was eliminated this turn.
+  const { mandates: previous, ...rest } = session;
+  const mandates = currentMandates(result.state, previous);
+  const next: CampaignSession = { ...rest, state: result.state, history: [...session.history, record] };
+  return { session: mandates.length ? { ...next, mandates } : next, result };
 }
 
 /** Serialises to canonical, sorted-key JSON. Saving a loaded save reproduces the same bytes. */
 export function saveCampaign(session: CampaignSession): string {
-  const { state, history, bridge, mandates } = session;
+  const { state, history, bridge } = session;
+  const mandates = currentMandates(state, session.mandates);
   // `mandates` is written only when non-empty, so saves without governors are byte-identical to pre-M-D4 saves.
   const body = {
     format: saveFormat, campaignVersion, rules: campaignRules, scenarioId: state.scenarioId, seed: state.seed,
-    bridge, state, stateDigest: stateDigest(state), history, ...(mandates?.length ? { mandates } : {}),
+    bridge, state, stateDigest: stateDigest(state), history, ...(mandates.length ? { mandates } : {}),
   };
   return `${JSON.stringify(canonicalize({ ...body, digest: digestOf(body) }), null, 2)}\n`;
 }

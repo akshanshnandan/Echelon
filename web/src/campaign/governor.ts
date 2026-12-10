@@ -220,7 +220,8 @@ export const activeMandates = (session: CampaignSession) =>
  * Resolves one turn. Each active mandate whose nation has no key in `submitted` is played by its governor;
  * a nation that submitted anything, even an empty list, is played by its human. The governors' orders join the
  * submitted ones in `record.orders`, and their reports go in `record.governed`. Expired mandates and those of
- * eliminated nations are dropped afterwards.
+ * eliminated nations are dropped afterwards (by `playTurn`). Note that `scriptedOrderSet` fills every nation's
+ * key, so callers mixing scripted AIs with governors must leave the governed nations out of `submitted`.
  */
 export function playGovernedTurn(session: CampaignSession, submitted: OrderSet, bridge: TacticalBridge) {
   const plain = JSON.parse(JSON.stringify(submitted ?? {})) as OrderSet;
@@ -232,8 +233,8 @@ export function playGovernedTurn(session: CampaignSession, submitted: OrderSet, 
   const { session: next, result } = playTurn(session, orders, bridge);
   let history = next.history;
   if (reports.length) history = [...history.slice(0, -1), { ...history[history.length - 1], governed: reports }];
-  const mandates = (next.mandates ?? []).filter(m => m.until >= next.state.turn && liveNation(next.state, m.nation));
-  return { session: withMandates({ ...next, history }, mandates), result, reports };
+  // playTurn has already dropped expired mandates and those of eliminated nations.
+  return { session: { ...next, history }, result, reports };
 }
 
 /**

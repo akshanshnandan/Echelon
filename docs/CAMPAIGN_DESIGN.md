@@ -476,10 +476,13 @@ type Mandate = {
   - `revoke(session, nation)` removes it.
   - Both take effect from the next turn resolved. Resolved turns stay resolved.
   - After each turn, mandates that have expired (`until < turn`) or whose nation was eliminated are
-    dropped.
+    dropped. `playTurn` does this too, so a mandate also expires when turns are played without the
+    governor, and `saveCampaign` never writes a stale mandate.
 - **The human always wins.** `playGovernedTurn(session, submitted, bridge)` lets a governor act only for
   an active mandate whose nation has no key in `submitted`. A submitted empty list means "hold this
   turn", and the governor stays out of it. The mandate itself is kept for later turns.
+  `scriptedOrderSet` fills in every nation's key, so a caller that mixes scripted AIs with governors
+  must leave the governed nations out of the submitted orders.
 
 ### What a governor does
 
@@ -540,8 +543,13 @@ type GovernorReport = {
   optional `governed` field. Both are written only when non-empty, and `campaignVersion` stays 1.
 - **Byte-identical for existing saves.** A campaign without governors saves exactly as before. A golden
   test pins the SHA-256 of a seed-42, five-turn save made before M-D4.
-- **Load checks.** `loadCampaign` rejects present-but-empty fields, malformed or unsorted mandates, and
-  reports whose orders disagree with the recorded orders.
+- **Load checks.** `loadCampaign` rejects:
+  - fields that are present but empty;
+  - malformed or unsorted mandates;
+  - stale mandates (expired, or the nation eliminated);
+  - reports that are malformed or from an unknown governor version;
+  - reports outside their mandate's window;
+  - reports whose orders disagree with the recorded orders.
 - **Old readers.** A pre-M-D4 reader ignores the extra fields and replays such a save to the same
   digests, because the orders are in `record.orders`.
 

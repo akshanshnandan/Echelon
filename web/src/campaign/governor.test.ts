@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { scriptedOrders } from "./ai";
+import { scriptedOrderSet, scriptedOrders } from "./ai";
 import { analyticBridge } from "./bridge";
 import { stateDigest } from "./campaign";
 import { digestOf, sha256 } from "./digest";
@@ -208,6 +208,24 @@ describe("governed saves", () => {
     const straight = playGovernedTurn(session, scriptedFor(session, ["brenn", "corvane", "valdoria"]), analyticBridge).session;
     const resumed = playGovernedTurn(loaded, scriptedFor(loaded, ["brenn", "corvane", "valdoria"]), analyticBridge).session;
     expect(saveCampaign(resumed)).toBe(saveCampaign(straight));
+  });
+
+  it("never write a stale mandate, even after plain playTurn calls (verifier-2 #488)", () => {
+    // Mandates expire through playTurn too, not only playGovernedTurn.
+    let session = delegate(newSession(13, analyticBridge), mandate("kesh", "hold", 1, 2));
+    session = playTurn(session, {}, analyticBridge).session;
+    expect(session.mandates!.map(m => m.nation)).toEqual(["kesh"]);
+    for (let i = 0; i < 2; i++) session = playTurn(session, {}, analyticBridge).session;
+    expect(session.mandates).toBeUndefined();
+    expect(saveCampaign(loadCampaign(saveCampaign(session)))).toBe(saveCampaign(session));
+    // A mandate whose nation is gone is not saved either, so the save still loads.
+    const gone = delegate(newSession(13, analyticBridge), mandate("kesh", "hold", 1, 5));
+    gone.state.nations.find(n => n.id === "kesh")!.eliminated = true;
+    expect("mandates" in JSON.parse(saveCampaign(gone))).toBe(false);
+    expect(() => loadCampaign(saveCampaign(gone))).not.toThrow();
+    // A scripted order set fills every nation's key, so it overrides every governor.
+    const crowded = delegate(newSession(13, analyticBridge), mandate("kesh", "hold", 1, 5));
+    expect(playGovernedTurn(crowded, scriptedOrderSet(crowded.state), analyticBridge).reports).toEqual([]);
   });
 
   it("reject malformed governor data even when re-signed", () => {

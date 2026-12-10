@@ -1,7 +1,7 @@
 // Shape checks for offline-governor mandates and reports (M-D4). Kept apart from governor.ts so that
 // save.ts can validate saves without importing the governor (which itself builds on save.ts).
 import { canonicalJson } from "./digest";
-import { governorVersion, type Mandate, type Posture, type TurnRecord } from "./types";
+import { governorVersion, type CampaignState, type Mandate, type Posture, type TurnRecord } from "./types";
 
 export const postures: readonly Posture[] = ["hold", "defend", "opportunistic"];
 /** Longest mandate, in turns. A player must renew authority rather than grant it indefinitely. */
@@ -11,6 +11,10 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value &
 const sameKeys = (value: Record<string, unknown>, keys: string[]) =>
   Object.keys(value).sort().join(",") === [...keys].sort().join(",");
 const turnNumber = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 1;
+
+/** Mandates still in force at `state.turn` or later: not expired, and the nation not eliminated. */
+export const currentMandates = (state: CampaignState, mandates: readonly Mandate[] | undefined) =>
+  (mandates ?? []).filter(m => m.until >= state.turn && !state.nations.find(n => n.id === m.nation)?.eliminated);
 
 /** Why a value is not a well-formed mandate for one of `nations`, or null. Timing against the current turn is checked by the caller. */
 export function mandateProblem(value: unknown, nations: readonly string[]): string | null {
