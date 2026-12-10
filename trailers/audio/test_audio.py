@@ -7,8 +7,13 @@ from __future__ import annotations
 import os
 import sys
 
-import numpy as np
 import pytest
+
+# The trailer audio tools need the media venv (numpy, scipy, soundfile). A plain root `pytest` run
+# without them skips this module instead of failing collection.
+np = pytest.importorskip("numpy")
+pytest.importorskip("scipy")
+pytest.importorskip("soundfile")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
