@@ -125,6 +125,19 @@ describe("design system", () => {
     expect(css).toMatch(/\.recruitment\.battle-selection\s*\{[^}]*overflow-x:\s*clip/);
   });
 
+  it("scopes the App's element rules so the campaign-dev Field battle does not inherit them", () => {
+    // ?campaign-dev=1 loads style.css and phase12.css but renders the Field battle outside .app-shell;
+    // bare footer/button/:focus-visible rules underlined its roster tray and outlined its briefing (#569b).
+    const selectors = (css: string) => (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g) ?? [])
+      .flatMap(group => group.split(/,(?![^(]*\))/)).map(selector => selector.trim()).filter(selector => selector && !selector.startsWith("@"));
+    for (const sheet of ["style.css", "phase12.css"]) {
+      const found = selectors(read(join(src, sheet)));
+      expect(found.length, sheet).toBeGreaterThan(50);
+      expect(found.filter(selector => /^(footer|button|a|main|input|select)\b(?![-\w])|^:focus-visible/.test(selector)), sheet).toEqual([]);
+      expect(found, sheet).toContain(":where(.app-shell) footer");
+    }
+  });
+
   it("gives every alert the shared paper notice and every wait the shared compass line", () => {
     // Replays showed a bare pink "Request failed" line and the legacy view a grey "loading" div.
     const imperial = join(src, "imperial/imperial.css");
