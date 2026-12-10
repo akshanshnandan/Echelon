@@ -21,7 +21,8 @@ Provenance, licences and honesty rules: [PROVENANCE.md](PROVENANCE.md). Audio as
 | `render/cut.ps1` | Builds the 10–15 s social cut from the same frames and mix. `-Segments "a-b,c-d"` picks the ranges; segments are joined by a 0.3 s dip to black with an equal-power audio crossfade. `-GainDb` sets the cut's loudness. |
 | `render/retag.ps1` | Lossless remux that writes full BT.709 colour tags into older encodes. |
 | `audio/` | Original orchestral score from VSCO-2 CE samples (CC0) (`orchestra.py`, `theory.py`, `compose_t*.py`), SFX layering from replay cues (`sfx.py`, `mix.py`), analysis tools (`analyze.py`, `mono_check.py`). |
-| `tests/`, `audio/test_audio.py` | Unit tests: cue generation from timelines, and audio DSP / mix / loudness invariants. |
+| `tools/capture-2d3d.mjs`, `tools/compose-2d3d.mjs`, `tools/sbs-lib.mjs` | Development-footage side-by-side (calendar Day 11), separate from the trailers. Captures one in-game replay twice at identical replay positions, once in the game's 3D battlefield and once in its 2D map, aborts unless the replay tick and clock match on every frame, then composes 1920x1080 frames labelled "in development". Needs a dev server of a build with the 3D battlefield. It does not use the trailer renderer. |
+| `tests/`, `audio/test_audio.py` | Unit tests: cue generation from timelines, side-by-side helpers, and audio DSP / mix / loudness invariants. |
 
 ## Reproduce
 
@@ -50,6 +51,10 @@ node trailers/render/render.mjs --film=two --fps=30 --out=$M\trailers\frames-two
 # 5. Encode + verify + stills
 powershell -ExecutionPolicy Bypass -File trailers\render\encode.ps1 -Frames $M\trailers\frames-one-v3 `
   -Audio <mix_monosafe.wav> -Out $M\trailers\echelon-t1-battle-of-intelligence-v3.mp4 -Stills <dir> -Times "0.1,5,10,20"
+
+# Day 11 side-by-side (development footage; vite serving a 3D-capable build on 5184)
+node trailers/tools/capture-2d3d.mjs --base=http://127.0.0.1:5184 --out=$M\d11\cap --source=<commit>   # --probe for 3 frames
+node trailers/tools/compose-2d3d.mjs --dir=$M\d11\cap   # then ffmpeg -framerate 30 -i sbs/%05d.jpg ... (tv range, yuv420p, +faststart)
 ```
 
 ## Tests
