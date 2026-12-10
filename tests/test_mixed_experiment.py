@@ -58,6 +58,26 @@ class MixedExperimentPlan(unittest.TestCase):
         self.assertEqual(plan["ppo"], experiment.PPO)
         self.assertEqual(plan["protocol"], experiment.PROTOCOL)
 
+    def test_replicate_one_is_the_published_m_c2_run(self):
+        self.assertEqual(experiment.REPLICATES[1], {"networkSeed": experiment.NETWORK_SEED, "testSeeds": experiment.TEST_SEEDS})
+        frozen = json.loads((experiment.ROOT / "docs/workstreams/c-ai-mc2-freeze.json").read_text(encoding="utf-8"))
+        self.assertEqual(experiment.test_pool(frozen), experiment.TEST_SEEDS)
+
+    def test_replicate_pools_are_fresh_and_never_cross(self):
+        second = experiment.REPLICATES[2]
+        self.assertNotEqual(second["networkSeed"], experiment.NETWORK_SEED)
+        pool = set(second["testSeeds"])
+        self.assertLess(max(pool), experiment.RESERVED_FLOOR)
+        for other in (set(range(*experiment.TRAINING_SEEDS)), set(experiment.DEVELOPMENT_SEEDS), set(experiment.TEST_SEEDS)):
+            self.assertFalse(pool & other)
+        for existing in EXISTING:
+            self.assertFalse(pool & set(existing))
+        self.assertEqual(experiment.test_pool({"seeds": list(second["testSeeds"]), "replicate": 2}), second["testSeeds"])
+        for wrong in ({"seeds": list(second["testSeeds"])}, {"seeds": list(experiment.TEST_SEEDS), "replicate": 2},
+                      {"seeds": [150201], "replicate": 2}, {"seeds": list(second["testSeeds"]), "replicate": 3}):
+            with self.assertRaises(RuntimeError):
+                experiment.test_pool(wrong)
+
 
 if __name__ == "__main__":
     unittest.main()

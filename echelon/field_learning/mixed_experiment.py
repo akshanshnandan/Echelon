@@ -38,6 +38,12 @@ STEPS = 100_000
 TRAINING_SEEDS = (140000, 150000)  # numpy integers(low, high): high is exclusive
 DEVELOPMENT_SEEDS = (150001, 150002, 150003, 150004)
 TEST_SEEDS = (150101, 150102, 150103, 150104, 150105, 150106, 150107, 150108)
+# M-C3 replicate: a second, independent run per arm, fixed before it trained. Each replicate opens its own
+# frozen test pool so the M-C2 pool (TEST_SEEDS) is never reused after its results were seen.
+REPLICATES = {
+    1: {"networkSeed": 4038, "testSeeds": TEST_SEEDS},
+    2: {"networkSeed": 4039, "testSeeds": (150201, 150202, 150203, 150204, 150205, 150206, 150207, 150208)},
+}
 RESERVED_FLOOR = 200_000  # Command v4 final tests use >= 200000; the field arena reserves 1,000,000-1,999,999
 OPPONENTS = ("balanced", "aggressive", "defensive", "maneuver")
 ROSTERS = ("Vanguard", "Bulwark", "Outriders")
@@ -47,9 +53,11 @@ CONFIGURATIONS = ((4, "Vanguard", "Vanguard"), (4, "Bulwark", "Bulwark"), (8, "V
 PPO = {"n_steps": 1000, "batch_size": 125, "n_epochs": 4, "gamma": 0.995, "learning_rate": 0.0003, "ent_coef": 0.015}
 BASE_SCENARIO = {"map": "crossroads", "mode": "classic", "cadence": 10, "shaping": True}
 
-for pool in (TRAINING_SEEDS, DEVELOPMENT_SEEDS, TEST_SEEDS):
+for pool in (TRAINING_SEEDS, DEVELOPMENT_SEEDS, *(r["testSeeds"] for r in REPLICATES.values())):
     assert max(pool) < RESERVED_FLOOR, "a reserved final-test seed would be used"
-assert TRAINING_SEEDS[1] <= min(DEVELOPMENT_SEEDS) and max(DEVELOPMENT_SEEDS) < min(TEST_SEEDS)
+for replicate in REPLICATES.values():
+    assert TRAINING_SEEDS[1] <= min(DEVELOPMENT_SEEDS) and max(DEVELOPMENT_SEEDS) < min(replicate["testSeeds"])
+assert not set(REPLICATES[1]["testSeeds"]) & set(REPLICATES[2]["testSeeds"]), "replicate test pools must be disjoint"
 
 
 def sample_scenario(rng, arm):
@@ -147,7 +155,8 @@ def train(args):
                 stored = stored(1.0)
             if not np.isclose(float(stored), float(value)):
                 raise RuntimeError(f"Checkpoint {key}={stored} differs from the Phase 38C plan")
-        model.set_random_seed(NETWORK_SEED)
+        network_seed = REPLICATES[args.replicate]["networkSeed"]
+        model.set_random_seed(network_seed)
         started = perf_counter()
         before = model.num_timesteps
         model.learn(args.steps, reset_num_timesteps=False)
@@ -156,7 +165,7 @@ def train(args):
         episodes = env.completed
         outcome = lambda m: "draw" if m["result"]["winner"] is None else "win" if m["result"]["winner"] == m["scenario"]["side"] else "loss"
         record = {"protocol": PROTOCOL, "arm": args.arm, "base": str(BASE_CHECKPOINT.relative_to(ROOT)), "baseSha256": BASE_SHA256,
-                  "networkSeed": NETWORK_SEED, "steps": {"before": before, "added": model.num_timesteps - before},
+                  "replicate": args.replicate, "networkSeed": network_seed, "steps": {"before": before, "added": model.num_timesteps - before},
                   "trainingSeconds": seconds, "trainingSeeds": list(TRAINING_SEEDS), "ppo": PPO,
                   "episodes": len(episodes), "outcomes": dict(Counter(map(outcome, episodes))),
                   "byScenario": dict(Counter(f'{m["scenario"]["size"]} {m["scenario"]["roster"]} v {m["scenario"]["opponentRoster"]}'
@@ -181,10 +190,17 @@ def development(args):
     print(json.dumps(report["summary"]))
 
 
+def test_pool(freeze):
+    """The frozen test pool a freeze manifest names: one replicate's pool, never anything else."""
+    for number, replicate in REPLICATES.items():
+        if freeze.get("seeds") == list(replicate["testSeeds"]) and freeze.get("replicate", 1) == number:
+            return replicate["testSeeds"]
+    raise RuntimeError("The freeze manifest does not name a frozen test pool")
+
+
 def test(args):
     freeze = json.loads(args.freeze.read_text(encoding="utf-8"))
-    if freeze.get("seeds") != list(TEST_SEEDS):
-        raise RuntimeError("The freeze manifest does not name the frozen test pool")
+    seeds = test_pool(freeze)
     for model in freeze["models"]:
         if file_hash(ROOT / model["checkpoint"]) != model["sha256"]:
             raise RuntimeError(f'{model["id"]}: checkpoint does not match the freeze manifest')
@@ -193,12 +209,12 @@ def test(args):
     results = {}
     try:
         for model in freeze["models"]:
-            rows = play(env, load(ROOT / model["checkpoint"]), grid(TEST_SEEDS))
+            rows = play(env, load(ROOT / model["checkpoint"]), grid(seeds))
             results[model["id"]] = {"sha256": model["sha256"], "summary": summarize(rows), "games": rows}
             print(model["id"], json.dumps(results[model["id"]]["summary"]))
     finally:
         env.close()
-    report = {"split": "frozen test (opened once)", "seeds": list(TEST_SEEDS), "freezeSha256": file_hash(args.freeze),
+    report = {"split": "frozen test (opened once)", "seeds": list(seeds), "freezeSha256": file_hash(args.freeze),
               "results": results}
     (args.output / "test.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -208,6 +224,8 @@ def main():
     parser.add_argument("operation", choices=["train", "development", "test"])
     parser.add_argument("--arm", choices=["control", "mixed"])
     parser.add_argument("--steps", type=int, default=STEPS)
+    parser.add_argument("--replicate", type=int, choices=sorted(REPLICATES), default=1,
+                        help="training replicate (network seed); 1 is the M-C2 run")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--freeze", type=Path)
     parser.add_argument("--output", type=Path, required=True)

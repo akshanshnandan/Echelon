@@ -16,7 +16,7 @@ export type PolicyEntry = {
   checkpoint: { path: string; sha256: string; format: string };
   onnx: { path: string; sha256: string; bytes: number; export: string };
   training: { algorithm: string; reward: string; steps: number; networkSeed: number; seedRanges: [number, number][];
-    map: string; size: number; roster: string; opponentRoster: string; opponents: string[]; plan: string };
+    map: string; size: number | number[]; roster: string; opponentRoster: string; opponents: string[]; plan: string };
   /** Regiments per side the policy may command in Play (beyond these, evaluations show it fails). */
   supportedSizes: number[];
   /** The preset army the policy fields in Play: the roster it was trained with. */

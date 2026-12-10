@@ -169,7 +169,7 @@
         "networkSeed": 4038,
         "seedRanges": [[62000, 69000], [69000, 70000], [140000, 150000]],
         "map": "crossroads",
-        "size": 4,
+        "size": [4, 8],
         "roster": "Vanguard, Bulwark, Outriders (uniform per side and episode; 4 or 8 regiments)",
         "opponentRoster": "Vanguard, Bulwark, Outriders",
         "opponents": ["balanced", "aggressive", "defensive", "maneuver"],
