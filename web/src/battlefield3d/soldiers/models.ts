@@ -20,8 +20,13 @@ type V3 = readonly [number, number, number];
 /** Part ids shared with the vertex shader. Rider parts are the infantry ids + `RIDER`. */
 export const PART = {
   root: 0, torso: 1, head: 2, legL: 3, legR: 4, armL: 5, armR: 6, weapon: 7, flag: 8,
-  horse: 10, legFL: 11, legFR: 12, legHL: 13, legHR: 14, neck: 15, tail: 16, barrel: 17, carriage: 18,
+  horse: 10, legFL: 11, legFR: 12, legHL: 13, legHR: 14, neck: 15, tail: 16, barrel: 17, carriage: 18, wheel: 19,
+  shinFL: 31, shinFR: 32, shinHL: 33, shinHR: 34,
 } as const;
+/** Horse hip/shoulder height: each lower leg also swings about (knee x, hipY, knee z). */
+export const horseHipY = 1.02;
+/** Horse knee (front) / hock (hind) height: the lower leg folds about this. */
+export const horseKneeY = 0.6;
 export const RIDER = 20;
 /** Added to the part id of vertices that take the per-horse coat colour. */
 export const TINT = 100;
@@ -33,7 +38,7 @@ const piv = {
   root: [0, 0, 0], torso: [0, 0.95, 0], head: [0, 1.5, 0], legL: [0, 0.95, -0.1], legR: [0, 0.95, 0.1],
   armL: [0, 1.43, -0.25], armR: [0, 1.43, 0.25], weapon: [0.06, 1.0, 0.3],
   horse: [0, 1.22, 0], legFL: [0.48, 1.02, -0.14], legFR: [0.48, 1.02, 0.14], legHL: [-0.5, 1.02, -0.14], legHR: [-0.5, 1.02, 0.14],
-  neck: [0.6, 1.36, 0], tail: [-0.74, 1.32, 0], barrel: [0, 0.68, 0], carriage: [0, 0, 0],
+  neck: [0.6, 1.36, 0], tail: [-0.74, 1.32, 0], barrel: [0, 0.68, 0], carriage: [0, 0, 0], wheel: [0, 0.45, 0],
 } satisfies Record<string, V3>;
 export const pivots = piv;
 
@@ -391,14 +396,22 @@ function horse(b: Builder, look: Look, saddle: number, heavy: boolean) {
   b.box([0.5, 0.3, 0.6 * k], saddle, [-0.04, 1.38, 0], undefined, [0.9, 0.95]);
   b.box([0.26, 0.08, 0.3], 0x2a1d14, [-0.02, 1.58, 0]);
   if (b.hi) b.box([0.5, 0.04, 0.62 * k], look.gold, [-0.04, 1.23, 0]);
-  for (const [part, x, z] of [[PART.legFL, 0.48, -0.14], [PART.legFR, 0.48, 0.14], [PART.legHL, -0.5, -0.14], [PART.legHR, -0.5, 0.14]] as const) {
+  for (const [part, shin, x, z] of [[PART.legFL, PART.shinFL, 0.48, -0.14], [PART.legFR, PART.shinFR, 0.48, 0.14],
+    [PART.legHL, PART.shinHL, -0.5, -0.14], [PART.legHR, PART.shinHR, -0.5, 0.14]] as const) {
     const p = part === PART.legFL ? piv.legFL : part === PART.legFR ? piv.legFR : part === PART.legHL ? piv.legHL : piv.legHR;
-    b.set(part, p, true);
     const hind = x < 0;
-    b.box([hind ? 0.17 : 0.14, 0.42, 0.11], coat, [x + (hind ? -0.02 : 0), 0.85, z], undefined, [1.3, 1.2]);
-    b.box([0.075, 0.5, 0.075], coat, [x + (hind ? 0.02 : 0), 0.36, z]);
-    b.set(part, p);
-    b.box([0.1, 0.09, 0.1], dark, [x + (hind ? 0.02 : 0.01), 0.045, z]);
+    // Two segments (knee joints, after the trailer renderer's horse in trailers/engine, b5fabbe):
+    // forearm/gaskin swings from the shoulder/hip; cannon and hoof fold at the knee/hock.
+    // The far model's legs are thicker so four legs still read as a horse at mid zoom.
+    const w = b.hi ? 1 : 1.45;
+    b.set(part, p, true);
+    b.box([(hind ? 0.17 : 0.14) * w, 0.46, 0.11 * w], coat, [x + (hind ? -0.02 : 0), 0.83, z], undefined, [1.3, 1.2]);
+    const knee: V3 = [p[0], horseKneeY, p[2]];
+    b.set(shin, knee, true);
+    if (b.hi) b.ball(0.05, coat, [x + (hind ? -0.01 : 0), horseKneeY, z], [1, 1.2, 1], 6);
+    b.box([0.075 * w, 0.5, 0.075 * w], coat, [x + (hind ? 0.02 : 0), 0.36, z]);
+    b.set(shin, knee);
+    b.box([0.1 * w, 0.09, 0.1 * w], dark, [x + (hind ? 0.02 : 0.01), 0.045, z]);
   }
   b.set(PART.neck, piv.neck, true);
   b.box([0.42, 0.22, 0.17 * k], coat, [0.74, 1.55, 0], [0, 0, 0.95], [0.7, 0.9]);
@@ -418,15 +431,24 @@ function gun(b: Builder, look: Look) {
   b.mount(false);
   const iron = 0x2c2a28, wood = look.carriage, bronze = 0xa8803a;
   b.set(PART.carriage, piv.carriage);
-  for (const z of [-0.42, 0.42]) {
-    b.cyl(0.45, 0.45, 0.07, wood, [0, 0.45, z], [Math.PI / 2, 0, 0], 14);
-    b.add(new THREE.TorusGeometry(0.44, 0.025, 4, b.seg(16)), iron, [0, 0.45, z]);
-    b.cyl(0.08, 0.08, 0.14, iron, [0, 0.45, z], [Math.PI / 2, 0, 0], 8);
-  }
   b.box([0.1, 0.1, 0.92], iron, [0, 0.45, 0]);
   for (const z of [-0.15, 0.15]) b.box([1.15, 0.24, 0.06], wood, [-0.2, 0.6, z], [0, 0, 0.12]);
   b.box([1.6, 0.17, 0.26], wood, [-1.0, 0.3, 0], [0, 0, 0.24], [1, 0.75]);
   b.box([0.18, 0.08, 0.14], iron, [-1.75, 0.07, 0]);
+  // Spoked wheels (idea from the trailer renderer, trailers/engine, b5fabbe): their own part so
+  // the shader can roll them with the recoil and when the piece is moved.
+  b.set(PART.wheel, piv.wheel);
+  const spokes = b.hi ? 10 : 6;
+  for (const z of [-0.42, 0.42]) {
+    b.add(new THREE.TorusGeometry(0.4, 0.045, 4, b.seg(16)), wood, [0, 0.45, z]);
+    b.add(new THREE.TorusGeometry(0.445, 0.022, 4, b.seg(16)), iron, [0, 0.45, z]);
+    b.cyl(0.085, 0.085, 0.16, wood, [0, 0.45, z], [Math.PI / 2, 0, 0], 8);
+    b.cyl(0.05, 0.05, 0.2, iron, [0, 0.45, z], [Math.PI / 2, 0, 0], 6);
+    for (let i = 0; i < spokes; i++) {
+      const a = i / spokes * Math.PI * 2;
+      b.box([0.035, 0.34, 0.03], wood, [-Math.sin(a) * 0.235, 0.45 + Math.cos(a) * 0.235, z], [0, 0, a]);
+    }
+  }
   b.set(PART.barrel, piv.barrel);
   b.cyl(0.095, 0.135, 1.9, bronze, [0.32, 0.72, 0], [0, 0, -Math.PI / 2], 12);
   b.cyl(0.115, 0.115, 0.1, bronze, [1.2, 0.72, 0], [0, 0, -Math.PI / 2], 12);

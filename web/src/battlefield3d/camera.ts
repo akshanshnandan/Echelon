@@ -9,6 +9,16 @@ import type { CameraPose, CameraPreset, HeightSampler } from "./types";
 export const defaultYaw = Math.PI / 2;
 export const pitchLimits = { min: 0.07, max: 1.48 };
 const presetPitch = { overhead: 1.45, angled: 0.78, ground: 0.13 } as const;
+/**
+ * General's eye: a mounted commander's viewpoint a few paces behind and above a regiment, looking
+ * past it along its facing towards the enemy. The eye sits ~3.4 field units over the ground and
+ * ~7.5 behind the regiment centre, so the ranks fill the lower third and the enemy line the middle.
+ */
+export const generalEye = { pitch: 0.26, distance: 13, ahead: 5 } as const;
+/** Seconds a preset transition glides: it starts gently and settles into the normal ease. */
+export const presetGlide = 1.4;
+
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export type Bounds = { width: number; height: number };
 
@@ -56,7 +66,19 @@ export class RtsCamera {
   readonly pose: CameraPose;
   readonly goal: CameraPose;
   follow?: () => Point | undefined;
+  /** General's eye ride: the follow it installed and the regiment it rides with. */
+  private riding?: { follow: () => Point | undefined; subject: () => Point | undefined };
+  /**
+   * The regiment General's eye is riding with, while that ride lasts (a pan, another preset or a
+   * follow of something else ends it). The view looks ahead of the regiment, so the tree cut-away
+   * uses this instead of the look target to keep the regiment itself clear.
+   */
+  subject(): Point | undefined {
+    return this.riding && this.follow === this.riding.follow ? this.riding.subject() : undefined;
+  }
   private fitted = 0;
+  /** Remaining preset-glide time (s); user input cancels it. */
+  glide = 0;
 
   /**
    * `reach` is how far beyond the field boundary the eye may travel horizontally (field units).
@@ -83,8 +105,9 @@ export class RtsCamera {
   preset(name: CameraPreset, focus?: Point) {
     const center = { x: this.bounds.width / 2, y: this.bounds.height / 2 };
     this.follow = undefined;
+    this.glide = presetGlide;
     if (name === "reset" || name === "fit") {
-      if (name === "reset") this.goal.yaw = defaultYaw;
+      if (name === "reset") this.goal.yaw = this.pose.yaw + wrapAngle(defaultYaw - this.pose.yaw);
       this.goal.pitch = name === "reset" ? presetPitch.angled : this.goal.pitch;
       this.goal.target = center;
       this.goal.distance = this.refit();
@@ -98,6 +121,22 @@ export class RtsCamera {
     this.fitted = 0;
   }
 
+  /**
+   * General's eye on a regiment at `focus` facing `facing` (field radians): the camera turns the
+   * short way round to look along the facing from behind the ranks. Pass `follow` to ride along.
+   */
+  general(focus: Point, facing: number, follow?: () => Point | undefined) {
+    const ahead = (p: Point) => this.clampTarget({ x: p.x + Math.cos(facing) * generalEye.ahead, y: p.y + Math.sin(facing) * generalEye.ahead });
+    this.goal.yaw = this.pose.yaw + wrapAngle(facing + Math.PI - this.pose.yaw);
+    this.goal.pitch = generalEye.pitch;
+    this.goal.distance = generalEye.distance;
+    this.goal.target = ahead(focus);
+    this.follow = follow ? () => { const p = follow(); return p ? ahead(p) : undefined; } : undefined;
+    this.riding = follow && this.follow ? { follow: this.follow, subject: follow } : undefined;
+    this.glide = presetGlide;
+    this.fitted = 0;
+  }
+
   setPose(pose: Partial<CameraPose>, immediate = false) {
     Object.assign(this.goal, pose, pose.target ? { target: { ...pose.target } } : {});
     this.fitted = 0;
@@ -107,6 +146,7 @@ export class RtsCamera {
   /** Pan by a ground-plane offset expressed in screen axes (right, up) in field units. */
   panView(right: number, forward: number) {
     this.follow = undefined;
+    this.glide = 0;
     const sx = Math.sin(this.goal.yaw), sz = -Math.cos(this.goal.yaw); // screen right on the ground
     const fx = -Math.cos(this.goal.yaw), fz = -Math.sin(this.goal.yaw); // screen up (away from camera)
     this.goal.target = this.clampTarget({ x: this.goal.target.x + sx * right + fx * forward, y: this.goal.target.y + sz * right + fz * forward });
@@ -121,6 +161,7 @@ export class RtsCamera {
 
   /** Zooms by a multiplier (>1 = closer), keeping the anchor point fixed on screen. */
   zoom(multiplier: number, anchor?: Point) {
+    this.glide = 0;
     const before = this.goal.distance;
     const after = clamp(before / multiplier, this.minDistance, this.maxDistance);
     if (anchor) {
@@ -132,8 +173,8 @@ export class RtsCamera {
     this.goal.distance = after;
   }
 
-  rotate(delta: number) { this.goal.yaw += delta; this.fitted = 0; }
-  tilt(delta: number) { this.goal.pitch = clamp(this.goal.pitch + delta, pitchLimits.min, pitchLimits.max); this.fitted = 0; }
+  rotate(delta: number) { this.goal.yaw += delta; this.fitted = 0; this.glide = 0; }
+  tilt(delta: number) { this.goal.pitch = clamp(this.goal.pitch + delta, pitchLimits.min, pitchLimits.max); this.fitted = 0; this.glide = 0; }
 
   /** Largest distance at which the eye of (target, yaw, pitch) stays within `reach` of the field. */
   reachDistance(pose: CameraPose) {
@@ -159,7 +200,15 @@ export class RtsCamera {
   update(dt: number) {
     const followed = this.follow?.();
     if (followed) this.goal.target = this.clampTarget(followed);
-    const ease = dt <= 0 ? 1 : 1 - Math.exp(-dt * 9);
+    else if (this.follow) this.follow = undefined;
+    // Preset glides ramp the ease rate up from gentle to normal so a view change starts softly.
+    let rate = 9;
+    if (this.glide > 0) {
+      const u = 1 - this.glide / presetGlide;
+      rate = 2 + 7 * u * u * (3 - 2 * u);
+      this.glide = Math.max(0, this.glide - Math.max(0, dt));
+    }
+    const ease = dt <= 0 ? 1 : 1 - Math.exp(-dt * rate);
     const p = this.pose, g = this.goal;
     const before = p.target.x + p.target.y + p.distance + p.yaw + p.pitch;
     p.target.x += (g.target.x - p.target.x) * ease;

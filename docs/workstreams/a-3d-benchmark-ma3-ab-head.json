@@ -1,0 +1,164 @@
+{
+  "label": "ma3-ab-head",
+  "base": "http://127.0.0.1:5182",
+  "viewport": "1920x1080",
+  "deviceScaleFactor": 1,
+  "speed": 2,
+  "seconds": 8,
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "headless": false,
+  "note": "Headed Chromium on the desktop GPU.",
+  "bundle": {
+    "battlefield3d": {
+      "file": "battlefield3d-DCIF06Zh.js",
+      "kB": 635.7
+    },
+    "fieldCommand": {
+      "file": "fieldCommand-Bo8sDwDn.js",
+      "kB": 81.64
+    },
+    "index": {
+      "file": "index-H6bDhZUo.js",
+      "kB": 123.01
+    }
+  },
+  "results": [
+    {
+      "quality": "high",
+      "size": 4,
+      "actors": {
+        "regiments": 8,
+        "figures": 246,
+        "horses": 16,
+        "guns": 1,
+        "corpses": 0
+      },
+      "drawCalls": 37,
+      "triangles": 478182,
+      "fps": 44.26,
+      "frameMedianMs": 16.8,
+      "frameP95Ms": 34.2,
+      "renderCpuMedianMs": 4.5,
+      "renderCpuP95Ms": 6.1,
+      "mainThreadCpuPct": 50.36,
+      "scriptCpuPct": 45.23,
+      "jsHeapMB": 44.71,
+      "loadMs": 6601,
+      "sceneBuildMs": 836,
+      "inputLatencyMedianMs": 34.4,
+      "inputLatencyMaxMs": 51.1,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 0,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 0
+      }
+    },
+    {
+      "quality": "high",
+      "size": 8,
+      "actors": {
+        "regiments": 16,
+        "figures": 469,
+        "horses": 52,
+        "guns": 2,
+        "corpses": 0
+      },
+      "drawCalls": 45,
+      "triangles": 687798,
+      "fps": 42.83,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 49.9,
+      "renderCpuMedianMs": 5.2,
+      "renderCpuP95Ms": 6.5,
+      "mainThreadCpuPct": 58.8,
+      "scriptCpuPct": 53,
+      "jsHeapMB": 52.29,
+      "loadMs": 2399,
+      "sceneBuildMs": 459,
+      "inputLatencyMedianMs": 46.9,
+      "inputLatencyMaxMs": 54.2,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 0,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 0
+      }
+    },
+    {
+      "quality": "high",
+      "size": 15,
+      "actors": {
+        "regiments": 30,
+        "figures": 914,
+        "horses": 86,
+        "guns": 3,
+        "corpses": 0
+      },
+      "drawCalls": 46,
+      "triangles": 1125030,
+      "fps": 39.2,
+      "frameMedianMs": 16.7,
+      "frameP95Ms": 50.1,
+      "renderCpuMedianMs": 5.9,
+      "renderCpuP95Ms": 8.3,
+      "mainThreadCpuPct": 69.71,
+      "scriptCpuPct": 63.68,
+      "jsHeapMB": 49.51,
+      "loadMs": 3036,
+      "sceneBuildMs": 485,
+      "inputLatencyMedianMs": 56.5,
+      "inputLatencyMaxMs": 71.7,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 5,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 1
+      }
+    },
+    {
+      "quality": "high",
+      "size": 25,
+      "actors": {
+        "regiments": 50,
+        "figures": 1489,
+        "horses": 156,
+        "guns": 6,
+        "corpses": 0
+      },
+      "drawCalls": 46,
+      "triangles": 1691818,
+      "fps": 23.49,
+      "frameMedianMs": 33.4,
+      "frameP95Ms": 83.2,
+      "renderCpuMedianMs": 8.5,
+      "renderCpuP95Ms": 10.3,
+      "mainThreadCpuPct": 82.23,
+      "scriptCpuPct": 76.82,
+      "jsHeapMB": 53.12,
+      "loadMs": 3320,
+      "sceneBuildMs": 509,
+      "inputLatencyMedianMs": 77.3,
+      "inputLatencyMaxMs": 96.7,
+      "latencySamples": 6,
+      "effects": {
+        "smoke": 0,
+        "sparks": 0,
+        "dust": 13,
+        "projectiles": 0,
+        "decals": 0,
+        "drawCalls": 1
+      }
+    }
+  ]
+}

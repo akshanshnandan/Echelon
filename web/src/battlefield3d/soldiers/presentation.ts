@@ -9,12 +9,12 @@
 import { artillery, catalog, mounted, type UnitKind } from "../../gameplay/catalog";
 import { specialRegiments, type FactionId, type SpecialRegimentId } from "../../gameplay/factions";
 import type { Event, Side, Unit } from "../../gameplay/field";
-import { regimentFootprint, type Layout } from "../scale";
+import { regimentFootprint, volleyDelay, type Layout } from "../scale";
 
 /** Animation state ids shared with the vertex shader (see materials.ts). */
 export const STATE = { idle: 0, march: 1, run: 2, charge: 3, fire: 4, reload: 5, melee: 6, rout: 7, fall: 8, turn: 9 } as const;
 /** Per-instance flag bits shared with the vertex shader. */
-export const FLAG = { drum: 1, bow: 2, upright: 4, sword: 8, port: 16, unarmed: 32 } as const;
+export const FLAG = { drum: 1, bow: 2, upright: 4, sword: 8, port: 16, unarmed: 32, crew: 64 } as const;
 
 /** Share of routing rankers that have thrown their weapon away (presentation only). */
 export const dropWeaponShare = 0.6;
@@ -33,6 +33,8 @@ export function figureFlags(fig: Pick<Figure, "model" | "role" | "rank" | "seed"
     activity === "fire" || activity === "melee")) flags |= FLAG.drum;
   if (fig.model === "pike" && fig.role === "ranker" && fig.rank >= 2) flags |= FLAG.port;
   if (activity === "rout" && fig.role === "ranker" && !horse && noise(Math.floor(fig.seed * 16777216) + 0x9e37) < dropWeaponShare) flags |= FLAG.unarmed;
+  // Gun crews flinch away from their piece when it fires and work the rammer while it reloads.
+  if (fig.model === "crew") flags |= FLAG.crew;
   return flags;
 }
 
@@ -56,6 +58,9 @@ const TAU = Math.PI * 2;
 /** Field units per model unit for every figure model (a 1.75-unit man is `soldierHeight` tall). */
 export const figureScale = 0.24;
 export const gunScale = (kind: UnitKind) => kind === "siege" ? 0.34 : 0.28;
+/** Model-space radius of a gun wheel (models.ts) and the ground it covers per turn, in field units. */
+export const gunWheelRadius = 0.45;
+export const gunWheelStride = (kind: UnitKind) => 2 * Math.PI * gunWheelRadius * gunScale(kind);
 
 /**
  * Legibility boost for distant figures (visual only). Beyond ~50 units from the camera a figure is
@@ -284,7 +289,8 @@ export function kindInfo(kind: UnitKind, special?: SpecialRegimentId | null): Fi
  */
 export function figureState(activity: Activity, role: Role, info: FigureKindInfo, rank: number, speed: number, speedFrac: number): number {
   const walking = speed > 0.04;
-  if (role === "gun") return activity === "fire" ? STATE.fire : STATE.idle;
+  // The gun itself: recoil on its own discharge; wheels roll when the piece is moved.
+  if (role === "gun") return activity === "fire" && !walking ? STATE.fire : walking ? STATE.march : STATE.idle;
   const locomotion = (wanted: Activity) => {
     if (!walking) return STATE.idle;
     if (wanted === "rout") return STATE.rout;
@@ -301,7 +307,8 @@ export function figureState(activity: Activity, role: Role, info: FigureKindInfo
       return STATE.melee;
     case "fire":
       if (walking) return STATE.march;
-      if (info.gun) return STATE.idle;
+      // Crews stand clear and flinch at the discharge (FLAG.crew, timed to the gun's fire start).
+      if (info.gun) return role === "ranker" ? STATE.fire : STATE.idle;
       if (role === "officer") return info.horse ? STATE.idle : STATE.fire;
       if (role !== "ranker" || info.horse) return STATE.idle;
       if (info.bow) return STATE.fire;
@@ -538,6 +545,7 @@ export class Regiment {
     const runFacing = routFacing(this.side);
     const maxSpeed = this.speed * 1.3 + 0.38;
     const fireTime = fireAge >= 0 ? time - fireAge * ctx.secPerTick : time;
+    const volleyHalf = regimentFootprint(this.kind, this.layout).front / 2;
     const t = this.template;
     for (let n = 0; n < this.figures.length; n++) {
       const fig = this.figures[n];
@@ -574,10 +582,13 @@ export class Regiment {
       const key = isFire ? 1000 + (Number.isFinite(ev.fire[i]) ? ev.fire[i] : 0) : state;
       if (key !== fig.key) {
         fig.key = key; fig.state = state;
-        fig.start = isFire ? fireTime + fig.seed * 0.22 + fig.rank * 0.12 : time;
+        // Discharge when the volley's ripple reaches this file (same delay as its muzzle flash).
+        // A gun recoils exactly at its event (the cannon flash has no delay); crews flinch with it.
+        fig.start = !isFire ? time : this.info.gun ? fireTime + (fig.role === "gun" ? 0 : 0.05 + fig.seed * 0.08)
+          : fireTime + volleyDelay(ll, volleyHalf) * ctx.secPerTick + fig.seed * 0.04;
       }
       if (state === STATE.march || state === STATE.run || state === STATE.charge || state === STATE.rout)
-        fig.cycle = (fig.cycle + gaitRate(state, this.info.horse, fig.speed) * dt) % 1;
+        fig.cycle = (fig.cycle + (fig.role === "gun" ? fig.speed / gunWheelStride(this.kind) : gaitRate(state, this.info.horse, fig.speed)) * dt) % 1;
       fig.flags = figureFlags(fig, this.activity, this.info.horse);
     }
   }

@@ -11,7 +11,7 @@
 import { artillery, mounted, type UnitKind } from "../../gameplay/catalog";
 import { effectWindow } from "../../gameplay/effects";
 import type { Event, Frame, Point, Unit } from "../../gameplay/field";
-import { muzzleHeight, regimentFootprint, type Layout } from "../scale";
+import { muzzleHeight, regimentFootprint, volleyDelay, type Layout } from "../scale";
 import type { HeightSampler } from "../types";
 import { seededRandom } from "./random";
 
@@ -279,7 +279,9 @@ export class EffectScheduler {
     for (let i = 0; i < flashes; i++) {
       const s = (((i + 0.2 + rand() * 0.6) / flashes) - 0.5) * footprint.front * 0.94;
       const x = cx + rx * s + fx * 0.08, z = cz + ry * s + fy * 0.08;
-      this.sparks.add(this.puff({ event: event.id, birth: event.tick + (reduced ? 0 : rand() * 0.6), life: 1.1 + rand() * 0.4,
+      // The flash rolls down the line with the same delay as the musketeers' recoil (volleyDelay).
+      const birth = event.tick + (reduced ? 0 : volleyDelay(s, footprint.front / 2) + rand() * 0.04);
+      this.sparks.add(this.puff({ event: event.id, birth, life: 1.1 + rand() * 0.4,
         x, y: this.heightAt(x, z) + muzzleHeight, z, bx: fx * 0.08, bz: fy * 0.08, burstTau: 0.4, wind: 0,
         size0: 0.2 + rand() * 0.12, grow: -0.06, alpha: 1, fadeIn: 0, fadePower: 1.6, r: 1, g: 0.8, b: 0.45,
         rot: rand() * Math.PI * 2, tile: 1, additive: true }));
@@ -290,7 +292,8 @@ export class EffectScheduler {
       const s = (((j + rand()) / puffs) - 0.5) * footprint.front;
       const x = cx + rx * s + fx * 0.15, z = cz + ry * s + fy * 0.15;
       const push = 0.35 + rand() * 0.6, shade = 0.84 + rand() * 0.08;
-      this.smoke.add(this.puff({ event: event.id, birth: event.tick + rand() * 0.7, life: reduced ? 6 : 32 + rand() * 16,
+      this.smoke.add(this.puff({ event: event.id, birth: event.tick + (reduced ? rand() * 0.7 : volleyDelay(s, footprint.front / 2) + rand() * 0.15),
+        life: reduced ? 6 : 32 + rand() * 16,
         x, y: ground + muzzleHeight - 0.04, z, ground: ground + 0.12,
         bx: fx * push + rx * (rand() - 0.5) * 0.2, by: 0.04, bz: fy * push + ry * (rand() - 0.5) * 0.2, burstTau: 1.6,
         rise: 0.2 + rand() * 0.35, riseTau: 14, wind: 0.8 + rand() * 0.4,
@@ -349,6 +352,20 @@ export class EffectScheduler {
         bz: fy * reach + ry * spread, burstTau: 1.3, rise: 0.25 + rand() * 0.45, riseTau: 18, wind: 0.8 + rand() * 0.4,
         size0: 0.55 * size, grow: (2.0 + rand() * 1.2) * size, alpha: 0.3, fadeIn: 0.4, fadePower: 1.25,
         r: shade, g: shade - 0.01, b: shade - 0.03, rot: rand() * Math.PI * 2, spin: (rand() - 0.5) * 0.03 }));
+    }
+    // Muzzle blast: a low fan of dust and torn turf kicked up from the ground in front of the gun.
+    if (!reduced) {
+      const blast = seededRandom(event.id, 7);
+      const clumps = Math.round(clamp((3 + 4 * this.density.dust) * heavy, 2, 8));
+      for (let i = 0; i < clumps; i++) {
+        const ahead = 0.35 + blast() * 0.6, side = (blast() - 0.5) * 0.7 * heavy;
+        const x = mx + fx * ahead + rx * side, z = mz + fy * ahead + ry * side, g = this.heightAt(x, z);
+        const push = 0.4 + blast() * 0.8, shade = 0.56 + blast() * 0.1;
+        this.dust.add(this.puff({ event: event.id, birth: event.tick + blast() * 0.15, life: 6 + blast() * 5,
+          x, y: g + 0.04, z, ground: g + 0.03, bx: fx * push + rx * side * 0.6, by: 0.05 + blast() * 0.08, bz: fy * push + ry * side * 0.6,
+          burstTau: 0.6, rise: 0.05, riseTau: 8, wind: 0.6, size0: 0.22 * heavy, grow: 0.9 * heavy, alpha: 0.26, fadeIn: 0.1, fadePower: 1.5,
+          r: shade + 0.06, g: shade, b: shade - 0.1, rot: blast() * Math.PI * 2, spin: (blast() - 0.5) * 0.05 }));
+      }
     }
     this.roundshot(event, rand, { x: mx, y: my, z: mz }, target, fx, fy, siege, reduced);
   }

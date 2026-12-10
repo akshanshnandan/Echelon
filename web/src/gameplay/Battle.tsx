@@ -479,6 +479,10 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       // F follows the selected regiment, or in replays the inspected one.
       const followed = selected.current[0] ?? pin.current;
       if (view3d.current && key === "f" && !event.ctrlKey && !event.metaKey && followed !== undefined) view3d.current.followUnit(followed);
+      if (view3d.current && key === "g" && !event.ctrlKey && !event.metaKey && !event.altKey && followed !== undefined) {
+        if (presentationRef.current.cinematic) present({ cinematic: false });
+        view3d.current.generalEye(followed);
+      }
       if (tactical && !event.ctrlKey && !event.metaKey && !event.altKey && (key === "c" || key === "r" || (experimental && key === "b"))) {
         event.preventDefault(); selectOrder(key === "c" ? "charge" : key === "b" ? "bayonet" : "withdraw");
       }
@@ -646,6 +650,8 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
           <button className={paper} title="Look straight down at the battlefield" onClick={() => { present({ cinematic: false }); view3d.current?.preset("overhead"); }}>Overhead</button>
           <button className={paper} title="Angled command view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("angled", selected.current[0] ?? pin.current); }}>Angled</button>
           <button className={paper} title="Near-ground view" onClick={() => { present({ cinematic: false }); view3d.current?.preset("ground", selected.current[0] ?? pin.current); }}>Ground</button>
+          <button className={paper} title="General's eye: ride behind the selected regiment, looking along its front (G)" disabled={selected.current[0] === undefined && pin.current === undefined}
+            onClick={() => { present({ cinematic: false }); view3d.current?.generalEye(selected.current[0] ?? pin.current); }}>General's eye</button>
           <button className={paper} title="Follow the selected regiment (F)" disabled={!selected.current.length}
             onClick={() => { present({ cinematic: false }); view3d.current?.followUnit(selected.current[0]); }}>Follow</button>
           <button className="brass-icon-button" aria-label="Rotate left (Q)" onClick={() => view3d.current?.rotate(-Math.PI / 8)}>⟲</button>

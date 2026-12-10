@@ -85,6 +85,7 @@ const view = createBattlefield3D(canvas, { setup, quality: "high" });   // setup
 view.render(frame, tick, recentEvents, { selected: [], clean: true });  // each animation frame
 view.setPose({ target: { x, y }, distance, yaw, pitch }, /* immediate */ true);
 view.preset("overhead" | "angled" | "ground" | "fit" | "reset");
+view.generalEye(id);  // M-A3: near-ground view behind regiment `id`, looking along its facing; rides along
 view.followUnit(id);  view.rotate(rad);  view.tilt(rad);  view.zoomAt(multiplier);
 view.toClient(x, y);  view.stats();  view.dispose();
 ```
@@ -112,9 +113,9 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
   download them.
 * **Controls in 3D.** Left click / drag box select, right click / right-drag order (with facing),
   wheel zooms to the cursor, middle-drag pans, Shift/Ctrl/Alt + middle-drag orbits, WASD pans,
-  Q/E rotate, Z/X tilt, F follows the selected regiment. View menu: Overhead, Angled, Ground,
-  Follow, rotate ⟲/⟳, Reset view, Fit. Touch: one finger selects/orders as in 2D; two fingers pinch
-  to zoom, twist to rotate and drag to pan.
+  Q/E rotate, Z/X tilt, F follows the selected regiment, G gives the General's eye on it. View
+  menu: Overhead, Angled, Ground, General's eye, Follow, rotate ⟲/⟳, Reset view, Fit. Touch: one
+  finger selects/orders as in 2D; two fingers pinch to zoom, twist to rotate and drag to pan.
 * **2D unchanged.** With the 2D setting the paint path, input mapping and camera are the same as
   before (benchmark gate below).
 
@@ -204,6 +205,61 @@ pose next to each elapsed-time mark, so a shot can be reproduced with `setPose`.
     re-arm when the regiment rallies.
   * Per-figure volley stagger and musket recoil already existed and were kept.
 
+### Combat readability, General's eye, cavalry and field (M-A3)
+
+All presentation only: no simulation, rule, encoding or replay change. Every pose is driven by
+the same authoritative activity/events as before (fire → volley, melee contact → melee, casualty
+→ fall); nothing here invents a shot, a blow or a casualty.
+
+* **Volley ripple** (`scale.ts` `volleyDelay`, `effects/schedule.ts`, `soldiers/presentation.ts`).
+  A volley rolls from the line's right to its left over `volleyRippleTicks` (0.6 tick). The
+  muzzle flash and smoke of a file and the recoil of the men in it use the same delay, so flash and
+  kick coincide. With *Reduced effects* the flashes are not staggered.
+* **Gun crews** (`presentation.ts` `FLAG.crew`, `materials.ts`). At the discharge the crew flinch
+  back, hands to their ears, then recover. The barrel kicks and the carriage runs back 0.55.
+* **Spoked wheels** (`models.ts` `PART.wheel`). Wooden felloe, iron tyre, hub and 10 (hi) / 6 (lo)
+  spokes, on their own part, so they roll without slipping: with the recoil (angle = distance /
+  radius) and when the piece is moved (one turn per wheel circumference, `gunWheelStride`).
+* **Muzzle-blast dust** (`schedule.ts` `cannon`). 2–8 low tan dust clumps at the muzzle on each
+  discharge, before the roundshot's graze dust. They are bounded by the same effect budgets.
+* **Melee clash** (`materials.ts` `meleeVariant`). Each man in a melee takes one of three seeded
+  actions: a lunging bayonet thrust (45%), a raised parry (30%) or an overhead butt-stroke (25%).
+  The line also surges forward over the first 0.4 s of contact. Crews keep the rammer jab; swords,
+  bows and port-held pikes keep their own poses.
+* **The fallen persist** (`soldiers/index.ts`). Corpse caps were raised from 150/260/400 to
+  250/500/900 (low/medium/high). Corpses draw in the instance slot their man left (bucket
+  capacity = the regiment's starting figures), so this costs no GPU work beyond the opening frame.
+  Beyond the cap, the oldest still fade out over 2.5 s.
+* **General's eye** (`camera.ts` `RtsCamera.general`, `view3d.ts` `generalEye`, **G** or the View
+  menu). The camera rises about 3.4 units, 7.5 units behind the selected (or inspected) regiment,
+  and looks along its facing. The ranks fill the lower third and the enemy the middle. The camera
+  turns the short way round and rides along until the player pans. Preset changes now glide: the
+  ease rate ramps from 2/s to 9/s over 1.4 s, so a view change starts softly. Any input cancels the
+  glide. Picking is tested at this pose.
+* **Cavalry knees** (`models.ts` `PART.shin*`, `materials.ts`). Each horse leg has two segments. The
+  lower one folds at the knee (front, cannon tucks back) or hock (hind, tucks forward) during the
+  swing phase of walk, trot and gallop, then swings with the upper leg about the shoulder or hip.
+  The far LOD has 1.45× thicker legs so four legs still read at mid zoom.
+* **Field interior** (`terrain/fieldDressing.ts`, `ground.ts`, `groundMaterial.ts`). This adds
+  broad dry/lush drifts, mown or grazed swathes of alternating 2.2–3.8 unit bands and bare soil
+  patches on open ground, all kept 3 units inside the boundary. *Visual-only swells* tilt only the
+  shading normal, from a ~36-unit noise height, so open ground reads as gently rolling without
+  moving a vertex: picking, movement and figure placement still use the authoritative heightfield.
+  Large meadow hue zones (dry / cool / russet, radius 22–40, alpha ≤ .2, one or more per quarter of
+  the field) break the remaining uniform green. They are painted into the ground texture only.
+* **Woods cutaway for the General's eye** (`terrain/cutaway.ts`). Tree fragments inside a capsule
+  between the camera and the regiment are dithered away. The capsule widens towards the regiment
+  (radius 3.5 at the camera, 7 at the regiment) and is centred on the regiment itself
+  (`RtsCamera.subject()`), not on the look target 5 units ahead of it, so a regiment standing in a
+  wood stays visible. Purely visual; woods still affect movement and cover exactly as before.
+
+**M-A3 recording.** `web/scripts/record-3d-battle.mjs` with `ECHELON_GENERAL=1` plays an 8v8
+battle with real mouse and keyboard input: box select, attack order, advance, combat close-up,
+orbit, then the General's eye on the guns, the cavalry and a line regiment. The script checks the
+inspection panel before each General's eye visit, so it never shows the wrong regiment. The media
+is kept outside the repository. Known gaps: melee sparks were not caught on camera in this take,
+and the AI's guns often rout early, so the gun crew shots are of a routing battery.
+
 ### Reuse from the trailer renderer (cinematic-studio, `feat/ws-e-community` @ b5fabbe)
 
 The trailer engine (`trailers/engine/*`, `films/*`) is original project code. We copied ideas
@@ -215,9 +271,9 @@ the branch.
 | `engine/fx.js` `smokeAtlas` L8-46 | Wispy 4-variant smoke atlas. Re-done without a 2D canvas, so it is testable | c12c735 |
 | `engine/fx.js` smoke lighting L216-220 | Sun-tinted, forward-scattered smoke | c12c735 |
 | `engine/army.js` L336-358 | Pike rank levelling; weapons thrown away on rout | e7d677b |
-| `engine/army.js` volley stagger and recoil | Already present (`fig.seed*.22 + rank*.12`; `exp(-t*9)` kick) | kept |
-| `engine/army.js` L40-90 two-segment knees | Planned for M-A3 (hi-LOD only) | not yet |
-| `scenes.js` L305-321 spoked rolling wheels; `films/two.js` L161-177 double flash, smoke jet, ground blast | Planned for M-A3 | not yet |
+| `engine/army.js` volley stagger and recoil | Volley now ripples down the line, shared with the muzzle flashes (`volleyDelay`) | M-A3 |
+| `engine/army.js` L40-90 two-segment knees | Two-segment horse legs: knee/hock folds in the swing phase | M-A3 |
+| `scenes.js` L305-321 spoked rolling wheels; `films/two.js` L161-177 double flash, smoke jet, ground blast | Spoked wheels that roll with recoil and movement; muzzle-blast ground dust | M-A3 |
 | Sky palettes (overcast/dusk), fbm clouds, grass sway, handheld shake | Candidates; camera shake is not suitable for a playable RTS | not taken |
 | Trailer audio | Not used. Three files are CC BY-SA, and the CC BY files would need credits | not taken |
 
@@ -380,7 +436,28 @@ before the scatter trim described below.
 * On a quiet machine we expect M-A1's 60 FPS vsync cap. Re-run `benchmark-3d.mjs` on one before
   release.
 
-### 2D gate (`benchmark-battlefield.mjs`, unchanged 2D paint path)
+### M-A3 (combat readability, General's eye, knees, field) — CONTENDED A/B
+
+Run on 2026-12-10 with `benchmark-3d.mjs <label> high`, headed. **Contended:** the integrator's
+full RC-A gate was running on the same machine at the same time. The numbers are therefore only a
+rough indication. A quiet M-A1 vs HEAD rerun is pending, as the only heavy job, in an exclusive
+window. Raw data: `a-3d-benchmark-ma3-ab-base.json` (M-A1 `e9f7988`, port 5199) and
+`a-3d-benchmark-ma3-ab-head.json` (this branch, port 5182, run second and more contended).
+
+| Size (figures / horses / guns) | M-A1 FPS | M-A3 FPS | M-A1 frame p95 | M-A3 frame p95 | M-A1 render CPU p50 | M-A3 render CPU p50 | Draws M-A1 / M-A3 |
+|---|---|---|---|---|---|---|---|
+| 4v4 (246 / 16 / 1) | 40.1 | 44.3 | 33.8 ms | 34.2 ms | 4.3 ms | 4.5 ms | 31 / 37 |
+| 8v8 (469 / 52 / 2) | 44.5 | 42.8 | 33.5 ms | 49.9 ms | 4.5 ms | 5.2 ms | 39 / 45 |
+| 15v15 (914 figures) | 40.5 | 39.2 | 33.5 ms | 50.1 ms | 5.6 ms | 5.9 ms | 40 / 46 |
+| 25v25 (1489 / 156 / 6) | 40.4 | 23.5 | 33.8 ms | 83.2 ms | 6.1 ms | 8.5 ms | 40 / 46 |
+
+* At 25v25 the main thread was 79% busy (M-A1) and 82% busy (M-A3). Heap was 73 MB and 53 MB.
+  Input latency p50 was 70 ms and 77 ms. Load time for M-A1 was 2.6 s.
+* Up to 15v15 the two builds are level within the noise. At 25v25 under contention, M-A3 costs
+  6 more draw calls (the new M-A3 meshes and effect batches) and about
+  2.4 ms more render CPU. The FPS gap is larger than that alone explains, because the head run
+  was the more contended one. Do not quote the 25v25 figure until the quiet rerun.
+
 
 `web/src/gameplay/map.ts` (`paint()`) is byte-identical to `eb2b527`; with the 2D setting
 Battle.tsx calls it exactly as before.
@@ -393,6 +470,14 @@ Battle.tsx calls it exactly as before.
 | M-A2 part 1, headed, run 1 (2026-12-10, contended) | 3.8 | 3.1 | 4.2 | 6.6 | 7.1 | 1–60 |
 | **M-A1 `e9f7988`**, headed, interleaved, same session | 3.2 | 4.5 | 4.7 | 8.4 | 6.3 | 38–59 |
 | M-A2 part 1, headed, run 2, interleaved | 2.2 | 2.9 | 5.2 | 8.4 | 6.9 | 49–60 |
+| **M-A1 `e9f7988`**, M-A3 session, run 1 | 1.4 | 1.8 | 2.1 | **2.7** | 2.6 | 60 |
+| M-A3, run 1 (contended, 8v8 dipped to 45 FPS) | 1.2 | 1.9 | 3.1 | 3.9 | 4.9 | 45–60 |
+| M-A3, run 2 | 1.2 | 1.6 | 2.1 | **2.8** | 2.5 | 59–60 |
+| **M-A1 `e9f7988`**, run 2 | 1.0 | 1.9 | 2.2 | **2.9** | 2.9 | 60 |
+
+**M-A3 runs (2026-12-10).** `map.ts` is still byte-identical to `eb2b527`. Run 2 passes the gate at
+2.8 ms, against 2.7 and 2.9 ms for M-A1 in the same session. Run 1 was hit by contention (its 8v8
+pass fell to 45 FPS). Files: `docs/phase40b/graphics/benchmark-ma3-2d-*.json`.
 
 **M-A2 part 1 runs (2026-12-10).** The 2D paint code is still byte-identical to `eb2b527`. Yet on
 the busy machine the accepted M-A1 build gave the same 25v25 p95, 8.4 ms, in the same session. So
@@ -427,3 +512,11 @@ before release. Files: `docs/phase40b/graphics/benchmark-ws-a-3d*.json`.
   * `soldiers/presentation.test.ts` (`figureFlags`): about 60% of routing foot rankers drop their
     weapons (stable per man) and re-arm on rally, cavalry are never disarmed, and only pike
     ranks ≥ 2 hold at the port in melee and charge.
+* M-A3 added:
+  * `effects/schedule.test.ts`: a volley's muzzle flashes and smoke ripple across the line (`volleyDelay`, from the flank inward, inside `volleyRippleTicks`), with one flash per authoritative shooter and no extra shots.
+  * `soldiers/presentation.test.ts`: the fire pose starts with the same ripple delay as the flash; gun crews carry the crew flag and flinch at the shot.
+  * `soldiers/models.test.ts`: guns have spoked wheels on the wheel part; horse legs are jointed (`horseHipY`/`horseKneeY` shins on parts 31–34, the knee ball only on high LOD); melee variants (`meleeVariant`) cover thrust, parry and butt-stroke, and crews always thrust.
+  * `picking.test.ts`: General's eye places the camera behind the regiment at the preset pitch and distance, glides there, keeps picking exact, rides along with a moving regiment, clears the follow when the regiment is gone, and turns the short way round.
+  * `terrain/fieldDressing.test.ts`: swathes, soil patches and drifts are deterministic and stay on open ground inside the field; band alpha fades at the edges; the swell shader changes only the normal, so the vertex heights stay authoritative; meadow zones cover every quarter of the field with both dry and cool tones and stay subtle (alpha ≤ .22).
+  * `terrain/cutaway.test.ts`: the cutaway capsule widens towards the focus (in TypeScript and in the GLSL string), keeps fragments well below the sight line, and fades out with distance.
+  * `picking.test.ts`: while riding in General's eye, `subject()` is the regiment (the look target is ahead of it); a pan clears it.

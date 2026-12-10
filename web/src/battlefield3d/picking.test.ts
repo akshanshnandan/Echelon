@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { applyPose, defaultYaw, fitDistance, poseToPosition, RtsCamera } from "./camera";
+import { applyPose, defaultYaw, fitDistance, generalEye, poseToPosition, presetGlide, RtsCamera } from "./camera";
 import { pickUnitOnScreen, projectToScreen, rayGround, screenRay, unitsInScreenRect } from "./picking";
 import type { CameraPose, HeightSampler } from "./types";
 
@@ -251,6 +251,56 @@ describe("3D RTS camera", () => {
     expect(r.goal.target.x).toBeGreaterThan(-20);
     r.preset("overhead", { x: 12, y: 70 });
     expect(r.goal.target).toEqual({ x: r.bounds.width / 2, y: r.bounds.height / 2 });
+  });
+
+  it("General's eye looks along the regiment's facing from behind it, glides there, and still picks the ground", () => {
+    for (const heightAt of [flat, hills]) {
+      const r = rig(heightAt);
+      const unit = { x: 70, y: 60 }, facing = -0.6;
+      let pos = { ...unit };
+      r.general(unit, facing, () => pos);
+      expect(r.glide).toBeCloseTo(presetGlide);
+      // The first frame of a glide moves gently (well under the normal ease of 9/s).
+      const start = r.pose.distance;
+      r.update(1 / 60);
+      expect(Math.abs(r.pose.distance - start)).toBeLessThan(Math.abs(generalEye.distance - start) * 0.05);
+      for (let i = 0; i < 180; i++) r.update(1 / 60);
+      expect(r.glide).toBe(0);
+      const eye = r.camera.position;
+      // Behind the regiment: the eye is on the far side from its facing, a few units up.
+      const fx = Math.cos(facing), fz = Math.sin(facing);
+      expect((eye.x - unit.x) * fx + (eye.z - unit.y) * fz).toBeLessThan(-4);
+      expect(eye.y - heightAt(eye.x, eye.z)).toBeGreaterThan(2);
+      expect(eye.y - heightAt(eye.x, eye.z)).toBeLessThan(6);
+      // The regiment is on screen, below centre; the ground pick under it round-trips.
+      const screen = projectToScreen(r.camera, unit.x, heightAt(unit.x, unit.y), unit.y, width, height);
+      expect(screen.x).toBeGreaterThan(width * 0.3);
+      expect(screen.x).toBeLessThan(width * 0.7);
+      expect(screen.y).toBeGreaterThan(height / 2);
+      expect(screen.y).toBeLessThan(height);
+      const { origin, direction } = screenRay(r.camera, screen.x, screen.y, width, height);
+      const hit = rayGround(origin, direction, heightAt);
+      expect(Math.hypot(hit.x - unit.x, hit.y - unit.y)).toBeLessThan(0.5);
+      // Rides along as the regiment advances; a pan hands control back.
+      pos = { x: unit.x + 10, y: unit.y };
+      for (let i = 0; i < 120; i++) r.update(1 / 60);
+      expect(r.pose.target.x).toBeGreaterThan(unit.x + 9);
+      // The cut-away subject is the regiment itself, not the look target ahead of it.
+      expect(r.subject()).toEqual(pos);
+      expect(Math.hypot(r.pose.target.x - pos.x, r.pose.target.y - pos.y)).toBeGreaterThan(generalEye.ahead * 0.9);
+      r.panView(1, 0);
+      expect(r.follow).toBeUndefined();
+      expect(r.subject()).toBeUndefined();
+    }
+  });
+
+  it("General's eye turns the short way round to the regiment's facing", () => {
+    const r = rig();
+    r.setPose({ yaw: defaultYaw + 6 * Math.PI }, true);
+    r.general({ x: 50, y: 50 }, Math.PI / 2 - 0.2);
+    expect(Math.abs(r.goal.yaw - r.pose.yaw)).toBeLessThanOrEqual(Math.PI);
+    const want = Math.PI / 2 - 0.2 + Math.PI;
+    expect(Math.cos(r.goal.yaw - want)).toBeCloseTo(1);
   });
 
   it("pose position is the orbit around the target", () => {

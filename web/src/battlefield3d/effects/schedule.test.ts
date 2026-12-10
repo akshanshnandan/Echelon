@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Event, Frame, Unit } from "../../gameplay/field";
 import type { UnitKind } from "../../gameplay/catalog";
+import { volleyDelay, volleyRippleTicks } from "../scale";
 import { EffectScheduler, Pool, sampleProjectile, samplePuff, type Puff, type PuffSample, type ProjectileSample } from "./schedule";
 
 const flat = () => 0;
@@ -31,6 +32,23 @@ describe("effect scheduling", () => {
     const f = frame(units());
     for (let t = 0; t < 50; t += 0.5) s.update(f, t, []);
     expect(total(s)).toBe(0);
+  });
+
+  it("rolls the volley's flashes down the line with the musketeers' recoil delay", () => {
+    const s = new EffectScheduler(budgets);
+    const f = frame(units(), 10);
+    s.update(f, 10, [ev(1, 10, "volley", 0, 2, f)]);
+    // Unit 0 faces +x toward its target, so the line's lateral axis is +z (rx = 0, ry = 1).
+    const sparks = s.sparks.items.slice().sort((a, b) => b.z - a.z);
+    expect(sparks.length).toBeGreaterThanOrEqual(3);
+    for (const p of sparks) {
+      const delay = p.birth - 10;
+      expect(delay).toBeGreaterThanOrEqual(0);
+      expect(delay).toBeLessThanOrEqual(volleyRippleTicks + 0.05);
+      expect(Math.abs(delay - volleyDelay(p.z - 30, 2.1 / 2))).toBeLessThanOrEqual(0.045);
+    }
+    // One flank fires first, the other last: a ripple, not a simultaneous pop.
+    expect(sparks[sparks.length - 1].birth - sparks[0].birth).toBeGreaterThan(volleyRippleTicks * 0.5);
   });
 
   it("turns a volley into bounded flashes and a lingering, drifting smoke bank", () => {
@@ -152,8 +170,13 @@ describe("effect scheduling", () => {
     const out: ProjectileSample = { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
     expect(sampleProjectile(ball, ball.birth + (first.t0 + first.t1) / 2, out)).toBe(true);
     expect(out.y).toBeGreaterThan(first.ay);
-    // Dirt sprays wait for each graze; decals mark the first grazes.
-    expect(s.dust.items.every(p => p.birth > 10)).toBe(true);
+    // A muzzle blast raises a little dust at the gun at once; dirt sprays downrange wait for each graze.
+    const atGun = (p: Puff) => Math.hypot(p.x - 15, p.z - 20) < 2;
+    const blast = s.dust.items.filter(atGun);
+    expect(blast.length).toBeGreaterThan(0);
+    expect(blast.length).toBeLessThanOrEqual(8);
+    for (const p of blast) { expect(p.birth).toBeGreaterThanOrEqual(10); expect(p.birth).toBeLessThan(10.2); }
+    expect(s.dust.items.filter(p => !atGun(p)).every(p => p.birth > 10 + first.t1 * 0.9)).toBe(true);
     expect(s.decals.size).toBeGreaterThan(0);
     expect(s.decals.size).toBeLessThanOrEqual(2);
     expect(s.sparks.size).toBeGreaterThan(0);

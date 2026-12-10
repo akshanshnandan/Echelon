@@ -1,7 +1,8 @@
 // Camera cut-away for trees: screen-door (dither) discard of tree fragments that would hide the
 // regiments the camera is looking at. Presentation only.
 //
-// A fragment is cut when it lies inside a vertical capsule (radius R, 1-unit smooth edge) around
+// A fragment is cut when it lies inside a vertical capsule (radius R at the camera widening to
+// R + WIDEN at the target, 1-unit smooth edge) around
 // the ground footprint of the camera->target sight line AND is not well below that line (so only
 // the parts that actually occlude are cut: near the target everything, further back only crowns
 // that rise into the line), or when it is within NEAR units of the camera. The whole effect fades
@@ -11,7 +12,7 @@ import * as THREE from "three";
 
 export type Vec3 = { x: number; y: number; z: number };
 
-export const cutawayDefaults = { radius: 3.5, edge: 1, near: 4, fadeStart: 41, fadeEnd: 46 } as const;
+export const cutawayDefaults = { radius: 3.5, widen: 3.5, edge: 1, near: 4, fadeStart: 41, fadeEnd: 46 } as const;
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -27,7 +28,10 @@ export function cutawayWeight(p: Vec3, camera: Vec3, target: Vec3, options: Part
   const length2 = dx * dx + dz * dz;
   const t = length2 > 1e-6 ? Math.min(1, Math.max(0, ((p.x - target.x) * dx + (p.z - target.z) * dz) / length2)) : 0;
   const qx = target.x + dx * t, qz = target.z + dz * t, lineY = target.y + (camera.y - target.y) * t;
-  const radial = 1 - smoothstep(o.radius - o.edge / 2, o.radius + o.edge / 2, Math.hypot(p.x - qx, p.z - qz));
+  // The capsule widens towards the target (radius + widen there, radius at the camera) so a whole
+  // regiment frontage seen from a low General's eye pose stays clear, not just its centre.
+  const r = o.radius + o.widen * (1 - t);
+  const radial = 1 - smoothstep(r - o.edge / 2, r + o.edge / 2, Math.hypot(p.x - qx, p.z - qz));
   const above = smoothstep(-1, -.4, p.y - lineY);
   const near = 1 - smoothstep(o.near - 1, o.near, Math.hypot(p.x - camera.x, p.y - camera.y, p.z - camera.z));
   return Math.max(radial * above, near) * fade;
@@ -82,7 +86,8 @@ export const cutawayFragment = `
     float cutL2 = dot(cutD, cutD);
     float cutT = cutL2 > 1e-6 ? clamp(dot(vCutLocal.xz - uCutTarget.xz, cutD) / cutL2, 0., 1.) : 0.;
     vec3 cutQ = mix(uCutTarget, uCutCamera, cutT);
-    float cutRadial = 1. - smoothstep(uCutParams.x - uCutParams.y * .5, uCutParams.x + uCutParams.y * .5, distance(vCutLocal.xz, cutQ.xz));
+    float cutR = uCutParams.x + ${cutawayDefaults.widen.toFixed(2)} * (1. - cutT);
+    float cutRadial = 1. - smoothstep(cutR - uCutParams.y * .5, cutR + uCutParams.y * .5, distance(vCutLocal.xz, cutQ.xz));
     float cutAbove = smoothstep(-1., -.4, vCutLocal.y - cutQ.y);
     float cutNear = 1. - smoothstep(uCutParams.z - 1., uCutParams.z, distance(vCutLocal, uCutCamera));
     float cutWeight = max(cutRadial * cutAbove, cutNear) * uCutParams.w;
