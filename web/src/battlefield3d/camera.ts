@@ -66,7 +66,20 @@ export const armyView = {
   pitch: 0.56, window: { left: -0.88, right: 0.88, bottom: -0.76, top: 0.8 }, minDistance: 16, maxDistance: 32,
   pad: 2, lead: 14, anchor: "bottom", margin: 0.06,
 } as const;
+/**
+ * Portrait phones (M-A5): behind the army, a battle line is far wider than a narrow screen, so only
+ * the middle two regiments showed. Below `maxAspect` the opening view instead looks along the line
+ * from its flank, steeper (`pitch`), so the line runs up the screen with the enemy to the right and
+ * every regiment is in view (markers carry the names where figures get small).
+ */
+export const portraitView = { maxAspect: 0.75, pitch: 0.95, minDistance: 16 } as const;
 export type ScreenWindow = { left: number; right: number; bottom: number; top: number };
+/**
+ * Neutral opening view (M-A5, spectators): both armies from the default side-on angle (Blue on the
+ * left, Red on the right, as on the 2D map), a little lower than the whole-field reset so the
+ * soldiers read, framed centred in the same HUD-free window and never further than the field fit.
+ */
+export const battleView = { pitch: 0.66, minDistance: 16 } as const;
 
 const probePoint = new THREE.Vector3();
 /**
@@ -218,6 +231,11 @@ export class RtsCamera {
   frameArmy(points: readonly Point[], toward: number, immediate = false) {
     if (points.length === 0) { this.preset("reset"); return; }
     this.follow = undefined;
+    if (this.camera.aspect < portraitView.maxAspect) {
+      // Portrait: from the flank, the line running up the screen and the enemy (`toward`) to the right.
+      this.frameCentred(points, toward + Math.PI / 2, portraitView.pitch, portraitView.minDistance, immediate);
+      return;
+    }
     const yaw = this.pose.yaw + wrapAngle(toward + Math.PI - this.pose.yaw);
     this.goal.yaw = yaw;
     this.goal.pitch = armyView.pitch;
@@ -233,6 +251,60 @@ export class RtsCamera {
     this.fitted = 0;
     this.glide = immediate ? 0 : presetGlide;
     if (immediate) Object.assign(this.pose, this.goal, { target: { ...this.goal.target } });
+  }
+
+  /**
+   * Neutral opening view (`battleView`): every point (both armies' footprints) from the default
+   * side-on yaw, framed centred in the HUD-free window, no further than the whole-field fit.
+   */
+  frameBattle(points: readonly Point[], immediate = false) {
+    if (points.length === 0) { this.preset("reset"); return; }
+    this.follow = undefined;
+    // Portrait phones stack the armies instead: Blue (west) at the bottom, Red at the top.
+    const portrait = this.camera.aspect < portraitView.maxAspect;
+    this.frameCentred(points, portrait ? Math.PI : defaultYaw, portrait ? portraitView.pitch : battleView.pitch, battleView.minDistance, immediate);
+  }
+
+  /**
+   * Frames `points` centred in the HUD-free window (`armyView.window`) at the given yaw (turning the
+   * short way) and pitch, as close as fits but never closer than `minDistance` or further than
+   * `maxDistance` (default: the whole-field fit).
+   */
+  frameCentred(points: readonly Point[], yaw: number, pitch: number, minDistance: number, immediate = false, maxDistance?: number) {
+    this.follow = undefined;
+    const turned = this.pose.yaw + wrapAngle(yaw - this.pose.yaw);
+    this.goal.yaw = turned;
+    this.goal.pitch = pitch;
+    const fit = this.refit(), max = Math.min(fit, maxDistance ?? fit);
+    const framed = framePoints(this.camera, points, turned, pitch, this.heightAt, armyView.window,
+      { min: Math.min(minDistance, max), max }, { anchor: "centre" });
+    this.goal.target = this.clampTarget(framed.target);
+    this.goal.distance = framed.distance;
+    this.fitted = 0;
+    this.glide = immediate ? 0 : presetGlide;
+    if (immediate) Object.assign(this.pose, this.goal, { target: { ...this.goal.target } });
+  }
+
+  /**
+   * Angled preset framed on what matters (M-A5): `points` (your army and the action, or a regiment)
+   * centred in the HUD-free window at the angled pitch, keeping the current heading.
+   */
+  angledOn(points: readonly Point[], maxDistance?: number) {
+    this.frameCentred(points, this.goal.yaw, presetPitch.angled, 12, false, maxDistance);
+  }
+
+  /**
+   * Ground preset at a regiment (M-A5): just behind it, near the ground, looking along `toward`
+   * (field radians, e.g. at the nearest enemy), so the regiment is in front of the camera.
+   */
+  groundAt(focus: Point, toward: number) {
+    this.follow = undefined;
+    this.glide = presetGlide;
+    this.goal.yaw = this.pose.yaw + wrapAngle(toward + Math.PI - this.pose.yaw);
+    this.goal.pitch = presetPitch.ground;
+    this.goal.distance = 9;
+    this.goal.target = this.clampTarget({ x: focus.x + Math.cos(toward) * 3, y: focus.y + Math.sin(toward) * 3 });
+    this.fitted = 0;
   }
 
   /**

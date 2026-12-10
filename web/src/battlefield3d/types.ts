@@ -27,8 +27,11 @@ export type BattlefieldSetup = {
   red: readonly UnitKind[];
   blueFaction?: FactionId;
   redFaction?: FactionId;
-  /** The local player's side (presentation only: the opening camera frames this army). Default blue. */
-  player?: Side;
+  /**
+   * The local player's side (presentation only: the opening camera frames this army). Default blue.
+   * "neutral" (spectators) opens on both armies side-on, favouring neither.
+   */
+  player?: Side | "neutral";
 };
 
 export type QualitySettings = {

@@ -166,6 +166,49 @@ The old default was the whole-field fit from the south: at 1920×1080 an 8v8 reg
   online recordings (`field-v5-online-v1`, commands + digest) needs the recording re-simulated in
   the browser first; that is a follow-up with the multiplayer workstream.
 
+### Online, spectator, replay and phone parity (M-A5)
+
+* **Spectators get 3D.** SpectatorBattle.tsx uses the same `useBattlefield3D` seam as the
+  player screens, with `ready: !!frame` (the view is built once the first delayed frame tells it
+  the map and armies) and `player: "neutral"`. The spectator view is input-only for the camera: drag
+  pans, Shift/Ctrl/Alt-drag rotates/tilts, the wheel zooms, and the View menu holds Overhead /
+  Angled / Ground / rotate / Reset / Fit and the Graphics select. There is no selection and no
+  orders. Frames are still the server's 30 s delayed spectator frames; nothing new is sent.
+* **`BattlefieldSetup.player: Side | "neutral"`** (presentation only). `"neutral"` opens
+  side-on with both armies in view (`RtsCamera.frameBattle`, `battlePlan`): Blue on the left on
+  desktop and landscape phones, and Blue at the bottom and Red at the top on portrait phones. Reset
+  returns to that view. Single-player replays (Battle.tsx `recording`) pass no `player` and so open
+  behind Blue, which is the player's side in a single-player recording. There is no in-browser
+  viewer for online recordings yet (they need re-simulating); when there is one it should pass
+  `"neutral"` or the viewer's seat.
+* **`useBattlefield3D(..., { ready })`**: when `ready` is false the hook neither builds a view nor
+  falls back. It builds the view when `ready` turns true, for screens whose setup arrives later.
+* **Portrait phones (#585.1).** Behind the army, a 390×844 screen showed 2 of 8 regiments. Below an
+  aspect of 0.75 (`portraitView`), `frameArmy` now looks along the player's line from its flank:
+  the line runs up the screen, the enemy is on the right, and the pitch is steeper (0.95). Every
+  own regiment fits inside the HUD-free window. Landscape phones and desktops keep the view from
+  behind the army.
+* **Angled and Ground presets frame the action (#585.2).** They used to orbit the field centre.
+  * **Angled** (`angledOn(actionPlan(...))`) keeps the user's heading, tilts to 0.78 and frames
+    your own regiments plus every enemy within `actionReach` (24 units) inside the HUD-free window.
+    Before contact it adds a lead point towards the enemy. With a pinned or selected regiment it
+    frames that regiment and its fight, capped at 0.6 × fit.
+  * **Ground** (`groundAt(groundPlan(...))`) goes to the regiment nearest the enemy (or the focused
+    one) at near-ground pitch, looking at its nearest enemy (or along its facing), with the enemy
+    up-screen.
+  * The Overhead, Fit and Reset presets are unchanged.
+* **Online e2e** (`web/e2e/online-3d.spec.ts`, skipped unless `ECHELON_ONLINE_3D_TEST=1`). It
+  needs the online server and vite pointed at it:
+  `npm run build:online; $env:PORT=8782; $env:ECHELON_MULTIPLAYER_SEAMLESS=1; node dist-online/server.js`
+  and `$env:ECHELON_ONLINE_PORT=8782; npx vite --port 5182`. It then runs with
+  `ECHELON_BASE_URL=http://127.0.0.1:5182`. The test does the following:
+  * A host and a guest play in `renderer=3d-low` and each opens behind its own army (Blue's yaw ≈ π,
+    Red's ≈ 0).
+  * Each player selects a regiment by clicking it in 3D and checks Follow, Rotate and Reset.
+  * Blue right-click-orders its troops forward and they advance.
+  * A spectator opens side-on with Blue on the left, has no selection controls, and checks
+    Overhead and Reset. It then switches to 2D.
+
 ### Presentation polish (M-A2)
 
 * **Lighting** (`terrain/sky.ts`). There are two lighting moods. *Golden* (default) has a low

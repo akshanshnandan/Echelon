@@ -26,6 +26,11 @@ export interface Battlefield3DSeamOptions {
   invalidate?: () => void;
   /** Called after an automatic fallback to 2D, with a player-facing message. */
   onFallback?: (message: string) => void;
+  /**
+   * False while the battle setup is not yet known (a spectator waiting for the first frame): the
+   * 3D view is built once it turns true. Default true.
+   */
+  ready?: boolean;
 }
 
 export function useBattlefield3D(canvas: RefObject<HTMLCanvasElement | null>, options: Battlefield3DSeamOptions): Battlefield3DSeam {
@@ -35,6 +40,7 @@ export function useBattlefield3D(canvas: RefObject<HTMLCanvasElement | null>, op
   want3d.current = graphics !== "2d";
   const latest = useRef(options);
   latest.current = options;
+  const ready = options.ready ?? true;
 
   useEffect(() => {
     const quality = qualityOf(graphics);
@@ -44,7 +50,7 @@ export function useBattlefield3D(canvas: RefObject<HTMLCanvasElement | null>, op
     // The canvas is re-created when the graphics setting changes; keep repainting it on resize.
     const observer = new ResizeObserver(invalidate);
     if (element) observer.observe(element);
-    if (!quality || !element) return () => observer.disconnect();
+    if (!quality || !element || !ready) return () => observer.disconnect();
     let disposed = false, created: Battlefield3DView | undefined;
     const fail = (error: unknown) => {
       console.warn("3D battlefield unavailable; using the 2D map.", error);
@@ -65,9 +71,9 @@ export function useBattlefield3D(canvas: RefObject<HTMLCanvasElement | null>, op
       if (created && automation.__echelon3d === created) delete automation.__echelon3d;
       created?.dispose();
     };
-    // The 3D view is rebuilt only when the graphics setting changes; the battle setup is fixed.
+    // The 3D view is rebuilt only when the graphics setting changes (or the setup becomes known).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graphics]);
+  }, [graphics, ready]);
 
   function chooseGraphics(value: string) {
     const mode = parseGraphicsMode(value) ?? "2d";

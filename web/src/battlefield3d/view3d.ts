@@ -81,6 +81,70 @@ export function openingPlan(units: readonly Unit[], player: Side): { points: Poi
   return { points, toward };
 }
 
+/**
+ * What the neutral (spectator) opening view frames (pure): the padded footprint corners of every
+ * living regiment on both sides, so neither army is favoured.
+ */
+export function battlePlan(units: readonly Unit[]): Point[] {
+  return footprints(units.filter(u => u.alive));
+}
+
+/** Padded footprint corners of regiments (any facing). */
+function footprints(units: readonly Unit[]): Point[] {
+  const points: Point[] = [];
+  for (const u of units) {
+    const { front, depth } = regimentFootprint(u.kind, ((u as { formation?: Layout }).formation ?? "line"));
+    const r = Math.max(front, depth) / 2 + armyView.pad;
+    for (const dx of [-r, r]) for (const dy of [-r, r]) points.push({ x: u.x + dx, y: u.y + dy });
+  }
+  return points;
+}
+
+/** Enemy regiments within this many field units of one of yours count as "the action". */
+export const actionReach = 24;
+
+/**
+ * What the Angled preset frames (pure, M-A5): your living regiments (or just `focus`) plus the
+ * enemy regiments engaging them (within `actionReach`). With no enemy that close, a lead point
+ * towards the enemy keeps the view looking over your lines. A neutral viewer frames everything.
+ */
+export function actionPlan(units: readonly Unit[], player: Side | "neutral", focus?: Unit): Point[] {
+  const living = units.filter(u => u.alive);
+  if (player === "neutral" && !focus) return footprints(living);
+  const ownSide = focus?.side ?? player;
+  const own = focus ? [focus] : living.filter(u => u.side === ownSide);
+  if (!own.length) return [];
+  const enemy = living.filter(u => u.side !== ownSide);
+  const engaged = enemy.filter(e => own.some(u => Math.hypot(e.x - u.x, e.y - u.y) <= actionReach));
+  const points = footprints([...own, ...engaged]);
+  if (!engaged.length && enemy.length) {
+    const c = centroid(own), e = centroid(enemy), toward = Math.atan2(e.y - c.y, e.x - c.x);
+    const lead = Math.min(armyView.lead, Math.hypot(e.x - c.x, e.y - c.y) * 0.4);
+    points.push({ x: c.x + Math.cos(toward) * lead, y: c.y + Math.sin(toward) * lead });
+  }
+  return points;
+}
+
+/**
+ * Where the Ground preset stands (pure, M-A5): behind `focus`, or else your regiment nearest the
+ * enemy (the front), looking at the nearest enemy regiment (or along its facing if none).
+ */
+export function groundPlan(units: readonly Unit[], player: Side | "neutral", focus?: Unit): { focus: Point; toward: number } | undefined {
+  const living = units.filter(u => u.alive);
+  const nearest = (u: Unit) => living.filter(e => e.side !== u.side)
+    .reduce<{ unit?: Unit; d: number }>((best, e) => { const d = Math.hypot(e.x - u.x, e.y - u.y); return d < best.d ? { unit: e, d } : best; }, { d: Infinity });
+  const candidates = focus ? [focus] : living.filter(u => player === "neutral" || u.side === player);
+  let subject: Unit | undefined, foe: Unit | undefined, gap = Infinity;
+  for (const u of candidates) {
+    const n = nearest(u);
+    if (!subject || n.d < gap) { subject = u; foe = n.unit; gap = n.d; }
+  }
+  if (!subject) return undefined;
+  return { focus: { x: subject.x, y: subject.y }, toward: foe ? Math.atan2(foe.y - subject.y, foe.x - subject.x) : subject.facing };
+}
+
+const centroid = (list: readonly Unit[]) => ({ x: list.reduce((s, u) => s + u.x, 0) / list.length, y: list.reduce((s, u) => s + u.y, 0) / list.length });
+
 export type View3DOptions = { setup: BattlefieldSetup; quality: Quality; multiple?: boolean; layers?: LayerFactories };
 
 export { webglAvailable } from "./graphics";
@@ -340,6 +404,17 @@ export class Battlefield3DView {
   preset(name: CameraPreset, focusId?: number) {
     if (name === "reset") { this.openingView(false); return; }
     const unit = focusId === undefined ? undefined : this.frame?.units.find(u => u.id === focusId && u.alive);
+    // Angled and Ground frame your army and the action (or the given regiment) within the HUD-free
+    // part of the canvas, rather than the field centre, which the HUD bands may cover.
+    const units = this.frame?.units ?? [], player = this.options.setup.player ?? "blue";
+    if (name === "angled") {
+      const points = actionPlan(units, player, unit);
+      if (points.length) { this.rig.angledOn(points, unit ? this.rig.fit() * 0.6 : undefined); return; }
+    }
+    if (name === "ground") {
+      const plan = groundPlan(units, player, unit);
+      if (plan) { this.rig.groundAt(plan.focus, plan.toward); return; }
+    }
     this.rig.preset(name, unit ? { x: unit.x, y: unit.y } : undefined);
   }
 
@@ -352,11 +427,20 @@ export class Battlefield3DView {
   }
   /**
    * Opening command view: the player's living regiments (setup.player, default blue) seen from
-   * behind, looking towards the enemy, framed clear of the HUD bands (camera `armyView`). Without a
+   * behind, looking towards the enemy, framed clear of the HUD bands (camera `armyView`). A neutral
+   * viewer (spectator) gets both armies side-on instead (camera `battleView`). Without a
    * frame or an army it falls back to the whole-field default.
    */
   openingView(immediate: boolean) {
-    const plan = openingPlan(this.frame?.units ?? [], this.options.setup.player ?? "blue");
+    const player = this.options.setup.player ?? "blue";
+    if (player === "neutral") {
+      const points = battlePlan(this.frame?.units ?? []);
+      this.rig.frameBattle(points, immediate);
+      if (immediate && !points.length) Object.assign(this.rig.pose, this.rig.goal, { target: { ...this.rig.goal.target } });
+      this.opening = { ...this.rig.goal, target: { ...this.rig.goal.target } };
+      return;
+    }
+    const plan = openingPlan(this.frame?.units ?? [], player);
     if (plan) this.rig.frameArmy(plan.points, plan.toward, immediate);
     else {
       this.rig.preset("reset");
