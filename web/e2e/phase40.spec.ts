@@ -40,6 +40,9 @@ test("terrain detail is stable across replayable loads", async ({ page }) => {
   // (guidance, parchment buttons) whose drop-shadow antialiasing is not pixel-identical between loads.
   const pixels = async () => {
     const canvas = page.getByLabel("Crossroads battlefield");
+    // Canvas labels use the self-hosted webfonts; compare only after they have loaded.
+    await canvas.waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     let previous = "";
     await expect.poll(async () => {
       const current = await canvas.evaluate(element => (element as HTMLCanvasElement).toDataURL());

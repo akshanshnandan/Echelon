@@ -104,8 +104,19 @@ test("active battle: leave confirmation is legible and both exits are guarded", 
   const dialog = page.getByRole("dialog", { name: "Leave the battlefield?" });
   await expect(dialog).toBeVisible();
   const leave = dialog.getByRole("link", { name: "Return to Echelon" });
-  // Regression: battle link styling once painted this label gold on parchment.
-  expect(luminance(await leave.evaluate(element => getComputedStyle(element).color))).toBeLessThan(0.2);
+  // Regression: battle link styling once painted this label gold on parchment. The primary exit is
+  // now gold leaf on crimson leather, so check the contrast against its own painted background.
+  const [text, ground] = await leave.evaluate(element => {
+    let node: Element | null = element;
+    let background = "rgba(0, 0, 0, 0)";
+    while (node && /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(background)) {
+      background = getComputedStyle(node).backgroundColor;
+      node = node.parentElement;
+    }
+    return [getComputedStyle(element).color, background];
+  });
+  const [light, dark] = [luminance(text), luminance(ground)].sort((a, b) => b - a);
+  expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
   await dialog.getByRole("button", { name: "Stay in battle" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator(".field-battle")).toBeVisible();

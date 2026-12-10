@@ -312,6 +312,12 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
     let destination: Camera | undefined;
     const observer = new ResizeObserver(() => { redraw.current = true; refresh(n => n + 1); });
     if (canvas.current) observer.observe(canvas.current);
+    // Canvas labels use the self-hosted webfonts; repaint once they finish loading so a slow
+    // first load never settles on the fallback face.
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    const fontsLoaded = () => { redraw.current = true; };
+    fonts?.addEventListener?.("loadingdone", fontsLoaded);
+    void fonts?.ready?.then(fontsLoaded);
     const animate = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
@@ -403,7 +409,7 @@ export function Battle({ session, recording, tutorial, audio, onResult, onExit, 
       request = requestAnimationFrame(animate);
     };
     request = requestAnimationFrame(animate);
-    return () => { cancelAnimationFrame(request); observer.disconnect(); audio.running(false); };
+    return () => { cancelAnimationFrame(request); observer.disconnect(); fonts?.removeEventListener?.("loadingdone", fontsLoaded); audio.running(false); };
     // The mounted battle owns one simulation and animation loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, recording]);
