@@ -15,7 +15,7 @@ export { mandateProblem, maxMandateTurns, postures } from "./mandate";
 export { detachments, type Detachment } from "./detachments";
 export {
   fieldHandoff, foughtBattle, foughtProblem, handoffBridge, handoffResolver, handoffVersion, maxFieldActions, maxFieldTicks,
-  outcomeOfFought, pendingBattle, previewBattle, refight, type FieldHandoff, type PendingBattle,
+  outcomeOfFought, pendingBattle, previewBattle, refight, sideOf, type FieldHandoff, type PendingBattle,
 } from "./handoff";
 export { canonicalJson, digestOf, sha256 } from "./digest";
 export * as world from "./world";

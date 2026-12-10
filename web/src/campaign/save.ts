@@ -96,6 +96,8 @@ export function loadCampaign(text: string): CampaignSession {
   history.forEach(record => {
     const problem = "battles" in record ? foughtProblem(record.battles, record.turn) : null;
     if (problem) fail(`turn ${record.turn}: ${problem}`);
+    const governed = record.battles?.find(battle => record.governed?.some(report => report.nation === battle.nation));
+    if (governed) fail(`turn ${record.turn}: battle ${governed.encounter} was fought for ${governed.nation}, which was governed`);
   });
   if ("mandates" in save) {
     const { mandates } = save;

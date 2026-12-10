@@ -92,7 +92,13 @@ export type BattleRole = "attacker" | "defender";
  * A battle fought by hand in Field Command (M-D5): the player's timed actions only. The battle setup is
  * re-derived from the encounter and the outcome from re-simulating, so nothing here is trusted.
  */
-export type FoughtBattle = { encounter: string; role: BattleRole; actions: { tick: number; action: Action }[] };
+export type FoughtBattle = {
+  encounter: string;
+  /** The nation whose player fought the battle. It must be the encounter's `role` side (M-D5 integrity). */
+  nation: NationId;
+  role: BattleRole;
+  actions: { tick: number; action: Action }[];
+};
 
 /** Offline AI governors (M-D4). See docs/CAMPAIGN_DESIGN.md §9. */
 export const governorVersion = "governor-v1" as const;

@@ -13,7 +13,7 @@ import { analyticBridge, checkOutcome, type BattleEncounter, type BattleOutcome,
 import { resolveTurn } from "./campaign";
 import { detachments } from "./detachments";
 import { canonicalJson, digestOf } from "./digest";
-import type { BattleRole, CampaignState, FoughtBattle, OrderSet, Regiment } from "./types";
+import type { BattleRole, CampaignState, FoughtBattle, NationId, OrderSet, Regiment } from "./types";
 
 export const handoffVersion = "field-handoff-v1" as const;
 export const handoffResolver = "field-command-v3-handoff" as const;
@@ -78,11 +78,12 @@ export function foughtProblem(battles: unknown, turn?: number): string | null {
   const ids = new Set<string>();
   for (const [i, battle] of battles.entries()) {
     if (!battle || typeof battle !== "object" || Array.isArray(battle)) return `battle ${i} is not an object`;
-    if (Object.keys(battle).sort().join() !== "actions,encounter,role") return `battle ${i} has unexpected fields`;
-    const { encounter, role, actions } = battle as FoughtBattle;
+    if (Object.keys(battle).sort().join() !== "actions,encounter,nation,role") return `battle ${i} has unexpected fields`;
+    const { encounter, nation, role, actions } = battle as FoughtBattle;
     if (typeof encounter !== "string" || !encounter || ids.has(encounter)) return `battle ${i} has a missing or duplicate encounter id`;
     if (turn !== undefined && !encounter.startsWith(`t${turn}-`)) return `battle ${i} belongs to another turn`;
     ids.add(encounter);
+    if (typeof nation !== "string" || !nation) return `battle ${i} has no nation`;
     if (!roles.includes(role)) return `battle ${i} has an unknown role`;
     if (!Array.isArray(actions) || actions.length > maxFieldActions) return `battle ${i} actions must be a list of at most ${maxFieldActions}`;
     const bad = actions.findIndex((entry, k) => !entry || typeof entry !== "object" || !Number.isInteger(entry.tick) || entry.tick < 0 ||
@@ -93,13 +94,21 @@ export function foughtProblem(battles: unknown, turn?: number): string | null {
   return null;
 }
 
+/** The side `nation` fights on in `encounter`, or null when it is not a party to the battle. */
+export function sideOf(encounter: BattleEncounter, nation: NationId): BattleRole | null {
+  return roles.find(role => encounter[role].nation === nation) ?? null;
+}
+
 /**
  * The authoritative outcome of a battle fought by hand: re-fights it from the encounter-derived setup and
  * the player's actions, then maps survivors back as `floor(strength × alive / initial)`. Reserves keep
- * their strength and a draw goes to the defender. Throws when the battle does not replay.
+ * their strength and a draw goes to the defender. Throws when the battle does not replay, or when the
+ * fought battle's nation is not the side it claims to have commanded.
  */
 export function outcomeOfFought(encounter: BattleEncounter, fought: FoughtBattle): BattleOutcome {
   if (fought.encounter !== encounter.id) throw new Error(`Fought battle ${fought.encounter} is not encounter ${encounter.id}`);
+  if (sideOf(encounter, fought.nation) !== fought.role)
+    throw new Error(`Fought battle ${encounter.id}: ${String(fought.nation)} did not command the ${String(fought.role)}`);
   const handoff = fieldHandoff(encounter, fought.role);
   const final = refight(handoff.setup, fought.actions);
   if (!final || !final.result) throw new Error(`Fought battle ${encounter.id} does not replay to a result`);
@@ -130,17 +139,21 @@ export function outcomeOfFought(encounter: BattleEncounter, fought: FoughtBattle
 }
 
 /**
- * Turns a finished Field Command recording (e.g. `Session.recording`) into a compact `FoughtBattle`.
- * Rejects another ruleset, a setup other than the handoff's, and a recording that fails `verify`.
+ * Turns a finished Field Command recording (e.g. `Session.recording`) into a compact `FoughtBattle` for the
+ * player of `nation`. The side is derived from the encounter, never supplied: a nation can only fight its
+ * own side. Rejects a nation that is not a party, another ruleset, a setup other than the handoff's, and a
+ * recording that fails `verify`.
  */
-export function foughtBattle(encounter: BattleEncounter, role: BattleRole, recording: Recording): FoughtBattle {
+export function foughtBattle(encounter: BattleEncounter, nation: NationId, recording: Recording): FoughtBattle {
+  const role = sideOf(encounter, nation);
+  if (!role) throw new Error(`${String(nation)} is not a party to battle ${encounter.id}`);
   const handoff = fieldHandoff(encounter, role);
   const plain = JSON.parse(JSON.stringify(recording)) as Recording;
   if (!plain || plain.version !== version3) throw new Error("Fought battle must be a field-command-v3 recording");
   if (canonicalJson(plain.setup) !== canonicalJson(handoff.setup)) throw new Error("Fought battle setup does not match the encounter");
   if (!Array.isArray(plain.actions) || plain.actions.length > maxFieldActions || !Array.isArray(plain.frames) || !Array.isArray(plain.events) ||
       !verify(plain.setup, plain.actions, plain.frames, plain.events, version3)) throw new Error("Fought battle recording does not verify");
-  const fought: FoughtBattle = { encounter: encounter.id, role, actions: plain.actions };
+  const fought: FoughtBattle = { encounter: encounter.id, nation, role, actions: plain.actions };
   const problem = foughtProblem([fought]);
   if (problem) throw new Error(`Fought battle rejected: ${problem}`);
   outcomeOfFought(encounter, fought);
@@ -166,7 +179,7 @@ export function handoffBridge(fallback: TacticalBridge, fought: readonly FoughtB
   };
 }
 
-export type PendingBattle = { encounter: BattleEncounter; role: BattleRole; handoff: FieldHandoff };
+export type PendingBattle = { encounter: BattleEncounter; nation: NationId; role: BattleRole; handoff: FieldHandoff };
 class Pending {
   constructor(readonly battle: PendingBattle) {}
 }
@@ -188,7 +201,7 @@ export function pendingBattle(
     resolve(encounter) {
       if (!done.has(encounter.id)) {
         const role = choose(structuredClone(encounter));
-        if (role) throw new Pending({ encounter: structuredClone(encounter), role, handoff: fieldHandoff(encounter, role) });
+        if (role) throw new Pending({ encounter: structuredClone(encounter), nation: encounter[role].nation, role, handoff: fieldHandoff(encounter, role) });
       }
       return inner.resolve(encounter);
     },

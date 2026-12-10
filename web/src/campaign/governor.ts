@@ -240,6 +240,9 @@ export function governedOrderSet(session: CampaignSession, submitted: OrderSet) 
  */
 export function playGovernedTurn(session: CampaignSession, submitted: OrderSet, bridge: TacticalBridge, fought?: readonly FoughtBattle[]) {
   const { orders, reports } = governedOrderSet(session, submitted);
+  // A governed nation's player is away: its battles are the governor's, so none may be fought by hand.
+  const governed = fought?.find(battle => reports.some(report => report.nation === battle.nation));
+  if (governed) throw new Error(`Fought battle ${governed.encounter}: ${governed.nation} is governed this turn`);
   const { session: next, result } = playTurn(session, orders, bridge, fought);
   let history = next.history;
   if (reports.length) history = [...history.slice(0, -1), { ...history[history.length - 1], governed: reports }];

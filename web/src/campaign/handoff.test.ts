@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { analyticBridge, checkOutcome, type BattleEncounter } from "./bridge";
 import { canonicalize, digestOf } from "./digest";
-import { governedOrderSet, playGovernedTurn, verifyGovernors } from "./governor";
+import { delegate, governedOrderSet, playGovernedTurn, verifyGovernors } from "./governor";
 import {
   fieldHandoff, foughtBattle, foughtProblem, handoffResolver, outcomeOfFought, pendingBattle, previewBattle, refight,
 } from "./handoff";
@@ -84,8 +84,8 @@ describe("battle bridge handoff (M-D5)", () => {
     for (const role of ["attacker", "defender"] as const) {
       const handoff = fieldHandoff(fight, role);
       const recording = play(handoff.setup);
-      const fought = foughtBattle(fight, role, recording);
-      expect(fought).toEqual({ encounter: fight.id, role, actions: recording.actions });
+      const fought = foughtBattle(fight, fight[role].nation, recording);
+      expect(fought).toEqual({ encounter: fight.id, nation: fight[role].nation, role, actions: recording.actions });
       const outcome = outcomeOfFought(fight, fought);
       expect(outcomeOfFought(structuredClone(fight), structuredClone(fought))).toEqual(outcome);
       expect(() => checkOutcome(fight, outcome)).not.toThrow();
@@ -112,15 +112,15 @@ describe("battle bridge handoff (M-D5)", () => {
     const fight = encounter(["line", "pike"], ["line", "archer"]);
     const recording = play(fieldHandoff(fight, "attacker").setup);
     // The defender's battle is a different setup.
-    expect(() => foughtBattle(fight, "defender", recording)).toThrow(/setup does not match/);
-    expect(() => foughtBattle(fight, "attacker", { ...recording, version: "field-command-v5-experimental" } as unknown as Recording)).toThrow(/field-command-v3/);
+    expect(() => foughtBattle(fight, "brenn", recording)).toThrow(/setup does not match/);
+    expect(() => foughtBattle(fight, "valdoria", { ...recording, version: "field-command-v5-experimental" } as unknown as Recording)).toThrow(/field-command-v3/);
     const boosted = structuredClone(recording) as unknown as { frames: { units: { alive: number }[] }[] };
     boosted.frames.at(-1)!.units[0].alive += 5;
-    expect(() => foughtBattle(fight, "attacker", boosted as unknown as Recording)).toThrow(/does not verify/);
+    expect(() => foughtBattle(fight, "valdoria", boosted as unknown as Recording)).toThrow(/does not verify/);
     const tougher = { ...recording, setup: { ...recording.setup, difficulty: "Cadet" } } as Recording;
-    expect(() => foughtBattle(fight, "attacker", tougher)).toThrow(/setup does not match/);
+    expect(() => foughtBattle(fight, "valdoria", tougher)).toThrow(/setup does not match/);
 
-    const fought = foughtBattle(fight, "attacker", recording);
+    const fought = foughtBattle(fight, "valdoria", recording);
     expect(() => outcomeOfFought({ ...fight, id: "t4-crossmere-1" }, fought)).toThrow(/is not encounter/);
     const late = { ...fought, actions: [...fought.actions, { tick: 5000, action: { type: "cancel" as const, ids: [0] } }] };
     expect(() => outcomeOfFought(fight, late)).toThrow(/does not replay/);
@@ -129,7 +129,7 @@ describe("battle bridge handoff (M-D5)", () => {
     const redOrder = { ...fought, actions: [...fought.actions.slice(0, 1), { tick: 2, action: { type: "cancel" as const, ids: [99] } }] };
     expect(() => outcomeOfFought(fight, redOrder)).toThrow(/does not replay/);
     // A different, valid set of actions is a different battle with a different digest.
-    const passive = foughtBattle(fight, "attacker", play(fieldHandoff(fight, "attacker").setup, false));
+    const passive = foughtBattle(fight, "valdoria", play(fieldHandoff(fight, "attacker").setup, false));
     expect(outcomeOfFought(fight, passive).digest).not.toBe(outcomeOfFought(fight, fought).digest);
 
     expect(foughtProblem([])).toMatch(/non-empty/);
@@ -155,7 +155,7 @@ describe("battle bridge handoff (M-D5)", () => {
       expect(pendingBattle(structuredClone(session.state), orders, analyticBridge, [], valdoriaAttacks)).toEqual(pending);
       expect(pending.handoff).toEqual(fieldHandoff(pending.encounter, "attacker"));
 
-      const fought = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup));
+      const fought = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup));
       expect(pendingBattle(session.state, orders, analyticBridge, [fought], valdoriaAttacks)).toBeNull();
       const { session: next, result } = playTurn(session, orders, analyticBridge, [fought]);
       const battle = result.events.find(e => e.type === "battle")!;
@@ -179,7 +179,7 @@ describe("battle bridge handoff (M-D5)", () => {
     it("refuses fought battles that match no battle of the turn, and tampered saves", () => {
       const session = war();
       const pending = pendingBattle(session.state, orders, analyticBridge, [], valdoriaAttacks)!;
-      const fought = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup));
+      const fought = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup));
       expect(() => playTurn(session, {}, analyticBridge, [fought])).toThrow(/matches no battle this turn/);
       expect(() => playTurn(session, orders, analyticBridge, [{ ...fought, encounter: "t3-brennholt-0" }])).toThrow(/another turn/);
       expect(() => playTurn(session, orders, analyticBridge, [fought, fought])).toThrow(/duplicate/);
@@ -193,12 +193,12 @@ describe("battle bridge handoff (M-D5)", () => {
       expect(() => loadCampaign(edit(() => []))).toThrow(/turn 2: battles must be a non-empty list/);
       expect(() => loadCampaign(edit(b => [{ ...b[0], role: "observer" }]))).toThrow(/unknown role/);
       // A well-formed but different battle loads, then fails replay: the stored actions are re-fought.
-      const passive = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup, false));
+      const passive = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup, false));
       const swapped = loadCampaign(edit(() => [passive]));
       expect(() => replayCampaign(swapped, analyticBridge)).toThrow(/diverged/);
       // A swapped battle that leaves exactly the same casualties is still caught, by the battle event digest.
-      const idle = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup, false));
-      const nudged = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup, "nudge"));
+      const idle = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup, false));
+      const nudged = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup, "nudge"));
       const idleSave = saveCampaign(playTurn(session, orders, analyticBridge, [idle]).session);
       const nudgedSave = JSON.parse(saveCampaign(playTurn(session, orders, analyticBridge, [nudged]).session));
       expect(nudgedSave.stateDigest).toBe(JSON.parse(idleSave).stateDigest);
@@ -211,10 +211,43 @@ describe("battle bridge handoff (M-D5)", () => {
       const session = war();
       const { orders: full } = governedOrderSet(session, orders);
       const pending = pendingBattle(session.state, full, analyticBridge, [], valdoriaAttacks)!;
-      const fought = foughtBattle(pending.encounter, pending.role, play(pending.handoff.setup, false));
+      const fought = foughtBattle(pending.encounter, pending.nation, play(pending.handoff.setup, false));
       const { session: next } = playGovernedTurn(session, orders, analyticBridge, [fought]);
       expect(next.history[1].battles).toEqual([fought]);
       expect(verifyGovernors(next, analyticBridge)).toBe(0);
+    }, 300_000);
+
+    it("binds a fought battle to its nation's own side and refuses battles for governed nations (verifier-2 P3)", () => {
+      const session = war();
+      const pending = pendingBattle(session.state, orders, analyticBridge, [], valdoriaAttacks)!;
+      expect(pending.nation).toBe("valdoria");
+      // P3: Valdoria's player takes Brenn's side and stands idle, to hand Valdoria a free victory.
+      const thrown = play(fieldHandoff(pending.encounter, "defender").setup, false);
+      expect(() => foughtBattle(pending.encounter, "ostmark", thrown)).toThrow(/not a party/);
+      const claimed: FoughtBattle = { encounter: pending.encounter.id, nation: "valdoria", role: "defender", actions: thrown.actions };
+      expect(() => outcomeOfFought(pending.encounter, claimed)).toThrow(/valdoria did not command the defender/);
+      expect(() => playTurn(session, orders, analyticBridge, [claimed])).toThrow(/did not command the defender/);
+      // The same actions under Brenn's name are Brenn's own (hot-seat) battle, which is legitimate.
+      const brenn = foughtBattle(pending.encounter, "brenn", thrown);
+      expect(brenn).toMatchObject({ nation: "brenn", role: "defender" });
+      // A save edited to put Valdoria's name on Brenn's side loads (shape is fine) but refuses to replay.
+      const text = saveCampaign(playTurn(session, orders, analyticBridge, [brenn]).session);
+      const forged = JSON.parse(text);
+      forged.history[1].battles[0].nation = "valdoria";
+      expect(() => replayCampaign(loadCampaign(reDigest(forged)), analyticBridge)).toThrow(/did not command the defender/);
+      const unnamed = JSON.parse(text);
+      delete unnamed.history[1].battles[0].nation;
+      expect(() => loadCampaign(reDigest(unnamed))).toThrow(/unexpected fields/);
+
+      // A nation under a governor's mandate is away; it cannot also fight that turn's battles by hand.
+      const governed = delegate(session, { nation: "brenn", posture: "hold", from: 2, until: 4,
+        limits: { proposePeace: false, proposeAlliance: false, maxSpend: 0, disband: false, keepCapitalGarrison: true } });
+      expect(() => playGovernedTurn(governed, orders, analyticBridge, [brenn])).toThrow(/brenn is governed this turn/);
+      const { session: played } = playGovernedTurn(governed, orders, analyticBridge);
+      expect(played.history[1].governed?.map(r => r.nation)).toEqual(["brenn"]);
+      const save = JSON.parse(saveCampaign(played));
+      save.history[1].battles = [brenn];
+      expect(() => loadCampaign(reDigest(save))).toThrow(/fought for brenn, which was governed/);
     }, 300_000);
   });
 });
