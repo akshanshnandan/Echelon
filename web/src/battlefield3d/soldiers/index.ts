@@ -13,7 +13,7 @@ import { ContactShadows } from "./contact";
 import { createSoldierMaterials } from "./materials";
 import { buildModel } from "./models";
 import {
-  CorpsePool, EventIndex, Regiment, STATE, corpseFade, farFigureBoost, type Figure, type ModelId, type RegimentContext, type UnitView,
+  CorpsePool, corpseCapFor, EventIndex, Regiment, STATE, corpseFade, farFigureBoost, type Figure, type ModelId, type RegimentContext, type UnitView,
 } from "./presentation";
 
 type Bucket = {
@@ -21,11 +21,6 @@ type Bucket = {
   mesh: THREE.InstancedMesh; matrices: Float32Array; states: Float32Array; stateAttr: THREE.InstancedBufferAttribute;
 };
 
-// The fallen stay where they fell. Corpses draw in the same instance buckets as the living (cap =
-// the regiment's starting figures), so a corpse only reuses the slot its man vacated: these caps
-// bound CPU fill work, not GPU cost beyond the battle's opening frame. M-A3 raised them from
-// 150/260/400 so a 15v15+ field keeps its dead well into the battle.
-const corpseCaps = { low: 250, medium: 500, high: 900 } as const;
 // Hi-detail models reach further than before so angled and close views read as full regiments.
 const lodDistance = { low: 18, medium: 30, high: 44 } as const;
 const contactOpacity = { low: .62, medium: .5, high: .46 } as const;
@@ -56,7 +51,7 @@ class SoldierArmy implements ArmyLayer {
 
   constructor(private readonly ctx: LayerContext) {
     this.object.name = "army";
-    this.corpses = new CorpsePool(corpseCaps[ctx.settings.quality] ?? 400);
+    this.corpses = new CorpsePool(corpseCapFor(ctx.settings.quality));
     this.rctx = {
       tick: 0, time: 0, dt: 0, secPerTick: 0.8, heightAt: ctx.heightAt, jump: true, events: this.events, units: [],
       onFall: (fig, reg, start) => this.onFall(fig, reg, start),

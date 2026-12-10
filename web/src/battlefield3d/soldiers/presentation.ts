@@ -607,6 +607,13 @@ export type Corpse = {
 };
 export const corpseFade = 2.5;
 
+// The fallen stay where they fell, up to a cap per quality preset. Corpses draw in the same
+// instance buckets as the living (cap = the regiment's starting figures), so a corpse only reuses
+// the slot its man vacated: these caps bound CPU fill work, not GPU cost beyond the battle's
+// opening frame. M-A3 raised them from 150/260/400 so a 15v15+ field keeps its dead well into the battle.
+export const corpseCaps = { low: 250, medium: 500, high: 900 } as const;
+export const corpseCapFor = (quality: string) => corpseCaps[quality as keyof typeof corpseCaps] ?? 400;
+
 /** Bounded corpse pool: beyond `cap`, the oldest bodies sink away. No allocation after warm-up. */
 export class CorpsePool {
   readonly items: Corpse[] = [];

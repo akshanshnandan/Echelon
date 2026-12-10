@@ -252,6 +252,27 @@ the same authoritative activity/events as before (fire → volley, melee contact
   (radius 3.5 at the camera, 7 at the regiment) and is centred on the regiment itself
   (`RtsCamera.subject()`), not on the look target 5 units ahead of it, so a regiment standing in a
   wood stays visible. Purely visual; woods still affect movement and cover exactly as before.
+  The widening applies in **every** view where the camera is within about 41–46 units of its target,
+  not only in General's eye. This is intended: a regiment seen at an angled view is cleared across
+  its frontage instead of through a 3.5-unit slot. Since the M-A3 review, `widen` is a shader uniform
+  (`uCutWiden`), so a custom `createCutawayUniforms({ widen })` reaches the GLSL, not just the
+  reference `cutawayWeight`.
+
+**M-A3 review notes (verifier-2, #454).**
+
+- *Ride yaw.* General's eye keeps the yaw it started with while it rides along. When the regiment
+  wheels, the view keeps looking along the old facing. This is intended: the camera should not swing
+  on its own under the player. Press **G** again to re-align.
+- *Follow when the target is gone.* `RtsCamera.update()` drops `follow` once the followed regiment no
+  longer exists. F-follow now stops where the regiment was destroyed instead of holding a stale
+  target. Nothing else changes.
+- *Fallen caps.* The 250/500/900 per-preset caps (`corpseCapFor` in `soldiers/presentation.ts`) are
+  now tested: beyond each cap, only the oldest bodies sink.
+- *Stippled crowns in Angled view.* This is not level-of-detail dithering, because trees have no LOD.
+  By construction it should not be the cut-away either: the cut capsule lies at most 7 units from the
+  camera–target line, and those crowns are about 30 units off it. The likely cause is soft-shadow
+  penumbra noise in three 0.180's PCF on overlapping crowns. This is unconfirmed; the next headed run
+  will check it with the cut-away and shadows switched off in turn.
 
 **M-A3 recording.** `web/scripts/record-3d-battle.mjs` with `ECHELON_GENERAL=1` plays an 8v8
 battle with real mouse and keyboard input: box select, attack order, advance, combat close-up,
