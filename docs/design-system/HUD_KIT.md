@@ -71,9 +71,11 @@ Already typed in `BattleHudKit.tsx`; listed here so the wiring is explicit.
   children slot for the View / Graphics menu.
 - `HudRegimentCard`: `id`, `name`, `kind`, `side`, `alive`, `total`, `morale` (0..1), `status`,
   `selected`, `hovered`, `group`, `onPick(shift)`, `onInspect(id?)`.
-- `CommandButton`: `icon` (14 engraved glyphs), `label`, `hint` (keyboard key), `pressed`,
-  `disabled`, `onClick`. Labels must keep the shipped accessible names ("Order", "Charge", ...)
-  because e2e tests use them.
+- `CommandButton`: `icon` (14 engraved glyphs), `label`, `keys` (shortcut in `aria-keyshortcuts`
+  syntax, e.g. `"H"`; also shown as an engraved key cap), `hint` (overrides the visible key cap
+  text), `pressed`, `disabled`, `onClick`. Labels must keep the shipped accessible names ("Order",
+  "Charge", ...) because e2e tests use them.
+- `CommandMenu`: `label`, optional `icon` (same glyph set), `title`, children = more `CommandButton`s.
 - `MinimapFrame`: `open`, `onToggle`, children = the existing minimap element (keeps
   `.battle-minimap-frame` and the "Show map" / "Hide map" text).
 - **Hook classes (#428).** `HudRegimentCard`, `CommandButton`, `CommandMenu`, `HudObjective` and
