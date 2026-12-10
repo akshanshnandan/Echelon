@@ -109,3 +109,112 @@ The registry is [`web/src/live-ai/policy-registry.json`](../../web/src/live-ai/p
 - evaluations: split, seeds, opponent, wins/games, distinct games/wins, artifact, command
 
 The AI picker reads `opponentPolicies`; the Arena can read `policies` and `evaluations`. Tests check that the files exist, both SHA-256s match the committed checkpoint and ONNX, the encoding constants match the runtime, and the counts are possible.
+
+## 6. Results (M-C1)
+
+The policy is `field-candidates-shaped-100k` (ONNX sha256 `06258553…01a4af`, encoding `field-v5-candidates-v1`). Every number below has an artifact in `docs/workstreams/` and a command in the reproduction list. All games are complete battles through the same `PolicyBattle`/`PolicyCommander` code the browser runs. Distinct counts deduplicate by a SHA-256 of spec, command log and final frame. No reserved final-test seed is used anywhere (Command v4 ≥ 200000, field arena 1,000,000–1,999,999).
+
+### Seed pools
+
+| Pool | Seeds | Use |
+| --- | --- | --- |
+| Phase 38C development | 71001–71002 | Parity check against the published rows (used for checkpoint selection back then) |
+| Live grid | 90001–90008 | Fresh. First live evaluation, and it informed the Play restrictions below |
+| Play grid | 90101–90108 | Fresh, never opened before the restrictions were fixed. Confirms the Play configuration |
+
+### Parity with the published research rows
+
+The development grid (32 games) through the live ONNX path matches the published Phase 38C rows game by game: 29/32 wins, 32 distinct, **0 mismatches** in tick, winner, reason, control, accepted commands and decisions. Artifact: `c-ai-eval-development.json`, grid digest `5ddc6cf6…76bf`.
+
+### Win rates on fresh seeds
+
+Live grid (`c-ai-eval-live.json`, 536 games, grid digest `c0ee82cc…7fd7f`, 123 s wall):
+
+| Opponent | Configuration | Policy wins | Scripted general in the same seat (baseline) |
+| --- | --- | --- | --- |
+| Four Arena generals | 4 Vanguard v 4 Vanguard, 10 terrains, both seats | **73/80** (80 distinct) | n/a |
+| Play's scripted general | 4 Vanguard mirror | **59/60** | 21/60, 18 draws |
+| Play's scripted general | 4 Outriders mirror | 47/60 | 26/60, 8 draws |
+| Play's scripted general | 4 Bulwark mirror | **0/60** | 10/60, 40 draws |
+| Play's scripted general | 8 Vanguard mirror | 5/24 | 12/24 |
+| Play's scripted general | 15 Vanguard mirror | **0/24** | 12/24 |
+
+Against the Arena generals by opponent: balanced 19/20, aggressive 14/20, defensive 20/20, maneuver 20/20. By seat: blue 35/40, red 38/40.
+
+**What changed in Play because of this.** Commanding Bulwark and commanding 8 or 15 regiments are outside training, and the policy fails there. Play therefore:
+
+- offers the learned general for 4-regiment battles only (`supportedSizes: [4]`)
+- has it field its trained Vanguard army (`army`) instead of Play's default Bulwark draft
+
+These decisions were made on the 90001–90008 results. So they were then confirmed on a second fresh pool that had not been opened yet.
+
+Play grid (`c-ai-eval-play.json`, 180 games, grid digest `6a3346f1…c9974`). The policy plays red with Vanguard, exactly as Play runs it. The scripted general sits in the human's seat with each preset roster and each doctrine:
+
+| Human-seat roster | Policy wins | Scripted general with the same Vanguard army |
+| --- | --- | --- |
+| Vanguard | 29/30 | 11/30, 10 draws |
+| Bulwark | 25/30 | 17/30 |
+| Outriders | 26/30 | 15/30 |
+| **Total** | **80/90** (90 distinct) | 43/90, 10 draws |
+
+By the opponent's doctrine: aggressive 29/30, balanced 28/30, defensive 23/30.
+
+> [!IMPORTANT]
+> A scripted general stands in for the human. No games against people have been played or measured. The policy greedily picks one of 121 candidate orders every 10 ticks, and how a human might exploit it is unknown.
+
+### Per-decision latency
+
+Latency is measured per decision as observation encoding + ONNX inference + masked argmax.
+
+| Runtime | Decisions | p50 | p95 | max | Artifact |
+| --- | --- | --- | --- | --- | --- |
+| Node 26, onnxruntime-web 1.31.1 wasm, 1 thread: live grid, vs Arena | 3,975 | 0.32 ms | 1.90 ms | 50.7 ms | `c-ai-eval-live.json` |
+| Same, live grid vs scripted (incl. 8/15) | 16,002 | 0.26 ms | 0.76 ms | 163 ms | `c-ai-eval-live.json` |
+| Same, Play grid | 4,504 | 0.07 ms | 0.17 ms | 9.7 ms | `c-ai-eval-play.json` |
+| Headless Chromium 159, production loader, Vite dev server | 234 | 0.30 ms | 0.70 ms | 18.8 ms | `c-ai-browser-latency.json` |
+
+Browser timer resolution is coarsened to about 0.1 ms. The first decision includes wasm warm-up, which accounts for the max values. Model load in the browser (fetch, SHA-256 check, wasm compile, session) took **2.3 s** on the dev server. The decision budget before the scripted fallback takes over is 2 s per decision and 20 s for the load. The machine was a 22-thread Windows laptop shared with other agents, so the numbers are indicative, not a controlled benchmark.
+
+### Invalid actions and fallbacks
+
+- **Illegal selections: 0** across all 26,193 policy decisions (development + live + Play grids + browser). This is structural: the masked argmax can only pick legal candidates, and candidate 0 (pass) is always legal.
+- **Engine-rejected commands: 0** of 17,104 issued commands (`rejected / commands`, all grids). The meaningful invalid-action rate is therefore **0 %**.
+- **Scripted fallbacks: 0** in every grid and in the browser run. The fallback path itself is tested (`play.test.ts` *falls back to the scripted general when the model cannot load*; `battle.test.ts` covers model errors and timeouts).
+
+### Bundle impact
+
+Artifact: `c-ai-bundle.json`. This compares `vite build` at 2c50db9 (before onnxruntime-web) with 9a166ed.
+
+| What | Raw | Gzip | When loaded |
+| --- | --- | --- | --- |
+| Field Command initial JS (`field-command.html` entry + modulepreloads) | +17.7 KB (413.7 → 431.4 KB) | +6.8 KB | Every Play visit (picker, registry, session seam) |
+| Home / multiplayer initial JS | +0.3 / +0.4 KB | +0.4 / +0.3 KB | Chunking noise |
+| `ort.wasm.bundle.min` (ORT JS glue) | 74 KB | 24 KB | Only when a learned general is chosen |
+| `ort-wasm-simd-threaded.wasm` | 14.85 MB | 3.83 MB | Only when a learned general is chosen |
+| `field-candidates-shaped-100k.onnx` | 198 KB | 183 KB | Only when a learned general is chosen |
+| `browser` loader chunk | 1 KB | 0.6 KB | Only when a learned general is chosen |
+
+Only the plain `ort-wasm-simd-threaded.wasm` variant is emitted. The JSEP/WebGPU, asyncify and JSPI variants are not. The deploy grows by about 15 MB of static files. Lazy loading was checked in the browser: the normal preview quick battle requested **no** model or ORT file, and `&opponent=field-candidates-shaped-100k` requested the model, the ORT module and the wasm (`c-ai-browser-latency.json` → `lazyLoading`). A possible follow-up is to move the 17.7 KB seam behind a dynamic import as well, since it only matters in preview builds today.
+
+### Limitations
+
+- **Training scope.** The policy was trained on 4 Vanguard v 4 Vanguard on fixed Crossroads against the four Arena generals, 100k decisions. It loses with Bulwark and at 8 or 15 regiments, so Play restricts it to where it was evaluated well. Generated terrains and the Outriders/Bulwark opponents are outside training, but the policy held up there in the Play grid.
+- **Factions.** Faction specials (preview-only) can change the enemy roster's regiments and stats. They are outside training and not evaluated.
+- **Ruleset.** It plays the `field-v5` rules only. ruleset v6 (tactics-network) changes rally rules, so the policy would need re-evaluation, and probably retraining, before it is offered there.
+- **Preview only.** It is gated with the rest of the field-v5 single-player preview, and production Play is unchanged.
+- **Replays.** Learned battles save `field-v5-policy-v1` replays, which verify without the model. Classic `Recording` files are unchanged.
+
+### Reproduction
+
+All commands run from `web/` unless noted.
+
+```text
+node field-arena/eval-live-policy.mjs --grid development --out ../docs/workstreams/c-ai-eval-development.json
+node field-arena/eval-live-policy.mjs --grid live --out ../docs/workstreams/c-ai-eval-live.json
+node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json
+node scripts/benchmark-live-policy.mjs --out ../docs/workstreams/c-ai-browser-latency.json   # vite on 5185 + Playwright Chromium
+npx vite build --outDir <dir>   # at 2c50db9 and at the reported commit
+node scripts/compare-bundles.mjs <baseline dir> <current dir> --out ../docs/workstreams/c-ai-bundle.json
+npx vitest run src/live-ai --maxWorkers=2
+py -3 -m pytest -q tests/test_field_candidate_onnx.py          # repository root: ONNX export parity
+```

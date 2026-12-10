@@ -124,6 +124,19 @@
           "distinctWins": 5,
           "artifact": "docs/workstreams/c-ai-eval-live.json",
           "note": "Size 8: 5/24, size 15: 0/24; scripted baseline 12/24 at each size. This is why Play offers the policy for 4-regiment battles only."
+        },
+        {
+          "id": "play-configuration",
+          "split": "fresh evaluation, second pool (Workstream C, frozen in web/src/live-ai/evaluate.ts playEvaluationGrid)",
+          "seeds": [90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108],
+          "opponent": "Play's scripted general in the human's seat with Vanguard, Bulwark or Outriders (3 doctrines); the policy as red with its Vanguard army, 4 regiments, Crossroads, Orchard and 7 generated terrains",
+          "wins": 80,
+          "games": 90,
+          "distinctGames": 90,
+          "distinctWins": 80,
+          "artifact": "docs/workstreams/c-ai-eval-play.json",
+          "command": "cd web; node field-arena/eval-live-policy.mjs --grid play --out ../docs/workstreams/c-ai-eval-play.json",
+          "note": "By opposing roster: Vanguard 29/30, Bulwark 25/30, Outriders 26/30. The scripted general with the same Vanguard army in the same seat: 43/90 wins, 10 draws. A scripted opponent stands in for a human; no human games have been played."
         }
       ]
     }
