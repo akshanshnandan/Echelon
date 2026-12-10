@@ -11,7 +11,7 @@ import type { Relief } from "./heightfield";
 import { groundMaterial, trackColour } from "./groundMaterial";
 import { fieldDistance, meadowColour, meadowContour, rutOffset, trackOutline, trackSamples } from "./meadow";
 import { mulberry } from "./noise";
-import { bandAlpha, planFieldDressing } from "./fieldDressing";
+import { bandAlpha, meadowZoneColour, planFieldDressing } from "./fieldDressing";
 import { puddleOutline, type FieldCell, type Puddle } from "./placement";
 import { ground, type RoadTrack, type TerrainPlan } from "./plan";
 
@@ -136,7 +136,8 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
   // Field-interior dressing (M-A3, fieldDressing.ts): broad dry/lush drifts, mown or grazed
   // swathes of alternating bands and bare soil patches, so the open interior is not one flat green.
   const dressing = planFieldDressing(plan, mulberry(plan.seed ^ 0x5eed5));
-  for (const d of dressing.drifts) innerWash(d.x, d.y, d.r, d.dry ? "rgba(178,166,92,.15)" : "rgba(50,70,34,.13)", d.squash);
+  for (const m of dressing.meadows) innerWash(m.x, m.y, m.r, meadowZoneColour[m.tone], m.squash);
+  for (const d of dressing.drifts) innerWash(d.x, d.y, d.r, d.dry ? "rgba(178,166,92,.17)" : "rgba(50,70,34,.15)", d.squash);
   for (const s of dressing.swathes) {
     const across = s.vertical ? s.w : s.h, along = s.vertical ? s.h : s.w;
     const count = Math.max(2, Math.floor(across / s.band));
@@ -152,8 +153,9 @@ export function paintField(plan: TerrainPlan, puddles: readonly Puddle[], qualit
     }
   }
   for (const p of dressing.soil) {
-    for (const b of p.blobs) innerWash(b.x, b.y, b.r, "rgba(124,98,62,.34)", .75);
-    innerWash(p.x, p.y, p.r * .4, "rgba(92,72,46,.3)", .8);
+    // Warm worn earth with a softer trodden core, so patches read as soil rather than smudges.
+    for (const b of p.blobs) innerWash(b.x, b.y, b.r, "rgba(146,118,76,.28)", .75);
+    innerWash(p.x, p.y, p.r * .4, "rgba(112,88,56,.22)", .8);
   }
   // Worn, trampled earth in the deployment areas and patchy bare spots.
   for (const fx of [.12, .88]) for (let i = 0; i < 9; i++)

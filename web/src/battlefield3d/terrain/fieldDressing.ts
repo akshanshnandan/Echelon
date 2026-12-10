@@ -12,10 +12,18 @@ export type SoilPatch = { x: number; y: number; r: number; blobs: { x: number; y
 /** A broad soft tonal drift (dry or lush) across part of the field. */
 export type Drift = { x: number; y: number; r: number; squash: number; dry: boolean };
 
+/** A large meadow hue zone: sun-dried yellow-green, cool deep green or warm russet sward. */
+export type Meadow = { x: number; y: number; r: number; squash: number; tone: MeadowTone };
+export type MeadowTone = "dry" | "cool" | "russet";
+/** Wash colour per meadow tone. Alphas stay low (<= .22) so units and orders remain readable. */
+export const meadowZoneColour: Record<MeadowTone, string> = {
+  dry: "rgba(184,170,88,.2)", cool: "rgba(38,72,46,.18)", russet: "rgba(150,118,70,.14)" };
+const meadowTones: MeadowTone[] = ["dry", "cool", "dry", "cool", "russet"];
+
 /** Distance kept from the field boundary so the edge stays the plain shared grass colour. */
 export const dressingMargin = 3;
 
-export type FieldDressing = { swathes: Swathe[]; soil: SoilPatch[]; drifts: Drift[] };
+export type FieldDressing = { meadows: Meadow[]; swathes: Swathe[]; soil: SoilPatch[]; drifts: Drift[] };
 
 const isOpen = (plan: TerrainPlan, x: number, y: number) => ground(plan, { x, y }) === "open";
 
@@ -51,12 +59,20 @@ export function planFieldDressing(plan: TerrainPlan, random: () => number): Fiel
     const x = random() * width, y = random() * height;
     drifts.push({ x, y, r: 14 + random() * 22, squash: .5 + random() * .7, dry: i % 2 === 0 });
   }
-  return { swathes, soil, drifts };
+  // Meadow zones are drawn last from the random stream so the earlier dressing of a seed is
+  // unchanged; they are spread over a coarse grid so hues alternate across the field.
+  const meadows: Meadow[] = [];
+  const cols = Math.max(2, Math.round(width / 45)), rows = Math.max(2, Math.round(height / 45));
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const x = (c + .2 + random() * .6) * width / cols, y = (r + .2 + random() * .6) * height / rows;
+    meadows.push({ x, y, r: 22 + random() * 18, squash: .55 + random() * .5, tone: meadowTones[(c * 3 + r * 2 + Math.floor(random() * 2)) % meadowTones.length] });
+  }
+  return { meadows, swathes, soil, drifts };
 }
 
 /** Alpha of one band of a swathe: light bands brighten, dark bands shade, both fade at the block sides. */
 export function bandAlpha(index: number, count: number) {
   const across = (index + .5) / Math.max(1, count);
   const side = Math.sqrt(Math.sin(Math.PI * across));
-  return (index % 2 === 0 ? .11 : .09) * side;
+  return (index % 2 === 0 ? .13 : .11) * side;
 }
