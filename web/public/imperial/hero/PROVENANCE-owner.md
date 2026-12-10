@@ -29,8 +29,13 @@ output is deterministic because the random seed is fixed.
    pyramid diffusion. The fill is blurred, given low-frequency fractal "smoke"
    modulation and a slight shift towards warm umber, darkened to a mean
    luminance of about 35/255, and has bright values compressed. Film grain is
-   added last. The mask edge is feathered irregularly: very wide (about 60 px
-   Gaussian) into the sky above the standard, about 28 px beside the soldiers,
+   added last. Above about y 430 the murk is replaced by real storm cloud: the
+   clean cloud band at x 815-1215, y 60-205 of the same sky (right of the
+   standard's pole tip, so no flags or soldiers) is scaled up 2x, laid behind
+   the logo, continued below by a horizontally mirrored copy, and shaded darker
+   towards the drape and towards the menu, where it fades into smoke shadow by
+   y 600. The mask edge is feathered irregularly: about 34 px Gaussian into the
+   sky above the standard, about 28 px beside the soldiers,
    and kept short on the left and at the bottom so the drape tassels and the
    spyglass survive. A soft shadow halo darkens the paint just outside the
    edge, so there are no hard patch edges. The real HTML logo and menu sit on this dark, calm area.

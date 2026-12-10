@@ -493,11 +493,12 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
     linear-gradient(180deg, #0b0604cc 0%, transparent 16%);
 }
 .imp-home[data-hero="owner"] .imp-home__art::after {
-  /* The owner painting already darkens its left third; a lighter veil keeps the table props lit. */
+  /* The owner painting already shades its storm sky behind the logo; a light veil keeps the
+     clouds visible and the table props lit. */
   background:
-    linear-gradient(90deg, #0d0805b3 0%, #0d080566 22%, transparent 40%),
+    linear-gradient(90deg, #0d080599 0%, #0d080540 18%, transparent 34%),
     linear-gradient(0deg, #0b0604cc 0%, #0b060440 7%, transparent 16%),
-    linear-gradient(180deg, #0b0604cc 0%, transparent 16%);
+    linear-gradient(180deg, #0b060499 0%, transparent 9%);
 }
 .imp-home__drape {
   position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(140px, 14.5vw, 300px); height: 100%;

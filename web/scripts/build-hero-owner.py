@@ -11,6 +11,9 @@ scene, so the real HTML logo/menu can sit on top:
    -- drape, smoke, sky and flag backdrop -- blurred, given low-frequency
    "smoke" modulation, darkened to a calm mean luminance of ~35/255 and given
    film grain.  The mask is feathered so there are no hard patch edges.
+   Behind the logo the murk is replaced by real storm cloud from the same sky
+   (SKY_PATCH, right of the standard's pole tip), scaled 2x, mirrored below
+   and shaded darker towards the drape and the menu.  Clouds only.
 2. The header bar (and its drop shadow) is rebuilt as sky by reflecting the
    rows just below it upward, blurring, and darkening gently towards the top.
 3. The result is upscaled with Lanczos plus a mild unsharp mask, colour-matched
@@ -56,6 +59,12 @@ UI_RECTS = [
     (106, 284, 522, 738),  # six menu buttons with their drop shadows
 ]
 PORTRAIT_CENTER_X = 905  # general (x ~700-1030) plus the start of the vista
+# Clean storm-cloud band right of the standard's pole tip (x ~795), above the
+# horizon glow; scaled up and laid behind the logo as nearer, larger clouds.
+SKY_PATCH = (815, 60, 1215, 205)
+SKY_SCALE = 2.0
+SKY_ORIGIN = (-40, 50)  # where the scaled patch's top-left lands
+SKY_BOTTOM = (430, 600)  # cloud/smoke -> shadow transition rows
 TARGET_FILL_LUMA = 35.0 / 255.0
 SEED = 1805
 LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -196,7 +205,7 @@ def remove_ui(rgb: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np
     edge_noise = fractal_noise((h, w), rng, cells=(12, 24, 48))
     # Very wide into the sky above the standard, tighter beside the soldiers.
     sky_w = (1.0 - smoothstep(250 * sy, 360 * sy, ys))
-    spread = sky_w * gray_blur(core, 62 * sx) * 2.2 + (1.0 - sky_w) * gray_blur(core, 28 * sx) * 2.0
+    spread = sky_w * gray_blur(core, 34 * sx) * 2.2 + (1.0 - sky_w) * gray_blur(core, 28 * sx) * 2.0
     soft = np.clip(spread + 0.12 * edge_noise, 0.0, 1.0)
     alpha = np.maximum(core, smoothstep(0.0, 1.0, soft) * limiter)
     # Darken the fill so the core averages TARGET_FILL_LUMA.
@@ -208,13 +217,38 @@ def remove_ui(rgb: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np
     knee = 0.2
     over = np.maximum(fl - knee, 0.0)
     fill = fill * (np.where(fl > knee, (knee + over * 0.25) / np.maximum(fl, 1e-6), 1.0))[..., None]
+    # Storm sky behind the logo: real painted clouds from the same sky, scaled
+    # up (nearer clouds read larger) and shaded darker towards the drape so the
+    # gold logo keeps its contrast.  Clouds only -- no soldiers or flags.
+    px0, py0, px1, py1 = SKY_PATCH
+    patch = rgb[int(py0 * sy) : int(py1 * sy), int(px0 * sx) : int(px1 * sx)]
+    tw = int(round((px1 - px0) * SKY_SCALE * sx))
+    th = int(round((py1 - py0) * SKY_SCALE * sy))
+    tex = rgb_blur(resize_f(patch, (tw, th), Image.BICUBIC), 1.1 * sx)
+    ty = np.clip(np.arange(h) - int(SKY_ORIGIN[1] * sy), 0, th - 1)
+    tx = np.clip(np.arange(w) - int(SKY_ORIGIN[0] * sx), 0, tw - 1)
+    sky_fill = tex[np.ix_(ty, tx)]
+    # Below the patch, a horizontally mirrored copy continues the cloud bank
+    # down behind the menu (no wrap seam), where it is shaded into smoke.
+    overlap = int(36 * sy)
+    low0 = int(SKY_ORIGIN[1] * sy) + th - overlap
+    ty2 = np.clip(np.arange(h) - low0, 0, th - 1)
+    tx2 = tw - 1 - tx
+    wv = smoothstep(float(low0), float(low0 + overlap), ys)[..., None]
+    sky_fill = (1.0 - wv) * sky_fill + wv * tex[np.ix_(ty2, tx2)]
+    shade = 0.58 + 0.42 * smoothstep(0.06, 0.40, u)
+    shade = shade * (0.80 + 0.20 * smoothstep(header, 190 * sy, ys))
+    shade = shade * (1.0 - 0.50 * smoothstep(300 * sy, 520 * sy, ys))
+    sky_fill = sky_fill * shade[..., None]
+    sky_mix = (1.0 - smoothstep(SKY_BOTTOM[0] * sy, SKY_BOTTOM[1] * sy, ys)) * smoothstep(0.06, 0.13, u)
+    fill = sky_mix[..., None] * sky_fill + (1.0 - sky_mix[..., None]) * fill
     # Film grain to match the painting.
     grain = rng.standard_normal((h, w)).astype(np.float32) * 0.014
     fill = fill + grain[..., None] + rng.standard_normal((h, w, 3)).astype(np.float32) * 0.004
     # A soft shadow halo just outside the fill, so the column reads as shade.
     halo = np.clip(gray_blur(core, 70 * sx) * 1.6, 0, 1) * limiter
     halo = np.maximum(halo, sky_w * np.clip(gray_blur(core, 130 * sx) * 1.8, 0, 1) * limiter)
-    shaded = rgb * (1.0 - 0.34 * halo)[..., None]
+    shaded = rgb * (1.0 - (0.34 - 0.16 * sky_w) * halo)[..., None]
     out = alpha[..., None] * fill + (1.0 - alpha[..., None]) * shaded
 
     # --- 2. header bar -> sky ---------------------------------------------
