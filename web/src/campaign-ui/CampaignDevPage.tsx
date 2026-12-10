@@ -1,0 +1,150 @@
+// Dev-only Grand Campaign map (M-D2). Reached only through `?campaign-dev=1` on a Vite dev server
+// (see devGate.ts); there is no navigation link. The page owns UI state and calls the headless core:
+// every rule, validation and resolution happens in web/src/campaign.
+import { useCallback, useMemo, useState } from "react";
+import {
+  analyticBridge, loadCampaign, newSession, playTurn, saveCampaign, scenarioById, scriptedOrderSet, stateDigest, world,
+  type CampaignEvent, type CampaignSession, type NationId, type Order, type ProvinceId,
+} from "../campaign";
+import { CampaignMap } from "./CampaignMap";
+import { DiplomacyDialog } from "./DiplomacyDialog";
+import { Ledger } from "./Ledger";
+import { OrdersPanel } from "./OrdersPanel";
+import { nationColours } from "./geometry";
+import { nationName, upsertOrder } from "./labels";
+import "./campaign-ui.css";
+
+export type CampaignDevPageProps = { seed?: number; initialSession?: CampaignSession; initialPlayer?: NationId };
+
+export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "valdoria" }: CampaignDevPageProps) {
+  const [session, setSession] = useState<CampaignSession>(() => initialSession ?? newSession(seed, analyticBridge));
+  const [player, setPlayer] = useState<NationId>(initialPlayer);
+  const [draft, setDraft] = useState<Order[]>([]);
+  const [selectedArmy, setSelectedArmy] = useState<number | null>(null);
+  const [route, setRoute] = useState<ProvinceId[]>([]);
+  const [selectedProvince, setSelectedProvince] = useState<ProvinceId | null>(null);
+  const [diplomacy, setDiplomacy] = useState(false);
+  const [chronicle, setChronicle] = useState<CampaignEvent[]>([]);
+  const [notice, setNotice] = useState("");
+  const { state } = session;
+  const scenario = scenarioById(state.scenarioId);
+  const colours = useMemo(() => nationColours(scenario), [scenario]);
+  const me = world.nationState(state, player);
+  const digest = useMemo(() => stateDigest(state), [state]);
+
+  const resetSelection = () => { setSelectedArmy(null); setRoute([]); };
+  const addOrder = (order: Order) => {
+    setDraft(d => upsertOrder(d, order));
+    if (order.type === "move" || order.type === "disband") resetSelection();
+  };
+
+  function clickProvince(id: ProvinceId) {
+    const army = state.armies.find(a => a.id === selectedArmy);
+    if (army) {
+      const last = route.length ? route[route.length - 1] : army.location;
+      if (id === last && route.length) { setRoute(route.slice(0, -1)); return; }
+      if (world.provinceDef(state, last).adjacent.includes(id)) { setRoute([...route, id]); return; }
+    }
+    resetSelection();
+    setSelectedProvince(id);
+  }
+
+  function clickArmy(id: number) {
+    if (selectedArmy === id) { resetSelection(); return; }
+    setSelectedArmy(id);
+    const planned = draft.find((o): o is Extract<Order, { type: "move" }> => o.type === "move" && o.army === id);
+    setRoute(planned ? planned.path : []);
+  }
+
+  function endTurn() {
+    const ai = scriptedOrderSet(state);
+    delete ai[player];
+    const { session: next, result } = playTurn(session, me && !me.eliminated ? { ...ai, [player]: draft } : ai, analyticBridge);
+    setSession(next);
+    setChronicle(result.events.filter(e => e.type !== "turn"));
+    setNotice(result.rejected.filter(r => r.nation === player).length ? "Some of your orders were rejected by the validator." : "");
+    setDraft([]);
+    resetSelection();
+  }
+
+  function save() {
+    const text = saveCampaign(session);
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `campaign-${state.scenarioId}-turn-${state.turn}.json`; a.click();
+    URL.revokeObjectURL(url);
+    setNotice(`Saved turn ${state.turn} (digest ${digest.slice(0, 12)}).`);
+  }
+
+  async function load(file: File) {
+    try {
+      const loaded = loadCampaign(await file.text());
+      if (loaded.bridge !== analyticBridge.id) throw new Error(`This map plays ${analyticBridge.id}, the save uses ${loaded.bridge}.`);
+      setSession(loaded); setDraft([]); resetSelection(); setChronicle([]);
+      setNotice(`Loaded turn ${loaded.state.turn}.`);
+    } catch (e) { setNotice(`Could not load the save: ${(e as Error).message}`); }
+  }
+
+  const closeDiplomacy = useCallback(() => setDiplomacy(false), []);
+  const plannedRoutes = draft.flatMap(o => o.type === "move" && o.army !== selectedArmy ? [{ army: o.army, path: o.path }] : []);
+
+  return (
+    <main className="cmp-page" data-digest={digest}>
+      <header className="cmp-turnbar" aria-label="Turn bar">
+        <div className="cmp-turnbar__title">
+          <span className="cmp-eyebrow">Grand Campaign · dev prototype</span>
+          <strong>{scenario.name}</strong>
+        </div>
+        <div className="cmp-turnbar__turn" aria-live="polite">Turn {state.turn}</div>
+        <label className="cmp-turnbar__nation">
+          <span className="cmp-swatch" style={{ background: colours[player] }} aria-hidden="true" />
+          <span className="cmp-visually-hidden">Play as</span>
+          <select value={player} onChange={e => { setPlayer(e.target.value); setDraft([]); resetSelection(); }}>
+            {scenario.nations.map(n => <option key={n.id} value={n.id}>{n.name}</option>)}
+          </select>
+        </label>
+        <div className="cmp-actions">
+          <button type="button" className="cmp-btn" onClick={() => setDiplomacy(true)} disabled={!me || me.eliminated}>Diplomacy</button>
+          <button type="button" className="cmp-btn" onClick={save}>Save</button>
+          <label className="cmp-btn cmp-file">Load<input type="file" accept="application/json,.json" onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ""; }} /></label>
+          <button type="button" className="cmp-btn cmp-btn--primary" onClick={endTurn}>End turn</button>
+        </div>
+      </header>
+      {notice && <p className="cmp-notice" role="status">{notice}</p>}
+      {me?.eliminated && <p className="cmp-notice" role="status">{nationName(state, player)} has fallen. Ending the turn lets the other courts play on.</p>}
+
+      <div className="cmp-layout">
+        <div className="cmp-mapframe">
+          <CampaignMap state={state} player={player} selectedArmy={selectedArmy} selectedProvince={selectedProvince}
+            route={route} plannedRoutes={plannedRoutes} onProvince={clickProvince} onArmy={clickArmy} />
+          <ul className="cmp-legend" aria-label="Nations">
+            {scenario.nations.map(n => (
+              <li key={n.id} data-eliminated={world.nationState(state, n.id)?.eliminated || undefined}>
+                <span className="cmp-swatch" style={{ background: colours[n.id] }} aria-hidden="true" />{n.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <aside className="cmp-side">
+          {me && !me.eliminated && <Ledger state={state} player={player} draft={draft} />}
+          {me && !me.eliminated && (
+            <OrdersPanel state={state} player={player} draft={draft} selectedArmy={selectedArmy} route={route} recruitSite={selectedProvince}
+              onAddOrder={addOrder} onRemoveOrder={i => setDraft(d => d.filter((_, j) => j !== i))}
+              onClearRoute={() => setRoute([])} onRecruitSite={setSelectedProvince} />
+          )}
+          <section className="cmp-panel cmp-chronicle" aria-label="Chronicle">
+            <h2 className="cmp-panel__title">Chronicle{state.turn > 1 ? ` · turn ${state.turn - 1}` : ""}</h2>
+            {chronicle.length
+              ? <ul>{chronicle.map((e, i) => <li key={i} data-type={e.type}>{e.text}</li>)}</ul>
+              : <p className="cmp-muted">Nothing has happened yet. Give orders and end the turn.</p>}
+          </section>
+        </aside>
+      </div>
+      {diplomacy && me && (
+        <DiplomacyDialog state={state} player={player} draft={draft} onOrder={addOrder} onClose={closeDiplomacy} />
+      )}
+    </main>
+  );
+}
+
+export default CampaignDevPage;

@@ -1,0 +1,168 @@
+/*
+ * Grand Campaign map (dev prototype, M-D2). Shared --command-* tokens from command-ui.css only;
+ * every class is cmp- prefixed. Panel, button and dialog markup is kept one-for-one with the imperial
+ * kit (HistoricalPanel, ParchmentLedger, ImperialButton/ParchmentButton, ImperialDialog) for a later swap.
+ */
+.cmp-page {
+  --cmp-wood: linear-gradient(180deg, #2c1d14, #150d08);
+  --cmp-crimson: #701d18;
+  --cmp-crimson-dark: #45120f;
+  --cmp-gold: #c8a05c;
+  --cmp-brass: #a68143;
+  --cmp-ink: #39271b;
+  min-height: 100dvh; margin: 0; padding: 0 0 1.5rem;
+  background: radial-gradient(ellipse at 50% 0%, #3a2a1c, transparent 70%), var(--cmp-wood), var(--command-ink);
+  color: var(--command-paper-light); font-family: var(--font-display);
+}
+.cmp-page *, .cmp-page *::before, .cmp-page *::after { box-sizing: border-box; }
+.cmp-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Turn bar (wood plate, brass rule) ---------- */
+.cmp-turnbar {
+  position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem;
+  padding: .55rem max(1rem, env(safe-area-inset-right)) .55rem max(1rem, env(safe-area-inset-left));
+  background: var(--cmp-wood);
+  box-shadow: inset 0 -2px 0 #8d6c37, inset 0 -3px 0 #2a1a0d, inset 0 1px #d6b66e30, 0 4px 14px #0a0807c0;
+}
+.cmp-turnbar__title { display: grid; line-height: 1.1; margin-right: auto; }
+.cmp-turnbar__title strong { color: var(--command-gold-light, #e9cf8f); font-size: 1.35rem; letter-spacing: .08em; text-transform: uppercase; }
+.cmp-eyebrow { color: var(--command-brass-bright); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; }
+.cmp-turnbar__turn {
+  padding: .2rem .9rem; border: 2px solid var(--cmp-brass); color: var(--command-paper-light);
+  font-size: 1.15rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  background: #1a100a; box-shadow: 0 0 0 1px #0d0805, inset 0 0 12px #000a;
+}
+.cmp-turnbar__nation { display: inline-flex; align-items: center; gap: .45rem; }
+.cmp-turnbar select, .cmp-recruit select {
+  min-height: var(--control-height-small); padding: 0 .5rem; border: 1px solid var(--cmp-brass); border-radius: 2px;
+  background: var(--command-paper-light); color: var(--command-text); font: 600 1rem var(--font-display);
+}
+.cmp-swatch { display: inline-block; width: .95rem; height: 1.15rem; border: 1px solid #0d0805;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); }
+
+/* ---------- Buttons (parchment secondary, crimson primary) ---------- */
+.cmp-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.cmp-actions--end { justify-content: flex-end; margin-top: .8rem; }
+.cmp-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  min-height: var(--control-height-small); padding: 0 .95rem; border: 2px solid var(--cmp-brass);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  background: linear-gradient(180deg, var(--command-paper-light), var(--command-paper));
+  color: var(--command-text); font: 700 .95rem/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+}
+.cmp-btn small { font-weight: 600; letter-spacing: .02em; text-transform: none; }
+.cmp-btn:hover:not(:disabled) { background: linear-gradient(180deg, #f1dfaf, #d9b56c); }
+.cmp-btn:focus-visible { outline: 3px solid var(--cmp-gold); outline-offset: 2px; }
+.cmp-btn:disabled { filter: saturate(.25) brightness(.78); color: #6b5a47; cursor: not-allowed; }
+.cmp-btn--primary { background: radial-gradient(ellipse 70% 90% at 50% 35%, #a5302366, transparent 70%), var(--cmp-crimson); color: #f0dca8; border-color: var(--cmp-gold); }
+.cmp-btn--primary:hover:not(:disabled) { background: radial-gradient(ellipse 70% 90% at 50% 35%, #c0453580, transparent 70%), #84241d; }
+.cmp-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--cmp-crimson); background: #ead2a2; }
+.cmp-btn--small { min-height: 28px; padding: 0 .5rem; }
+.cmp-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.cmp-notice { margin: .7rem auto 0; width: min(100% - 2rem, 70rem); padding: .4rem .8rem; border-left: 4px solid var(--cmp-crimson);
+  background: var(--command-paper-light); color: var(--command-text); font: 600 .95rem var(--font-display); }
+
+/* ---------- Layout ---------- */
+.cmp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem); gap: 1rem; align-items: start;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left)); }
+.cmp-mapframe { position: relative; padding: .7rem; background: var(--cmp-wood);
+  border: 3px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, inset 0 0 0 1px #d6b66e55, 0 14px 30px -12px #000; }
+.cmp-side { display: grid; gap: .9rem; }
+
+/* ---------- Map ---------- */
+.cmp-map { display: block; width: 100%; height: auto; max-height: calc(100dvh - 9rem); aspect-ratio: 1; margin: 0 auto; touch-action: manipulation; }
+.cmp-paper { fill: var(--command-paper-light); }
+.cmp-vignette { mix-blend-mode: multiply; }
+.cmp-frame { fill: none; stroke: var(--cmp-ink); stroke-width: .35; }
+.cmp-province { cursor: pointer; outline: none; }
+.cmp-province__wash { fill-opacity: .3; transition: fill-opacity .15s; }
+.cmp-province:hover .cmp-province__wash, .cmp-province:focus-visible .cmp-province__wash { fill-opacity: .46; }
+.cmp-province[data-route] .cmp-province__wash { fill-opacity: .5; }
+.cmp-province__edge { fill: none; stroke: var(--cmp-ink); stroke-width: .32; stroke-linejoin: round; stroke-opacity: .85; }
+.cmp-province[data-selected] .cmp-province__edge, .cmp-province:focus-visible .cmp-province__edge {
+  stroke: var(--cmp-crimson); stroke-width: .8; stroke-dasharray: 1.4 .8; }
+.cmp-barrier { fill: none; stroke: var(--cmp-ink); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: .3 .9; }
+.cmp-terrain { fill: none; stroke: var(--cmp-ink); stroke-width: .32; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.cmp-terrain--faint { opacity: .45; }
+.cmp-fort { fill: #e2cd9f; stroke: var(--cmp-ink); stroke-width: .3; stroke-linejoin: round; }
+.cmp-house { fill: var(--cmp-ink); }
+.cmp-crown { fill: var(--cmp-gold); stroke: var(--cmp-ink); stroke-width: .2; }
+.cmp-siege { fill: none; stroke: var(--cmp-crimson); stroke-width: .5; stroke-dasharray: .9 .6; }
+.cmp-label { fill: var(--cmp-ink); font: italic 600 2.15px var(--font-display); text-anchor: middle; letter-spacing: .04px;
+  paint-order: stroke; stroke: #ead4abcc; stroke-width: .5px; pointer-events: none; }
+.cmp-route { fill: none; stroke: var(--cmp-crimson); stroke-width: .7; stroke-dasharray: 1.6 .9; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-route--planned { stroke: var(--cmp-ink); stroke-opacity: .7; }
+.cmp-arrowhead { fill: var(--cmp-crimson); }
+.cmp-token { outline: none; }
+.cmp-token[data-mine] { cursor: pointer; }
+/* Foreign stacks are not selectable, so clicks fall through to the province beneath (march or attack target). */
+.cmp-token:not([data-mine]) { pointer-events: none; }
+.cmp-token__shield { stroke: var(--cmp-gold); stroke-width: .42; filter: drop-shadow(0 .3px .3px #0008); }
+.cmp-token[data-selected] .cmp-token__shield, .cmp-token[data-mine]:focus-visible .cmp-token__shield { stroke: #fff2c8; stroke-width: .75; }
+.cmp-token__count { fill: #f6e7c1; font: 700 2.4px var(--font-display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+
+.cmp-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: center; margin: .6rem 0 0; padding: 0; list-style: none;
+  color: var(--command-paper-light); font-size: .95rem; }
+.cmp-legend li { display: inline-flex; align-items: center; gap: .35rem; }
+.cmp-legend li[data-eliminated] { text-decoration: line-through; opacity: .6; }
+
+/* ---------- Parchment panels ---------- */
+.cmp-panel {
+  padding: .8rem 1rem 1rem; color: var(--command-text);
+  background: var(--paper-fibres) 0 0 / 240px 120px, linear-gradient(180deg, var(--command-paper-light), var(--command-paper));
+  border: 2px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, inset 0 0 22px #6b4a2455, 0 10px 18px -10px #000;
+}
+.cmp-panel__title { margin: 0 0 .55rem; padding-bottom: .3rem; border-bottom: 1px solid var(--command-rule);
+  color: var(--cmp-crimson); font: 700 1.05rem/1.2 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+.cmp-panel h3 { margin: .2rem 0 .3rem; font: 700 1rem var(--font-display); }
+.cmp-panel p { margin: .25rem 0; font-size: .98rem; line-height: 1.35; }
+.cmp-muted { color: var(--command-muted); font-style: italic; }
+.cmp-warning { color: var(--cmp-crimson); font-weight: 700; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.cmp-table th { padding: .22rem 0; font-weight: 600; text-align: left; }
+.cmp-table td { padding: .22rem 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.cmp-table tbody tr + tr { border-top: 1px solid #7a674c55; }
+.cmp-table tfoot tr { border-top: 2px double var(--command-rule); }
+.cmp-table tfoot tr[data-warn] td { color: var(--cmp-crimson); }
+.cmp-ledger__last, .cmp-ledger__note { color: var(--command-muted); font-size: .88rem !important; }
+.cmp-recruit { display: grid; gap: .4rem; margin: .8rem 0 0; padding: .5rem .7rem .7rem; border: 1px solid var(--command-rule); }
+.cmp-recruit legend { padding: 0 .3rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
+.cmp-recruit label { display: grid; gap: .15rem; font-size: .9rem; font-weight: 600; }
+.cmp-orders__heading { margin-top: .9rem !important; }
+.cmp-draft { margin: 0; padding-left: 1.3rem; }
+.cmp-draft li { display: list-item; padding: .15rem 0; font-size: .95rem; }
+.cmp-draft li .cmp-btn { margin-left: .4rem; vertical-align: middle; }
+.cmp-draft li[data-rejected] span { text-decoration: line-through; }
+.cmp-chronicle ul { margin: 0; padding-left: 1.1rem; max-height: 16rem; overflow: auto; font-size: .93rem; line-height: 1.35; }
+.cmp-chronicle li[data-type="battle"], .cmp-chronicle li[data-type="captured"], .cmp-chronicle li[data-type="war-declared"] { color: var(--cmp-crimson); }
+
+/* ---------- Diplomacy dialog ---------- */
+.cmp-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1rem; background: #0a0705b8; }
+.cmp-dialog { width: min(100%, 40rem); max-height: calc(100dvh - 2rem); overflow: auto; outline: none;
+  padding: 1rem 1.2rem; color: var(--command-text);
+  background: var(--paper-fibres) 0 0 / 240px 120px, linear-gradient(180deg, var(--command-paper-light), var(--command-paper));
+  border: 3px solid var(--cmp-brass); box-shadow: 0 0 0 1px #0d0805, 0 0 0 6px #2a1a0d, 0 0 0 7px var(--cmp-brass), 0 30px 60px #000; }
+.cmp-courts { display: grid; gap: .6rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.cmp-court { padding: .55rem .7rem; border: 1px solid var(--command-rule); background: #f3e3bd66; }
+.cmp-court__head { display: flex; justify-content: space-between; gap: .6rem; margin-bottom: .4rem; font-size: 1.05rem; }
+.cmp-relation { font-style: italic; }
+.cmp-relation[data-relation="war"] { color: var(--cmp-crimson); font-weight: 700; font-style: normal; }
+.cmp-relation[data-relation="alliance"] { color: #3f5a2c; font-weight: 700; font-style: normal; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .cmp-layout { grid-template-columns: minmax(0, 1fr); }
+  .cmp-turnbar { position: static; }
+  .cmp-turnbar__title { flex-basis: 100%; }
+  .cmp-map { max-height: none; }
+}
+.cmp-mapscroll { outline: none; }
+.cmp-mapscroll:focus-visible { box-shadow: 0 0 0 2px var(--cmp-gold); }
+.cmp-maphint { display: none; margin: .4rem 0 0; color: var(--command-paper-light); font-style: italic; font-size: .9rem; text-align: center; }
+@media (max-width: 640px) {
+  .cmp-mapscroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .cmp-map { width: 720px; max-width: none; }
+  .cmp-maphint { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .cmp-province__wash { transition: none; } }
