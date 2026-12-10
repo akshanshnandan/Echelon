@@ -18,8 +18,8 @@ button:disabled { cursor: default; }
 .online { position: relative; isolation: isolate; min-height: calc(100svh - 64px); padding: 0 clamp(14px, 4vw, 48px) 36px; color: var(--command-paper);
   font: 16px var(--font-body); background: #171310; }
 .online::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 60% 55% at 50% 52%, #120c08b8, transparent 75%),
-    linear-gradient(180deg, #171310e6 0, #17131059 26%, #1713108c 70%, #171310 100%),
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, #120c0880, transparent 75%),
+    linear-gradient(180deg, #171310cc 0, #17131026 26%, #17131059 70%, #171310 100%),
     url("/imperial/hero/owner-1920.webp") 72% 38% / cover no-repeat; }
 /* Site navigation is the shared ImperialHeader, rendered above this page (imperial/imperial.css). */
 
@@ -27,7 +27,7 @@ button:disabled { cursor: default; }
   grid-template-areas: "eyebrow eyebrow eyebrow" "title title title" "lede lede lede" "host join steps" "msg msg msg";
   gap: 0 clamp(1rem, 2vw, 1.75rem); align-items: stretch; max-width: 1240px; margin: 0 auto; padding: clamp(18px, 4vh, 48px) 0 0; }
 .online-landing-copy, .online-entry:not(.online-connecting) { display: contents; }
-.online-landing .command-eyebrow { grid-area: eyebrow; margin: 0; justify-self: center; color: var(--command-gold-light); letter-spacing: .22em; }
+.online-landing .command-eyebrow { grid-area: eyebrow; margin: 0; justify-self: center; color: var(--command-gold-light); font-size: .95rem; letter-spacing: .22em; text-shadow: 0 1px 3px #000; }
 /* Title plate: crossed sabres in a laurel, the engraved rule beneath. */
 .online-landing h1 { grid-area: title; justify-self: center; display: grid; justify-items: center; gap: .3rem; margin: .2rem 0 0;
   color: transparent; background: var(--gold-leaf); -webkit-background-clip: text; background-clip: text;

@@ -231,7 +231,7 @@ test("journeys 10-12: Arena battle, AI model information and the Research Lab", 
 test("journey 13 (archive) and 14: sample replays play, and the wordmark returns home from every section", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/?view=replays");
-  await expect(page.getByRole("heading", { name: "Battle archive" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Replays" })).toBeVisible();
   await page.getByText("Watch a sample battle", { exact: true }).click();
   await page.getByText("Open Classic sample", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Play replay" })).toBeVisible();

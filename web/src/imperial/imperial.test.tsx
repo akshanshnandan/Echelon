@@ -176,14 +176,16 @@ describe("Battle archive", () => {
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText("Command")).toBeTruthy();
     expect(within(rows[1]).getByText("Original research environment")).toBeTruthy();
+    // No column that says the same thing on every row (every recording is Blue against Red).
+    expect(within(table).queryByRole("columnheader", { name: "Armies" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "View replay: Classic sample" }));
     fireEvent.click(screen.getByRole("button", { name: "View replay: Command sample battle" }));
     expect(opened).toEqual(["classic", "command"]);
   });
 
   it("frames a laurelled page title without adding laurels to the accessible name", () => {
-    const { container } = render(<PageHeading laurels eyebrow="Recorded battles" title="Battle archive" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Battle archive" })).toBeTruthy();
+    const { container } = render(<PageHeading laurels eyebrow="Battle archive" title="Replays" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Replays" })).toBeTruthy();
     expect(container.querySelectorAll(".imp-heading__laurel")).toHaveLength(2);
     expect(container.querySelector(".imp-heading--laurels")).toBeTruthy();
   });

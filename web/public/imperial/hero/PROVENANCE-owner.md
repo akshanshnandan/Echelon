@@ -32,10 +32,13 @@ output is deterministic because the random seed is fixed.
    added last. Above about y 430 the murk is replaced by real storm cloud: the
    clean cloud band at x 815-1215, y 60-205 of the same sky (right of the
    standard's pole tip, so no flags or soldiers) is scaled up 2x, laid behind
-   the logo, continued below by a horizontally mirrored copy, and shaded darker
+   the logo (mirror-tiled horizontally, never clamped, so no smeared columns),
+   continued below by a horizontally mirrored copy, and shaded darker
    towards the drape and towards the menu, where it fades into smoke shadow by
-   y 600. The mask edge is feathered irregularly: about 34 px Gaussian into the
-   sky above the standard, about 28 px beside the soldiers,
+   y 600. The mask edge is feathered irregularly: a wide falloff (~90 px blur
+   from a core grown by ~30 px) into the sky above the standard, so the storm
+   cloud dissolves into the painted sky without a vertical edge,
+   about 28 px beside the soldiers,
    and kept short on the left and at the bottom so the drape tassels and the
    spyglass survive. A soft shadow halo darkens the paint just outside the
    edge, so there are no hard patch edges. The real HTML logo and menu sit on this dark, calm area.

@@ -65,7 +65,7 @@
 .muster-panel :is(select, input:not([type=range])) { min-height: 40px; padding: .35rem .5rem; background: var(--command-paper-light);
   color: var(--command-text); border: 1px solid #8b714b; border-radius: 2px; }
 .muster-stage-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; margin-top: 1.2rem; }
-.muster-block { margin: .35rem 0 0; color: var(--command-burgundy); font: 600 .84rem/1.3 var(--font-body); }
+.muster-block { margin: .35rem 0 0; color: var(--command-burgundy); font: 600 .875rem/1.3 var(--font-body); }
 
 /* Shared paper surface for selectable cards and segments (not text buttons). */
 .muster :is(.battlefield-choice, .faction-banners button, .muster-segments button, .recruit-tabs button) {
@@ -85,11 +85,11 @@
 .battlefield-choice strong { margin-inline: .3rem; font: 700 1.6rem/1 var(--font-display); }
 .battlefield-choice > span { margin-inline: .3rem; font: 500 .9rem/1.35 var(--font-body); }
 .muster .battlefield-choice[aria-pressed="true"]::after { content: "Chosen"; position: absolute; top: .9rem; right: .9rem; padding: .2rem .55rem;
-  background: var(--command-burgundy); color: var(--command-paper-light); font: 700 .72rem/1.2 var(--font-body); letter-spacing: .08em;
+  background: var(--command-burgundy); color: var(--command-paper-light); font: 700 .875rem/1.2 var(--font-body); letter-spacing: .08em;
   text-transform: uppercase; box-shadow: 0 2px 5px #0006; }
 .terrain-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .2rem .3rem 0; }
 .battlefield-choice .terrain-tags > span { display: inline-block; padding: .18rem .45rem; border: 1px solid #8b714b99; background: #e7d4ac99;
-  color: var(--command-muted); font: 500 .76rem/1.3 var(--font-body); }
+  color: var(--command-muted); font: 500 .875rem/1.3 var(--font-body); }
 .terrain-tags b { color: var(--command-text); font-weight: 700; }
 
 .faction-banners { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
@@ -98,26 +98,26 @@
   clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%); font: 700 1rem var(--font-display); }
 .faction-banners span { display: grid; gap: .1rem; }
 .faction-banners strong { font: 700 1.15rem/1.1 var(--font-display); }
-.faction-banners small { font: 500 .74rem/1.25 var(--font-body); color: var(--command-muted); }
+.faction-banners small { font: 500 .875rem/1.25 var(--font-body); color: var(--command-muted); }
 .faction-identity { margin: 0 0 1rem; color: var(--command-muted); font: .86rem/1.4 var(--font-body); }
 
 .muster-conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem 1.4rem;
   padding-top: 1rem; border-top: 1px solid #9b8153; }
 .muster-choice { min-width: 0; margin: 0; padding: 0; border: 0; }
 .recruitment .muster-choice legend { margin-bottom: .4rem; padding: 0; font: 700 1.2rem/1.1 var(--font-display); }
-.muster-choice > small { display: block; margin-top: .35rem; color: var(--command-muted); font: .8rem/1.35 var(--font-body); }
+.muster-choice > small { display: block; margin-top: .35rem; color: var(--command-muted); font: .875rem/1.35 var(--font-body); }
 .muster-segments { display: flex; }
 .muster .muster-segments button { flex: 1; min-height: 44px; padding: .3rem .5rem; margin-left: -1px; border-radius: 0;
   font: 700 1.05rem/1.1 var(--font-display); font-variant-numeric: lining-nums; }
 .muster .muster-segments button:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
 .muster .muster-segments button:last-child { border-radius: 0 2px 2px 0; }
 .muster .muster-segments button[aria-pressed="true"] { position: relative; z-index: 1; }
-.muster-segments small { font: 500 .75rem var(--font-body); color: var(--command-muted); }
+.muster-segments small { font: 500 .875rem var(--font-body); color: var(--command-muted); }
 
 .recruit-advanced { margin-top: 1rem; padding-top: .5rem; border-top: 1px solid #9b8153; }
 .recruit-advanced summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font: 700 1.05rem var(--font-display); }
 .recruit-advanced > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; gap: .6rem; margin-top: .6rem; }
-.recruit-advanced label { display: grid; gap: .2rem; font: 600 .85rem/1.3 var(--font-body); }
+.recruit-advanced label { display: grid; gap: .2rem; font: 600 .875rem/1.3 var(--font-body); }
 .recruit-advanced input[type="number"] { width: 100%; }
 
 /* ---------- Stage 2: recruit ---------- */
@@ -135,7 +135,7 @@
   border-bottom: 0; border-radius: 2px 2px 0 0; font: 700 1.15rem/1 var(--font-display); }
 .muster .recruit-tabs button[aria-selected="true"] { background: var(--paper-fibres) 0 0 / 240px 120px, var(--command-paper-light);
   border-color: #6f5634; box-shadow: inset 0 -3px var(--command-burgundy); }
-.recruit-tabs small { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .2rem; border-radius: 50%; background: #382c211f; font: 700 .75rem/1 var(--font-body); }
+.recruit-tabs small { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .2rem; border-radius: 50%; background: #382c211f; font: 700 .875rem/1 var(--font-body); }
 .recruit-tabs [aria-selected="true"] small { background: var(--command-burgundy); color: var(--command-paper-light); }
 
 .muster-units:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 1rem; }
@@ -149,7 +149,7 @@
 .muster-unit .regiment-portrait { aspect-ratio: 4 / 3; height: auto; object-fit: cover; object-position: 50% 16%; border-bottom: 3px solid #a68143;
   box-shadow: 0 1px #2a1a0d; }
 .muster-unit figcaption { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: .35rem; padding: .25rem .6rem .25rem .5rem;
-  background: #1f1a15d9; color: var(--command-paper-light); font: 700 .74rem/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+  background: #1f1a15d9; color: var(--command-paper-light); font: 700 .875rem/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
 /* The cost is pressed into a crimson wax seal: an uneven disc with a stamped inner ring. */
 .muster-cost { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 3.1rem; height: 3.1rem;
   border-radius: 48% 52% 47% 53% / 53% 46% 54% 47%;
@@ -161,14 +161,14 @@
 .muster-unit-role { margin: 0; color: var(--command-muted); font: 600 .86rem/1.3 var(--font-body); }
 .muster-unit-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; margin: 0; }
 .muster-unit-stats div { padding: .25rem .2rem; border: 1px solid #8b714b66; background: #d6bf9166; text-align: center; }
-.muster-unit-stats dt { color: var(--command-muted); font: 600 .66rem/1.2 var(--font-body); letter-spacing: .05em; text-transform: uppercase; }
+.muster-unit-stats dt { color: var(--command-muted); font: 600 .875rem/1.2 var(--font-body); letter-spacing: .05em; text-transform: uppercase; }
 .muster-unit-stats dd { margin: 0; font: 700 .95rem/1.2 var(--font-body); font-variant-numeric: tabular-nums; }
 .muster-unit .muster-recruit-button { width: 100%; margin-top: auto; }
 .muster-unit[data-blocked] .regiment-portrait { filter: grayscale(.65) brightness(.85); }
 .muster-unit[data-blocked] .muster-cost { filter: grayscale(.4); }
 /* A recruit button that cannot act keeps its material and simply fades, like the other parchment states. */
 .muster-unit .muster-recruit-button:disabled { filter: saturate(.7) brightness(.96); opacity: .78; }
-.muster-unit details { font: .82rem/1.4 var(--font-body); }
+.muster-unit details { font: .875rem/1.4 var(--font-body); }
 .muster-unit summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; color: var(--command-muted); font-weight: 700; }
 .muster-unit details p { margin: .3rem 0 0; }
 .muster-unit[data-special] { border-color: var(--command-brass); box-shadow: inset 0 0 0 2px #9b815366, 0 3px 9px #3426194d; }
@@ -187,7 +187,7 @@
   font: 700 .9rem var(--font-display); }
 .muster-treasury p { margin: 0; font: 600 .9rem var(--font-body); }
 .muster-treasury p b { font: 700 2rem/1 var(--font-display); color: var(--command-brass-bright); }
-.muster-treasury p small { color: #cdbb94; }
+.muster-treasury p small { color: #cdbb94; font-size: .875rem; }
 .muster-treasury-bar { display: block; height: 6px; margin: .4rem 0 .55rem; background: #14100d; border: 1px solid #6f5a38; }
 .muster-treasury-bar span { display: block; height: 100%; background: linear-gradient(90deg, #9b8153, var(--command-brass-bright)); }
 .muster-ledger .recruit-limits { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; padding: 0; list-style: none; font: .86rem var(--font-body); color: #d9c7a1; }
@@ -201,7 +201,7 @@
 .muster-slot > button[aria-pressed="true"] { background: #4f2a24; box-shadow: inset 0 0 0 2px var(--command-brass-bright); }
 .muster-slot .regiment-portrait { width: 2.6rem; height: 2.2rem; object-position: 50% 18%; border: 1px solid #6f5a38; }
 .muster-slot > button > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.muster-slot > button small { color: #cdbb94; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.muster-slot > button small { color: #cdbb94; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .muster .muster-slot .recruit-remove { position: absolute; top: 50%; right: .3rem; transform: translateY(-50%); display: grid; place-items: center;
   width: 1.8rem; min-width: 0; height: 1.8rem; min-height: 0; padding: 0; border: 1px solid #6f5a38; border-radius: 50%;
   background: #2a231c; color: #e7d4ac; font: 700 1rem/1 var(--font-body); }
@@ -209,10 +209,10 @@
 .muster-slot-empty { align-items: center; padding: 0 .8rem; border-style: dashed; background: transparent; color: #a8977a; font: italic .86rem var(--font-body); }
 .muster-ledger-tools, .muster-presets { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .muster-ledger-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); }
-.muster-ledger-tools > button { min-width: 0; padding-inline: .25rem; font-size: .84rem; letter-spacing: .02em; white-space: nowrap; }
+.muster-ledger-tools > button { min-width: 0; padding-inline: .25rem; font-size: .875rem; letter-spacing: .02em; white-space: nowrap; }
 .muster-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.muster-presets > button { min-width: 0; padding-inline: .25rem; font-size: .84rem; letter-spacing: .02em; }
-.muster-presets > span { grid-column: 1 / -1; width: 100%; color: #cdbb94; font: 700 .72rem/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.muster-presets > button { min-width: 0; padding-inline: .25rem; font-size: .875rem; letter-spacing: .02em; }
+.muster-presets > span { grid-column: 1 / -1; width: 100%; color: #cdbb94; font: 700 .875rem/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
 .muster-ledger .muster-stage-actions { margin-top: 0; padding-top: .8rem; border-top: 1px solid #9b815366; }
 .muster-ledger .muster-stage-actions > button { width: 100%; }
 .muster-ledger .muster-block { color: #f2b9a6; }
@@ -224,15 +224,15 @@
 .muster-side { padding: .2rem 0 0 .9rem; border-left: 5px solid var(--command-friendly); }
 .muster-side[data-side="red"] { border-left-color: var(--command-opposing); }
 .recruitment .muster-side h3 { margin: 0; font: 700 1.5rem/1.1 var(--font-display); }
-.muster-side > p { margin: .2rem 0 .6rem; color: var(--command-muted); font: .84rem/1.35 var(--font-body); }
+.muster-side > p { margin: .2rem 0 .6rem; color: var(--command-muted); font: .875rem/1.35 var(--font-body); }
 .muster-order { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .muster-order li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .2rem .3rem;
   border: 1px solid #8b714b55; background: #e7d4ac80; font: 600 .88rem/1.2 var(--font-body); }
 .muster-order .regiment-portrait { width: 2.4rem; height: 2rem; object-position: 50% 18%; }
-.muster-order small { display: inline-flex; align-items: center; gap: .25rem; color: var(--command-muted); font-size: .74rem; }
+.muster-order small { display: inline-flex; align-items: center; gap: .25rem; color: var(--command-muted); font-size: .875rem; }
 .muster-review-field { margin: 0; }
 .muster-review-field dl { display: grid; gap: .45rem; margin: .7rem 0 0; }
-.muster-review-field dt { color: var(--command-muted); font: 700 .7rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.muster-review-field dt { color: var(--command-muted); font: 700 .875rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
 .muster-review-field dd { margin: 0; font: .9rem/1.35 var(--font-body); }
 .muster-review-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: 1.3rem;
   padding-top: 1rem; border-top: 1px solid #9b8153; }
@@ -245,7 +245,7 @@
 .recruit-tools details[open] { flex-basis: 100%; padding-bottom: .7rem; }
 .recruit-tools summary { min-height: 36px; padding: 0; display: flex; align-items: center; cursor: pointer; font: 700 1rem var(--font-display); color: var(--command-paper-light); }
 .recruit-tools .field-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-top: .4rem; }
-.recruit-tools label { display: grid; gap: .2rem; color: #d9c7a1; font: 600 .82rem var(--font-body); }
+.recruit-tools label { display: grid; gap: .2rem; color: #d9c7a1; font: 600 .875rem var(--font-body); }
 .recruit-tools input:not([type=file]) { min-height: 36px; padding: .3rem .5rem; background: #e7d4ac; color: var(--command-text); border: 1px solid #8b714b; border-radius: 2px; }
 .saved-army { display: inline-flex; align-items: center; gap: .15rem; }
 .recruit-tools .recruit-remove { min-width: 32px; min-height: 32px; padding: 0; background: #2a231c; color: #e7d4ac; border: 1px solid #6f5a38; border-radius: 50%; }
@@ -263,9 +263,12 @@
 @media (max-width: 600px) {
   .recruitment { width: calc(100% - 24px); }
   .recruitment.muster { padding-inline: .6rem; }
-  .muster-header-actions { width: 100%; }
-  .muster-header-actions > button { flex: 1 1 auto; }
-  .muster-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .muster-header { margin: .6rem 0 .5rem; }
+  /* The three shortcuts share one row so the battlefield starts within the first screen. */
+  .muster-header-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; width: 100%; }
+  .muster-header-actions > :is(button, a) { min-width: 0; height: auto; min-height: 2.75rem; padding: .25rem .3rem;
+    font-size: .875rem; line-height: 1.1; letter-spacing: .03em; white-space: normal; text-align: center; }
+  .muster-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; margin-bottom: .7rem; padding-bottom: .6rem; }
   .muster-steps .muster-step { justify-content: center; padding-inline: .3rem; font-size: .9rem; }
   .muster-step-number { display: none; }
   .muster-panel { padding: .9rem .75rem; }

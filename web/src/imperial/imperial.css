@@ -282,12 +282,6 @@
 .archive__name strong { color: #3a120e; font: 700 1.55rem/1.15 var(--font-body); }
 .archive__name em { color: #5a3d22; font: italic 400 1.12rem/1.3 var(--font-body); }
 .archive__ruleset { color: var(--command-text); font: 600 1rem/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
-.archive__armies { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
-.archive__army { display: inline-flex; align-items: center; gap: .45rem; color: var(--command-text); font: 600 .95rem/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
-.archive__army::before { content: ""; width: .75rem; height: .75rem; rotate: 45deg; box-shadow: 0 0 0 1px #2a1a0d; }
-.archive__army--blue::before { background: #34507a; }
-.archive__army--red::before { background: var(--command-burgundy); }
-.archive__vs { color: #5a3d22; font: italic 400 1.05rem/1 var(--font-body); }
 .archive .imp-btn { white-space: nowrap; }
 @media (max-width: 760px) {
   .archive.imp-panel { padding: 1rem .75rem; }
@@ -298,15 +292,13 @@
   .archive__medal { width: 2.6rem; height: 2.6rem; }
   .archive__name strong { font-size: 1.2rem; }
   .archive__name em { font-size: 1rem; }
-  .archive__armies { gap: .35rem; }
-  .archive__army { font-size: .78rem; }
   .archive .imp-ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .6rem; padding: .8rem 0; border-bottom: 1px solid #6b4f2a55; }
   .archive .imp-ledger tbody tr:last-child { border-bottom: 0; }
   .archive .imp-ledger td { padding: 0; border: 0; }
   .archive .imp-ledger td:first-child { grid-column: 1 / -1; }
   .archive .imp-ledger td[data-align] { text-align: left; }
-  .archive .imp-ledger td:nth-child(2) { display: none; }
-  .archive .imp-ledger td:last-child { grid-column: 1 / -1; justify-self: end; }
+  .archive__ruleset { font-size: .875rem; }
+  .archive .imp-ledger td:last-child { justify-self: end; }
   .archive .imp-btn { --btn-height: 2.5rem; grid-template-columns: 1.6rem 1fr; padding: 0 .9rem 0 .6rem; font-size: .95rem; letter-spacing: .05em; }
   .archive .imp-btn .imp-btn__icon { width: 1.6rem; }
 }
@@ -723,18 +715,22 @@ button.imp-regiment:focus-visible { outline: 3px solid var(--command-gold-light)
 @media (max-height: 520px) and (orientation: landscape) {
   .imp-home { overflow: visible; }
   .imp-home__links { position: relative; grid-row: 3; max-width: none; }
-  .imp-home__table, .imp-home__table-cut { display: none; }
-  .imp-home__drape { width: clamp(80px, 9vw, 120px); }
-  .imp-home__arms .imp-home__laurel { width: 3.4rem; }
-  .imp-home__main { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(18rem, 26rem); align-items: center; gap: 1.5rem; padding: 1rem 1rem 1rem clamp(3.5rem, 8vw, 6rem); }
+  /* Brand and a single-column menu share the left 45%; the general and the field keep the right. */
+  .imp-home__art > picture { position: absolute; top: 0; bottom: 0; left: 8%; width: 104%; }
+  .imp-home__art { --hx: .58; --hy: .3; }
+  .imp-home__table-cut { display: none; }
+  .imp-home__table { width: min(46vw, 420px); }
+  .imp-home__drape { width: clamp(70px, 8vw, 110px); }
+  .imp-home__arms .imp-home__laurel { width: 2.6rem; }
+  .imp-home__main { display: grid; grid-template-columns: 12.5rem 12.5rem; align-items: center; gap: 1rem; padding: .7rem 1rem .7rem clamp(3.6rem, 7.5vw, 6rem); }
   .imp-home__brand { width: 100%; margin: 0; }
-  .imp-home__crest { width: 3.4rem; }
-  .imp-logo { font-size: clamp(2.2rem, 5.4vw, 3.2rem); }
-  .imp-home__menu { width: 100%; grid-template-columns: 1fr 1fr; gap: .45rem; }
-  .imp-home__menu .imp-btn--hero { grid-column: 1 / -1; --btn-height: 3rem; font-size: 1.5rem; margin: 0; }
-  .imp-home__menu .imp-btn--parchment { --btn-height: 2.6rem; font-size: 1rem; width: 100%; }
-  .imp-home__menu .imp-btn--with-icon { grid-template-columns: 1.8rem 1fr; padding: 0 .6rem 0 .3rem; }
-  .imp-home__menu .imp-btn__icon { width: 1.8rem; }
+  .imp-home__crest { width: 2.8rem; }
+  .imp-logo { font-size: clamp(1.7rem, 3.6vw, 2.2rem); }
+  .imp-home__menu { width: 100%; grid-template-columns: 1fr; gap: .35rem; }
+  .imp-home__menu .imp-btn--hero { --btn-height: 2.7rem; font-size: 1.3rem; margin: 0; }
+  .imp-home__menu .imp-btn--parchment { --btn-height: 2.25rem; font-size: .95rem; width: 100%; }
+  .imp-home__menu .imp-btn--with-icon { grid-template-columns: 1.6rem 1fr 1.6rem; padding: 0 .5rem 0 .3rem; }
+  .imp-home__menu .imp-btn__icon { width: 1.6rem; }
 }
 
 /* ---------- Motion & contrast preferences ---------- */

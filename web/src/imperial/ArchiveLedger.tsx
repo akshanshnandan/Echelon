@@ -30,10 +30,6 @@ export function ArchiveLedger({ recordings, toolbar }: { recordings: ArchiveReco
             <span className="archive__name"><strong>{row.title}</strong><em>{row.detail}</em></span>
           </span> },
           { key: "ruleset", label: "Ruleset", align: "center", render: row => <span className="archive__ruleset">{row.ruleset}</span> },
-          { key: "armies", label: "Armies", align: "center", render: () => <span className="archive__armies">
-            <span className="archive__army archive__army--blue">Blue</span><span className="archive__vs">vs</span>
-            <span className="archive__army archive__army--red">Red</span>
-          </span> },
           { key: "open", label: <span className="imp-visually-hidden">Action</span>, align: "end", render: row =>
             <ImperialButton icon="chevron" onClick={row.open} aria-label={`View replay: ${row.title}`}>View replay</ImperialButton> },
         ]}

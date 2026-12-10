@@ -547,7 +547,7 @@ export default function App() {
 
       {view === "replay" && (
         <main className="content-wrap replay-page page-enter">
-          <PageHeading laurels eyebrow="Recorded battles" title="Battle archive" className="archive-heading">
+          <PageHeading laurels eyebrow="Battle archive" title="Replays" className="archive-heading">
             <p>Open a recording from your device or watch a recorded battle.</p>
           </PageHeading>
           {(commandReplay || replay) && replayToolbar}

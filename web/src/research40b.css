@@ -143,7 +143,13 @@
 @media (max-width: 760px) {
   .app-shell .research-lab { width: calc(100% - 1.25rem); padding-top: 1rem; }
   .app-shell .research-lab:has(.live-arena) { width: calc(100% - 1.25rem); }
-  .arena-general { grid-template-columns: 5.6rem minmax(0, 1fr); }
+  .arena-general { grid-template-columns: 5.6rem minmax(0, 1fr); row-gap: 0; }
+  /* The portrait sits beside the name and doctrine; traits and the picker use the full card width. */
+  .arena-general__body { display: contents; }
+  .arena-general__portrait { grid-row: 1 / span 3; }
+  .arena-general__body > * { grid-column: 2; }
+  .arena-general__body > :is(dl, label) { grid-column: 1 / -1; }
+  .arena-general__traits { margin-top: .7rem; }
   .arena-general__traits div { grid-template-columns: 1fr; gap: 0; }
   .arena-launch__laurel { display: none; }
   .arena-launch .imp-btn { flex: 1 1 auto; min-width: 0; --btn-height: 3.6rem; font-size: 1.35rem; letter-spacing: .06em; }

@@ -41,7 +41,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "public" / "imperial" / "hero"
+OUT = Path(os.environ.get("HERO_OUT", ROOT / "public" / "imperial" / "hero"))
 DEFAULT_SOURCE = (
     Path(os.environ.get("USERPROFILE", "~")).expanduser()
     / "Desktop"
@@ -65,6 +65,7 @@ SKY_PATCH = (815, 60, 1215, 205)
 SKY_SCALE = 2.0
 SKY_ORIGIN = (-40, 50)  # where the scaled patch's top-left lands
 SKY_BOTTOM = (430, 600)  # cloud/smoke -> shadow transition rows
+SKY_FEATHER = 90  # blur radius of the fill's feather into the sky (ref px)
 TARGET_FILL_LUMA = 35.0 / 255.0
 SEED = 1805
 LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -205,7 +206,12 @@ def remove_ui(rgb: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np
     edge_noise = fractal_noise((h, w), rng, cells=(12, 24, 48))
     # Very wide into the sky above the standard, tighter beside the soldiers.
     sky_w = (1.0 - smoothstep(250 * sy, 360 * sy, ys))
-    spread = sky_w * gray_blur(core, 34 * sx) * 2.2 + (1.0 - sky_w) * gray_blur(core, 28 * sx) * 2.0
+    # The sky feather is wide (SKY_FEATHER) so the storm cloud behind the logo
+    # dissolves into the painted sky instead of ending in a vertical edge.
+    # The feather starts from a slightly grown core so alpha is still ~1 at the
+    # real core edge (no step from the hard core into the feather).
+    sky_core = (gray_blur(core, 40 * sx) > 0.08).astype(np.float32)
+    spread = sky_w * gray_blur(sky_core, SKY_FEATHER * sx) * 1.9 + (1.0 - sky_w) * gray_blur(core, 28 * sx) * 2.0
     soft = np.clip(spread + 0.12 * edge_noise, 0.0, 1.0)
     alpha = np.maximum(core, smoothstep(0.0, 1.0, soft) * limiter)
     # Darken the fill so the core averages TARGET_FILL_LUMA.
@@ -226,7 +232,10 @@ def remove_ui(rgb: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np
     th = int(round((py1 - py0) * SKY_SCALE * sy))
     tex = rgb_blur(resize_f(patch, (tw, th), Image.BICUBIC), 1.1 * sx)
     ty = np.clip(np.arange(h) - int(SKY_ORIGIN[1] * sy), 0, th - 1)
-    tx = np.clip(np.arange(w) - int(SKY_ORIGIN[0] * sx), 0, tw - 1)
+    # Mirror-tile horizontally (never clamp: a clamped last column smears into
+    # streaks where the wide feather reaches past the patch).
+    period = np.mod(np.arange(w) - int(SKY_ORIGIN[0] * sx), 2 * tw)
+    tx = np.where(period < tw, period, 2 * tw - 1 - period)
     sky_fill = tex[np.ix_(ty, tx)]
     # Below the patch, a horizontally mirrored copy continues the cloud bank
     # down behind the menu (no wrap seam), where it is shaded into smoke.
@@ -297,7 +306,7 @@ def save_webp(image: Image.Image, path: Path, quality: int = 82, max_bytes: int 
             break
         quality -= 2
     path.write_bytes(data)
-    print(f"{path.relative_to(ROOT)}  {image.size[0]}x{image.size[1]}  q{quality}  {len(data) // 1024} KB")
+    print(f"{path.name}  {image.size[0]}x{image.size[1]}  q{quality}  {len(data) // 1024} KB")
     return len(data)
 
 
