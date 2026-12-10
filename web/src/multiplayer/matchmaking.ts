@@ -7,9 +7,19 @@ import type { Credentials, ListedRoom, QuickStatus } from "./protocol";
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 const base = "/api/multiplayer/";
 
+/**
+ * Releases a response whose body we do not need. An unread body keeps the request open in the browser
+ * (the page never goes network-idle), so every early return must cancel it.
+ */
+const release = (response: Response) => { void response.body?.cancel().catch(() => {}); };
+
 /** Matchmaking is enabled when the queue answers a ticketless poll with 403 (404 when the server lacks it). */
 export async function quickAvailable(fetcher: Fetch = fetch) {
-  try { return (await fetcher(base + "quick", { cache: "no-store" })).status === 403; }
+  try {
+    const response = await fetcher(base + "quick", { cache: "no-store" });
+    release(response);
+    return response.status === 403;
+  }
   catch { return false; }
 }
 
@@ -17,7 +27,7 @@ export async function quickAvailable(fetcher: Fetch = fetch) {
 export async function listedRooms(fetcher: Fetch = fetch): Promise<ListedRoom[] | null> {
   try {
     const response = await fetcher(base + "rooms", { cache: "no-store" });
-    if (!response.ok) return null;
+    if (!response.ok) { release(response); return null; }
     const body = await response.json() as { rooms?: ListedRoom[] };
     return Array.isArray(body.rooms) ? body.rooms : null;
   } catch { return null; }
@@ -72,8 +82,8 @@ export class QuickSearch {
     if (this.done) return;
     try {
       const response = await this.fetcher(base + "quick", { cache: "no-store", headers: { Authorization: "Bearer " + this.ticket } });
-      if (this.done) return;
-      if (response.status === 404) return this.fail("Your place in the queue expired. Look again to rejoin it.");
+      if (this.done) return release(response);
+      if (response.status === 404) { release(response); return this.fail("Your place in the queue expired. Look again to rejoin it."); }
       const body = await response.json() as QuickStatus & { error?: string };
       if (this.done) return;
       if (!response.ok) return this.fail(body.error ?? "Quick match stopped. Try again.");

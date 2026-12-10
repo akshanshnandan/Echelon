@@ -27,6 +27,25 @@ describe("matchmaking client", () => {
     expect(await listedRooms(fakeFetch([[404, { error: "Unknown multiplayer endpoint" }]]).fetcher)).toBeNull();
   });
 
+  it("releases every response body it does not read, so the page can go network-idle", async () => {
+    vi.useFakeTimers();
+    const responses: Response[] = [];
+    const answering = (answers: [number, unknown][]) => async () => {
+      const [status, body] = answers.shift() ?? [500, { error: "no answer" }];
+      const response = new Response(JSON.stringify(body), { status });
+      responses.push(response);
+      return response;
+    };
+    await quickAvailable(answering([[403, { error: "A quick-match ticket is required" }]]));
+    await quickAvailable(answering([[404, { error: "Unknown multiplayer endpoint" }]]));
+    await listedRooms(answering([[404, { error: "Unknown multiplayer endpoint" }]]));
+    await new QuickSearch(4, { waiting: () => {}, matched: () => {}, failed: () => {} },
+      answering([[201, { ticket: "T" }], [404, { error: "This quick-match ticket has expired" }]]), 1000).start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(responses).toHaveLength(5);
+    expect(responses.map(response => response.bodyUsed)).toEqual([true, true, true, true, true]);
+  });
+
   it("queues, polls with the ticket as a bearer credential, and hands over the matched seat", async () => {
     vi.useFakeTimers();
     const { fetcher, calls } = fakeFetch([[201, { ticket: "T" }], [200, { status: "waiting", size: 8, waitingMs: 1000 }],
