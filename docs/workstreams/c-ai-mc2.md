@@ -1,0 +1,176 @@
+# Workstream C · M-C2: learned general follow-ups
+
+Branch `feat/ws-c-live-ai`. This continues [c-ai.md](c-ai.md), which covers M-C1. Every number here has a
+command and an artifact.
+
+## 1. Live runtime behind a dynamic import
+
+**Before:** `session.ts` statically imported the commander, the observation encoder, the candidate menu and the
+Arena general, and `registry.ts` imported the observation module. All of this landed in the initial Field
+Command JS (+17.7 KB raw / +6.8 KB gzip, c-ai.md §6).
+
+**Now:**
+- `session.ts` loads the network and `./runtime` together with `Promise.all([loadNetwork(), import("./runtime")])`.
+- `runtime.ts` holds `createPolicyCommander`, which imports `PolicyCommander` and `candidateContext`.
+- `registryProblems` moved to `registry-check.ts`, which only tests import.
+- `split.test.ts` walks the static import graph from `gameplay/Game.tsx`. It fails if `runtime`, `commander`,
+  `observation`, `network`, `browser`, `registry-check`, `arena-v2/candidate-menu` or `onnxruntime-web` become
+  statically reachable, and it checks that `play.ts` and `session.ts` still are.
+
+Bundle delta: see §5. The behaviour is unchanged, because the play, battle and observation tests pass unmodified.
+
+## 2. Learned general in the AI Arena (spectator contract)
+
+The Arena page (`web/experimental/battlefield/`, `?arena=v2`) now lists the registry's learned generals as
+picks for either side.
+
+| Piece | Where | Loaded |
+| --- | --- | --- |
+| Menu data and request validation | `web/src/live-ai/arena-menu.ts` | static (light: registry JSON only) |
+| Match runner | `web/src/live-ai/arena.ts` | dynamic import, only when a learned general plays |
+| Browser-safe command decoder | `web/src/live-ai/online-command.ts` | with the runner |
+
+**Constraints.** These are evaluated conditions only; anything else is rejected with a reason:
+- exactly one learned side, facing a handcrafted general;
+- 4 regiments, the Vanguard mirror, Crossroads or Orchard;
+- Arena practice seeds 1000–1999.
+
+**How a match runs:**
+1. It plays in the browser under the same rules as `OnlineMatch` (FieldV5 begun, 4000-command cap).
+2. Both seats decide on the same frame, and the policy's command lands first. This is the research-match order.
+3. It returns a `field-v5-online-v1` recording, which the existing `POST /arena-local/verify` re-simulates
+   without the model.
+4. If the model cannot load, the match fails visibly. The Arena never substitutes a scripted general.
+
+`arena.test.ts` checks:
+- the recording passes `verifyOnline`;
+- winner, ticks and command count are identical to `evaluate.playGame`;
+- the decoder equals `OnlineMatch.decode` on match commands and on malformed inputs.
+
+The DOM contract for imperial-ui was posted on the board. See §6.
+
+## 3. Why it loses with Bulwark and at 8 or 15 regiments
+
+### Evidence
+
+**1. Static weights.** Artifact `c-ai-weights-mc2.json`. Command, from the repo root:
+`python scripts/inspect_policy_weights.py`.
+
+The network is SB3's default MLP: 580 → 64 → 64 → 121 for the policy head.
+
+| Weights | Regiments 1–4 (slots 0–3) | Regiments 5–15 (slots 4–14) |
+| --- | --- | --- |
+| Action-head column norm (mean) | **0.247** | **0.0072** |
+| First-layer input norm, own unit block | 1.71–1.83 | 1.57–1.67 |
+
+The slot 4–14 head columns stay at the orthogonal-init scale (gain 0.01). Training only ever used 4
+regiments, so candidates 33–120 were always masked. A masked logit receives no gradient, and a zero input
+feature gives its first-layer weights no gradient. Those weights are untrained initialisation.
+
+**2. Decision diagnosis.** Artifact `c-ai-diagnosis-mc2.json`. Command, from `web/`:
+`node field-arena/diagnose-live-policy.mjs --out ../docs/workstreams/c-ai-diagnosis-mc2.json`.
+
+- Seed 90001 on Crossroads and the plains archetype, both seats, against Play's scripted general on the
+  balanced doctrine.
+- This seed is already opened. The run is analysis only, not a reported result, and it selects nothing.
+- It records every decision without changing it.
+
+| Configuration | Games won | Decisions | Pass rate | Orders to regiments 5+ | Mean max logit: pass / slots 0–3 / slots 4+ |
+| --- | --- | --- | --- | --- | --- |
+| 4 Vanguard (trained) | 4/4 | 152 | 19 % | n/a | −0.79 / 3.83 / 0.02 |
+| 4 Bulwark | 0/4 | 320 | **78 %** | n/a | −0.83 / 3.86 / 0.01 |
+| 8 Vanguard | 0/4 | 406 | 47 % | 65 (chosen in 65 of 207 decisions where one was legal) | −0.74 / 3.78 / 0.02 |
+| 15 Vanguard | 0/4 | 428 | 2 % | **308 of 418 orders** | −0.78 / 3.81 / 0.01 |
+
+### Diagnosis
+
+**Larger armies: a training-distribution problem, not an encoding limit.**
+- `field-v5-candidates-v1` already has 15 unit slots and 8 candidates per slot, so 15 regiments fit.
+- The weights that would read and command regiments 5–15 were never trained.
+- Their logits sit near 0.01. That is above the pass logit (about −0.8) but below every attractive candidate
+  for regiments 1–4. So whenever regiments 1–4 have nothing attractive, an arbitrary order for a regiment 5+
+  wins on noise-level differences.
+- At 15 regiments this happens on most decisions (308 of 418 orders). The army is then mostly commanded at
+  random: for example, 107 of the orders go to the slot-7 field gun.
+- The untrained input weights also add unstructured activations to the hidden layer once slots 5–15 hold
+  real units.
+- Every 8 and 15 game ended with the enemy securing Crossroads, or on time.
+
+**Bulwark: slot-specific habits learned on one roster.**
+- At 4 regiments, Vanguard drafts line, pike, archer and heavy cavalry (budget 460). Bulwark drafts pike,
+  line, elite and field artillery.
+- The head is per slot. With only one roster in training, the network learned "slot 3 = heavy cavalry" and
+  the like, and never had to use the unit-kind feature.
+- With Bulwark it passes on 78 % of decisions and never orders the field gun (0 of 320 decisions).
+- All four games stop after 18 orders, and the enemy secures Crossroads at tick 796.
+- The policy still wins *against* Bulwark (25/30 in the Play grid) because it commands its own trained
+  roster. The failure is about the army it commands, not the army it faces.
+
+**Not the cause:**
+- Illegal or rejected commands: 0.
+- Latency: under 1 ms p95.
+- Terrain: with Vanguard here it won both plains games, and generated maps were fine in the Play grid.
+
+## 4. Proposed bounded training plan (local, free compute)
+
+**Goal.** One controlled comparison that tests whether the diagnosis is right. The question: does the same
+added training budget on a mixed roster and size distribution fix Bulwark and 8 regiments, without losing
+the 4-Vanguard strength?
+
+**Compatibility.**
+- Same encoding (`field-v5-candidates-v1`), the same 121-candidate menu, the same reward (`--shaping`, the
+  100k recipe) and the same PPO hyperparameters (`docs/phase38c/plan.json`).
+- New code goes in a new script. `candidate_experiment.py` and its plan stay untouched.
+- The 100k checkpoint and its registry entry stay as they are. Any new policy gets a new registry id.
+
+**Arms.** Both resume from `shaped-100k.zip`, with the same +100k decisions and the same seeds.
+
+| Arm | Training scenario per episode |
+| --- | --- |
+| **A, control** | 4 Vanguard v 4 Vanguard, Crossroads. This is the original distribution. |
+| **B, mixed** | Own roster sampled from {Vanguard, Bulwark, Outriders}; opponent roster sampled likewise; size sampled from {4: 50 %, 8: 50 %}; Crossroads; the same four Arena generals. |
+
+Size 15 is left out of this round. It roughly triples per-decision simulation cost, and if size 8 does not
+improve, size 15 will not either.
+
+**Seed policy.** These ranges are unused anywhere in the repo (checked with git grep).
+
+| Pool | Seeds | Use |
+| --- | --- | --- |
+| Training | 140000–149999 | Both arms, the same RNG seed |
+| Development | 150001–150004 | Monitoring and the single checkpoint choice; Crossroads and Orchard |
+| Frozen test | 150101–150108 | Opened once, after both arms' final checkpoints are frozen and committed by hash |
+
+- Reserved pools are never touched: ≥200000, and 1M–2M.
+- The opened M-C1 pools (90001–90008 and 90101–90108) are not used for selection.
+
+**Budget.**
+- Training: 100k decisions took about 510 s for the original run (`docs/phase38c/training-curves.json`).
+  Size-8 episodes cost more, so allow about 15 min per arm.
+- Evaluation: the development grid per arm plus one frozen-test pass, about 15 min.
+- Total: **≤ 60 min**, at below-normal priority, single-threaded torch, inside one `[heavy-start]` slot.
+
+**Frozen test grid.**
+- Seeds 150101–150108 × {Crossroads, Orchard, one generated archetype per seed} × both seats.
+- Opponents: the 4 Arena generals, at 4 Vanguard, 4 Bulwark and 8 Vanguard.
+- Report wins, distinct wins and invalid actions for A, B and the unchanged 100k checkpoint.
+
+**Decision rule, frozen now.** B becomes a new registry entry if all three hold:
+1. B beats A on frozen-test wins with 4 Bulwark;
+2. B beats A on frozen-test wins with 8 Vanguard;
+3. B loses no more than 10 % of A's 4-Vanguard wins.
+
+Otherwise both are reported and nothing ships. Size 15 and architecture changes are the next step either way.
+
+**Architecture follow-up, not in this round.** A slot-shared, permutation-equivariant head would generalise
+across army sizes by construction: one per-unit network scores every slot's 8 candidates. It reads the same
+encoding, so it is a new model on the old encoding, not a new encoding.
+
+## 5. Bundle measurement
+
+Pending. A `vite build` comparison against the M-C1 build will be added here.
+
+## 6. Public Arena copy
+
+[c-ai-arena-copy.md](c-ai-arena-copy.md) contains the stats panel, the always-visible weaknesses, the
+"do not say" list and a source table.

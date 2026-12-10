@@ -1,0 +1,437 @@
+{
+  "policy": "field-candidates-shaped-100k",
+  "onnxSha256": "0625855360e0ead7dad5d08c07561cbc9a90b2de0878007c35c8cff7df01a4af",
+  "command": "cd web; node field-arena/diagnose-live-policy.mjs --out ../docs/workstreams/c-ai-diagnosis-mc2.json",
+  "note": "Diagnostic only (opened seeds 90001; scripted opponent, balanced doctrine, both seats). Not a reported win rate.",
+  "report": [
+    {
+      "name": "4 Vanguard (trained roster)",
+      "size": 4,
+      "roster": "Vanguard",
+      "games": [
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "blue",
+          "won": true,
+          "winner": "blue",
+          "reason": "Army broken",
+          "ticks": 368,
+          "decisions": 37,
+          "commands": 28
+        },
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "red",
+          "won": true,
+          "winner": "red",
+          "reason": "Army broken",
+          "ticks": 385,
+          "decisions": 39,
+          "commands": 33
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "blue",
+          "won": true,
+          "winner": "blue",
+          "reason": "Army broken",
+          "ticks": 373,
+          "decisions": 38,
+          "commands": 31
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "red",
+          "won": true,
+          "winner": "red",
+          "reason": "Army broken",
+          "ticks": 373,
+          "decisions": 38,
+          "commands": 31
+        }
+      ],
+      "decisions": 152,
+      "passes": 29,
+      "bySlot": {
+        "0": 63,
+        "1": 17,
+        "2": 21,
+        "3": 22,
+        "pass": 29
+      },
+      "byCandidate": {
+        "objective": 46,
+        "formation": 8,
+        "flank": 4,
+        "pass": 29,
+        "engage": 21,
+        "hold": 32,
+        "assault": 12
+      },
+      "byUnitAndCandidate": {
+        "pike:objective": 6,
+        "line:objective": 28,
+        "line:formation": 8,
+        "archer:objective": 12,
+        "heavy:flank": 4,
+        "pass": 29,
+        "archer:engage": 2,
+        "pike:engage": 11,
+        "line:hold": 25,
+        "heavy:assault": 10,
+        "heavy:engage": 8,
+        "line:assault": 2,
+        "archer:hold": 7
+      },
+      "legalPerDecision": {
+        "slots0to3": 4.217105263157895,
+        "slots4plus": 0
+      },
+      "decisionsWithLegalSlot4plus": 0,
+      "chosenSlot4plusWhenLegal": 0,
+      "meanMaxLogit": {
+        "pass": -0.7882081046700478,
+        "slots0to3": 3.826570074809225,
+        "slots4plus": 0.015243888428238662
+      }
+    },
+    {
+      "name": "4 Bulwark",
+      "size": 4,
+      "roster": "Bulwark",
+      "games": [
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Crossroads secured",
+          "ticks": 796,
+          "decisions": 80,
+          "commands": 18
+        },
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 796,
+          "decisions": 80,
+          "commands": 18
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Crossroads secured",
+          "ticks": 796,
+          "decisions": 80,
+          "commands": 18
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 796,
+          "decisions": 80,
+          "commands": 18
+        }
+      ],
+      "decisions": 320,
+      "passes": 248,
+      "bySlot": {
+        "0": 18,
+        "1": 24,
+        "2": 30,
+        "pass": 248
+      },
+      "byCandidate": {
+        "objective": 20,
+        "formation": 16,
+        "pass": 248,
+        "assault": 18,
+        "hold": 8,
+        "engage": 10
+      },
+      "byUnitAndCandidate": {
+        "line:objective": 8,
+        "pike:objective": 4,
+        "elite:objective": 8,
+        "line:formation": 8,
+        "elite:formation": 8,
+        "pass": 248,
+        "line:assault": 8,
+        "elite:hold": 4,
+        "elite:assault": 10,
+        "pike:engage": 10,
+        "pike:hold": 4
+      },
+      "legalPerDecision": {
+        "slots0to3": 2.25625,
+        "slots4plus": 0
+      },
+      "decisionsWithLegalSlot4plus": 0,
+      "chosenSlot4plusWhenLegal": 0,
+      "meanMaxLogit": {
+        "pass": -0.8288395360112191,
+        "slots0to3": 3.856544816493988,
+        "slots4plus": 0.014508741023018957
+      }
+    },
+    {
+      "name": "8 Vanguard",
+      "size": 8,
+      "roster": "Vanguard",
+      "games": [
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Time limit",
+          "ticks": 1050,
+          "decisions": 105,
+          "commands": 66
+        },
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 988,
+          "decisions": 99,
+          "commands": 50
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Crossroads secured",
+          "ticks": 993,
+          "decisions": 100,
+          "commands": 45
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 1011,
+          "decisions": 102,
+          "commands": 54
+        }
+      ],
+      "decisions": 406,
+      "passes": 191,
+      "bySlot": {
+        "0": 37,
+        "1": 72,
+        "2": 24,
+        "3": 17,
+        "4": 12,
+        "5": 12,
+        "6": 13,
+        "7": 28,
+        "pass": 191
+      },
+      "byCandidate": {
+        "objective": 87,
+        "formation": 15,
+        "support": 16,
+        "flank": 4,
+        "pass": 191,
+        "engage": 49,
+        "hold": 28,
+        "assault": 11,
+        "withdraw": 5
+      },
+      "byUnitAndCandidate": {
+        "pike:objective": 35,
+        "line:objective": 21,
+        "line:formation": 11,
+        "archer:objective": 14,
+        "field:objective": 9,
+        "elite:objective": 4,
+        "light:support": 8,
+        "elite:formation": 4,
+        "light:objective": 4,
+        "heavy:flank": 4,
+        "pass": 191,
+        "archer:engage": 2,
+        "line:engage": 5,
+        "pike:engage": 37,
+        "line:hold": 10,
+        "heavy:assault": 10,
+        "heavy:engage": 3,
+        "line:assault": 1,
+        "archer:hold": 8,
+        "elite:withdraw": 3,
+        "field:support": 8,
+        "field:hold": 10,
+        "elite:engage": 1,
+        "field:engage": 1,
+        "line:withdraw": 2
+      },
+      "legalPerDecision": {
+        "slots0to3": 2.3423645320197046,
+        "slots4plus": 2.4458128078817736
+      },
+      "decisionsWithLegalSlot4plus": 207,
+      "chosenSlot4plusWhenLegal": 65,
+      "meanMaxLogit": {
+        "pass": -0.7356069738348129,
+        "slots0to3": 3.7784318225137117,
+        "slots4plus": 0.015871762541200728
+      }
+    },
+    {
+      "name": "15 Vanguard",
+      "size": 15,
+      "roster": "Vanguard",
+      "games": [
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Crossroads secured",
+          "ticks": 1085,
+          "decisions": 109,
+          "commands": 106
+        },
+        {
+          "seed": 90001,
+          "map": "crossroads",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 1047,
+          "decisions": 105,
+          "commands": 98
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "blue",
+          "won": false,
+          "winner": "red",
+          "reason": "Crossroads secured",
+          "ticks": 1076,
+          "decisions": 108,
+          "commands": 108
+        },
+        {
+          "seed": 90001,
+          "map": "plains",
+          "side": "red",
+          "won": false,
+          "winner": "blue",
+          "reason": "Crossroads secured",
+          "ticks": 1056,
+          "decisions": 106,
+          "commands": 106
+        }
+      ],
+      "decisions": 428,
+      "passes": 10,
+      "bySlot": {
+        "0": 36,
+        "1": 18,
+        "2": 46,
+        "3": 10,
+        "4": 23,
+        "5": 19,
+        "6": 16,
+        "7": 107,
+        "8": 21,
+        "9": 37,
+        "10": 4,
+        "11": 6,
+        "12": 44,
+        "13": 20,
+        "14": 11,
+        "pass": 10
+      },
+      "byCandidate": {
+        "objective": 102,
+        "formation": 56,
+        "support": 118,
+        "assault": 11,
+        "engage": 41,
+        "hold": 69,
+        "withdraw": 16,
+        "flank": 5,
+        "pass": 10
+      },
+      "byUnitAndCandidate": {
+        "pike:objective": 6,
+        "line:objective": 23,
+        "line:formation": 29,
+        "archer:objective": 28,
+        "heavy:objective": 4,
+        "light:support": 27,
+        "field:support": 39,
+        "elite:support": 16,
+        "elite:formation": 27,
+        "heavy:assault": 5,
+        "archer:engage": 3,
+        "line:engage": 7,
+        "pike:engage": 19,
+        "line:hold": 10,
+        "archer:hold": 19,
+        "line:assault": 4,
+        "light:objective": 7,
+        "field:objective": 25,
+        "pike:support": 27,
+        "elite:objective": 9,
+        "light:withdraw": 2,
+        "light:assault": 2,
+        "line:support": 9,
+        "elite:hold": 4,
+        "field:hold": 33,
+        "line:withdraw": 2,
+        "elite:withdraw": 7,
+        "field:withdraw": 5,
+        "heavy:flank": 5,
+        "pass": 10,
+        "field:engage": 5,
+        "heavy:engage": 2,
+        "elite:engage": 4,
+        "light:engage": 1,
+        "pike:hold": 3
+      },
+      "legalPerDecision": {
+        "slots0to3": 3.2149532710280373,
+        "slots4plus": 10.074766355140186
+      },
+      "decisionsWithLegalSlot4plus": 412,
+      "chosenSlot4plusWhenLegal": 308,
+      "meanMaxLogit": {
+        "pass": -0.7829260725841344,
+        "slots0to3": 3.813285465552428,
+        "slots4plus": 0.01490521232736793
+      }
+    }
+  ]
+}
