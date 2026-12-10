@@ -92,6 +92,28 @@ describe("spectator seat", () => {
     expect(rooms.replay(blue.code, watcher.token)).toBe(replay);
   });
 
+  it("keeps the lobby as it was when the battle started until the delayed feed shows the result", () => {
+    const { rooms, blue, red, start, advance } = room();
+    const watcher = rooms.spectate(blue.code);
+    start();
+    const army = rooms.view(red.code, red.token).seats.red!.army;
+    rooms.act(blue.code, blue.token, order(1, [0, 1, 2, 3], 54, 32));
+    for (let i = 0; i < 2000 && !rooms.view(blue.code, blue.token).match!.frame.result; i++) { advance(200); rooms.watch(blue.code, watcher.token); }
+    rooms.act(blue.code, blue.token, { type: "lobby" });
+    rooms.act(blue.code, blue.token, { type: "settings", size: 8, map: "crossroads" });
+    rooms.act(red.code, red.token, { type: "army", army: ["line", "pike", "line", "light", "line", "pike", "line", "light"] });
+    const during = rooms.watch(blue.code, watcher.token);
+    expect(during.match!.frame.result).toBeFalsy();
+    expect(during.settings.size).toBe(4);
+    expect(during.seats.red).toMatchObject({ army, ready: true });
+    advance(2200);
+    const after = rooms.watch(blue.code, watcher.token);
+    expect(after.match!.frame.result).toBeTruthy();
+    expect(after.settings.size).toBe(8);
+    expect(after.seats.red!.ready).toBe(false);
+    expect(after.seats.red!.army).toHaveLength(8);
+  });
+
   it("catches up when joining mid-battle, and caps the number of spectators", () => {
     const { rooms, blue, start, advance } = room({ seamless: true, spectatorDelayMs: 1000, maxSpectators: 2 });
     start();

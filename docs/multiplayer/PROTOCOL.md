@@ -431,6 +431,8 @@ The spectator token works on `GET {code}/state` and `GET {code}/replay`, and ove
   the live tick, which stops at the result and would announce the end early.
 - `room`: the same `RoomExtras` as seats, except that live-only facts follow the battle the feed
   shows: `pause` only for that battle, and `rematch` votes only once the feed itself shows the result.
+  For the same reason, `settings` and the seats' `army`/`ready` stay as they were when that battle
+  started until the feed shows its result (a return to the lobby would otherwise announce the end).
 - After a rematch or a new start, spectators keep the previous battle until their feed has shown its
   result for 5 s, then switch to the new battle, which catches up.
 - If the delayed copy ever diverged from the log (impossible while the engine is deterministic), only

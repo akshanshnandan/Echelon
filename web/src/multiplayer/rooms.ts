@@ -66,7 +66,9 @@ type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTi
 /** A second copy of the battle that replays the live command log `delay` behind, for spectators. */
 type Shadow = { serial: number; source: OnlineMatch; match: OnlineMatch; index: number; resultAt?: number;
   /** When the delayed copy itself reached the result, and its verified recording (built once). */
-  shownAt?: number; replay?: MatchRecording };
+  shownAt?: number; replay?: MatchRecording;
+  /** Armies and readiness as they were when that battle started (spectators see these until its result). */
+  seats: Partial<Record<Side, Pick<Seat, "army" | "ready">>>; settings: RoomSettings };
 type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player | undefined>; touched: number;
   serial: number; match?: OnlineMatch; replay?: MatchRecording; clock: TickClock; revision: number;
   spectators: Map<string, { seen: number }>; shadow?: Shadow;
@@ -200,7 +202,11 @@ export class Rooms {
     // the result and would announce the end of the battle before the delayed feed shows it.
     const behind = !shadow || shadow.match.field.frame.result ? 0
       : Math.round(this.settings.spectatorDelayMs / tickMs) + Math.max(0, this.shadowTarget(shadow) - shadow.match.field.frame.tick);
-    const view: SpectatorView = structuredClone({ code, side: null, settings: room.settings, seats: this.seatsView(room),
+    const seats = this.seatsView(room);
+    const trailing = shadow && !shadow.match.field.frame.result ? shadow : undefined;
+    // While the feed is behind, lobby changes (return to lobby, new armies, ready) would announce the end early.
+    if (trailing) for (const side of sides) if (seats[side] && trailing.seats[side]) Object.assign(seats[side]!, trailing.seats[side]);
+    const view: SpectatorView = structuredClone({ code, side: null, settings: trailing ? trailing.settings : room.settings, seats,
       match: shadow ? { id: shadow.serial, frame: shadow.match.field.frame, events: recent(shadow.match) } : null,
       spectator: { delayMs: this.settings.spectatorDelayMs, tick: shadow ? shadow.match.field.frame.tick : null,
         behindTicks: behind, catchingUp: !!shadow && this.shadowTarget(shadow) - shadow.match.field.frame.tick > 1 } });
@@ -262,7 +268,10 @@ export class Rooms {
 
   private shadow(room: Room): Shadow {
     const source = room.match!;
-    return { serial: room.serial, source, index: 0, match: new OnlineMatch(source.field.setup, this.ruleset) };
+    const seats = Object.fromEntries(sides.flatMap(side => room.seats[side]
+      ? [[side, { army: structuredClone(room.seats[side]!.army), ready: true }]] : []));
+    return { serial: room.serial, source, index: 0, match: new OnlineMatch(source.field.setup, this.ruleset), seats,
+      settings: structuredClone(room.settings) };
   }
 
   private apply(code: string, token: string, input: Record<string, unknown>): CommandAck | void {

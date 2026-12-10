@@ -326,12 +326,17 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
   - A connection indicator (good / fair / poor / offline, with the round trip in ms) in the lobby and the battle bar.
   - If a player drops, the battle pauses for up to 90 s per player per battle. Both players see a
     banner with the countdown, and a player who lost their own connection sees how long they have been
-    offline.
+    offline. While paused, the player who is still connected cannot give orders ("The battle is paused
+    while your opponent reconnects"), so neither side gains time.
   - Rematch from the result screen: both players press Offer / Accept rematch and the same armies fight
     again. The host can still return both players to the lobby to change armies.
   - Spectators: "Copy spectator link" in the lobby (`multiplayer.html?spectate=CODE`). Up to 4 spectators
     per room watch a read-only map 30 s behind the live battle. Neither side's orders are shown. They can
-    download the verified replay once their delayed view reaches the result.
+    download the verified replay once their delayed view reaches the result. The armies and settings in
+    their lobby stay as they were when the battle began until the delayed view shows the result, so
+    spectators can't tell early that the battle has ended.
+- **All servers, robustness:** if one room's battle throws an error, only that room is closed. Before this
+  change, the error could stop the server and end every room on it. Nothing else changes.
 - Servers without the flag look and behave exactly as before.
 
 ### 10.2 Design
@@ -363,5 +368,9 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
     after the delay.
   - Spectators get 403 on act, and a full room returns 409.
   - Pause, grace and rematch.
+  - During a pause, orders from the connected seat return 409 `paused`.
+  - The spectator lobby keeps the battle-start armies and settings until the delayed result.
+  - A room that throws is closed on its own (`roomFailures`), and a shadow that diverges is dropped
+    (`shadowFailures`).
 - `socket-client.test.ts`: ping RTT, and a spectator over WS.
 - `presence.test.ts`.
