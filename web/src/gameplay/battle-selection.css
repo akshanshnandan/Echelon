@@ -15,6 +15,9 @@
   min-height: calc(100svh - 76px);
   padding: clamp(.6rem, 2vh, 1.6rem) max(1rem, calc((100vw - 82rem) / 2)) clamp(1rem, 3vh, 2.4rem);
   background: #120c08;
+  /* The heading's smoke pool reaches 14% past the column; clip it to the viewport so phones never
+     scroll sideways (#575.2). */
+  overflow-x: clip;
 }
 
 /* The same war-room scene as every interior page (Settings, Replays): drape, lamp and command
