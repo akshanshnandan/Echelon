@@ -412,3 +412,81 @@ real v5 session; reasons for full refusals; pass-through of deploy, begin and va
 - **Scripts:** `web/scripts/load-multiplayer.mjs` (soak options), `web/scripts/demo-multiplayer.mjs`
   (download wait).
 - **Docs:** `PROTOCOL.md` §12, `WS_DEFAULT_READINESS.md`, this file.
+
+## 11. M-B4: quick match, battle list, abuse limits
+
+Design: [MATCHMAKING.md](../multiplayer/MATCHMAKING.md). Protocol: [PROTOCOL.md §13](../multiplayer/PROTOCOL.md).
+Every feature is behind a flag that is off by default, and servers without the flags behave exactly as before.
+
+### 11.1 Changelog (player-facing)
+
+- **Only with `ECHELON_MULTIPLAYER_MATCHMAKING=1`:**
+  - The multiplayer page gets a **Quick match** panel. Pick 4, 8 or 15 regiments and press Find an opponent.
+    The next player looking for the same size is paired with you, and you both land in an ordinary battle
+    room (the earlier player hosts as Blue). The line under the button counts the wait. If every room on the
+    server is in use, it says "All rooms are busy. Still looking…".
+  - With SEAMLESS on too, the page gets a **Watch a battle** list of public battles in progress. Each row
+    shows size, map, how long ago it started (in minutes) and how many spectators are watching, with a
+    Watch link to the existing spectator page. Quick-match battles are public. A host can list a private
+    room through the protocol (`{type:"listing"}`); there is no lobby toggle for it yet.
+  - A battle leaves the list only when a spectator would see its result (30 s after the live result), so
+    the list never announces an ending early.
+- **Only with `ECHELON_MULTIPLAYER_LIMITS=1`:**
+  - A room closes 2 minutes after its last player request, not 30. A lobby whose host closed the tab
+    frees its place quickly. Spectators don't keep a room open.
+  - With `ECHELON_TRUSTED_PROXY_HOPS` set as well, one player can hold at most 2 open rooms (429 "You
+    already have 2 open rooms. Close one or join a friend's.").
+- **Only with `ECHELON_TRUSTED_PROXY_HOPS=n`:** per-address limits use the client address reported by the
+  n trusted proxies, not the proxy's own address.
+
+### 11.2 Design
+
+- **Server.**
+  - `quick.ts` is the queue. It pairs the two oldest live tickets per size through the normal
+    `Rooms.create`/`join`, so every room rule still applies.
+  - `rooms.ts` gains reaping, the per-client cap, the listing flag and `list()`.
+  - `http.ts` gains `clientIp` and the `/quick` and `/rooms` routes; `ws.ts` uses `clientIp`.
+  - `server.ts` maps the flags.
+  - The engine, recordings and the default wire format are untouched. `listed` is a room property, not a
+    `RoomSettings` field, because settings feed the battle setup.
+- **Client.**
+  - `matchmaking.ts` holds the logic, with an injectable fetch: probing, the ticket poll loop, cancel, and
+    labels.
+  - `MatchmakingPanels.tsx` renders the two panels. Each renders nothing unless the server answers that it
+    has the feature, so the default page is unchanged.
+  - `main.tsx` mounts both on the landing page (2 lines).
+- **Style hooks for imperial-ui (unstyled here):** `.quick-match`, `.quick-match-status`, `.room-list`,
+  `.room-list-row`, `.room-list-empty`. Both panels reuse `.online-dispatch`, `.muster-choice` and
+  `.muster-segments`, so they pick up the existing lobby look. `.online-entry` now has up to 4 children.
+
+### 11.3 Tests
+
+- `limits.test.ts`:
+  - `clientIp` with 0, 1 and 2 hops, and forged or malformed headers.
+  - Reaping on and off; one polling seat keeps a room.
+  - The per-client cap and its `reason`, the slot freed by reaping, and HTTP create with and without
+    trusted hops.
+- `quick.test.ts`:
+  - Pairing by size and first come; the older ticket hosts.
+  - Stale tickets are never paired; uncollected matches are forgotten; leaving.
+  - The full-server path pairs once reaping frees a room.
+  - One waiting ticket per known client, bad sizes, and the queue cap.
+  - Over HTTP: 404 when off, the Bearer ticket, the origin check, the matched seat working on `/state`,
+    and DELETE.
+- `roomlist.test.ts`:
+  - Off unless listing and SEAMLESS are both on.
+  - The row contains only spectator-visible fields.
+  - Private rooms stay hidden until the host lists them, and only the host can.
+  - A room stays listed until the delayed result, with and without a spectator copy and after an
+    immediate return to the lobby.
+  - The 1-second cache; HTTP 404 when off.
+- `matchmaking.test.ts`: feature probes, the ticket poll loop with its Bearer header, cancel → DELETE,
+  expired tickets, a dropped poll being retried, a full queue, and the labels.
+
+### 11.4 Files changed in M-B4
+
+- **Server:** `rooms.ts`, `http.ts`, `ws.ts`, `server.ts`, `protocol.ts`; new `quick.ts`.
+- **Client:** new `matchmaking.ts`, `MatchmakingPanels.tsx`. Shared, minimal: `main.tsx` (import plus 2
+  mounted components).
+- **Tests:** new `limits.test.ts`, `quick.test.ts`, `roomlist.test.ts`, `matchmaking.test.ts`.
+- **Docs:** `MATCHMAKING.md`, `PROTOCOL.md` §13, this file.

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { sizes, type Size } from "../gameplay/catalog";
 import { RoomError, type Rooms } from "./rooms";
 import type { Side } from "../gameplay/field";
+import type { QuickStatus } from "./protocol";
 
 /**
  * [M-B4] Quick match (`ECHELON_MULTIPLAYER_MATCHMAKING=1`, docs/multiplayer/MATCHMAKING.md §5).
@@ -9,9 +10,7 @@ import type { Side } from "../gameplay/field";
  * ordinary room through `Rooms.create`/`join`, so every room rule still applies. Nothing about battles changes.
  */
 export type QuickOptions = { maxWaiting?: number; staleMs?: number; pickupMs?: number };
-export type QuickStatus =
-  | { status: "waiting"; size: Size; waitingMs: number; full?: true }
-  | { status: "matched"; code: string; token: string; side: Side };
+export type { QuickStatus };
 
 type Ticket = { size: Size; created: number; seen: number; client?: string;
   seat?: { code: string; token: string; side: Side }; matchedAt?: number };
@@ -79,7 +78,8 @@ export class QuickMatch {
       while (queue.length >= 2) {
         const [[, host], [, guest]] = queue;
         let blue: { code: string; token: string };
-        try { blue = this.rooms.create(); }
+        // Listed in the public battle list when the server has one (quick-match battles are public).
+        try { blue = this.rooms.create(undefined, { listed: true }); }
         catch (error) {
           if (error instanceof RoomError && error.status === 503) { this.full = true; return; }
           throw error;

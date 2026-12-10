@@ -38,7 +38,7 @@ Two weaknesses, both found by reading the code. Neither has been tried against a
 
 | Flag | Default | Effect |
 |---|---|---|
-| `ECHELON_MULTIPLAYER_LIMITS=1` | off | Abandoned-room reaping, a cap on rooms each client may hold, and the 1-second room-list cache (§4) |
+| `ECHELON_MULTIPLAYER_LIMITS=1` | off | Abandoned-room reaping and a cap on rooms each client may hold (§4) |
 | `ECHELON_MULTIPLAYER_ROOMS_PER_CLIENT` | 2 | The cap, when LIMITS is on |
 | `ECHELON_TRUSTED_PROXY_HOPS` | 0 | How many trusted proxies sit in front of Node. 0 keeps `remoteAddress` (unchanged) |
 | `ECHELON_MULTIPLAYER_MATCHMAKING=1` | off | Quick-match queue and the spectator room list (the list also needs SEAMLESS) |
@@ -146,9 +146,16 @@ GET /api/multiplayer/rooms   -> 200 {rooms: [{code, size, map, ruleset?, spectat
 - **Which rooms are listed:**
   - Only rooms whose battle is in progress *and* that are listed.
   - Quick-match rooms are listed by default.
-  - Rooms made with a friend's code are private unless the host turns on `{type:"settings", listed:true}`.
-    `listed` is a new optional `RoomSettings` field, absent when false, so older clients see the same
-    settings object.
+  - Rooms made with a friend's code are private unless the host sends `{type:"listing", listed:true}`
+    (any phase; `listed:false` unlists). It is a separate action rather than a `RoomSettings` field, because
+    settings are copied into the battle setup and must not change recordings, and changing settings resets
+    Ready. Seats and spectators see `room.listed: true` in the view while a room is listed (absent otherwise).
+    Without listing on the server the action is the usual 400 "Unknown room action".
+- **When a room leaves:** "in progress" is judged as spectators see it. With a spectator copy running, the
+  room is listed until that copy reaches the result. Without one, it stays listed for `spectatorDelayMs`
+  after the live result, even if the host returns to the lobby at once. A room that closes (both players
+  leave, reaping) drops out immediately; that only reveals that the players left.
+- **Order:** newest battle first, since those have the most left to watch.
 - **Contents:** only what a spectator would see anyway. Codes are safe to share, because both seats are
   taken and spectators are read-only.
   - No tick, no result and no armies, so nothing in the list outruns the 30 s spectator delay.

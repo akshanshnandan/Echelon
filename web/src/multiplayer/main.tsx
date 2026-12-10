@@ -9,6 +9,7 @@ import { RoomSocket, socketUrl } from "./socket-client";
 import { pauseNotice, reconnectNotice, RoundTrip, spectatorLink } from "./presence";
 import { NetIndicator, RematchPanel, RoomBanner } from "./RoomStatus";
 import { SpectatorBattle } from "./SpectatorBattle";
+import { BattleList, QuickMatchPanel } from "./MatchmakingPanels";
 import "../headquarters.css";
 import "../gameplay/player.css";
 import "../gameplay/battle.css";
@@ -320,6 +321,9 @@ function Online() {
             onChange={event => setJoinCode(event.target.value.toUpperCase())} /></label>
           <button className="parchment-button" disabled={busy || !/^[0-9A-F]{12}$/.test(joinCode.trim())}>Join room</button>
         </form>
+        {/* [M-B4] Rendered only when the server enables matchmaking / the battle list. */}
+        <QuickMatchPanel onMatched={connect} />
+        <BattleList href={location.href} />
       </div> : <div className="online-entry online-connecting">
         <p role="status">{lost || (offline ? "The room is unavailable. Reconnecting…" : "Connecting to your room…")}</p>
         <button className="parchment-button parchment-button-secondary" onClick={() => connect(null)}>Back to multiplayer</button>

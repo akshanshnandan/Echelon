@@ -4,7 +4,7 @@ import type { Event, Frame, Side } from "../gameplay/field";
 import { legalArmyV3 } from "../gameplay/rules-v3";
 import { stableMovement, type UnitV5 } from "../gameplay/rules-v5";
 import { OnlineMatch, verifyOnline } from "./match";
-import type { AnyView, CommandAck, MatchRecording, OnlineRuleset, RoomExtras, RoomSettings, RoomView, Seat, SpectatorView } from "./protocol";
+import type { AnyView, CommandAck, ListedRoom, MatchRecording, OnlineRuleset, RoomExtras, RoomSettings, RoomView, Seat, SpectatorView } from "./protocol";
 import { describeFeedback, type BattleCommand } from "../gameplay/order-feedback";
 import { clockDefaults, LagHistogram, TickClock, tickMs, type ClockPolicy } from "./clock";
 
@@ -67,7 +67,15 @@ export type RoomOptions = {
   limits?: boolean;
   abandonMs?: number;
   roomsPerClient?: number;
+  /**
+   * [M-B4] Public list of battles to watch (`ECHELON_MULTIPLAYER_MATCHMAKING=1` with SEAMLESS). Quick-match
+   * rooms are listed; a host may list or unlist any room with `{type: "listing"}`.
+   */
+  listing?: boolean;
 };
+
+/** [M-B4] One row of the public battle list (wire type in protocol.ts). */
+export type { ListedRoom };
 
 type Player = Omit<Seat, "connected"> & { token: string; seen: number; commandTimes: number[] };
 /** A second copy of the battle that replays the live command log `delay` behind, for spectators. */
@@ -81,6 +89,10 @@ type Room = { code: string; settings: RoomSettings; seats: Record<Side, Player |
   spectators: Map<string, { seen: number }>; shadow?: Shadow;
   /** [M-B4] Who created the room, for the rooms-per-client cap (only when limits are on and clients are known). */
   client?: string;
+  /** [M-B4] Shown in the public battle list while its battle is in progress (listing only). */
+  listed?: boolean;
+  /** When the current battle started and when its live copy reached the result (for the battle list). */
+  startedAt?: number; endedAt?: number;
   pause?: { side: Side; started: number }; pausedMs: Record<Side, number>; rematch: Record<Side, boolean> };
 export class RoomError extends Error {
   constructor(readonly status: number, message: string, readonly detail: Record<string, unknown> = {}) { super(message); }
@@ -94,24 +106,33 @@ export class Rooms {
   private readonly lag = new LagHistogram();
   private readonly totals = { ticks: 0, deferred: 0, shadowTicks: 0, pauses: 0, rematches: 0, shadowFailures: 0, roomFailures: 0, reaped: 0 };
   private rotation = 0;
+  private listCache?: { at: number; rooms: ListedRoom[] };
   /** `ruleset` applies to every battle this server starts (v5 unless the operator opts in to v6). */
   constructor(private readonly now = Date.now, readonly ruleset: OnlineRuleset = "v5", options: RoomOptions = {}) {
     this.settings = { clock: "legacy", seamless: false, spectatorDelayMs: 30_000, maxSpectators: 4, graceMs: 90_000,
       maxMatches: 8, pumpBudgetMs: 25, cpuNow: () => performance.now(), limits: false, abandonMs: 120_000, roomsPerClient: 2,
-      ...options };
+      listing: false, ...options };
+    // The list only points at spectator seats, which exist only with SEAMLESS.
+    this.settings.listing &&= this.settings.seamless;
     this.settings.spectatorDelayMs = Math.max(tickMs, this.settings.spectatorDelayMs);
   }
 
   /** [M-B3] Whether spectator credentials, disconnect pause and rematch votes are enabled. */
   get spectating() { return this.settings.seamless; }
 
+  /** [M-B4] Whether the public battle list is enabled. */
+  get listing() { return this.settings.listing; }
+
   private player(side: Side, size: RoomSettings["size"]): Player {
     return { token: randomBytes(32).toString("base64url"), ready: false, seen: this.now(),
       army: draft(side === "blue" ? "Vanguard" : "Bulwark", size), commandTimes: [] };
   }
 
-  /** `client` identifies the creator for the [M-B4] rooms-per-client cap; omit it when clients can't be told apart. */
-  create(client?: string) {
+  /**
+   * `client` identifies the creator for the [M-B4] rooms-per-client cap; omit it when clients can't be told apart.
+   * `listed` puts the room in the public battle list (quick match; ignored unless listing is enabled).
+   */
+  create(client?: string, { listed = false }: { listed?: boolean } = {}) {
     if (this.settings.limits && client !== undefined) {
       let open = 0;
       for (const room of this.rooms.values()) if (room.client === client) open++;
@@ -125,7 +146,8 @@ export class Rooms {
     this.rooms.set(code, { code, settings: { size: 4, map: "crossroads" },
       seats: { blue: host, red: undefined }, touched: this.now(), serial: 0, clock: this.clock(), revision: 0,
       spectators: new Map(), pausedMs: { blue: 0, red: 0 }, rematch: { blue: false, red: false },
-      ...(this.settings.limits && client !== undefined ? { client } : {}) });
+      ...(this.settings.limits && client !== undefined ? { client } : {}),
+      ...(this.settings.listing && listed ? { listed: true } : {}) });
     return { code, token: host.token };
   }
 
@@ -183,6 +205,7 @@ export class Rooms {
     if (room.pause && current) extras.pause = { side: room.pause.side,
       remainingMs: Math.max(0, this.settings.graceMs - room.pausedMs[room.pause.side] - (this.now() - room.pause.started)) };
     if (room.match?.field.frame.result && shown) extras.rematch = { ...room.rematch };
+    if (room.listed) extras.listed = true;
     return extras;
   }
 
@@ -277,6 +300,8 @@ export class Rooms {
       difficulty: "Officer", movement: stableMovement, blue: room.seats.blue!.army, red: room.seats.red!.army }, this.ruleset);
     room.serial++;
     room.replay = undefined;
+    room.startedAt = this.now();
+    room.endedAt = undefined;
     room.clock = this.clock();
     room.pause = undefined;
     room.pausedMs = { blue: 0, red: 0 };
@@ -365,6 +390,14 @@ export class Rooms {
         // (routing or destroyed members of a move order) are listed so the client can say so.
         return { tick, accepted: feedback?.accepted ?? [], ignored: feedback?.refused ?? [] } satisfies CommandAck;
       }
+      case "listing":
+        // [M-B4] The host lists or unlists the room in the public battle list, in any phase.
+        if (!this.settings.listing) throw new RoomError(400, "Unknown room action");
+        host();
+        if (typeof input.listed !== "boolean") throw new RoomError(400, "Invalid listing");
+        if (input.listed) room.listed = true; else delete room.listed;
+        this.listCache = undefined;
+        break;
       case "lobby":
         host();
         if (room.match?.field.frame.phase !== "result") throw new RoomError(409, "The battle must finish first");
@@ -389,6 +422,34 @@ export class Rooms {
     this.actor(code, token);
     if (!room.match?.field.frame.result) throw new RoomError(409, "The replay is available after the battle");
     return room.replay ??= verifyOnline(room.match.recording());
+  }
+
+  /**
+   * [M-B4] Listed rooms whose battle is in progress *as spectators see it*: a room leaves the list when its
+   * delayed feed reaches the result (`spectatorDelayMs` after the live result), never earlier, so the list
+   * cannot announce an ending. Built at most once per second and shared by every caller.
+   */
+  list(): ListedRoom[] {
+    if (!this.settings.listing) throw new RoomError(404, "Unknown multiplayer endpoint");
+    const now = this.now();
+    if (this.listCache && now - this.listCache.at < 1000) return this.listCache.rooms;
+    const rooms: ListedRoom[] = [];
+    for (const room of this.rooms.values()) {
+      if (!room.listed || room.startedAt === undefined) continue;
+      // Still listed after a quick return to the lobby, until the delayed feed would have shown the result.
+      const shadow = room.shadow?.serial === room.serial ? room.shadow : undefined;
+      const running = shadow ? !shadow.match.field.frame.result
+        : room.match?.field.frame.phase === "battle" || (room.endedAt !== undefined && now - room.endedAt < this.settings.spectatorDelayMs);
+      if (!running) continue;
+      rooms.push({ code: room.code, size: room.settings.size, map: room.settings.map,
+        ...(this.ruleset !== "v5" ? { ruleset: this.ruleset } : {}),
+        spectators: room.spectators.size, maxSpectators: this.settings.maxSpectators,
+        startedAgoS: Math.floor((now - room.startedAt) / 10_000) * 10 });
+    }
+    // Newest first: those have the most battle left to watch.
+    rooms.sort((a, b) => a.startedAgoS - b.startedAgoS || a.code.localeCompare(b.code));
+    this.listCache = { at: now, rooms };
+    return rooms;
   }
 
   /** Occupancy and pacing for diagnostics and load measurement. */
@@ -458,6 +519,7 @@ export class Rooms {
       this.totals.ticks++;
       room.revision++;
     }
+    if (room.match.field.frame.phase !== "battle") room.endedAt ??= now;
     room.clock.settle(now);
   }
 

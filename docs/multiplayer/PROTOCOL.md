@@ -545,3 +545,50 @@ busy-loop processes to imitate a contended host.
 node scripts/load-multiplayer.mjs --size 15 --port 8795 --maxBattles 32 --seconds 60 --rooms 16 --clock catchup [--transport ws] [--stress 4]
 node scripts/load-multiplayer.mjs --size 15 --port 8795 --maxBattles 32 --rooms 8 --clock catchup --spectators 2 --seconds 120 --joinAt 90
 ```
+
+## 13. Quick match, battle list and abuse limits [B-addition, M-B4, opt-in, not deployed]
+
+Design and rationale: [MATCHMAKING.md](MATCHMAKING.md). With none of these variables set, every endpoint,
+response and limit above is unchanged.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `ECHELON_TRUSTED_PROXY_HOPS=n` (1–4) | 0 | Per-address limits (the HTTP budgets, the WS per-IP cap and the arena) key on the n-th `X-Forwarded-For` entry from the right; malformed or short headers fall back to the socket address |
+| `ECHELON_MULTIPLAYER_LIMITS=1` | off | A room closes when no seat has made a request for 2 min (`stats().reaped`). With hops > 0, `create` also returns 429 `{reason:"rooms-per-client"}` once the client holds `ECHELON_MULTIPLAYER_ROOMS_PER_CLIENT` (2) open rooms |
+| `ECHELON_MULTIPLAYER_MATCHMAKING=1` | off | The quick-match queue. With `ECHELON_MULTIPLAYER_SEAMLESS=1` as well, the public battle list and the `listing` action |
+
+### 13.1 Quick match
+
+```
+POST   /api/multiplayer/quick   {size?: 4|8|15}                  -> 201 {ticket}
+GET    /api/multiplayer/quick   Authorization: Bearer <ticket>   -> 200 QuickStatus
+DELETE /api/multiplayer/quick   Authorization: Bearer <ticket>   -> 204
+QuickStatus = {status:"waiting", size, waitingMs, full?: true} | {status:"matched", code, token, side}
+```
+
+- POST spends the `create` budget and checks the origin. GET and DELETE spend `read`. DELETE checks the origin.
+- 400 for a bad size, 403 without a ticket, 404 for an unknown or expired ticket, and 503 when 64 tickets
+  are already waiting. All paths return 404 when the flag is off.
+- Waiting tickets that stop polling for 10 s are dropped. A matched ticket answers for 60 s, then is forgotten.
+- `code` and `token` are an ordinary seat credential for every endpoint above, including `?transport=ws`.
+- With trusted hops, a client with a waiting ticket gets that same ticket back from a second POST.
+
+### 13.2 Battle list (MATCHMAKING + SEAMLESS)
+
+```
+GET /api/multiplayer/rooms   -> 200 {rooms: [{code, size, map, ruleset?, spectators, maxSpectators, startedAgoS}]}
+POST {code}/action           {type:"listing", listed: boolean}   (host only, any phase)
+```
+
+- The list holds listed rooms whose battle is still in progress as spectators see it: until the spectator
+  copy shows the result or, without one, `spectatorDelayMs` after the live result. It is newest first.
+- `startedAgoS` is rounded down to 10 s. `ruleset` appears only for non-v5 servers. The list is rebuilt at
+  most once a second, spends the `read` budget, and needs no credential.
+- Quick-match rooms are listed. Other rooms are listed only after the host's `listing` action. While a
+  room is listed, `view.room.listed` is `true` (absent otherwise). Without the list, `listing` is a 400
+  "Unknown room action", like any unknown action.
+
+### 13.3 Measurements
+
+None yet. The load harness has no queue mode, and benchmarks wait for the host throttle to lift (board
+#442). The planned soak is in MATCHMAKING.md §7.

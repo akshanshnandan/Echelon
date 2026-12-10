@@ -104,6 +104,8 @@ export function createOnlineHttp(rooms: Rooms, windows: Budgets = new Map(), opt
       if (path.endsWith("/spectate")) return json(res, 200, rooms.spectate(body.code));
       return json(res, 200, rooms.join(body.code));
     }
+    // [M-B4] Public battle list (MATCHMAKING with SEAMLESS); `list` is 404 otherwise.
+    if (path === "/api/multiplayer/rooms" && req.method === "GET") return json(res, 200, { rooms: rooms.list() });
     const route = /^\/api\/multiplayer\/([0-9A-F]{12})\/(state|action|replay)$/.exec(path);
     if (!route) throw new RoomError(404, "Unknown multiplayer endpoint");
     const [, code, action] = route;

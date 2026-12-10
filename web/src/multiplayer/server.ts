@@ -32,6 +32,8 @@ if (replayPath) {
     ...(Number.isInteger(maxBattles) && maxBattles > 0 && maxBattles <= 32 ? { maxMatches: maxBattles } : {}),
     limits: process.env.ECHELON_MULTIPLAYER_LIMITS === "1",
     ...(Number.isInteger(perClient) && perClient > 0 && perClient <= 32 ? { roomsPerClient: perClient } : {}),
+    // The public battle list also needs SEAMLESS (it points at spectator seats); Rooms ignores it otherwise.
+    listing: process.env.ECHELON_MULTIPLAYER_MATCHMAKING === "1",
   });
   const windows: Budgets = new Map();
   // Optional WebSocket push transport beside polling (PROTOCOL.md §9); off unless explicitly enabled.
