@@ -299,8 +299,9 @@ The page never imports `bridge-sim.ts`.
 
 **Input and small screens.** Only the player's own army banners take clicks. Foreign banners let
 clicks through to the province beneath, so an occupied enemy province can still be chosen as a march
-target. A province holding one of your own banners is chosen by clicking off the banner, or by
-focusing the province and pressing Enter. Below 640px the map keeps a fixed 720px scale and pans
+target. Since M-D3 the standards stand right of the province centre, so the centre and the name label
+stay clickable even when one of your own armies is there; Enter on a focused province also works.
+Below 640px the map keeps a fixed 720px scale and pans
 sideways inside its frame, with a one-line hint. Shrinking it to the viewport would make the province
 labels about 5px tall.
 
@@ -325,3 +326,377 @@ scripted AI now budgets:
 
 This changes only the scripted AI's choices. The rules and the core are unchanged, so M-D1 digests for
 any given order history are unchanged; soak digests differ because the AI now issues different orders.
+
+## 8. Organic map art (M-D3, dev-only)
+
+M-D3 replaces the lattice look with organic, hand-inked geography. It is presentation only: the core,
+its adjacency graph, the rules, saves and digests are unchanged.
+
+**Generated once, committed as data.** `web/src/campaign-ui/mapArt.ts` turns the scenario's lattice
+into art, and the result for The Five Crowns is committed as `five-crowns-art.json` (about 120 KB).
+The page imports the JSON; other scenarios are generated on first use. The generator uses only
+arithmetic, `Math.floor`, `Math.hypot` and string hashes (no trigonometry, no `Math.random`), so it
+gives the same numbers on every engine. A test fails if the committed file drifts from the generator.
+Regenerate it from `web/` with:
+
+```
+CAMPAIGN_ART_WRITE=1 npx vitest run src/campaign-ui/mapArt.test.ts --maxWorkers=1 --testTimeout=600000
+```
+
+**Why not Voronoi.** The coordinator suggested Voronoi cells. Voronoi neighbours follow a Delaunay
+triangulation, so a jittered square lattice gains a diagonal contact in nearly every square: about 16
+borders here that the core does not have. The map would then show neighbours that cannot march to each
+other, and changing the core's adjacency to match would be a rule change that breaks M-D1 digests and
+saves. Instead the lattice topology is kept exactly and its borders are bent:
+
+**Geography v2 (M-D3 rework, `mapArtVersion` 2).** Verifier #402 rejected the first pass because the
+map still read as a board-game grid: straight rows and columns, "+" junctions and a rounded-square
+coast. The rework keeps the 4-neighbour topology (so no rule, save or digest changes) and breaks the
+grid in four ways:
+
+- **Waves, not jitter.** Every corner follows a designed row and column wave (`dressing.waves`):
+  `y` lifts or lowers each lattice column and `x` shifts each lattice row by up to 6 units, plus a
+  0.35 phase-shifted copy and ±2 units of seeded jitter. Neighbouring columns share most of their
+  wave, so the provinces between them keep their width while every row and column of borders swings.
+  A test walks every run of three consecutive borders along one lattice line and requires the
+  junctions to stray more than 2.5 units from the chord (worst case 2.7, most runs 4 to 13).
+- **Features at every inner corner.** Where four provinces would meet in a "+", a lake, a peak cluster
+  or a marsh sits instead (16 in all: 7 lakes, 5 peaks, 4 marshes). Its four borders join the rim up to
+  30° away from the compass points, so diagonal provinces never touch (0 shared points, tested) and no
+  point is shared by more than two provinces (tested). Provinces plus features tile the mainland
+  exactly (area test).
+- **Noisy borders.** Each shared border is a 5-octave midpoint-displacement line whose first bend is
+  23% of its length; coast borders follow hand-placed capes and bays.
+- **A real coast.** Hand-placed outer corners (a deep cut under Windrake, softer ones elsewhere, a cape
+  off Stormwatch), the Greywold cape in the west, the Saltreach peninsula in the east, the Kesharn
+  headland in the north, lobes along the south and six islands. The mainland covers 72% of its bounding
+  box (tested below 78%). Both rivers end in a widening estuary that reaches open sea (tested).
+
+**Fitting the marks.** Settlements and standards are drawn at 0.78 scale around their anchors and the
+name sits just below them, in one or two lines (names wider than 11 units break at a space). Each
+province's layout centre is searched over ±8 units for the spot where every mark keeps at least one
+unit of margin from the outline (margins above that count as equal), preferring spots where a lone
+standard leaves the middle of the province free by 0.5 units (so the middle stays clickable), then the
+spot nearest the centroid. If a province still has less than one unit of margin, or no spot leaves
+its middle free, only its own corners and borders are relaxed (corners ×0.88, borders ×0.8 per pass,
+borders never below 40% of their bend, waves never below half) and the search runs again, for at most
+12 passes. In The Five Crowns every province ends with at least 1 unit of margin and its middle
+uncovered (tested).
+
+**Label size.** Names are 2.9 map units and never shrink (the longest single word fits in 13.4
+units). Sea names, the cartouche subtitle and the compass N are at least 2.9 units too. The frame is
+cropped tightly (159 × 124 units), so a 1280 × 720 window draws all of them at about 14.4 px or more.
+The regiment count on a standard is a small badge numeral (about 8 px). The standard's accessible name
+also gives it.
+
+**Topology test.** Every pair the core links shares a border of at least 5 points; the three
+impassable pairs are the only other contacts and are drawn as ridges. Fewer than 10% of outline
+segments are axis-aligned.
+
+**Dressing.** A coastline ring chained from the coast edges, with three fading waterlines in the sea.
+Rivers (Tallow, Seravel) follow lattice-corner chains along borders between linked provinces, widen
+downstream and end in an estuary at sea. Impassable borders carry a hatched ridge of small peaks.
+Terrain stipple: trees for forest, hatched peaks for mountains, hummocks for hills, reeds for marsh
+and furrows for plains, kept clear of the label, the settlement and a lone standard. Sea names, a
+cartouche with the scenario name and turn, and an eight-point compass rose sit at sea (tested).
+
+**Layers.** Four stacked SVGs share one viewBox. Each one is promoted to its own compositor layer
+(`will-change: transform`), so a change in one never repaints the others:
+
+1. `cmp-map--base` (static, `aria-hidden`): sea, waterlines, land and the paper-fibre and wash
+   filters. It is drawn once, so no interaction ever re-runs a filter.
+2. `cmp-map--ground` (`aria-hidden`, memoised on ownership and sieges): province washes in the
+   holder's colour, each with a clipped inner stroke that pools colour at the edge; terrain and border
+   ink; realm borders between different holders; rivers, coast and ridges; settlements.
+3. `cmp-map` (`role="group"`, "Campaign map"): the interactive layer. It holds:
+   - the provinces' invisible hit areas (the buttons, with a hover tint);
+   - the selected-province outline (crimson dashes) and the route provinces (ink dashes);
+   - routes as smooth dashed ink with arrowheads, crimson for the route being plotted;
+   - army standards.
+
+   The hit areas do not depend on the selection, so a click re-renders only the highlights, the
+   routes and the affected standards.
+4. `cmp-map--top` (`aria-hidden`, `pointer-events: none`): name labels with a paper halo, above the
+   routes so a route never strikes through a name. Also sea names, the cartouche, the compass, a
+   vignette and a double frame.
+
+**Standards.** A brass base, a pole and a swallowtail flag in the nation's colour with the regiment
+count. Three pips on the base rate strength against paper strength (`world.fullStrength`): 3 at 75%
+or more, 2 at 40% or more, else 1. Labels read "Army N, k regiments, strength S of F".
+
+**Tooltip.** `MapTooltip.tsx` keeps its own state and is driven through an imperative handle, so
+hovering places one element without re-rendering the map. It opens on mouse hover and on keyboard
+focus and stands beside the province's on-screen bounds (`placeBeside`: right, else left, else below,
+else above), so it never covers the province's own name, settlement or standards. It shows only core
+facts: name, holder, terrain and move cost, income, city, defences, siege and the armies present.
+
+**Verifier notes from M-D2, folded in.** A click on a non-adjacent province keeps the plotted route and
+the selection and says why ("X is not adjacent to Y"), in a hint floating over the map so the map does
+not jump. Standards no longer cover the province centre. Closing the diplomacy dialog returns focus to
+the Diplomacy button. Labels sit above routes.
+
+**Verifier notes from #402, folded in.** (1) Geography v2 above. (2) The tooltip anchors beside the
+province. (3) Loading a save restores the chronicle (it is derived from the last turn record), and
+notices float in a zero-height overlay that fades after six seconds, so Save and Load never push the
+map down. (4) Names are 2.9 units and the cartouche subtitle 2.9 units in the tighter frame. (5)
+Standards and settlements are placed by the layout search, not on the bounding-box centre.
+
+**Performance.** Measured in Chromium on the dev server: see `docs/workstreams/d-campaign.md`.
+
+## 9. Offline AI governors (M-D4, dev-only core)
+
+M-D4 implements the headless core of §6.2: a player can hand their nation to a scripted governor while
+they are offline. It lives in `web/src/campaign/governor.ts`. The rules (`campaign.ts`, `orders.ts`,
+`diplomacy.ts`, `world.ts`), `campaign-rules-v1` and every state digest are unchanged. There is no UI
+yet, and nothing outside dev tests calls it.
+
+### Mandate
+
+```ts
+type Posture = "hold" | "defend" | "opportunistic";
+type Mandate = {
+  nation: NationId; posture: Posture;
+  from: number; until: number;            // inclusive turn window, at most 20 turns
+  limits: {
+    proposePeace: boolean;                // may offer peace to enemies
+    proposeAlliance: boolean;             // may offer alliances
+    maxSpend: number;                     // gold spent on recruits per turn (0 = none)
+    disband: boolean;                     // may disband armies to balance the budget
+    keepCapitalGarrison: boolean;         // an army must stay in (or return to) the capital
+  };
+};
+```
+
+- **Hard rules, not limits.** A governor never declares war and never breaks an alliance, whatever the
+  mandate says. Peace and alliance offers are only proposals: acceptance stays with the target's
+  existing deterministic acceptance function.
+- **Lifecycle.**
+  - `delegate(session, mandate)` checks the mandate (live nation, `from >= state.turn`,
+    `until - from < 20`, known posture, integer `maxSpend >= 0`) and replaces any mandate of that nation.
+  - `revoke(session, nation)` removes it.
+  - Both take effect from the next turn resolved. Resolved turns stay resolved.
+  - After each turn, mandates that have expired (`until < turn`) or whose nation was eliminated are
+    dropped. `playTurn` does this too, so a mandate also expires when turns are played without the
+    governor, and `saveCampaign` never writes a stale mandate.
+- **The human always wins.** `playGovernedTurn(session, submitted, bridge)` lets a governor act only for
+  an active mandate whose nation has no key in `submitted`. A submitted empty list means "hold this
+  turn", and the governor stays out of it. The mandate itself is kept for later turns.
+  `scriptedOrderSet` fills in every nation's key, so a caller that mixes scripted AIs with governors
+  must leave the governed nations out of the submitted orders.
+
+### What a governor does
+
+`governorOrders(state, mandate)` is a pure function of the public state and the mandate. It uses no RNG,
+breaks every tie by id, and has three steps:
+
+1. **Candidates by posture.** The candidates reuse the scripted AI's budget helpers (`budgetDisbands`,
+   `affordsRecruit`) and its pathing.
+   - *Every posture*:
+     - Disband what the budget cannot carry.
+     - Recruit from surplus only, capital first.
+     - Rally the nearest army to the capital if it is ungarrisoned.
+     - Offer an alliance to a nation at peace with us that is at war with one of our enemies.
+   - *hold*: no other moves. Offer peace to every enemy.
+   - *defend*: offer peace to every enemy. Other armies march to the nearest threatened province:
+     - an owned province holding or bordering a hostile army, or
+     - a province of our starting realm now held by an enemy.
+     
+     They move only at odds of at least 1:1 at the destination.
+   - *opportunistic*: march on the nearest enemy province, as the scripted AI does, but only at odds of
+     at least 3:2. Peace offers follow the scripted AI's rule (a long war, or a stronger enemy). The
+     scripted AI's war-declaration idea is still produced as a candidate, so the audit shows that the
+     mandate withheld it.
+2. **Mandate filter.** `applyMandate(state, mandate, candidates)` is exported so each limit can be
+   tested. It drops:
+   - `declareWar` (`mandate:no-war`) and `breakAlliance` (`mandate:no-break-alliance`)
+   - peace or alliance offers that are not permitted (`mandate:no-peace`, `mandate:no-alliance`)
+   - disbands that are not permitted (`mandate:no-disband`)
+   - recruits that would take the turn's spending over `maxSpend` (`mandate:spend-limit`)
+   - any move or disband that would leave a garrisoned capital empty (`mandate:capital-garrison`)
+3. **The player's validator.** What survives goes through `validateOrders`, exactly like a player's
+   orders. Any rejection is logged as `validator:<reason>`. The governor only ever writes its own
+   nation's key, so it cannot order another nation's armies.
+
+### Audit trail and replay
+
+Each governed turn appends a `GovernorReport` to the turn record:
+
+```ts
+type GovernorReport = {
+  governor: "governor-v1"; nation: NationId; mandate: Mandate;
+  orders: Order[];                                   // what was issued
+  filtered: { order: Order; reason: string }[];      // what was withheld, and why
+  rationale: string[];                               // short plain-language notes
+};
+// TurnRecord gains: governed?: GovernorReport[]  (sorted by nation, present only when non-empty)
+```
+
+- The governor's orders are also merged into `record.orders`, so `replayCampaign` reproduces governed
+  turns without knowing about governors.
+- `verifyGovernors(session, bridge)` replays the campaign. Before each governed turn it recomputes every
+  report from the rebuilt state and recorded mandate, and fails on the first report, issued order or
+  digest that differs. This proves the logged authority is exactly what the governor did.
+
+### Saves
+
+- **Additive and optional.** The session gains an optional `mandates` field and turn records gain an
+  optional `governed` field. Both are written only when non-empty, and `campaignVersion` stays 1.
+- **Byte-identical for existing saves.** A campaign without governors saves exactly as before. A golden
+  test pins the SHA-256 of a seed-42, five-turn save made before M-D4.
+- **Load checks.** `loadCampaign` rejects:
+  - fields that are present but empty;
+  - malformed or unsorted mandates;
+  - stale mandates (expired, or the nation eliminated);
+  - reports that are malformed or from an unknown governor version;
+  - reports outside their mandate's window;
+  - reports whose orders disagree with the recorded orders.
+- **Old readers.** A pre-M-D4 reader ignores the extra fields and replays such a save to the same
+  digests, because the orders are in `record.orders`.
+
+### Out of scope for M-D4
+
+- Turn windows, servers and notifications from §6.1.
+- Mandate signatures (who delegated, and when). A server would record these outside the save.
+- A dev UI. A later step may add a "Delegate" panel behind `?campaign-dev=1&governors=1`, flag off by
+  default.
+
+
+## 10. Battle bridge: auto-resolve or fight it (M-D5, dev-only core)
+
+When hostile armies meet in a province, the campaign normally resolves the battle through the session's
+TacticalBridge (§4). M-D5 adds a second path: a player may fight a battle themselves in Field Command,
+and the result is mapped back to campaign strength. This milestone ships the headless core and tests
+only. It changes neither campaign-rules-v1, the Field Command engine, nor any replay format.
+
+### Auto-resolve
+
+Auto-resolve is unchanged: the session's bridge (`analytic-v1`, or `field-v5-arena-v2` on Node)
+resolves every battle that nobody chooses to fight. `previewBattle(encounter)` returns the analytic
+outcome without changing anything, so a later UI can show the odds before the player decides.
+
+### The handoff: from an encounter to a Field Command battle
+
+`fieldHandoff(encounter, role)` builds the battle a player fights. `role` is `"attacker"` or
+`"defender"`, meaning the side the player commands.
+
+- **Ruleset.** Public Field Command, `field-command-v3`. Its setup passes `validSetupForVersion`.
+- **Sides.** The player is always Blue and the Field Command AI (`commandV3`) is Red. When the player
+  defends, the defender's regiments become Blue.
+- **Size and regiments.** These come from `detachments`, the same rule `simBridge` uses (now moved to
+  the browser-safe `detachments.ts`). It picks the smallest size (4, 8 or 15) whose budget fits both
+  stacks. If none fits, each side fields what fits in a size-15 army and the rest stay in reserve
+  with no losses.
+- **Other settings.** Budget is `budgetFor(size)` and difficulty is `Officer`. Plains map to the
+  crossroads map and every other terrain to the orchard.
+- **Determinism.** Field Command battles have no seed: a battle is fully determined by its setup and
+  the player's timed actions. The setup is derived from the encounter, never supplied by the client.
+
+### Mapping the result back
+
+`foughtBattle(encounter, nation, recording)` turns a finished Field Command recording into a compact,
+checkable `FoughtBattle { encounter, nation, role, actions }`. The role is derived from the nation
+(`sideOf(encounter, nation)`), never chosen by the caller. It rejects:
+
+- a nation that is neither the attacker nor the defender of the encounter;
+- a recording that is not `field-command-v3`;
+- a setup that differs from `fieldHandoff(encounter, role).setup`;
+- a recording that fails the existing `verify` re-simulation.
+
+`outcomeOfFought(encounter, fought)` is the authority. It ignores any client-reported frames:
+
+1. It re-runs the battle from the derived setup and the player's actions, with the same loop as
+   `verify`. The battle must begin at tick 0 and end with a result within 1,275 ticks; each action must
+   be accepted at its own tick.
+2. It maps survivors back with `remaining = floor(strength × alive / initial)` per fielded regiment.
+   Reserves keep their strength.
+3. It decides the winner: Blue's win goes to the player's side and Red's to the other side. A draw
+   counts as a defender win, as in every bridge.
+4. Its digest is the SHA-256 of `{ handoff: "field-handoff-v1", encounter id, role, actions, final
+   frame }`.
+5. It passes the outcome through `checkOutcome`, so strength can never grow.
+
+### Integrity: a battle is bound to the nation that commands it
+
+Verifier-2 (#517) found that `role` alone was client-asserted: a player could submit a battle for
+the *other* side of an encounter (for example, fight Valdoria's defence while Valdoria's own player
+idles) and win it for free. The integrity fix closes this:
+
+- **Nation binding.** Every `FoughtBattle` names the nation that fought it. `outcomeOfFought`
+  rejects it unless `sideOf(encounter, nation) === role`, so a nation can only fight its own side.
+  `loadCampaign` rejects a stored battle without a nation.
+- **Governed nations cannot fight.** A nation under an offline governor (§9) this turn has handed
+  over command, so `playGovernedTurn` refuses a fought battle for it, and `loadCampaign` refuses a
+  save whose governed turn contains one.
+- **The server's part.** The core cannot authenticate who is at the keyboard in hot-seat play. A
+  server must accept a `FoughtBattle` only when `nation` equals the authenticated submitter (§6.1).
+
+### Turn flow
+
+`resolveTurn` stays pure and unchanged. The handoff works by wrapping the session's bridge.
+
+- **`handoffBridge(fallback, fought)`.** Resolves an encounter whose id has a `FoughtBattle` with
+  `outcomeOfFought`, and every other encounter with the fallback. Its id is the fallback's id, so a
+  session never changes bridge. Its resolver label is `field-command-v3-handoff`, so the battle log
+  shows which battles were fought by hand.
+- **`pendingBattle(state, orders, bridge, fought, choose)`.** Re-runs the turn from scratch and stops at the
+  first encounter that `choose(encounter)` assigns to the player and that has no `FoughtBattle` yet.
+  It returns the encounter, the player's role and the handoff. Earlier battles resolve identically on
+  every retry because the turn is deterministic.
+- **The UI loop.** Ask `pendingBattle`, have the player fight the battle, add the `FoughtBattle` to
+  the list, and repeat. When nothing is pending, call `playTurn(session, orders, bridge, fought)`.
+  A battle fought by hand changes what happens later in the same turn, such as retreats and the
+  battles that follow, which is why the loop asks again after every battle.
+- **`playTurn` with fought battles.** The fourth argument is optional. `playTurn` rejects a fought
+  battle that matches no encounter of the turn, or a duplicate, and records the battles it used in
+  `TurnRecord.battles`.
+
+### Saves and replay
+
+- **Additive.** `TurnRecord.battles` is written only when a turn had fought battles, and
+  `campaignVersion` stays 1. Saves without fought battles are byte-identical to earlier saves; the
+  seed-42 golden test still pins `92f92db4…`.
+- **Small.** A save stores only the player's actions per battle (a few kB). It never stores frames;
+  frames are re-derived.
+- **Load checks.** `loadCampaign` checks the shape: a non-empty list, unique encounter ids, a valid
+  role, and at most 20,000 well-formed actions.
+- **Replay is the authority.** `replayCampaign` and `verifyGovernors` pass each record's battles back
+  into `playTurn`, which re-fights each one in the engine. A tampered action list changes the outcome
+  digest, so replay diverges.
+- **Old readers.** A pre-M-D5 reader cannot replay a turn with fought battles: it auto-resolves them
+  and diverges. Such saves are dev-only until M-D5 is merged.
+
+### Limits (M-D5)
+
+- **Strength.** Under-strength regiments fight at full Field Command strength, as in `simBridge`
+  (§4). Their losses are scaled back in proportion. A player could exploit this by fighting worn
+  stacks by hand, so the battle prompt (§11) counts and warns about worn regiments on each side.
+  Handicapping them inside Field Command would need an engine change and is not done.
+- **Terrain and forts.** Fortress and terrain bonuses do not exist in Field Command. They apply only
+  to auto-resolved battles and sieges.
+- **Both sides human.** A battle between two human nations is out of scope. Its encounter is
+  auto-resolved unless a server pairs the players (§6.1).
+- **UI.** Added in M-D6 (§11), dev-only.
+
+## 11. Battle prompt (M-D6, dev-only UI)
+
+M-D6 puts the §10 loop on the dev campaign page (`?campaign-dev=1` on a Vite dev server only). The
+UI holds no rules: every step is a core call, and a component test checks that the page reaches the
+same digest as `playTurn`.
+
+- **Flow (`campaign-ui/battleFlow.ts`).** *End turn* starts a `TurnInProgress { orders, fought,
+  auto }`. `nextBattle` asks `pendingBattle` for the next battle in which the player's nation is
+  the attacker or defender. If there is none, `finishTurn` calls `playTurn` with the fought battles.
+- **Prompt (`BattlePrompt.tsx`).** A parchment modal dialog (focus trapped, *Fight it* focused) shows
+  the province, terrain and fortress, the battlefield map preview, both sides with their regiments,
+  the analytic forecast, the Field Command limits, and a warning when a side has worn regiments
+  (below full strength) that would fight at full strength (§10 limits). Two buttons:
+  - **Auto-resolve** leaves the battle to the analytic bridge (the page's bridge) and moves on.
+  - **Fight it** opens Field Command (`CampaignField.tsx`, lazy-loaded) on the handoff setup. When
+    the battle ends, `foughtBattle(encounter, nation, recording)` verifies it. A rejected recording
+    shows a notice and returns to the prompt. *Back to campaign* also returns to the prompt.
+- **Report (`BattleReportCard`).** After a fought battle, a card shows victory or defeat and the
+  strength of each side before and after, from `outcomeOfFought`. *Continue* asks for the next
+  battle.
+- **Saves.** Unchanged from §10: fought battles go into `TurnRecord.battles` through `playTurn`.
+- **Not done.** No production route or navigation link, no human-vs-human battles, and no terrain or
+  fort effects inside Field Command.

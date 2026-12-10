@@ -5,41 +5,14 @@
 // generals and returns an `arena-v2-match-v1` recording whose SHA-256 digest is re-verifiable with
 // `reproduceV2`. The campaign never imports the Field classes directly. Server-side / Node only.
 import { playV2, reproduceV2, type ArenaReplay } from "../arena-v2/runner";
-import { budgetFor, sizes, type Size, type UnitKind } from "../gameplay/catalog";
-import { legalArmyV3 } from "../gameplay/rules-v3";
 import type { BattleEncounter, BattleOutcome, TacticalBridge } from "./bridge";
+import { detachments } from "./detachments";
 import type { Regiment } from "./types";
+
+export { detachments };
 
 /** Arena V2 accepts only the development seed pool [1000, 1999]; reserved pools are never touched. */
 export const arenaSeed = (seed: number) => 1000 + (seed >>> 0) % 1000;
-
-/**
- * Picks the battle size and the regiments that take the field. The smallest supported size whose
- * budget fits both full stacks is used; otherwise each side fields, in stack order, the regiments that
- * fit a size-15 battle and the rest stay in reserve (unengaged, no losses).
- */
-export function detachments(encounter: BattleEncounter) {
-  const fielded = (regiments: Regiment[], size: Size) => {
-    const picked: number[] = [];
-    const kinds: UnitKind[] = [];
-    regiments.forEach((regiment, index) => {
-      if (regiment.strength <= 0) return;
-      if (legalArmyV3([...kinds, regiment.kind], size, budgetFor(size))) {
-        picked.push(index);
-        kinds.push(regiment.kind);
-      }
-    });
-    return { picked, kinds };
-  };
-  const all = (regiments: Regiment[]) => regiments.filter(r => r.strength > 0).length;
-  for (const size of sizes) {
-    const a = fielded(encounter.attacker.regiments, size), d = fielded(encounter.defender.regiments, size);
-    if (a.picked.length === all(encounter.attacker.regiments) && d.picked.length === all(encounter.defender.regiments))
-      return { size, attacker: a, defender: d };
-  }
-  const size = sizes[sizes.length - 1];
-  return { size, attacker: fielded(encounter.attacker.regiments, size), defender: fielded(encounter.defender.regiments, size) };
-}
 
 export type SimOutcome = BattleOutcome & { replay: ArenaReplay };
 
