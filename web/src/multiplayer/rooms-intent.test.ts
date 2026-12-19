@@ -15,6 +15,30 @@ function battle() {
 }
 
 describe("multiplayer views hide enemy intent", () => {
+  it("filters both seats' initial and reconnected snapshots and rejects opposing orders", () => {
+    const { rooms, blue, red, advance } = battle();
+    const first = rooms.view(blue.code, blue.token).match!.frame;
+    const blueIds = first.units.filter(unit => unit.side === "blue").map(unit => unit.id);
+    const redIds = first.units.filter(unit => unit.side === "red").map(unit => unit.id);
+    const point = { x: 50, y: 40 };
+    rooms.act(blue.code, blue.token, { type: "command", match: 1, action: { type: "order", ids: blueIds, point } });
+    rooms.act(red.code, red.token, { type: "command", match: 1, action: { type: "order", ids: redIds, point } });
+
+    const check = () => {
+      for (const [seat, enemy] of [[blue, "red"], [red, "blue"]] as const) {
+        const visible = rooms.view(seat.code, seat.token).match!.frame;
+        expect(visible.units.filter(unit => unit.side === enemy).every(unit => unit.orders.length === 0)).toBe(true);
+        expect(visible.units.filter(unit => unit.side !== enemy && unit.alive).some(unit => unit.orders.length > 0)).toBe(true);
+      }
+    };
+    check(); // the first battle snapshot, including the HTTP action response
+    expect(() => rooms.act(blue.code, blue.token,
+      { type: "command", match: 1, action: { type: "order", ids: redIds, point } }))
+      .toThrow("Order rejected by the battlefield");
+    advance(200);
+    check(); // a later poll or reconnect with the original seat credential
+  });
+
   it("hides the opponent's orders and charge targets during the battle but not after it", () => {
     const { rooms, blue, red, advance } = battle();
     const frame = rooms.view(red.code, red.token).match!.frame;
