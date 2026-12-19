@@ -36,8 +36,36 @@ in their original worktrees and are excluded from this branch.
 - Approved committed references are in `docs/design-references`. The phase40b
   folder contains local original mockups, but no dedicated campaign or Battle HUD
   original was found in the prior reference inventory.
-- Production answered HTTP 200 on 18 December. Its HTTP headers have no commit
-  identifier, so the deployed revision cannot yet be proven from that probe.
+- Production answered HTTP 200 on 18 December. A read-only Render deploy query
+  confirmed `echelon-browser` is live at `eb2b527`, so it does **not** contain
+  the confidentiality fix. The isolated hotfix candidate is
+  `release/v0.11.2-confidentiality-rc` (see its release note); neither service
+  was changed. A draft PR attempt returned GitHub API 403, "Resource not
+  accessible by integration", so CI has not run on that candidate.
+
+## Recovery checkpoints
+
+- `930da66`: pushed recovery inventory and clean baseline. Targeted tests 35/35,
+  production build and type check passed.
+- `d4f26a3`: pushed four small verified worker fixes (scoped CSS, campaign
+  phone prompt, touch HUD polish, M-A5 online/spectator 3D camera). Full Vitest
+  729 passed, 1 skipped; unified-preview build passed. No blanket branch merge.
+- `51eca60`: recovered same-tick 2D/3D capture tooling; its four Node tests pass.
+- An additional presentation fix was verified: the 3D soldier's pose and
+  gait now follow displacement in the current frame so smoothed prior speed
+  cannot keep a stopped firing rank marching. Its targeted test passed (19/19)
+  and the production build passed; the full web suite passed (730/730, one
+  environment-gated skip).
+- Five viewport screenshots of Home, Settings, Replays and the Campaign vision
+  page were captured under `Echelon-media/codex-recovery/ui`. No horizontal
+  overflow was reported. The Home art and menu closely follow the approved
+  composition. The Replays Vite-only capture showed an expected API 502 because
+  the Python backend was not running; it needs a unified-server check.
+- The existing live 3D capture script produced deployment and selection images
+  but its click/drag sequence did not select an army, so the movement claim in
+  its filenames is unverified. A second attempt hit a WebGL `ReadPixels` stall.
+  No valid firing animation clip has been produced yet; do not publish either
+  attempt as gameplay evidence.
 
 ## Resume point
 

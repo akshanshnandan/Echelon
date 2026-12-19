@@ -584,7 +584,9 @@ export class Regiment {
       if (Math.abs(fig.x - fig.hx) > 0.02 || Math.abs(fig.z - fig.hz) > 0.02) {
         fig.y = ctx.heightAt(fig.x, fig.z); fig.hx = fig.x; fig.hz = fig.z;
       }
-      const state = figureState(this.activity, fig.role, this.info, fig.rank, fig.speed, speedFrac);
+      // Pose follows displacement in this frame. The smoothed speed lingers after a
+      // stop and otherwise makes a stationary firing rank keep marching in place.
+      const state = figureState(this.activity, fig.role, this.info, fig.rank, own, speedFrac);
       const isFire = state === STATE.fire;
       const key = isFire ? 1000 + (Number.isFinite(ev.fire[i]) ? ev.fire[i] : 0) : state;
       if (key !== fig.key) {
@@ -595,7 +597,7 @@ export class Regiment {
           : fireTime + volleyDelay(ll, volleyHalf) * ctx.secPerTick + fig.seed * 0.04;
       }
       if (state === STATE.march || state === STATE.run || state === STATE.charge || state === STATE.rout)
-        fig.cycle = (fig.cycle + (fig.role === "gun" ? fig.speed / gunWheelStride(this.kind) : gaitRate(state, this.info.horse, fig.speed)) * dt) % 1;
+        fig.cycle = (fig.cycle + (fig.role === "gun" ? own / gunWheelStride(this.kind) : gaitRate(state, this.info.horse, own)) * dt) % 1;
       fig.flags = figureFlags(fig, this.activity, this.info.horse);
     }
   }

@@ -249,6 +249,24 @@ describe("event → state mapping", () => {
     expect(figureState("charge", "ranker", kindInfo("heavy"), 0, 2, 2)).toBe(STATE.charge);
   });
 
+  it("stops the gait immediately for a stationary authoritative volley", () => {
+    const u = unit();
+    const { ctx, events } = context([u]);
+    const reg = new Regiment(0, u, "france", 1);
+    step(reg, u, ctx, 2);
+    const front = reg.figures.find(fig => fig.role === "ranker" && fig.rank === 0)!;
+    // This is the previous frame's smoothed speed after a march has stopped.
+    front.speed = 1;
+    front.cycle = 0.4;
+    events.scan([{ id: 1, tick: ctx.tick, type: "volley", unit: u.id, target: 1, killed: 0 }],
+      ctx.tick, id => id ?? -1);
+    step(reg, u, ctx);
+    expect(reg.activity).toBe("fire");
+    expect(front.speed).toBeGreaterThan(0.04);
+    expect(front.state).toBe(STATE.fire);
+    expect(front.cycle).toBe(0.4);
+  });
+
   it("indexes the latest events per unit", () => {
     const ev = new EventIndex();
     ev.resize(2);
