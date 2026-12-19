@@ -76,11 +76,33 @@ in their original worktrees and are excluded from this branch.
   captures and two built-preview captures are under `Echelon-media/codex-recovery`.
   Full Vitest after this checkpoint: 731 passed, 1 skipped.
 
+## Final recovery verification
+
+- The isolated confidentiality candidate is pushed at `c4fd415` on
+  `release/v0.11.2-confidentiality-rc`. It passed 193 web Vitest tests, its
+  targeted room tests, both production and online builds, and an HTTP probe of
+  the built server. Production remains at `eb2b527`; release is pending owner
+  approval and CI could not be triggered through the available GitHub connector.
+- Recovery's final complete web suite passed 731 tests (one environment-gated
+  skip), Python passed 239 tests (one skip) and 131 subtests, production,
+  unified-preview and online builds passed, and the same-tick capture tooling
+  passed four Node tests. Two-context browser room creation, joining, ordering
+  and reconnection passed. Opt-in 3D browser tests were split to avoid a third
+  software WebGL context delaying the battle: both player picking/ordering and
+  delayed read-only spectator 3D passed (2/2). The first combined attempts timed
+  out after matches ended on this host; no product defect was inferred.
+- A genuine local Imperial navigation walkthrough was captured at
+  `Echelon-media/codex-recovery/walkthrough/imperial-homepage-walkthrough.webm`.
+  The attempted 3D battle capture still does not show verified movement or fire;
+  its files remain diagnostic only. No performance claim or battle clip is made.
+- The recovery branch remains isolated from main and production. The campaign
+  prototype is opt-in for unified preview, and multiplayer/AI experimental
+  flags remain off in the production build.
+
 ## Resume point
 
-1. Finish dependency install and run baseline targeted tests, type check and
-   production/unified/online builds; record failures before fixes.
-2. Validate the isolated hotfix and integrated room views, including socket and
-   spectator paths.
-3. Integrate verified branch-only fixes, then capture and inspect the live UI
-   and 3D battle at five requested viewports.
+Read `docs/CODEX_OVERNIGHT_HANDOVER.md` and continue from its release matrix.
+The next highest-value checks are a complete campaign tactical battle-return
+browser journey, actual frame-time measurements on a suitable GPU, and a valid
+event-driven 3D combat recording. Do not deploy either branch without the
+owner's approval.
