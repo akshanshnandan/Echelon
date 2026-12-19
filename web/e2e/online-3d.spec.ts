@@ -29,8 +29,8 @@ async function viewMenu(page: Page) {
   if (!(await menu.evaluate(element => (element as HTMLDetailsElement).open))) await menu.locator("summary").click();
 }
 
-test("online players and a spectator see the 3D battlefield; players pick and order through it", async ({ browser, page }) => {
-  test.setTimeout(480_000);
+test("online players see the 3D battlefield, pick and order through it", async ({ browser, page }) => {
+  test.setTimeout(360_000);
   const started = Date.now(), mark = (label: string) => console.log(`[online-3d] ${((Date.now() - started) / 1000).toFixed(1)}s ${label}`);
   const errors = collectErrors(page);
   await page.goto("/multiplayer.html?renderer=3d-low");
@@ -40,7 +40,6 @@ test("online players and a spectator see the 3D battlefield; players pick and or
   const code = invite.searchParams.get("room")!;
   invite.searchParams.set("renderer", "3d-low");
   const guestContext = await (browser as Browser).newContext({ viewport: { width: 1280, height: 720 } });
-  const watchContext = await (browser as Browser).newContext({ viewport: { width: 1440, height: 900 } });
   try {
     const guest = await guestContext.newPage();
     errors.push(...collectErrors(guest));
@@ -51,6 +50,23 @@ test("online players and a spectator see the 3D battlefield; players pick and or
     await guest.getByRole("button", { name: "Ready to fight" }).click();
     await expect(page.getByRole("button", { name: "Start match" })).toBeEnabled();
     await page.getByRole("button", { name: "Start match" }).click();
+
+    // Issue the live order before loading and exercising a second WebGL context.
+    // On software WebGL, opening that context can outlast an entire match.
+    await ready3d(page, "Multiplayer battlefield");
+    await page.getByRole("button", { name: "Select all" }).click();
+    const before = await page.evaluate(() => window.__echelon3d!.frame!.units.filter(u => u.side === "blue" && u.alive).reduce((s, u) => s + u.x, 0));
+    const ahead = await page.evaluate(() => {
+      const view = window.__echelon3d!, own = view.frame!.units.filter(u => u.side === "blue" && u.alive);
+      const x = own.reduce((s, u) => s + u.x, 0) / own.length, y = own.reduce((s, u) => s + u.y, 0) / own.length;
+      return view.toClient(x + 14, y);
+    });
+    expect(ahead.visible).toBe(true);
+    await page.mouse.click(ahead.x, ahead.y, { button: "right" });
+    await expect.poll(() => page.evaluate(() => window.__echelon3d!.frame!.units.filter(u => u.side === "blue" && u.alive).reduce((s, u) => s + u.x, 0)),
+      { timeout: 45_000 }).toBeGreaterThan(before + 2);
+    mark("blue order moved the army");
+    await page.keyboard.press("Escape");
 
     // Each player's 3D camera opens behind their own army, looking at the enemy: Blue (west)
     // looks east, Red (east) looks west.
@@ -82,28 +98,33 @@ test("online players and a spectator see the 3D battlefield; players pick and or
     }
 
     mark("players picked and reset");
-    // Blue orders the whole army forward through the 3D view; the server moves it.
-    await page.waitForFunction(() => window.__echelon3d!.frame!.phase === "battle", undefined, { timeout: 60_000 });
-    await page.getByRole("button", { name: "Select all" }).click();
-    const before = await page.evaluate(() => window.__echelon3d!.frame!.units.filter(u => u.side === "blue" && u.alive).reduce((s, u) => s + u.x, 0));
-    const ahead = await page.evaluate(() => {
-      const view = window.__echelon3d!, own = view.frame!.units.filter(u => u.side === "blue" && u.alive);
-      const x = own.reduce((s, u) => s + u.x, 0) / own.length, y = own.reduce((s, u) => s + u.y, 0) / own.length;
-      return view.toClient(x + 14, y);
-    });
-    expect(ahead.visible).toBe(true);
-    await page.mouse.click(ahead.x, ahead.y, { button: "right" });
-    await expect.poll(() => page.evaluate(() => window.__echelon3d!.frame!.units.filter(u => u.side === "blue" && u.alive).reduce((s, u) => s + u.x, 0)),
-      { timeout: 45_000 }).toBeGreaterThan(before + 2);
+  } finally { await guestContext.close(); }
+  expect(errors).toEqual([]);
+});
 
-    mark("blue order moved the army");
-    // The spectator's 3D view (30 s behind) opens neutrally on both armies, side-on like the 2D map.
+test("spectator sees a read-only delayed 3D battlefield and can switch to 2D", async ({ browser, page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await page.goto("/multiplayer.html?renderer=2d");
+  await page.getByRole("button", { name: "Create private room" }).click();
+  const invite = new URL((await page.getByRole("link", { name: "Invitation link" }).getAttribute("href"))!, page.url());
+  const code = invite.searchParams.get("room")!;
+  const guestContext = await (browser as Browser).newContext();
+  const watchContext = await (browser as Browser).newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const guest = await guestContext.newPage();
+    errors.push(...collectErrors(guest));
+    await guest.goto(invite.href);
+    await guest.getByRole("button", { name: "Join room" }).click();
+    await page.getByRole("button", { name: "Ready to fight" }).click();
+    await guest.getByRole("button", { name: "Ready to fight" }).click();
+    await page.getByRole("button", { name: "Start match" }).click();
+
+    // Keep player views in 2D so software WebGL does not consume the match before the spectator loads.
     const watcher = await watchContext.newPage();
     errors.push(...collectErrors(watcher));
     await watcher.goto(`/multiplayer.html?spectate=${code}&renderer=3d-low`);
     await ready3d(watcher, "Spectated battlefield", 90_000);
-    mark("spectator 3D ready");
-    await watcher.waitForTimeout(400);
     const neutral = await pose(watcher);
     expect(turn(neutral.yaw, Math.PI / 2)).toBeLessThan(0.05);
     const sides = await watcher.evaluate(() => {
@@ -114,7 +135,6 @@ test("online players and a spectator see the 3D battlefield; players pick and or
       return { blue: mean("blue"), red: mean("red") };
     });
     expect(sides.blue).toBeLessThan(sides.red);
-    // Read-only: no order controls, but the camera presets work.
     await expect(watcher.getByRole("button", { name: "Select all" })).toHaveCount(0);
     await viewMenu(watcher);
     await watcher.getByRole("button", { name: "Overhead" }).click();
@@ -122,7 +142,6 @@ test("online players and a spectator see the 3D battlefield; players pick and or
     await watcher.getByRole("button", { name: "Reset view" }).click();
     await expect.poll(async () => turn((await pose(watcher)).yaw, Math.PI / 2) + Math.abs((await pose(watcher)).pitch - 0.66),
       { timeout: 15_000 }).toBeLessThan(0.05);
-    // 2D stays one choice away.
     await watcher.getByLabel("Graphics").selectOption("2d");
     await expect(watcher.getByLabel("Spectated battlefield")).not.toHaveAttribute("data-renderer", "3d");
   } finally { await guestContext.close(); await watchContext.close(); }
