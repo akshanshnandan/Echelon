@@ -23,6 +23,12 @@ sequencing. Checkpoints are `930da66`, `6487bd6`, `df1ba97`, `db0833f`,
 blindly merged; no history was rewritten. M-C4 research and the untracked
 worker preview/probe files remain unintegrated.
 
+The separately pushed `release/imperial-next-rc` branch points to the verified
+recovery checkpoint `c9a4c4f`. It has not been merged into `main` or deployed.
+The isolated hotfix branch points to `c4fd415`. The recovery branch may gain
+documentation-only handover commits after the release checkpoint; use
+`git rev-parse origin/feat/codex-imperial-recovery` for its final tip.
+
 ## What now works
 
 - **Imperial UI:** The approved cinematic homepage artwork, genuine six-entry
