@@ -1,0 +1,49 @@
+# Codex recovery audit — 18 December 2026
+
+## Starting point
+
+The primary development base is the clean `Echelon-integration` worktree at
+`9e14be3` (`integration/next`), 52 commits ahead of `origin/integration/next`
+(`43609ae`). The older `Desktop/Echelon` checkout is on another branch and has
+untracked `.github` files; it was not used for development. This recovery uses
+the new `Echelon-codex-recovery` worktree and `feat/codex-imperial-recovery`.
+`origin/main` is `eb2b527`. Git author is configured as Akshansh Nandan.
+
+`git fetch origin --prune` completed. No named worker branch has unpushed
+commits. All named worktrees remain intact. The untracked files below remain
+in their original worktrees and are excluded from this branch.
+
+| Workstream | Local / remote tip | Uncommitted work | Implemented and integrated at starting head | Verification and limitations | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Integration | `9e14be3` / `43609ae` | None | M-C2, Imperial UI, M-A3/A4, M-B3/B4 and M-D3–D6 are merged; current head is ahead by 52 | Earlier verifier results in `OPERATION_IMPERIAL.md`; fresh recovery gate pending | Push recovered baseline, run integrated journey and build gates |
+| A — 3D | `510f5a2` / same | `web/scripts/record-3d-hud.mjs` | Playable 3D and fallback, camera, picking, soldiers, terrain, effects and HUD through M-A4 | Earlier M-A3 accepted; contended 25v25 performance is inconclusive | Review unmerged M-A5 spectator/camera and `4b135be` touch polish; verify animation visually |
+| B — tactics/network | `f1baea0` / same | None | V6 opt-in, WS opt-in with polling fallback, seamless rooms and matchmaking flags off, M-B4 merged | M-B3 accepted; hosted clock re-soak and proxy hop check outstanding | Two-browser and confidentiality checks; staged rollout only with owner approval |
+| C — live AI | `0dcf29f` / same | None | M-C1 live trained general and M-C2 Arena preview integrated | Prior 80/90 result is bounded to a specific 4v4 evaluation; Bulwark gap and sizes 8/15 remain | Verify packaged inference; M-C4 plan is branch-only; no fresh training yet |
+| D — campaign | `f8794fc` / same | None | Deterministic campaign, map, governors, save, battle prompt/handoff through M-D6 integrated | Prior campaign tests and verifier reviews; development route only | Include phone prompt fix; exercise full battle-return loop; no persistent server world |
+| E — community | `b6452cb` / same | None | Playtest materials and provenance present; trailers retained outside this worktree | Signup durability and consent must be checked before activation | Recover same-tick 2D/3D capture tools; confirm collection remains disabled |
+| F — Imperial UI | `5bb3abe` / same | Untracked preview HTML/JSON/TSX and probe scripts | Homepage, shared navigation, route styling, HUD kit and follow-ups integrated | Earlier five-viewport capture process documented; fresh screenshots pending | Include final scoped CSS fix and compare actual captures with references |
+| Phase 40b | `b75ffa7` / same | Untracked `docs/design-references/` | Pre-Imperial playable release baseline; included in main | M8 journeys previously passed; its local original reference images are preserved | No merge needed |
+| Confidentiality hotfix | `68382d9` / same | None | Isolated two-commit branch from `eb2b527`; equivalent filtering exists in integration | Branch changes only `rooms.ts` and its intent tests; production deploy unconfirmed | Run isolated tests and record release instructions; do not merge/deploy main |
+
+## Recovery decisions
+
+- Preserve the three sets of untracked source/reference material in place. The
+  F preview/probe files and A script are not verified product code; do not add
+  them automatically.
+- Review the small branch-only commits individually. No blanket merge: worker
+  branches have diverged from integration and a tip merge would risk dropping
+  later integrated work.
+- Approved committed references are in `docs/design-references`. The phase40b
+  folder contains local original mockups, but no dedicated campaign or Battle HUD
+  original was found in the prior reference inventory.
+- Production answered HTTP 200 on 18 December. Its HTTP headers have no commit
+  identifier, so the deployed revision cannot yet be proven from that probe.
+
+## Resume point
+
+1. Finish dependency install and run baseline targeted tests, type check and
+   production/unified/online builds; record failures before fixes.
+2. Validate the isolated hotfix and integrated room views, including socket and
+   spectator paths.
+3. Integrate verified branch-only fixes, then capture and inspect the live UI
+   and 3D battle at five requested viewports.
