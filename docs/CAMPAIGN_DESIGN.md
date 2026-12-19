@@ -679,7 +679,9 @@ idles) and win it for free. The integrity fix closes this:
 
 ## 11. Battle prompt (M-D6, dev-only UI)
 
-M-D6 puts the §10 loop on the dev campaign page (`?campaign-dev=1` on a Vite dev server only). The
+M-D6 puts the §10 loop on the dev campaign page (`?campaign-dev=1` on a Vite dev server or an
+opt-in unified-preview build). The production build does not include the campaign prototype. The
+unified-preview Campaign page links to it with an explicit Development prototype label. The
 UI holds no rules: every step is a core call, and a component test checks that the page reaches the
 same digest as `playTurn`.
 

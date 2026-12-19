@@ -134,6 +134,17 @@ describe("Interior pages", () => {
     expect(screen.queryByText(/coming soon|release date|save game/i)).toBeNull();
   });
 
+  it("offers the real campaign prototype only in the unified preview", () => {
+    const { unmount } = render(<CampaignPage preview />);
+    expect(screen.getByRole("link", { name: /Open campaign prototype/i }).getAttribute("href")).toBe("./?campaign-dev=1");
+    expect(screen.getByText(/Development prototype · local saves/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "The wider campaign vision" })).toBeTruthy();
+    expect(screen.getByText(/hosted world could keep strategic turns/)).toBeTruthy();
+    unmount();
+    render(<CampaignPage preview={false} />);
+    expect(screen.queryByRole("link", { name: /Open campaign prototype/i })).toBeNull();
+  });
+
   it("alerts lead with the sentence and set the HTTP status in small print", () => {
     render(<p className="form-error" role="alert"><NoticeMessage text="The Echelon server could not be reached. Please try again shortly. (HTTP 502)" /></p>);
     const alert = screen.getByRole("alert");

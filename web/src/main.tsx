@@ -7,8 +7,9 @@ import './phase12.css'
 import { campaignDevEnabled } from './campaign-ui/devGate'
 
 const root = ReactDOM.createRoot(document.getElementById('root')!)
-// Hidden dev-only Grand Campaign prototype: Vite dev server plus ?campaign-dev=1. Production builds drop this branch.
-if (import.meta.env.DEV && campaignDevEnabled(window.location.search, import.meta.env.DEV)) {
+// Opt-in Grand Campaign prototype for Vite development and unified preview only.
+if ((import.meta.env.DEV || import.meta.env.VITE_UNIFIED_PREVIEW === '1') &&
+    campaignDevEnabled(window.location.search, import.meta.env.DEV, import.meta.env.VITE_UNIFIED_PREVIEW === '1')) {
   void import('./campaign-ui/CampaignDevPage').then(({ CampaignDevPage }) => root.render(<React.StrictMode><CampaignDevPage /></React.StrictMode>))
 } else {
   root.render(<React.StrictMode><App /></React.StrictMode>)

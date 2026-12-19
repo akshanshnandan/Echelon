@@ -66,6 +66,15 @@ in their original worktrees and are excluded from this branch.
   its filenames is unverified. A second attempt hit a WebGL `ReadPixels` stall.
   No valid firing animation clip has been produced yet; do not publish either
   attempt as gameplay evidence.
+- The existing Five Crowns campaign prototype is now reachable by an explicit
+  link in the unified-preview Campaign page and `?campaign-dev=1`; the
+  production build excludes its route and chunk. It has the shared navigation
+  and confirms before leaving unsaved progress. A built-preview browser test
+  advanced a turn, downloaded a versioned save and loaded it again (1/1).
+  Campaign battle handoff and return are covered by component/core tests; a
+  full human browser playthrough of that path remains open. Five-viewport map
+  captures and two built-preview captures are under `Echelon-media/codex-recovery`.
+  Full Vitest after this checkpoint: 731 passed, 1 skipped.
 
 ## Resume point
 

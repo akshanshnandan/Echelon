@@ -18,6 +18,8 @@ describe("dev gate", () => {
     expect(campaignDevEnabled("", true)).toBe(false);
     expect(campaignDevEnabled("?campaign-dev=0", true)).toBe(false);
     expect(campaignDevEnabled("?campaign-dev=1", false)).toBe(false);
+    expect(campaignDevEnabled("?campaign-dev=1", false, true)).toBe(true);
+    expect(campaignDevEnabled("?campaign-dev=0", false, true)).toBe(false);
     expect(campaignDevEnabled("?view=lab&campaign-dev=1", true)).toBe(true);
   });
 });
@@ -81,6 +83,7 @@ describe("draft bookkeeping", () => {
 describe("campaign dev page", { timeout: 30_000 }, () => {
   it("renders the parchment map, ledger, orders and turn bar from the core state", () => {
     render(<CampaignDevPage seed={42} />);
+    expect(screen.getByRole("link", { name: "Echelon home" }).getAttribute("href")).toBe("./");
     const map = screen.getByRole("group", { name: "Campaign map" });
     expect(within(map).getAllByRole("button", { name: /held by/ })).toHaveLength(25);
     // Only the player's armies are commandable tokens; foreign banners are images.

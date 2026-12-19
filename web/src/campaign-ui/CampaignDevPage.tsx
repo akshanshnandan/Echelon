@@ -1,5 +1,5 @@
-// Dev-only Grand Campaign map (M-D2). Reached only through `?campaign-dev=1` on a Vite dev server
-// (see devGate.ts); there is no navigation link. The page owns UI state and calls the headless core:
+// Opt-in Grand Campaign map (M-D2). Reached through `?campaign-dev=1` in Vite
+// development or the unified preview (see devGate.ts). The page owns UI state and calls the headless core:
 // every rule, validation and resolution happens in web/src/campaign.
 import { lazy, Profiler, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ProfilerOnRenderCallback } from "react";
 import {
@@ -10,6 +10,7 @@ import { Session } from "../gameplay/session";
 import { version3 } from "../gameplay/rules-v3";
 import { battleReport, battleSummary, finishTurn, nextBattle, startTurn, type BattleReport, type TurnInProgress } from "./battleFlow";
 import { BattlePrompt, BattleReportCard } from "./BattlePrompt";
+import { ImperialHeader } from "../imperial/ImperialHeader";
 import { CampaignMap } from "./CampaignMap";
 import { DiplomacyDialog } from "./DiplomacyDialog";
 import { Ledger } from "./Ledger";
@@ -185,7 +186,8 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
     );
   }
 
-  return (
+  return (<>
+    <ImperialHeader active="campaign" leaveMessage={draft.length || turn || state.turn > 1 ? "Leave the campaign? Save this campaign first if you want to resume it." : null} />
     <main className="cmp-page" data-digest={digest}>
       <header className="cmp-turnbar" aria-label="Turn bar">
         <div className="cmp-turnbar__title">
@@ -249,7 +251,7 @@ export function CampaignDevPage({ seed = 42, initialSession, initialPlayer = "va
       {summary && <BattlePrompt summary={summary} colours={colours} onAuto={autoResolve} onFight={fight} />}
       {report && <BattleReportCard report={report} onContinue={continueTurn} />}
     </main>
-  );
+  </>);
 }
 
 export default CampaignDevPage;
